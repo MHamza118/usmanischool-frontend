@@ -1,0 +1,59 @@
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { Menu, Bell } from "lucide-react";
+import api from "../services/api";
+
+const TopBar = ({ onToggleSidebar, user }) => {
+  const navigate = useNavigate();
+  const [currentDate, setCurrentDate] = useState("");
+
+  useEffect(() => {
+    const options = { year: 'numeric', month: 'short', day: 'numeric' };
+    setCurrentDate(new Date().toLocaleDateString('en-US', options));
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/login");
+  };
+
+  return (
+    <>
+      <header className="topbar">
+        <div className="topbar-left">
+          <button className="toggle-btn" onClick={onToggleSidebar}>
+            <Menu size={24} />
+          </button>
+        </div>
+
+        <div className="topbar-center">
+          <div className="topbar-title-wrapper">
+            <h1 className="topbar-title">Performance Ledger</h1>
+            <span className="topbar-date">{currentDate}</span>
+          </div>
+        </div>
+
+        <div className="topbar-right">
+          <span className="user-greeting">
+            Welcome, <span style={{ fontWeight: 700 }}>{(user?.fullName || 'User').split(' ')[0]}</span>
+          </span>
+          <div className="notification-bell">
+            <Bell size={20} />
+            <span className="bell-badge">1</span>
+          </div>
+          <button 
+            onClick={handleLogout} 
+            className="logout-link"
+            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+          >
+            [ Log Out ]
+          </button>
+        </div>
+      </header>
+      <div className="yellow-accent-bar"></div>
+    </>
+  );
+};
+
+export default TopBar;

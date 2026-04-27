@@ -1,0 +1,59 @@
+import React from "react";
+import { NavLink } from "react-router-dom";
+import { 
+  BarChart3, 
+  ListTodo, 
+  MessageSquare, 
+  PauseCircle, 
+  QrCode, 
+  Target, 
+  Wallet, 
+  HelpCircle, 
+  Settings,
+  LayoutDashboard
+} from "lucide-react";
+
+const Sidebar = ({ isOpen }) => {
+  const navItems = [
+    { name: "Performance Ledger", path: "/dashboard", icon: <BarChart3 size={20} /> },
+    { name: "Queue", path: "/queue", icon: <ListTodo size={20} />, badge: "" },
+    { name: "Message Center", path: "/messages", icon: <MessageSquare size={20} />, badge: "1" },
+    { name: "divider", type: "divider" },
+    { name: "Pause Opportunities", path: "/pause-opportunities", icon: <PauseCircle size={20} /> },
+    { name: "Verified QR Engagements", path: "/verified-engagements", icon: <QrCode size={20} /> },
+    { name: "Attention Spotlight", path: "/spotlight", icon: <Target size={20} /> },
+    { name: "Your Wallet", path: "/wallet-activity", icon: <Wallet size={20} /> },
+    { name: "divider", type: "divider" },
+    { name: "Quick Start / Guide", path: "/guide", icon: <HelpCircle size={20} /> },
+    { name: "Settings", path: "/billing", icon: <Settings size={20} /> },
+  ];
+
+  return (
+    <aside className={`sidebar ${!isOpen ? "collapsed" : ""}`}>
+      <div className="sidebar-header">
+        <img src="/unnamed (3).png" alt="iPause Ads" className="sidebar-logo" />
+      </div>
+      
+      <nav className="sidebar-nav">
+        {navItems.map((item, index) => {
+          if (item.type === "divider") {
+            return <div key={`divider-${index}`} className="sidebar-divider" />;
+          }
+          return (
+            <NavLink 
+              key={item.name} 
+              to={item.path} 
+              className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+            >
+              <span className="nav-icon">{item.icon}</span>
+              <span className="nav-text">{item.name}</span>
+              {item.badge && <span className="nav-badge">{item.badge}</span>}
+            </NavLink>
+          );
+        })}
+      </nav>
+    </aside>
+  );
+};
+
+export default Sidebar;

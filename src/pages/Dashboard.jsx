@@ -1,0 +1,2145 @@
+// src/pages/Dashboard.jsx
+/* eslint-disable no-unused-vars, react-hooks/exhaustive-deps */
+import React, { useEffect, useState, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import api from "../services/api";
+import scansApi from "../services/scansApi";
+import { jsPDF } from "jspdf";
+import html2canvas from "html2canvas";
+import qrCodeIdVideo from "../assets/qrcodeid.mp4";
+import "./SpotlightDashboard.css";
+import {
+  Archive,
+  Calendar,
+  CheckCircle,
+  Copy,
+  AlertTriangle,
+  PlayCircle,
+  Tv2,
+  Youtube,
+  Feather,
+  Monitor,
+  Music,
+  Menu,
+  X,
+  BarChart3,
+  Zap,
+  Settings,
+  Pause,
+  Clock3,
+  QrCode,
+  Target,
+  ChevronRight,
+} from "lucide-react";
+
+//..
+const InfoIcon = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    style={{ verticalAlign: "middle" }}
+  >
+    <circle cx="12" cy="12" r="10" />
+    <line x1="12" y1="16" x2="12" y2="12" />
+    <line x1="12" y1="8" x2="12.01" y2="8" />
+  </svg>
+);
+
+const normalizeStatusLabel = (label) =>
+  (label || "N/A")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+const PublisherIcon = ({ name }) => {
+  const [broken, setBroken] = useState(false);
+
+  const normalizedName = (name || "").trim();
+  const normalizedPath = normalizedName
+    .toLowerCase()
+    .replace(/\s+/g, "")
+    .replace(/[^a-z0-9]/gi, "");
+
+  const iconMap = {
+    Tubi: "/tubi.jpg",
+    Hulu: "/hulu.png",
+    "YouTube": "/youtube.png",
+    "YouTube TV": "/youtube.png",
+    "Prime Video": "/primeVideo.png",
+    Netflix: "/netflix.png",
+    Peacock: "/peacock.png",
+    Betflix: "/netflix.png",
+  };
+
+  const src = iconMap[normalizedName] || iconMap[normalizedName.toLowerCase()] || `/${normalizedPath}.png`;
+  const fallbackChar = normalizedName ? normalizedName[0].toUpperCase() : "?";
+
+  if (!src || broken) {
+    return <div className="publisher-icon-placeholder">{fallbackChar}</div>;
+  }
+
+  return (
+    <img
+      src={src}
+      alt={normalizedName || "Publisher"}
+      width="28"
+      height="28"
+      onError={() => setBroken(true)}
+    />
+  );
+};
+
+function Dashboard() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const QUEUE_STORAGE_KEY = "ipauseads-queued-items";
+  const [summary, setSummary] = useState({
+    total: 0,
+    registered: 0,
+    conversions: 0,
+    uniqueIps: 0,
+    conversionRate: 0,
+    devices: [],
+    visitsByDate: [],
+  });
+  const [spotlightData, setSpotlightData] = useState([]);
+  const [selectedProgram, setSelectedProgram] = useState(null);
+  const [programScans, setProgramScans] = useState([]);
+  const [showViewLogModal, setShowViewLogModal] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [selectedIpMetrics, setSelectedIpMetrics] = useState(null);
+  const [metricsLoading, setMetricsLoading] = useState(false);
+  const [showPauseOpportunitiesModal, setShowPauseOpportunitiesModal] =
+    useState(false);
+  const [activeTab, setActiveTab] = useState("conversions"); // Default to conversions as per design
+  const [showPauseDetails, setShowPauseDetails] = useState(false);
+  const [pauseTimePeriod, setPauseTimePeriod] = useState("past7"); // 'past7' or 'past30'
+
+  useEffect(() => {
+    const path = location.pathname;
+    if (path.includes("/dashboard")) {
+      setActiveTab("conversions");
+    } else if (path.includes("/spotlight")) {
+      setActiveTab("spotlight");
+    } else if (path.includes("/wallet-activity")) {
+      setActiveTab("wallet");
+    } else if (path.includes("/billing")) {
+      setActiveTab("settings");
+    }
+  }, [location]);
+
+  // State for real pause opportunities data from API
+  const [pauseOpportunitiesData, setPauseOpportunitiesData] = useState({
+    past7: {
+      totalOpportunities: "0",
+      averageDuration: "0 sec",
+      totalConversions: "0",
+      clickThroughRate: "0%",
+      dateFrom: "02/20/2026",
+      dateTo: "02/26/2026",
+      publishers: [],
+    },
+    past30: {
+      totalOpportunities: "0",
+      averageDuration: "0 sec",
+      totalConversions: "0",
+      clickThroughRate: "0%",
+      dateFrom: "01/28/2026",
+      dateTo: "02/26/2026",
+      publishers: [],
+    },
+  });
+
+  // DEPRECATED: Demo data for pause opportunities (COMMENTED OUT - using real DB data instead)
+  /*
+  const pauseDemoData = {
+    past7: {
+      totalOpportunities: "14,256",
+      averageDuration: "45 sec",
+      totalConversions: "8,934",
+      clickThroughRate: "62.5%",
+      dateFrom: "02/20/2026",
+      dateTo: "02/26/2026",
+      publishers: [
+        {
+          name: "Tubi",
+          icon: "tubi-icon",
+          opportunities: "14,256",
+          duration: "45 sec",
+          conversions: "8,934",
+          percentage: "62.5%",
+        },
+        {
+          name: "Hulu",
+          icon: "hulu-icon",
+          opportunities: "32,145",
+          duration: "52 sec",
+          conversions: "19,234",
+          percentage: "59.8%",
+        },
+        {
+          name: "YouTube",
+          icon: "youtube-icon",
+          opportunities: "28,934",
+          duration: "38 sec",
+          conversions: "15,678",
+          percentage: "54.2%",
+        },
+        {
+          name: "Prime Video",
+          icon: "primevideo-icon",
+          opportunities: "19,867",
+          duration: "41 sec",
+          conversions: "11,234",
+          percentage: "56.3%",
+        },
+      ],
+    },
+    past30: {
+      totalOpportunities: "58,432",
+      averageDuration: "48 sec",
+      totalConversions: "36,782",
+      clickThroughRate: "62.9%",
+      dateFrom: "01/28/2026",
+      dateTo: "02/26/2026",
+      publishers: [
+        {
+          name: "Tubi",
+          icon: "tubi-icon",
+          opportunities: "58,432",
+          duration: "48 sec",
+          conversions: "36,782",
+          percentage: "63.0%",
+        },
+        {
+          name: "Hulu",
+          icon: "hulu-icon",
+          opportunities: "125,678",
+          duration: "55 sec",
+          conversions: "79,456",
+          percentage: "63.2%",
+        },
+        {
+          name: "YouTube",
+          icon: "youtube-icon",
+          opportunities: "112,345",
+          duration: "42 sec",
+          conversions: "68,234",
+          percentage: "60.7%",
+        },
+        {
+          name: "Prime Video",
+          icon: "primevideo-icon",
+          opportunities: "78,912",
+          duration: "44 sec",
+          conversions: "47,890",
+          percentage: "60.7%",
+        },
+      ],
+    },
+  };
+  */
+
+  const currentPauseData = pauseOpportunitiesData[pauseTimePeriod];
+
+  // State for real QR conversions data from API
+  const [qrScansData, setQrScansData] = useState({
+    past7: [],
+    past30: [],
+  });
+
+  // DEPRECATED: Demo QR scan data for verified conversions (COMMENTED OUT - using real DB data instead)
+  /*
+  const qrScanDemoData = {
+    past7: [
+      {
+        date: "Feb 26, 2026",
+        time: "20:50:13",
+        qrCode: "Tubi -STARBUCKS-001",
+        timestamp: "Feb 26, 2026 at 20:50:13",
+        city: "New York, NY, US",
+        campaign: "Tubi Q1-2026",
+        device: "Mobile / Android 10 / Mobile Chrome 143.0.0.0 / K",
+        publisher: "Tubi",
+        status: "Converted",
+        browser: "Mobile Chrome 143.0.0.0",
+      },
+      {
+        date: "Feb 26, 2026",
+        time: "18:32:45",
+        qrCode: "Hulu -NIKE-005",
+        timestamp: "Feb 26, 2026 at 18:32:45",
+        city: "Los Angeles, CA, US",
+        campaign: "Hulu Spring-2026",
+        device: "Mobile / iOS 17 / Safari 17.2 / iPhone 15",
+        publisher: "Hulu",
+        status: "Converted",
+        browser: "Safari 17.2",
+      },
+      {
+        date: "Feb 25, 2026",
+        time: "22:15:30",
+        qrCode: "YouTube -TESLA-012",
+        timestamp: "Feb 25, 2026 at 22:15:30",
+        city: "Chicago, IL, US",
+        campaign: "YouTube Tech-2026",
+        device: "Mobile / Android 13 / Chrome 142.0.0.0 / Samsung S23",
+        publisher: "YouTube",
+        status: "Converted",
+        browser: "Chrome 142.0.0.0",
+      },
+      {
+        date: "Feb 25, 2026",
+        time: "16:45:22",
+        qrCode: "Prime Video-PEPSI-008",
+        timestamp: "Feb 25, 2026 at 16:45:22",
+        city: "Miami, FL, US",
+        campaign: "Prime Video Summer-2026",
+        device: "Mobile / iOS 16 / Safari 16.5 / iPhone 14",
+        publisher: "Prime Video",
+        status: "Converted",
+        browser: "Safari 16.5",
+      },
+      {
+        date: "Feb 24, 2026",
+        time: "14:20:18",
+        qrCode: "Tubi -MCDONALDS-003",
+        timestamp: "Feb 24, 2026 at 14:20:18",
+        city: "Houston, TX, US",
+        campaign: "Tubi Q1-2026",
+        device: "Mobile / Android 12 / Chrome 141.0.0.0 / Pixel 7",
+        publisher: "Tubi",
+        status: "Converted",
+        browser: "Chrome 141.0.0.0",
+      },
+    ],
+    past30: [
+      {
+        date: "Feb 26, 2026",
+        time: "20:50:13",
+        qrCode: "Tubi -STARBUCKS-001",
+        timestamp: "Feb 26, 2026 at 20:50:13",
+        city: "New York, NY, US",
+        campaign: "Tubi Q1-2026",
+        device: "Mobile / Android 10 / Mobile Chrome 143.0.0.0 / K",
+        publisher: "Tubi",
+        status: "Converted",
+        browser: "Mobile Chrome 143.0.0.0",
+      },
+      {
+        date: "Feb 26, 2026",
+        time: "18:32:45",
+        qrCode: "Hulu -NIKE-005",
+        timestamp: "Feb 26, 2026 at 18:32:45",
+        city: "Los Angeles, CA, US",
+        campaign: "Hulu Spring-2026",
+        device: "Mobile / iOS 17 / Safari 17.2 / iPhone 15",
+        publisher: "Hulu",
+        status: "Converted",
+        browser: "Safari 17.2",
+      },
+      {
+        date: "Feb 25, 2026",
+        time: "22:15:30",
+        qrCode: "YouTube -TESLA-012",
+        timestamp: "Feb 25, 2026 at 22:15:30",
+        city: "Chicago, IL, US",
+        campaign: "YouTube Tech-2026",
+        device: "Mobile / Android 13 / Chrome 142.0.0.0 / Samsung S23",
+        publisher: "YouTube",
+        status: "Converted",
+        browser: "Chrome 142.0.0.0",
+      },
+      {
+        date: "Feb 24, 2026",
+        time: "14:20:18",
+        qrCode: "Tubi -MCDONALDS-003",
+        timestamp: "Feb 24, 2026 at 14:20:18",
+        city: "Houston, TX, US",
+        campaign: "Tubi Q1-2026",
+        device: "Mobile / Android 12 / Chrome 141.0.0.0 / Pixel 7",
+        publisher: "Tubi",
+        status: "Converted",
+        browser: "Chrome 141.0.0.0",
+      },
+      {
+        date: "Feb 22, 2026",
+        time: "19:40:55",
+        qrCode: "Prime Video-PEPSI-008",
+        timestamp: "Feb 22, 2026 at 19:40:55",
+        city: "Miami, FL, US",
+        campaign: "Prime Video Summer-2026",
+        device: "Mobile / iOS 16 / Safari 16.5 / iPhone 14",
+        publisher: "Prime Video",
+        status: "Converted",
+        browser: "Safari 16.5",
+      },
+      {
+        date: "Feb 20, 2026",
+        time: "13:25:40",
+        qrCode: "Hulu -AMAZON-020",
+        timestamp: "Feb 20, 2026 at 13:25:40",
+        city: "Seattle, WA, US",
+        campaign: "Hulu Spring-2026",
+        device: "Mobile / Android 13 / Chrome 143.0.0.0 / OnePlus 11",
+        publisher: "Hulu",
+        status: "Converted",
+        browser: "Chrome 143.0.0.0",
+      },
+      {
+        date: "Feb 18, 2026",
+        time: "11:10:25",
+        qrCode: "YouTube -FORD-015",
+        timestamp: "Feb 18, 2026 at 11:10:25",
+        city: "Detroit, MI, US",
+        campaign: "YouTube Auto-2026",
+        device: "Mobile / iOS 17 / Safari 17.3 / iPhone 15 Pro",
+        publisher: "YouTube",
+        status: "Converted",
+        browser: "Safari 17.3",
+      },
+      {
+        date: "Feb 15, 2026",
+        time: "16:55:30",
+        qrCode: "Tubi -WALMART-007",
+        timestamp: "Feb 15, 2026 at 16:55:30",
+        city: "Dallas, TX, US",
+        campaign: "Tubi Retail-2026",
+        device: "Mobile / Android 11 / Chrome 142.0.0.0 / Moto G",
+        publisher: "Tubi",
+        status: "Converted",
+        browser: "Chrome 142.0.0.0",
+      },
+      {
+        date: "Feb 12, 2026",
+        time: "20:30:15",
+        qrCode: "Prime Video-DISNEY-022",
+        timestamp: "Feb 12, 2026 at 20:30:15",
+        city: "Orlando, FL, US",
+        campaign: "Prime Video Entertainment-2026",
+        device: "Mobile / iOS 16 / Safari 16.6 / iPhone 13",
+        publisher: "Prime Video",
+        status: "Converted",
+        browser: "Safari 16.6",
+      },
+      {
+        date: "Feb 10, 2026",
+        time: "09:45:50",
+        qrCode: "Hulu -APPLE-018",
+        timestamp: "Feb 10, 2026 at 09:45:50",
+        city: "San Francisco, CA, US",
+        campaign: "Hulu Tech-2026",
+        device: "Mobile / iOS 17 / Safari 17.2 / iPhone 15",
+        publisher: "Hulu",
+        status: "Converted",
+        browser: "Safari 17.2",
+      },
+      {
+        date: "Feb 08, 2026",
+        time: "15:20:35",
+        qrCode: "YouTube -SONY-025",
+        timestamp: "Feb 08, 2026 at 15:20:35",
+        city: "Las Vegas, NV, US",
+        campaign: "YouTube Electronics-2026",
+        device: "Mobile / Android 13 / Chrome 143.0.0.0 / Galaxy S24",
+        publisher: "YouTube",
+        status: "Converted",
+        browser: "Chrome 143.0.0.0",
+      },
+      {
+        date: "Feb 05, 2026",
+        time: "12:10:20",
+        qrCode: "Tubi -TARGET-011",
+        timestamp: "Feb 05, 2026 at 12:10:20",
+        city: "Minneapolis, MN, US",
+        campaign: "Tubi Retail-2026",
+        device: "Mobile / iOS 16 / Safari 16.5 / iPhone 14",
+        publisher: "Tubi",
+        status: "Converted",
+        browser: "Safari 16.5",
+      },
+      {
+        date: "Feb 02, 2026",
+        time: "18:55:45",
+        qrCode: "Prime Video-NETFLIX-030",
+        timestamp: "Feb 02, 2026 at 18:55:45",
+        city: "Boston, MA, US",
+        campaign: "Prime Video Streaming-2026",
+        device: "Mobile / Android 12 / Chrome 142.0.0.0 / Pixel 8",
+        publisher: "Prime Video",
+        status: "Converted",
+        browser: "Chrome 142.0.0.0",
+      },
+      {
+        date: "Jan 30, 2026",
+        time: "21:40:10",
+        qrCode: "Hulu -UBER-014",
+        timestamp: "Jan 30, 2026 at 21:40:10",
+        city: "Atlanta, GA, US",
+        campaign: "Hulu Services-2026",
+        device: "Mobile / iOS 17 / Safari 17.2 / iPhone 15",
+        publisher: "Hulu",
+        status: "Converted",
+        browser: "Safari 17.2",
+      },
+      {
+        date: "Jan 28, 2026",
+        time: "10:25:55",
+        qrCode: "YouTube -ADIDAS-009",
+        timestamp: "Jan 28, 2026 at 10:25:55",
+        city: "Portland, OR, US",
+        campaign: "YouTube Sports-2026",
+        device: "Mobile / Android 13 / Chrome 143.0.0.0 / OnePlus 12",
+        publisher: "YouTube",
+        status: "Converted",
+        browser: "Chrome 143.0.0.0",
+      },
+    ],
+  };
+  */
+
+  const [showVerifiedConversionsModal, setShowVerifiedConversionsModal] =
+    useState(false);
+  const [showConversionsDetails, setShowConversionsDetails] = useState(false);
+  const [showArchiveModal, setShowArchiveModal] = useState(false);
+  const [qrTimePeriod, setQrTimePeriod] = useState("past7"); // 'past7' or 'past30'
+
+  // State for real QR conversions summary data from API
+  const [qrConversionsSummary, setQrConversionsSummary] = useState({
+    past7: {
+      totalConversions: "0",
+      uniqueEngagements: "0",
+      duplicates: "0",
+      invalidTraffic: "0",
+    },
+    past30: {
+      totalConversions: "0",
+      uniqueEngagements: "0",
+      duplicates: "0",
+      invalidTraffic: "0",
+    },
+  });
+
+  // DEPRECATED: Demo data for QR conversions summary (COMMENTED OUT - using real DB data instead)
+  /*
+  const qrConversionsSummaryData = {
+    past7: {
+      totalConversions: "8,934",
+      uniqueEngagements: "8,127",
+      duplicates: "47",
+      invalidTraffic: "12",
+    },
+    past30: {
+      totalConversions: "36,782",
+      uniqueEngagements: "33,456",
+      duplicates: "189",
+      invalidTraffic: "48",
+    },
+  };
+  */
+
+  const currentQrData = qrConversionsSummary[qrTimePeriod];
+
+  // Demo data for quality controls
+  // State for real quality control data from API
+  const [qualityControlData, setQualityControlData] = useState({
+    uniqueIds: { past7: { total: 0, dateRange: "", ids: [] }, past30: { total: 0, dateRange: "", ids: [] } },
+    duplicates: { past7: { total: 0, dateRange: "", groups: [] }, past30: { total: 0, dateRange: "", groups: [] } },
+    invalidTraffic: { past7: { total: 0, dateRange: "", categories: {}, logs: [] }, past30: { total: 0, dateRange: "", categories: {}, logs: [] } },
+  });
+
+  const [archiveStats, setArchiveStats] = useState({
+    total: 0,
+    dateRange: "",
+    storageLocation: "Archive DB",
+  });
+
+  // DEPRECATED: Demo data for quality controls (COMMENTED OUT - using real DB data instead)
+  /*
+  const qualityControlData = {
+    uniqueIds: {
+      past7: {
+        total: 500,
+        dateRange: "Feb 20-26, 2026 (Past 7 Days)",
+        ids: [
+          "CONV-2026-001847",
+          "CONV-2026-001846",
+          "CONV-2026-001845",
+          "CONV-2026-001844",
+          "CONV-2026-001843",
+          "CONV-2026-001842",
+          "CONV-2026-001841",
+          "CONV-2026-001840",
+          "CONV-2026-001839",
+          "CONV-2026-001838",
+        ],
+      },
+      past30: {
+        total: 2100,
+        dateRange: "Jan 28 - Feb 26, 2026 (Past 30 Days)",
+        ids: [
+          "CONV-2026-002100",
+          "CONV-2026-002099",
+          "CONV-2026-002098",
+          "CONV-2026-002097",
+          "CONV-2026-002096",
+          "CONV-2026-002095",
+          "CONV-2026-002094",
+          "CONV-2026-002093",
+          "CONV-2026-002092",
+          "CONV-2026-002091",
+        ],
+      },
+    },
+    duplicates: {
+      past7: {
+        total: 12,
+        dateRange: "Feb 20-26, 2026 (Past 7 Days)",
+        groups: [
+          {
+            ip: "192.168.1.45",
+            code: "Tubi-STARBUCKS-001",
+            time: "Feb 26, 14:32:15",
+            count: 3,
+            window: "2.1 sec",
+          },
+          {
+            ip: "192.168.1.78",
+            code: "Hulu-NIKE-005",
+            time: "Feb 25, 13:47:33",
+            count: 2,
+            window: "1.8 sec",
+          },
+          {
+            ip: "192.168.2.12",
+            code: "YouTube-TESLA-012",
+            time: "Feb 24, 12:58:47",
+            count: 4,
+            window: "2.9 sec",
+          },
+          {
+            ip: "192.168.1.102",
+            code: "Prime Video-PEPSI-008",
+            time: "Feb 23, 15:19:28",
+            count: 2,
+            window: "1.5 sec",
+          },
+          {
+            ip: "192.168.3.56",
+            code: "Tubi-MCDONALDS-003",
+            time: "Feb 22, 14:56:03",
+            count: 3,
+            window: "2.3 sec",
+          },
+        ],
+      },
+      past30: {
+        total: 47,
+        dateRange: "Jan 28 - Feb 26, 2026 (Past 30 Days)",
+        groups: [
+          {
+            ip: "192.168.1.145",
+            code: "Tubi-STARBUCKS-001",
+            time: "Feb 26, 14:32:15",
+            count: 5,
+            window: "3.2 sec",
+          },
+          {
+            ip: "192.168.1.178",
+            code: "Hulu-NIKE-005",
+            time: "Feb 24, 13:47:33",
+            count: 3,
+            window: "2.1 sec",
+          },
+          {
+            ip: "192.168.2.212",
+            code: "YouTube-TESLA-012",
+            time: "Feb 20, 12:58:47",
+            count: 6,
+            window: "3.5 sec",
+          },
+          {
+            ip: "192.168.1.202",
+            code: "Prime Video-PEPSI-008",
+            time: "Feb 15, 15:19:28",
+            count: 4,
+            window: "2.8 sec",
+          },
+          {
+            ip: "192.168.3.156",
+            code: "Tubi-WALMART-007",
+            time: "Feb 10, 14:56:03",
+            count: 5,
+            window: "3.1 sec",
+          },
+          {
+            ip: "192.168.4.89",
+            code: "Hulu-APPLE-018",
+            time: "Feb 5, 11:23:45",
+            count: 3,
+            window: "2.4 sec",
+          },
+          {
+            ip: "192.168.5.67",
+            code: "YouTube-SONY-025",
+            time: "Jan 30, 16:42:12",
+            count: 4,
+            window: "2.9 sec",
+          },
+        ],
+      },
+    },
+    invalidTraffic: {
+      past7: {
+        total: 8,
+        dateRange: "Feb 20-26, 2026 (Past 7 Days)",
+        categories: {
+          rapidScans: 2,
+          botPattern: 1,
+          suspiciousAgent: 1,
+          unusualGeo: 1,
+          proxyVpn: 0,
+        },
+        logs: [
+          {
+            ip: "203.0.113.45",
+            time: "Feb 26, 14:32:15",
+            type: "Rapid Sequential Scans",
+            risk: "High",
+            reason: "50+ scans in 10 seconds",
+          },
+          {
+            ip: "198.51.100.78",
+            time: "Feb 25, 13:47:33",
+            type: "Bot Pattern Detected",
+            risk: "High",
+            reason: "Automated scanning pattern detected",
+          },
+          {
+            ip: "192.0.2.12",
+            time: "Feb 24, 12:58:47",
+            type: "Unusual Geolocation",
+            risk: "Medium",
+            reason: "5+ countries in 5 minutes",
+          },
+          {
+            ip: "203.0.113.102",
+            time: "Feb 23, 15:19:28",
+            type: "Rapid Sequential Scans",
+            risk: "High",
+            reason: "100+ scans in 30 seconds",
+          },
+          {
+            ip: "198.51.100.56",
+            time: "Feb 22, 14:56:03",
+            type: "Suspicious User Agent",
+            risk: "Medium",
+            reason: "Known bot user agent detected",
+          },
+        ],
+      },
+      past30: {
+        total: 31,
+        dateRange: "Jan 28 - Feb 26, 2026 (Past 30 Days)",
+        categories: {
+          rapidScans: 8,
+          botPattern: 4,
+          suspiciousAgent: 3,
+          unusualGeo: 2,
+          proxyVpn: 1,
+        },
+        logs: [
+          {
+            ip: "203.0.113.245",
+            time: "Feb 26, 14:32:15",
+            type: "Rapid Sequential Scans",
+            risk: "High",
+            reason: "80+ scans in 15 seconds",
+          },
+          {
+            ip: "198.51.100.178",
+            time: "Feb 24, 13:47:33",
+            type: "Bot Pattern Detected",
+            risk: "High",
+            reason: "Automated scanning pattern detected",
+          },
+          {
+            ip: "192.0.2.112",
+            time: "Feb 20, 12:58:47",
+            type: "Unusual Geolocation",
+            risk: "Medium",
+            reason: "8+ countries in 10 minutes",
+          },
+          {
+            ip: "203.0.113.202",
+            time: "Feb 15, 15:19:28",
+            type: "Rapid Sequential Scans",
+            risk: "High",
+            reason: "120+ scans in 40 seconds",
+          },
+          {
+            ip: "198.51.100.156",
+            time: "Feb 10, 14:56:03",
+            type: "Suspicious User Agent",
+            risk: "Medium",
+            reason: "Known bot user agent detected",
+          },
+          {
+            ip: "192.0.2.89",
+            time: "Feb 5, 11:23:45",
+            type: "Proxy/VPN Usage",
+            risk: "Medium",
+            reason: "Traffic from known VPN service",
+          },
+          {
+            ip: "203.0.113.67",
+            time: "Jan 30, 16:42:12",
+            type: "Bot Pattern Detected",
+            risk: "High",
+            reason: "Consistent 1-second intervals detected",
+          },
+        ],
+      },
+    },
+  };
+  */
+
+  const [showWalletModal, setShowWalletModal] = useState(false);
+  const [showWalletDetails, setShowWalletDetails] = useState(false);
+  const [expandedPublisher, setExpandedPublisher] = useState(null);
+  const [showAttentionSpotlightModal, setShowAttentionSpotlightModal] =
+    useState(false);
+  const [showAttentionDetails, setShowAttentionDetails] = useState(false);
+  const [attentionMetrics, setAttentionMetrics] = useState(null);
+  const [attentionLoading, setAttentionLoading] = useState(false);
+  const [attentionTimePeriod, setAttentionTimePeriod] = useState("past7"); // 'past7' or 'past30'
+  const [spotlightView, setSpotlightView] = useState("summary"); // 'summary', 'a2ar', 'arv', 'aci'
+  const [showTimestampModal, setShowTimestampModal] = useState(false);
+  const [timestampPeriod, setTimestampPeriod] = useState(null); // 'past7' or 'past30'
+  const [showConversionIdsModal, setShowConversionIdsModal] = useState(false);
+  const [showDuplicatesModal, setShowDuplicatesModal] = useState(false);
+  const [showInvalidTrafficModal, setShowInvalidTrafficModal] = useState(false);
+  const [showLogsModal, setShowLogsModal] = useState(false);
+  const [selectedLogRow, setSelectedLogRow] = useState(null);
+  const [showQRCodeVideoModal, setShowQRCodeVideoModal] = useState(false);
+  const [queueCount, setQueueCount] = useState(0);
+  const [queuedItems, setQueuedItems] = useState(() => {
+    try {
+      const stored = localStorage.getItem(QUEUE_STORAGE_KEY);
+      return stored ? JSON.parse(stored) : [];
+    } catch (error) {
+      console.error("Error reading queued items from localStorage:", error);
+      return [];
+    }
+  });
+  const [showQueueModal, setShowQueueModal] = useState(false);
+  const [currentQueueIndex, setCurrentQueueIndex] = useState(0);
+  const [activeQualityControl, setActiveQualityControl] = useState(null); // Track active quality control inline view
+  const [scansData, setScansData] = useState([]);
+  const [scansLoading, setScansLoading] = useState(false);
+  const [scansError, setScansError] = useState(null);
+  const [selectedConversations, setSelectedConversations] = useState({});
+  const [downloadedScanExports, setDownloadedScanExports] = useState({});
+  const exportClickTimeoutRef = useRef({});
+  const [isConversationSelectionMode, setIsConversationSelectionMode] =
+    useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [currentDate, setCurrentDate] = useState(
+    new Date().toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }),
+  );
+
+  const getA2ARRange = (value) => {
+    if (value == null || Number.isNaN(value)) return "N/A";
+    if (value >= 2.6) return "2.6%+ (Exceptional)";
+    if (value >= 1.6) return "1.6% - 2.5% (Strong)";
+    if (value >= 0.8) return "0.8% - 1.5% (Average)";
+    if (value >= 0.5) return "0.5% - 0.7% (Fair)";
+    if (value >= 0.2) return "0.2% - 0.4% (Low)";
+    return "0.0% - 0.19% (Between/Tier gap)";
+  };
+
+  const getARVRange = (value) => {
+    if (value == null || Number.isNaN(value)) return "N/A";
+    if (value < 5) return "< 5 sec (Exceptional)";
+    if (value <= 10) return "5 - 10 sec (Strong)";
+    if (value <= 20) return "10 - 20 sec (Average)";
+    if (value <= 40) return "20 - 40 sec (Fair)";
+    return "> 40 sec (Low)";
+  };
+
+  const getACIRange = (value) => {
+    if (value == null || Number.isNaN(value)) return "N/A";
+    if (value >= 9) return "9 - 10 (Exceptional)";
+    if (value >= 8) return "8 - 9 (Strong)";
+    if (value >= 6) return "6 - 7 (Average)";
+    if (value >= 4) return "4 - 5 (Fair)";
+    if (value >= 2) return "2 - 3 (Low)";
+    return "< 2 (Below Range)";
+  };
+
+  const [showInlineMessages, setShowInlineMessages] = useState(false);
+  const logDetailsRef = useRef(null);
+
+  const persistQueueItems = (items) => {
+    try {
+      localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(items));
+    } catch (error) {
+      console.error("Error saving queued items to localStorage:", error);
+    }
+  };
+
+  const addToQueue = (item, successMessage = "Added to queue") => {
+    if (!item) return false;
+
+    const key = getScanKey(item);
+    if (queuedItems.some((existing) => getScanKey(existing) === key)) {
+      toast.info("Already in queue", { containerId: "app-toast" });
+      return false;
+    }
+
+    const next = [...queuedItems, item];
+    setQueuedItems(next);
+    persistQueueItems(next);
+    toast.success(successMessage, { containerId: "app-toast" });
+    return true;
+  };
+
+  const removeFromQueue = (item, successMessage = "Removed from queue") => {
+    if (!item) return false;
+
+    const key = getScanKey(item);
+    const next = queuedItems.filter((existing) => getScanKey(existing) !== key);
+
+    if (next.length === queuedItems.length) {
+      toast.info("Item is not in queue", { containerId: "app-toast" });
+      return false;
+    }
+
+    setQueuedItems(next);
+    persistQueueItems(next);
+    toast.success(successMessage, { containerId: "app-toast" });
+    return true;
+  };
+
+  useEffect(() => {
+    persistQueueItems(queuedItems);
+  }, [queuedItems]);
+
+  // Update date in real-time
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentDate(
+        new Date().toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }),
+      );
+    }, 60000); // Update every minute
+
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const handleInlineMessagesToggle = () => {
+      setShowInlineMessages((prev) => {
+        if (!prev) {
+          // Opening messages, close any active tabs
+          setActiveTab(null);
+        }
+        return !prev;
+      });
+    };
+    window.addEventListener(
+      "toggle-inline-messages",
+      handleInlineMessagesToggle,
+    );
+
+    return () => {
+      window.removeEventListener(
+        "toggle-inline-messages",
+        handleInlineMessagesToggle,
+      );
+    };
+  }, []);
+
+  useEffect(() => {
+    if (location.state?.openInlineMessages) {
+      setShowInlineMessages(true);
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state, location.pathname, navigate]);
+
+  // Auto-scroll to conversion logs when opened
+  useEffect(() => {
+    if (selectedLogRow && logDetailsRef.current) {
+      setTimeout(() => {
+        logDetailsRef.current.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+        });
+      }, 100);
+    }
+  }, [selectedLogRow]);
+
+  // Fetch real pause opportunities data from backend
+  useEffect(() => {
+    const fetchPauseOpportunities = async () => {
+      try {
+        const response = await api.get('/api/pause/moments?limit=1000');
+        const moments = response.data?.moments || [];
+
+        // Aggregate data by publisher and calculate statistics
+        const publisherStats = {};
+        let totalOpportunities = 0;
+        let totalConversions = 0;
+        let totalDuration = 0;
+
+        moments.forEach((moment) => {
+          const pub = moment.publisher || 'Unknown';
+          totalOpportunities++;
+
+          if (!publisherStats[pub]) {
+            publisherStats[pub] = {
+              opportunities: 0,
+              conversions: 0,
+              durations: [],
+            };
+          }
+
+          publisherStats[pub].opportunities++;
+          if (moment.conversionOccurred) {
+            publisherStats[pub].conversions++;
+            totalConversions++;
+          }
+
+          // Calculate average duration from playback position and content duration
+          if (moment.playbackPositionMs && moment.contentDurationMs) {
+            const durationSec = Math.round(moment.playbackPositionMs / 1000);
+            publisherStats[pub].durations.push(durationSec);
+            totalDuration += durationSec;
+          }
+        });
+
+        // Format the aggregated data for display
+        const publishersArray = Object.entries(publisherStats).map(([name, stats]) => {
+          const avgDuration = stats.durations.length > 0
+            ? Math.round(stats.durations.reduce((a, b) => a + b, 0) / stats.durations.length)
+            : 0;
+          const percentage = stats.opportunities > 0
+            ? ((stats.conversions / stats.opportunities) * 100).toFixed(1)
+            : 0;
+
+          return {
+            name,
+            icon: `${name.toLowerCase()}-icon`,
+            opportunities: stats.opportunities.toLocaleString(),
+            duration: `${avgDuration} sec`,
+            conversions: stats.conversions.toLocaleString(),
+            percentage: `${percentage}%`,
+          };
+        });
+
+        const avgDuration = totalOpportunities > 0
+          ? Math.round(totalDuration / totalOpportunities)
+          : 0;
+        const clickThroughRate = totalOpportunities > 0
+          ? ((totalConversions / totalOpportunities) * 100).toFixed(1)
+          : 0;
+
+        // Update state with real data
+        setPauseOpportunitiesData({
+          past7: {
+            totalOpportunities: totalOpportunities.toLocaleString(),
+            averageDuration: `${avgDuration} sec`,
+            totalConversions: totalConversions.toLocaleString(),
+            clickThroughRate: `${clickThroughRate}%`,
+            dateFrom: "02/20/2026",
+            dateTo: "02/26/2026",
+            publishers: publishersArray,
+          },
+          past30: {
+            totalOpportunities: totalOpportunities.toLocaleString(),
+            averageDuration: `${avgDuration} sec`,
+            totalConversions: totalConversions.toLocaleString(),
+            clickThroughRate: `${clickThroughRate}%`,
+            dateFrom: "01/28/2026",
+            dateTo: "02/26/2026",
+            publishers: publishersArray,
+          },
+        });
+      } catch (error) {
+        console.error('Error fetching pause opportunities:', error);
+        // Keep existing state on error
+      }
+    };
+
+    fetchPauseOpportunities();
+    // Refresh every 30 seconds to get live data
+    const interval = setInterval(fetchPauseOpportunities, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Fetch real QR conversions data from backend
+  useEffect(() => {
+    const fetchQRConversions = async () => {
+      try {
+        // Date helpers to include full days (midnight-to-end-of-day)
+        const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+        const endOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+
+        const now = new Date();
+        const past7Start = startOfDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7));
+        const past30Start = startOfDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30));
+        const toDate = endOfDay(now);
+
+        // Fetch data for past 7 days (inclusive)
+        const response7 = await api.get(`/analytics/scans?limit=1000&from=${past7Start.toISOString()}&to=${toDate.toISOString()}`);
+        const scansPast7 = response7.data?.scans || [];
+
+        // Fetch data for past 30 days (inclusive)
+        const response30 = await api.get(`/analytics/scans?limit=1000&from=${past30Start.toISOString()}&to=${toDate.toISOString()}`);
+        const scansPast30 = response30.data?.scans || [];
+
+        // Calculate statistics for past 7 days
+        const conversions7 = scansPast7.filter(s => s.conversion).length;
+        const uniqueIps7 = new Set(scansPast7.map((s) => s.hashedIp || s.ip || s.qrId)).size;
+
+        // Calculate statistics for past 30 days
+        const conversions30 = scansPast30.filter(s => s.conversion).length;
+        const uniqueIps30 = new Set(scansPast30.map((s) => s.hashedIp || s.ip || s.qrId)).size;
+
+        // Update QR conversions summary
+        setQrConversionsSummary({
+          past7: {
+            totalConversions: conversions7.toLocaleString(),
+            uniqueEngagements: uniqueIps7.toLocaleString(),
+            duplicates: "0",
+            invalidTraffic: "0",
+          },
+          past30: {
+            totalConversions: conversions30.toLocaleString(),
+            uniqueEngagements: uniqueIps30.toLocaleString(),
+            duplicates: "0",
+            invalidTraffic: "0",
+          },
+        });
+
+        // Format scans data for display
+        const formatScan = (scan) => ({
+          date: new Date(scan.timestamp).toLocaleDateString(),
+          time: new Date(scan.timestamp).toLocaleTimeString(),
+          qrCode: scan.qrId || 'Unknown',
+          timestamp: new Date(scan.timestamp).toLocaleString(),
+          city: `${scan.deviceInfo?.geo?.city || 'Unknown'}, ${scan.deviceInfo?.geo?.country || 'Unknown'}`,
+          campaign: scan.campaign || 'N/A',
+          program: scan.program || scan.campaign || 'N/A',
+          device: `${scan.deviceInfo?.os || 'Unknown'} / ${scan.deviceInfo?.browser || 'Unknown'}`,
+          publisher: scan.publisher || 'Unknown',
+          status: scan.conversion ? 'Converted' : 'Not Converted',
+          browser: scan.deviceInfo?.browser || 'Unknown',
+        });
+
+        const formattedScansPast7 = scansPast7.map(formatScan);
+        const formattedScansPast30 = scansPast30.map(formatScan);
+
+        // Compute quality control stats from scan data
+        const countUnique = (rows) => new Set(rows.map((s) => s.hashedIp || s.ip || s.qrId)).size;
+
+        const computeDuplicateGroups = (rows) => {
+          const groupMap = new Map();
+          rows.forEach((row) => {
+            const key = `${row.hashedIp || row.ip || 'unknown'}|${row.qrId || 'unknown'}`;
+            const list = groupMap.get(key) || [];
+            list.push(row);
+            groupMap.set(key, list);
+          });
+
+          let total = 0;
+          const groups = [];
+
+          groupMap.forEach((entries) => {
+            if (entries.length > 1) {
+              const sorted = entries.slice().sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+              const first = sorted[0];
+              const last = sorted[sorted.length - 1];
+              const windowSeconds = ((new Date(last.timestamp) - new Date(first.timestamp)) / 1000).toFixed(1);
+              total += entries.length - 1;
+
+              groups.push({
+                ip: first.hashedIp || first.ip || 'Unknown',
+                code: first.qrId || first._id || 'Unknown',
+                time: first.timestamp ? new Date(first.timestamp).toLocaleString() : 'Unknown',
+                count: entries.length,
+                window: `${windowSeconds}s`,
+              });
+            }
+          });
+
+          return { total, groups };
+        };
+
+        const computeInvalidTraffic = (rows) => {
+          const invalidRows = rows.filter((s) => s.isInvalid || (!s.publisher && !s.conversion) || s.conversion === false);
+          const suspiciousAgentCount = invalidRows.filter((s) => {
+            const browser = String(s.deviceInfo?.browser || '').toLowerCase();
+            const os = String(s.deviceInfo?.os || '').toLowerCase();
+            return /bot|crawler|spider|phantom|headless/.test(browser + os);
+          }).length;
+          const rapidScansCount = invalidRows.filter((s) => s.isRapid || s.deviceInfo?.scanIntervalSecs <= 3).length;
+
+          const categories = {
+            rapidScans: rapidScansCount,
+            botPattern: invalidRows.filter((s) => s.isBotPattern || s.isInvalid).length,
+            suspiciousAgent: suspiciousAgentCount,
+            unusualGeo: invalidRows.filter((s) => s.isUnusualGeo).length,
+            proxyVpn: invalidRows.filter((s) => s.isProxyVpn).length,
+          };
+
+          const summaryRows = invalidRows.length > 0 ? invalidRows : rows;
+          const logs = summaryRows.map((s) => ({
+            ip: s.hashedIp || s.ip || 'Unknown',
+            time: s.timestamp ? new Date(s.timestamp).toLocaleString() : 'Unknown',
+            type: s.deviceInfo?.deviceType || s.deviceInfo?.os || 'Unknown',
+            risk: s.isInvalid ? 'High' : (s.conversion === false || !s.publisher ? 'Medium' : 'Low'),
+            reason: s.isInvalid
+              ? 'Server flagged invalid scan'
+              : !s.publisher && !s.conversion
+                ? 'Missing publisher & no conversion'
+                : s.conversion === false
+                  ? 'Non-conversion scan'
+                  : 'Valid scan (not flagged as invalid)',
+          }));
+
+          return { total: invalidRows.length, categories, logs };
+        };
+
+        const duplicatesPast7 = computeDuplicateGroups(scansPast7);
+        const duplicatesPast30 = computeDuplicateGroups(scansPast30);
+        const invalidPast7 = computeInvalidTraffic(scansPast7);
+        const invalidPast30 = computeInvalidTraffic(scansPast30);
+
+        setQualityControlData({
+          uniqueIds: {
+            past7: {
+              total: countUnique(scansPast7),
+              totalScans: scansPast7.length,
+              dateRange: 'Last 7 days',
+              ids: [...new Set(scansPast7.map((s) => s.qrId || s._id))].slice(0, 20),
+            },
+            past30: {
+              total: countUnique(scansPast30),
+              totalScans: scansPast30.length,
+              dateRange: 'Last 30 days',
+              ids: [...new Set(scansPast30.map((s) => s.qrId || s._id))].slice(0, 50),
+            },
+          },
+          duplicates: {
+            past7: {
+              total: duplicatesPast7.total,
+              dateRange: 'Last 7 days',
+              groups: duplicatesPast7.groups,
+            },
+            past30: {
+              total: duplicatesPast30.total,
+              dateRange: 'Last 30 days',
+              groups: duplicatesPast30.groups,
+            },
+          },
+          invalidTraffic: {
+            past7: {
+              total: invalidPast7.total,
+              dateRange: 'Last 7 days',
+              categories: invalidPast7.categories,
+              logs: invalidPast7.logs,
+            },
+            past30: {
+              total: invalidPast30.total,
+              dateRange: 'Last 30 days',
+              categories: invalidPast30.categories,
+              logs: invalidPast30.logs,
+            },
+          },
+        });
+
+        // Archive stats based on older than 30 days (no archive data in current fetch since we filter from 30 days ago)
+        setArchiveStats({
+          total: 0,
+          dateRange: `${past30Start.toLocaleDateString()} and earlier`,
+          storageLocation: 'Archive DB',
+        });
+
+        // Calculate summary values for console log
+        const duplicatesCount7 = duplicatesPast7.total;
+        const duplicatesCount30 = duplicatesPast30.total;
+        const invalidTrafficCount7 = invalidPast7.total;
+        const invalidTrafficCount30 = invalidPast30.total;
+        const uniqueEngagements7 = countUnique(scansPast7);
+        const uniqueEngagements30 = countUnique(scansPast30);
+        const totalConversions7 = scansPast7.length;
+        const totalConversions30 = scansPast30.length;
+
+        setQrConversionsSummary({
+          past7: {
+            totalConversions: totalConversions7.toLocaleString(),
+            uniqueEngagements: uniqueEngagements7.toLocaleString(),
+            duplicates: duplicatesCount7.toLocaleString(),
+            invalidTraffic: invalidTrafficCount7.toLocaleString(),
+          },
+          past30: {
+            totalConversions: totalConversions30.toLocaleString(),
+            uniqueEngagements: uniqueEngagements30.toLocaleString(),
+            duplicates: duplicatesCount30.toLocaleString(),
+            invalidTraffic: invalidTrafficCount30.toLocaleString(),
+          },
+        });
+
+        console.log('QC stats:', {
+          qrConversionsSummary: {
+            past7: {
+              totalConversions: totalConversions7,
+              uniqueEngagements: uniqueEngagements7,
+              duplicates: duplicatesCount7,
+              invalidTraffic: invalidTrafficCount7,
+            },
+            past30: {
+              totalConversions: totalConversions30,
+              uniqueEngagements: uniqueEngagements30,
+              duplicates: duplicatesCount30,
+              invalidTraffic: invalidTrafficCount30,
+            },
+          },
+          qualityControlData,
+          archiveStats: {
+            total: 0,
+            dateRange: `${past30Start.toLocaleDateString()} and earlier`,
+          },
+        });
+
+        setQrScansData({
+          past7: formattedScansPast7.slice(0, 15),
+          past30: formattedScansPast30,
+        });
+      } catch (error) {
+        console.error('Error fetching QR conversions:', error);
+        // Keep existing state on error
+      }
+    };
+
+    fetchQRConversions();
+    // Refresh every 30 seconds to get live data
+    const interval = setInterval(fetchQRConversions, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Filter states (still used for analytics summary)
+
+  const [filters, setFilters] = useState({
+    from: "",
+    to: "",
+    deviceType: "All",
+    conversionStatus: "All",
+    ip: "",
+    qrId: "",
+  });
+
+  // Mobile filter toggle (start expanded so desktop shows filters)
+  const [filtersCollapsed, setFiltersCollapsed] = useState(false);
+
+  const getHeaderTitle = () => {
+    if (showInlineMessages) return "MESSAGE CENTER";
+    if (activeTab === "pause") return "PAUSE OPPORTUNITIES";
+    if (activeTab === "conversions") return "VERIFIED QR ENGAGEMENT";
+    if (activeTab === "spotlight") return "ATTENTION SPOTLIGHT";
+    if (activeTab === "wallet") return "YOUR WALLET";
+    return "iPause Performance Ledger";
+  };
+
+  const handleBackToMain = () => {
+    setActiveTab(null);
+    setShowInlineMessages(false);
+    setShowPauseOpportunitiesModal(false);
+    setShowVerifiedConversionsModal(false);
+    setShowAttentionSpotlightModal(false);
+    setShowWalletModal(false);
+    setShowPauseDetails(false);
+    setShowConversionsDetails(false);
+    setShowAttentionDetails(false);
+    setShowWalletDetails(false);
+    setActiveQualityControl(null);
+  };
+
+  const buildQueryString = (extraParams = {}) => {
+    const params = new URLSearchParams();
+    if (filters.from) params.append("from", filters.from);
+    if (filters.to) params.append("to", filters.to);
+    if (filters.deviceType && filters.deviceType !== "All")
+      params.append("deviceType", filters.deviceType);
+    if (filters.conversionStatus && filters.conversionStatus !== "All")
+      params.append("conversionStatus", filters.conversionStatus);
+    if (filters.ip) params.append("ip", filters.ip);
+    if (filters.qrId) params.append("qrId", filters.qrId);
+    Object.entries(extraParams).forEach(([key, value]) => {
+      if (value) params.append(key, value);
+    });
+    return params.toString();
+  };
+
+  const fetchSummary = async () => {
+    const queryString = buildQueryString({ days: 7 });
+    const res = await api.get(`/analytics/summary?${queryString}`);
+
+    const apiData = res.data || {};
+
+    if (apiData.summary) {
+      const s = apiData.summary;
+      const devices = (apiData.breakdowns && apiData.breakdowns.devices) || [];
+      const visits = Array.isArray(apiData.timeSeries)
+        ? apiData.timeSeries.map((v) => ({
+          _id: v.date,
+          count: v.scans,
+        }))
+        : [];
+
+      setSummary({
+        total: s.totalScans ?? 0,
+        registered: s.totalRegisteredUsers ?? 0,
+        conversions: s.totalConversions ?? 0,
+        uniqueIps: s.uniqueVisitors ?? 0,
+        conversionRate:
+          typeof s.conversionRate === "number"
+            ? s.conversionRate.toFixed(2)
+            : 0,
+        devices,
+        visitsByDate: visits,
+      });
+    } else {
+      setSummary({
+        total: apiData.total ?? 0,
+        registered: apiData.registered ?? 0,
+        conversions: apiData.conversions ?? 0,
+        uniqueIps: apiData.uniqueIps ?? 0,
+        conversionRate: apiData.conversionRate ?? 0,
+        devices: apiData.devices || [],
+        visitsByDate: apiData.visitsByDate || [],
+      });
+    }
+  };
+
+  const fetchSpotlightData = async () => {
+    try {
+      setLoading(true);
+      const queryString = buildQueryString();
+      const url = queryString
+        ? `/api/scans/spotlight?${queryString}`
+        : "/api/scans/spotlight";
+      const res = await api.get(url);
+      setSpotlightData(res.data.programs || []);
+    } catch (error) {
+      console.error("Error fetching spotlight data:", error);
+      alert("Failed to load spotlight data");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchAttentionMetrics = async () => {
+    try {
+      setAttentionLoading(true);
+      const days = attentionTimePeriod === "past7" ? 7 : 30;
+      const res = await api.get(`/a2ar/summary?days=${days}`);
+      console.log("Attention metrics response:", res.data);
+      setAttentionMetrics(res.data);
+    } catch (error) {
+      console.error("Error fetching attention metrics:", error);
+      setAttentionMetrics(null);
+    } finally {
+      setAttentionLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchSummary();
+    fetchSpotlightData();
+  }, [
+    filters.from,
+    filters.to,
+    filters.deviceType,
+    filters.conversionStatus,
+    filters.ip,
+    filters.qrId,
+  ]);
+
+  // Fetch scans when timestamp modal opens
+  useEffect(() => {
+    if (showTimestampModal && timestampPeriod) {
+      fetchScansForPeriod();
+    }
+  }, [showTimestampModal, timestampPeriod]);
+
+  // Fetch attention metrics when tab is active and auto-refresh for live scan updates
+  useEffect(() => {
+    if (activeTab === "spotlight") {
+      fetchAttentionMetrics();
+      const intervalId = setInterval(fetchAttentionMetrics, 30000); // refresh every 30s
+      return () => clearInterval(intervalId);
+    }
+  }, [activeTab, attentionTimePeriod]);
+
+  const fetchScansForPeriod = async () => {
+    try {
+      setScansLoading(true);
+      setScansError(null);
+
+      const data = await scansApi.getScansByPeriod(timestampPeriod, 50, 1);
+
+      setScansData(data.scans || []);
+    } catch (error) {
+      setScansError("Failed to load scans data");
+      setScansData([]);
+    } finally {
+      setScansLoading(false);
+    }
+  };
+
+  const handleFilterChange = (key, value) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const clearFilters = () => {
+    setFilters({
+      from: "",
+      to: "",
+      deviceType: "All",
+      conversionStatus: "All",
+      ip: "",
+      qrId: "",
+    });
+  };
+
+  const handleViewLog = async (program) => {
+    try {
+      setSelectedProgram(program);
+      setShowViewLogModal(true);
+      setSelectedIpMetrics(null);
+      const key = program.series_title || program.qr_id;
+      const res = await api.get(
+        `/api/scans/by-program/${encodeURIComponent(key)}`,
+      );
+      setProgramScans(res.data.scans || []);
+    } catch (error) {
+      console.error("Error fetching program scans:", error);
+      alert("Failed to load scan details");
+    }
+  };
+
+  // Fetch per-IP attention metrics
+  const handleViewIpMetrics = async (ipAddress) => {
+    try {
+      setMetricsLoading(true);
+      const res = await api.get(
+        `/api/scans/metrics-by-ip/${encodeURIComponent(ipAddress)}`,
+      );
+      setSelectedIpMetrics(res.data);
+    } catch (error) {
+      console.error("Error fetching IP metrics:", error);
+      alert("Failed to load metrics for this IP");
+    } finally {
+      setMetricsLoading(false);
+    }
+  };
+
+  const downloadCsv = (header, lines, fileNamePrefix) => {
+    const csvContent = [header.join(","), ...lines].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute(
+      "download",
+      `${fileNamePrefix}_${new Date().toISOString().split("T")[0]}.csv`,
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const exportToCSV = (rows) => {
+    if (!rows || rows.length === 0) {
+      alert("No data to export");
+      return;
+    }
+
+    const header = [
+      "Timestamp",
+      "Date",
+      "QR ID",
+      "IP Address",
+      "Device",
+      "Conversion",
+      "Conversion Action",
+    ];
+
+    const lines = rows.map((scan) => {
+      const ts = new Date(scan.timestamp || `${scan.date || ""} ${scan.time || ""}`);
+      const dateStr = ts.toLocaleDateString();
+      const timeStr = ts.toLocaleTimeString();
+      return [
+        timeStr,
+        dateStr,
+        scan.qr_id || scan.qrCode || scan.qrId || "N/A",
+        scan.ip_address || scan.ip || "N/A",
+        scan.device || "N/A",
+        scan.conversion || scan.status === "Converted" ? "Yes" : "No",
+        scan.conversionAction ||
+        (scan.conversion || scan.status === "Converted"
+          ? "Converted"
+          : "No Conversion"),
+      ]
+        .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
+        .join(",");
+    });
+
+    downloadCsv(header, lines, "program_scans");
+  };
+
+  const getScanKey = (scan) =>
+    scan?._id ||
+    scan?.id ||
+    scan?.timestamp ||
+    `${scan?.date || ""}_${scan?.time || ""}_${scan?.qrCode || ""}`;
+
+  const isScanExportDownloaded = (scan) =>
+    queuedItems.some((item) => getScanKey(item) === getScanKey(scan)) ||
+    Boolean(downloadedScanExports[getScanKey(scan)]);
+
+  const clearScanExportMarker = (scan) => {
+    const key = getScanKey(scan);
+    setDownloadedScanExports((prev) => {
+      if (!prev[key]) {
+        return prev;
+      }
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
+
+  const handleScanExportClick = (scan) => {
+    const key = getScanKey(scan);
+    if (exportClickTimeoutRef.current[key]) {
+      clearTimeout(exportClickTimeoutRef.current[key]);
+    }
+
+    exportClickTimeoutRef.current[key] = setTimeout(async () => {
+      addToQueue(scan, "Moved to queue");
+      setShowQueueModal(true);
+      delete exportClickTimeoutRef.current[key];
+    }, 220);
+  };
+
+  const handleScanExportDoubleClick = (scan) => {
+    const key = getScanKey(scan);
+    if (exportClickTimeoutRef.current[key]) {
+      clearTimeout(exportClickTimeoutRef.current[key]);
+      delete exportClickTimeoutRef.current[key];
+    }
+    removeFromQueue(scan, "Removed from queue");
+    clearScanExportMarker(scan);
+  };
+
+  useEffect(() => {
+    return () => {
+      Object.values(exportClickTimeoutRef.current).forEach((timerId) =>
+        clearTimeout(timerId),
+      );
+      exportClickTimeoutRef.current = {};
+    };
+  }, []);
+
+  const toggleConversationSelection = (scan) => {
+    const key = getScanKey(scan);
+    setSelectedConversations((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
+
+  const clearConversationSelections = (rows) => {
+    if (!rows || rows.length === 0) {
+      return;
+    }
+    setSelectedConversations((prev) => {
+      const next = { ...prev };
+      rows.forEach((row) => {
+        delete next[getScanKey(row)];
+      });
+      return next;
+    });
+  };
+
+  const exitConversationSelectionMode = (rows) => {
+    clearConversationSelections(rows);
+    setIsConversationSelectionMode(false);
+  };
+
+  const exportSelectedConversationsToPdf = (selectedRows, periodLabel) => {
+    const pdf = new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: "a4",
+    });
+
+    selectedRows.forEach((scan, index) => {
+      if (index > 0) {
+        pdf.addPage();
+      }
+
+      const scanDate = scan.date ||
+        (scan.timestamp ? new Date(scan.timestamp).toLocaleDateString() : "N/A");
+      const scanTime = scan.time ||
+        (scan.timestamp ? new Date(scan.timestamp).toLocaleTimeString() : "N/A");
+      const qrCode = scan.qrCode || scan.qrId || scan.qr_id || "N/A";
+      const status =
+        scan.status || (scan.conversion ? "Converted" : "Not Converted");
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(16);
+      pdf.text("Verified Conversation Export", 14, 16);
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(11);
+      pdf.text(`Period: ${periodLabel}`, 14, 24);
+      pdf.text(`Record: ${index + 1} of ${selectedRows.length}`, 14, 30);
+
+      let y = 42;
+      const lines = [
+        ["Date", scanDate],
+        ["Time", scanTime],
+        ["Timestamp", scan.timestamp || "N/A"],
+        ["QR Code", qrCode],
+        ["Publisher", scan.publisher || "N/A"],
+        ["Campaign / Creative", scan.campaign || scan.campaignId || scan.creativeId || "N/A"],
+        ["Device", scan.device || "N/A"],
+        ["City", scan.city || "N/A"],
+        ["Browser", scan.browser || "N/A"],
+        ["IP Address", scan.ip || scan.ip_address || "N/A"],
+        ["Status", status],
+      ];
+
+      lines.forEach(([label, value]) => {
+        pdf.setFont("helvetica", "bold");
+        pdf.text(`${label}:`, 14, y);
+        pdf.setFont("helvetica", "normal");
+        const wrapped = pdf.splitTextToSize(String(value), 130);
+        pdf.text(wrapped, 58, y);
+        y += Math.max(8, wrapped.length * 6);
+      });
+    });
+
+    const safePeriod = String(periodLabel || "selected")
+      .toLowerCase()
+      .replace(/\s+/g, "_");
+    pdf.save(
+      `verified_conversations_${safePeriod}_${new Date().toISOString().split("T")[0]}.pdf`,
+    );
+  };
+
+  const exportSelectedConversations = (rows, periodLabel) => {
+    const selectedRows = rows.filter((row) => selectedConversations[getScanKey(row)]);
+    if (selectedRows.length === 0) {
+      toast.warning("Please select at least one verified conversation to export.", {
+        containerId: "app-toast",
+      });
+      return;
+    }
+
+    exportSelectedConversationsToPdf(selectedRows, periodLabel);
+    clearConversationSelections(rows);
+    setIsConversationSelectionMode(false);
+    toast.success(`Exported ${selectedRows.length} verified conversations (${periodLabel}).`, {
+      containerId: "app-toast",
+    });
+  };
+
+  const exportAllSavedQueueToPdf = () => {
+    if (queuedItems.length === 0) {
+      return;
+    }
+
+    const pdf = new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: "a4",
+    });
+
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const margin = 14;
+    const contentWidth = pageWidth - 2 * margin;
+    let yPosition = margin;
+
+    // Title
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(18);
+    pdf.text("Conversion Logs Export", margin, yPosition);
+    yPosition += 12;
+
+    // Date and count
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(10);
+    pdf.text(`Generated: ${new Date().toLocaleString()}`, margin, yPosition);
+    yPosition += 6;
+    pdf.text(`Total Items: ${queuedItems.length}`, margin, yPosition);
+    yPosition += 10;
+
+    // Add each item
+    queuedItems.forEach((item, index) => {
+      // Check if we need a new page
+      if (yPosition > pageHeight - 30) {
+        pdf.addPage();
+        yPosition = margin;
+      }
+
+      // Item header
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(11);
+      pdf.text(`Item ${index + 1} of ${queuedItems.length}`, margin, yPosition);
+      yPosition += 8;
+
+      // Item details
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(9);
+
+      const details = [
+        { label: "Timestamp", value: item.timestamp ? new Date(item.timestamp).toLocaleString() : "N/A" },
+        { label: "Campaign", value: item.campaign || "N/A" },
+        { label: "QR Code", value: item.qrCode || "N/A" },
+        { label: "Status", value: item.status || "N/A" },
+        { label: "City", value: item.city || "N/A" },
+        { label: "Device", value: item.device || "N/A" },
+        { label: "Publisher", value: item.publisher || "N/A" },
+        { label: "Browser", value: item.browser || "N/A" },
+      ];
+
+      details.forEach((detail) => {
+        const labelWidth = 40;
+        pdf.setFont("helvetica", "bold");
+        pdf.text(`${detail.label}:`, margin, yPosition);
+        pdf.setFont("helvetica", "normal");
+
+        // Wrap long text
+        const wrappedText = pdf.splitTextToSize(detail.value, contentWidth - labelWidth - 5);
+        pdf.text(wrappedText, margin + labelWidth, yPosition);
+
+        yPosition += wrappedText.length * 5 + 2;
+      });
+
+      yPosition += 6;
+
+      // Separator line
+      pdf.setDrawColor(200, 200, 200);
+      pdf.line(margin, yPosition, pageWidth - margin, yPosition);
+      yPosition += 8;
+    });
+
+    // Save PDF
+    pdf.save(`conversion_logs_export_${new Date().toISOString().split("T")[0]}.pdf`);
+  };
+
+  const generatePauseOpportunityReport = () => {
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const period = pauseTimePeriod === "past7" ? "Past 7 Days" : "Past 30 Days";
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(16);
+    pdf.text("Pause Opportunities Report", 14, 16);
+
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(11);
+    pdf.text(`Period: ${period}`, 14, 24);
+    pdf.text(`Date Range: ${currentPauseData.dateFrom} to ${currentPauseData.dateTo}`, 14, 30);
+
+    let y = 42;
+    const summaryLines = [
+      ["Total Opportunities", currentPauseData.totalOpportunities],
+      ["Average Duration", currentPauseData.averageDuration],
+      ["Total QR Conversions", currentPauseData.totalConversions],
+      ["Click Through Rate", currentPauseData.clickThroughRate],
+    ];
+
+    summaryLines.forEach(([label, value]) => {
+      pdf.setFont("helvetica", "bold");
+      pdf.text(`${label}:`, 14, y);
+      pdf.setFont("helvetica", "normal");
+      pdf.text(String(value || "N/A"), 70, y);
+      y += 7;
+    });
+
+    y += 6;
+    pdf.setFont("helvetica", "bold");
+    pdf.text("Publisher Breakdown", 14, y);
+    y += 8;
+
+    const publishers = currentPauseData.publishers || [];
+    if (publishers.length === 0) {
+      pdf.setFont("helvetica", "normal");
+      pdf.text("No publisher data available.", 14, y);
+    } else {
+      publishers.forEach((publisher, index) => {
+        if (y > 274) {
+          pdf.addPage();
+          y = 18;
+        }
+
+        pdf.setFont("helvetica", "bold");
+        pdf.text(`${index + 1}. ${publisher.name || "N/A"}`, 14, y);
+        y += 6;
+
+        pdf.setFont("helvetica", "normal");
+        pdf.text(`Opportunities: ${publisher.opportunities || "N/A"}`, 20, y);
+        y += 5;
+        pdf.text(`Duration: ${publisher.duration || "N/A"}`, 20, y);
+        y += 5;
+        pdf.text(`Conversions: ${publisher.conversions || "N/A"}`, 20, y);
+        y += 5;
+        pdf.text(`Percentage: ${publisher.percentage || "N/A"}`, 20, y);
+        y += 8;
+      });
+    }
+
+    pdf.save(`pause_opportunity_report_${new Date().toISOString().split("T")[0]}.pdf`);
+  };
+
+  const generateAttentionSpotlightReport = () => {
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const period = attentionTimePeriod === "past7" ? "Past 7 Days" : "Past 30 Days";
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(16);
+    pdf.text("Attention Spotlight Report", 14, 16);
+
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(11);
+    pdf.text(`Period: ${period}`, 14, 24);
+
+    let y = 36;
+    const metricLines = [
+      ["A2AR (%)", attentionMetrics?.a2ar?.percentage != null ? attentionMetrics.a2ar.percentage.toFixed(2) : "N/A"],
+      ["A2AR Tier", attentionMetrics?.a2ar?.label || "N/A"],
+      ["ARV (sec)", attentionMetrics?.asv?.averageSeconds != null ? attentionMetrics.asv.averageSeconds.toFixed(2) : "N/A"],
+      ["ARV Tier", attentionMetrics?.asv?.label || "N/A"],
+      ["ACI Score", attentionMetrics?.aci?.score != null ? attentionMetrics.aci.score.toFixed(2) : "N/A"],
+      ["ACI Level", attentionMetrics?.aci?.label || "N/A"],
+    ];
+
+    metricLines.forEach(([label, value]) => {
+      pdf.setFont("helvetica", "bold");
+      pdf.text(`${label}:`, 14, y);
+      pdf.setFont("helvetica", "normal");
+      pdf.text(String(value || "N/A"), 60, y);
+      y += 8;
+    });
+
+    pdf.save(`attention_spotlight_report_${new Date().toISOString().split("T")[0]}.pdf`);
+  };
+
+  const downloadScanData = async (scan) => {
+    if (!scan) {
+      return;
+    }
+
+    try {
+      addToQueue(scan, "Moved to queue");
+      setShowQueueModal(true);
+      setDownloadedScanExports((prev) => ({
+        ...prev,
+        [getScanKey(scan)]: true,
+      }));
+    } catch (error) {
+      console.error('Error moving scan to queue:', error);
+      toast.error('Failed to move item to queue', {
+        containerId: "app-toast",
+      });
+    }
+  };
+
+  const visits = (summary.visitsByDate || []).map((v) => ({
+    date: v._id,
+    count: v.count,
+  }));
+
+  const deviceData = (summary.devices || []).map((d) => ({
+    name: d._id || "unknown",
+    count: d.count,
+    percentage:
+      summary.total > 0 ? ((d.count / summary.total) * 100).toFixed(1) : 0,
+  }));
+
+  const COLORS = ["#14b8a6", "#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899"];
+
+  const menuItems = [
+    { label: "Performance Ledger", icon: BarChart3, tab: null },
+    { label: "Queue", badge: queuedItems.length, icon: Archive, tab: "queue" },
+    { label: "Pause Opportunities", icon: Tv2, tab: "pause" },
+    { label: "Verified QR Engagement", icon: CheckCircle, tab: "conversions" },
+    { label: "Attention Spotlight", icon: Zap, tab: "spotlight" },
+    { label: "Your Wallet", icon: Monitor, tab: "wallet" },
+    { label: "Settings", icon: Settings, tab: "settings" },
+  ];
+
+  return (
+    <div className="dashboard-main-content">
+      {activeTab === "conversions" && (
+        <div className="view-container animate-fade-in">
+          <div className="dashboard-table-container">
+            <table className="dashboard-table">
+              <thead>
+                <tr>
+                  <th>DATE</th>
+                  <th>TIME</th>
+                  <th>PUBLISHER</th>
+                  <th>PROGRAM</th>
+                  <th>QR CODE ID</th>
+                  <th>TIMESTAMP</th>
+                  <th></th>
+                  <th>LOGS</th>
+                  <th>EXPORT</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(qrScansData[qrTimePeriod] || []).length > 0 ? (
+                  qrScansData[qrTimePeriod].map((scan, idx) => (
+                    <tr key={idx}>
+                      <td>{scan.date}</td>
+                      <td>{scan.time}</td>
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <PublisherIcon name={scan.publisher} />
+                          {scan.publisher}
+                        </div>
+                      </td>
+                      <td>{scan.program || 'N/A'}</td>
+                      <td>
+                        <button 
+                          className="qr-id-link" 
+                          style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }}
+                          onClick={() => setShowQRCodeVideoModal(true)}
+                        >
+                          {scan.qrCode || scan.qrCodeId}
+                        </button>
+                      </td>
+                      <td style={{ fontSize: '12px', color: '#64748b' }}>
+                        {scan.timestamp ? new Date(scan.timestamp).toLocaleString() : 'N/A'}
+                      </td>
+                      <td>
+                        <div className="verified-badge">
+                          <CheckCircle className="verified-icon" />
+                          Verified
+                        </div>
+                      </td>
+                      <td>
+                        <button 
+                          className="btn-view-logs" 
+                          onClick={() => { 
+                            setSelectedLogRow(scan); 
+                            setQueuedItems([scan]); // Demo behavior for now
+                            setShowQueueModal(true); 
+                          }}
+                        >
+                          VIEW
+                        </button>
+                      </td>
+                      <td>
+                        <button className="btn-export" onClick={() => handleScanExportClick(scan)}>
+                          <Archive size={16} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="9" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
+                      No verified engagements found for this period.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {activeTab === "pause" && (
+        <div className="view-container animate-fade-in">
+          <div style={{ padding: '20px', background: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+            <h2 style={{ marginBottom: '16px' }}>Pause Opportunities</h2>
+            <p>This section is under construction to match the new design.</p>
+          </div>
+        </div>
+      )}
+
+      {activeTab === "spotlight" && (
+        <div className="view-container animate-fade-in">
+           <div style={{ padding: '20px', background: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+            <h2 style={{ marginBottom: '16px' }}>Attention Spotlight</h2>
+            <p>This section is under construction to match the new design.</p>
+          </div>
+        </div>
+      )}
+
+      {/* Modals - Keeping them for functionality */}
+      {showQueueModal && (
+        <div className="modal-overlay" onClick={() => setShowQueueModal(false)}>
+          <div className="modal-large" onClick={(e) => e.stopPropagation()}>
+            <header className="modal-header">
+              <h2>Conversion Logs</h2>
+              <button className="close-btn" onClick={() => setShowQueueModal(false)}>✕</button>
+            </header>
+            <div className="modal-body">
+              {/* Simplified queue view for now */}
+              <div style={{ padding: '20px' }}>
+                <h3>Log Details</h3>
+                <pre style={{ background: '#f1f5f9', padding: '16px', borderRadius: '8px', marginTop: '12px' }}>
+                  {JSON.stringify(selectedLogRow || queuedItems[0], null, 2)}
+                </pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showQRCodeVideoModal && (
+        <div className="modal-overlay" onClick={() => setShowQRCodeVideoModal(false)}>
+          <div className="modal-medium" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '800px', width: '90%' }}>
+            <header className="modal-header">
+              <h2>QR Code Engagement Video</h2>
+              <button className="close-btn" onClick={() => setShowQRCodeVideoModal(false)}>✕</button>
+            </header>
+            <div className="modal-body" style={{ padding: 0, backgroundColor: 'black', display: 'flex', justifyContent: 'center' }}>
+              <video controls autoPlay style={{ maxWidth: '100%', maxHeight: '70vh' }}>
+                <source src={qrCodeIdVideo} type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Dashboard;
+
