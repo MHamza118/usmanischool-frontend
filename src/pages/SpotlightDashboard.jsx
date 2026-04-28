@@ -102,8 +102,8 @@ export default function SpotlightDashboard() {
 
   const getA2ARColor = (label) => {
     const colors = {
-      'Exceptional': '#4caf50',
-      'Strong': '#66bb6a',
+      'Exceptional': '#3b82f6',
+      'Strong': '#60a5fa',
       'Average': '#ffa726',
       'Fair': '#ff7043',
       'Low': '#ef5350',

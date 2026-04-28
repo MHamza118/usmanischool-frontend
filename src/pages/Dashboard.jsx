@@ -61,6 +61,22 @@ const normalizeStatusLabel = (label) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
+const formatTimestamp = (timestamp) => {
+  if (!timestamp) return 'N/A';
+  try {
+    const date = new Date(timestamp);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds} EST`;
+  } catch (e) {
+    return timestamp;
+  }
+};
+
 const PublisherIcon = ({ name }) => {
   const [broken, setBroken] = useState(false);
 
@@ -76,9 +92,9 @@ const PublisherIcon = ({ name }) => {
     "YouTube": "/youtube.png",
     "YouTube TV": "/youtube.png",
     "Prime Video": "/primeVideo.png",
-    Netflix: "/netflix.png",
+    Netflix: "/netflix-logo-icon.svg",
     Peacock: "/peacock.png",
-    Betflix: "/netflix.png",
+    Betflix: "/netflix-logo-icon.svg",
   };
 
   const src = iconMap[normalizedName] || iconMap[normalizedName.toLowerCase()] || `/${normalizedPath}.png`;
@@ -2034,7 +2050,9 @@ function Dashboard() {
                   <th>PROGRAM</th>
                   <th>QR CODE ID</th>
                   <th>TIMESTAMP</th>
-                  <th></th>
+                  <th style={{ textAlign: 'center' }}>
+                    <img src="/verified.jpeg" alt="Verified" style={{ height: '28px', width: 'auto' }} />
+                  </th>
                   <th>LOGS</th>
                   <th>EXPORT</th>
                 </tr>
@@ -2361,9 +2379,47 @@ function Dashboard() {
               {/* Simplified queue view for now */}
               <div style={{ padding: '20px' }}>
                 <h3>Log Details</h3>
-                <pre style={{ background: '#f1f5f9', padding: '16px', borderRadius: '8px', marginTop: '12px' }}>
-                  {JSON.stringify(selectedLogRow || queuedItems[0], null, 2)}
-                </pre>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginTop: '20px' }}>
+                  <div>
+                    <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>TIMESTAMP</div>
+                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{formatTimestamp(selectedLogRow?.timestamp || queuedItems[0]?.timestamp)}</div>
+                    </div>
+                    <div style={{ marginBottom: '20px', borderLeft: '4px solid #ef4444', paddingLeft: '12px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PROGRAM ID</div>
+                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{selectedLogRow?.program || queuedItems[0]?.program || 'N/A'}</div>
+                    </div>
+                    <div style={{ marginBottom: '20px', borderLeft: '4px solid #10b981', paddingLeft: '12px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>QR CODE ID</div>
+                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{selectedLogRow?.qrCode || queuedItems[0]?.qrCode || 'N/A'}</div>
+                    </div>
+                    <div style={{ marginBottom: '20px', borderLeft: '4px solid #22c55e', paddingLeft: '12px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>ENGAGEMENTS STATUS</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ fontSize: '16px', fontWeight: '600', color: '#22c55e' }}>VERIFIED</div>
+                        <img src="/verified.jpeg" alt="Verified" style={{ height: '24px', width: 'auto' }} />
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>IP REGION</div>
+                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{selectedLogRow?.city || queuedItems[0]?.city || 'N/A'}</div>
+                    </div>
+                    <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>DEVICE</div>
+                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{selectedLogRow?.device || queuedItems[0]?.device || 'N/A'}</div>
+                    </div>
+                    <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PUBLISHER</div>
+                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{selectedLogRow?.publisher || queuedItems[0]?.publisher || 'N/A'}</div>
+                    </div>
+                    <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>BROWSER</div>
+                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{selectedLogRow?.browser || queuedItems[0]?.browser || 'N/A'}</div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

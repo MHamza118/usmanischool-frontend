@@ -1037,7 +1037,7 @@ body {
   max-width: 400px;
 }
 .modal-header {
-  padding: 28px 32px;
+  padding: 16px 20px;
   background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
   border-bottom: 2px solid #e2e8f0;
   display: flex;
@@ -2065,7 +2065,7 @@ body {
   width: 99%;
   border-radius: 16px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
-  max-height: 90vh;
+  max-height: 100vh;
 }
 
 .view-log-modal .modal-body {

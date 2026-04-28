@@ -611,14 +611,14 @@
 }
 
 .spotlight-dashboard .spotlight-table tbody tr:nth-child(1) .spotlight-result-pill {
-  background: #22c55e !important;
+  background: #3b82f6 !important;
   color: #fff !important;
 }
 
 .spotlight-dashboard .spotlight-table tbody tr:nth-child(2) .spotlight-result-pill,
 .spotlight-dashboard .spotlight-table tbody tr:nth-child(3) .spotlight-result-pill {
-  background: #9bd64f !important;
-  color: #111827 !important;
+  background: #60a5fa !important;
+  color: #fff !important;
 }
 
 .spotlight-dashboard .spotlight-table td.spotlight-result-cell .spotlight-result-pill,
@@ -627,14 +627,14 @@
 }
 
 .spotlight-dashboard .spotlight-table tbody tr:nth-child(1) .spotlight-performance-pill {
-  background: #10b981 !important;
+  background: #3b82f6 !important;
   color: #fff !important;
 }
 
 .spotlight-dashboard .spotlight-table tbody tr:nth-child(2) .spotlight-performance-pill,
 .spotlight-dashboard .spotlight-table tbody tr:nth-child(3) .spotlight-performance-pill {
-  background: #9bd64f !important;
-  color: #111827 !important;
+  background: #60a5fa !important;
+  color: #fff !important;
 }
 
 .spotlight-dashboard .spotlight-table td.spotlight-details-cell {
