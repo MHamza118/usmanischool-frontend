@@ -16,23 +16,25 @@ import QRLanding from "./pages/QRLanding";
 import Navbar from "./components/Navbar";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { QueueProvider } from "./context/QueueContext";
 import "./App.css";
 
 function App() {
   return (
     <BrowserRouter>
-      <ToastContainer
-        containerId="app-toast"
-        position="top-left"
-        autoClose={3000}
-        newestOnTop
-        closeOnClick
-        pauseOnHover
-        draggable
-        theme="colored"
-        style={{ zIndex: 999999 }}
-      />
-      <Routes>
+      <QueueProvider>
+        <ToastContainer
+          containerId="app-toast"
+          position="top-left"
+          autoClose={3000}
+          newestOnTop
+          closeOnClick
+          pauseOnHover
+          draggable
+          theme="colored"
+          style={{ zIndex: 999999 }}
+        />
+        <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -88,8 +90,41 @@ function App() {
           </ProtectedRoute>
         } />
 
+        <Route path="/pause-opportunities" element={
+          <ProtectedRoute>
+            <Layout>
+              <Dashboard />
+            </Layout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/verified-engagements" element={
+          <ProtectedRoute>
+            <Layout>
+              <Dashboard />
+            </Layout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/queue" element={
+          <ProtectedRoute>
+            <Layout>
+              <Dashboard />
+            </Layout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/guide" element={
+          <ProtectedRoute>
+            <Layout>
+              <Dashboard />
+            </Layout>
+          </ProtectedRoute>
+        } />
+
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
       </Routes>
+      </QueueProvider>
     </BrowserRouter>
   );
 }

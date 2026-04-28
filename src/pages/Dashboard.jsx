@@ -1,8 +1,9 @@
 // src/pages/Dashboard.jsx
 /* eslint-disable no-unused-vars, react-hooks/exhaustive-deps */
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useContext } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { QueueContext } from "../context/QueueContext";
 import api from "../services/api";
 import scansApi from "../services/scansApi";
 import { jsPDF } from "jspdf";
@@ -27,10 +28,12 @@ import {
   Zap,
   Settings,
   Pause,
+  PauseCircle,
   Clock3,
   QrCode,
   Target,
   ChevronRight,
+  Wallet,
 } from "lucide-react";
 
 //..
@@ -99,6 +102,7 @@ const PublisherIcon = ({ name }) => {
 function Dashboard() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { setQueueCount } = useContext(QueueContext);
   const QUEUE_STORAGE_KEY = "ipauseads-queued-items";
   const [summary, setSummary] = useState({
     total: 0,
@@ -118,22 +122,33 @@ function Dashboard() {
   const [metricsLoading, setMetricsLoading] = useState(false);
   const [showPauseOpportunitiesModal, setShowPauseOpportunitiesModal] =
     useState(false);
-  const [activeTab, setActiveTab] = useState("conversions"); // Default to conversions as per design
+  const [activeTab, setActiveTab] = useState(null); // Default to empty/null
   const [showPauseDetails, setShowPauseDetails] = useState(false);
   const [pauseTimePeriod, setPauseTimePeriod] = useState("past7"); // 'past7' or 'past30'
 
   useEffect(() => {
     const path = location.pathname;
     if (path.includes("/dashboard")) {
-      setActiveTab("conversions");
+      setActiveTab(null);
+    } else if (path.includes("/queue")) {
+      setActiveTab("queue");
+    } else if (path.includes("/guide")) {
+      setActiveTab("guide");
     } else if (path.includes("/spotlight")) {
       setActiveTab("spotlight");
     } else if (path.includes("/wallet-activity")) {
       setActiveTab("wallet");
     } else if (path.includes("/billing")) {
       setActiveTab("settings");
+    } else if (path.includes("/pause-opportunities")) {
+      setActiveTab("pause");
+    } else if (path.includes("/verified-engagements")) {
+      setActiveTab("conversions");
     }
   }, [location]);
+
+  // Open pause opportunities modal when navigating to /pause-opportunities
+  // (handled in location-based useEffect above)
 
   // State for real pause opportunities data from API
   const [pauseOpportunitiesData, setPauseOpportunitiesData] = useState({
@@ -829,7 +844,6 @@ function Dashboard() {
   const [showLogsModal, setShowLogsModal] = useState(false);
   const [selectedLogRow, setSelectedLogRow] = useState(null);
   const [showQRCodeVideoModal, setShowQRCodeVideoModal] = useState(false);
-  const [queueCount, setQueueCount] = useState(0);
   const [queuedItems, setQueuedItems] = useState(() => {
     try {
       const stored = localStorage.getItem(QUEUE_STORAGE_KEY);
@@ -934,6 +948,7 @@ function Dashboard() {
 
   useEffect(() => {
     persistQueueItems(queuedItems);
+    setQueueCount(queuedItems.length);
   }, [queuedItems]);
 
   // Update date in real-time
@@ -2002,6 +2017,11 @@ function Dashboard() {
 
   return (
     <div className="dashboard-main-content">
+      {activeTab === null && (
+        <div className="view-container animate-fade-in">
+        </div>
+      )}
+
       {activeTab === "conversions" && (
         <div className="view-container animate-fade-in">
           <div className="dashboard-table-container">
@@ -2082,20 +2102,249 @@ function Dashboard() {
         </div>
       )}
 
-      {activeTab === "pause" && (
-        <div className="view-container animate-fade-in">
-          <div style={{ padding: '20px', background: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-            <h2 style={{ marginBottom: '16px' }}>Pause Opportunities</h2>
-            <p>This section is under construction to match the new design.</p>
-          </div>
-        </div>
-      )}
-
       {activeTab === "spotlight" && (
         <div className="view-container animate-fade-in">
            <div style={{ padding: '20px', background: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
             <h2 style={{ marginBottom: '16px' }}>Attention Spotlight</h2>
             <p>This section is under construction to match the new design.</p>
+          </div>
+        </div>
+      )}
+
+      {activeTab === "pause" && (
+        <div className="view-container animate-fade-in">
+          <div style={{ padding: '20px' }}>
+            <div style={{ marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '20px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                <input 
+                  type="radio" 
+                  name="pausePeriod" 
+                  value="past7" 
+                  checked={pauseTimePeriod === 'past7'}
+                  onChange={(e) => setPauseTimePeriod(e.target.value)}
+                  style={{ cursor: 'pointer' }}
+                /> 
+                <span style={{ fontSize: '14px', color: '#1e293b' }}>Past 7 Days</span>
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                <input 
+                  type="radio" 
+                  name="pausePeriod" 
+                  value="past30" 
+                  checked={pauseTimePeriod === 'past30'}
+                  onChange={(e) => setPauseTimePeriod(e.target.value)}
+                  style={{ cursor: 'pointer' }}
+                /> 
+                <span style={{ fontSize: '14px', color: '#1e293b' }}>Past 30 Days</span>
+              </label>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '24px' }}>
+              <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
+                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Total Opportunities</div>
+                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>{currentPauseData.totalOpportunities}</div>
+              </div>
+              <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
+                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Average Duration</div>
+                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>{currentPauseData.averageDuration}</div>
+              </div>
+              <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
+                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Total Conversions</div>
+                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>{currentPauseData.totalConversions}</div>
+              </div>
+              <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
+                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Click Through Rate</div>
+                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>{currentPauseData.clickThroughRate}</div>
+              </div>
+            </div>
+
+            <h3 style={{ marginTop: '20px', marginBottom: '12px' }}>Publishers</h3>
+            <div className="dashboard-table-container">
+              <table className="dashboard-table">
+                <thead>
+                  <tr>
+                    <th>PUBLISHER</th>
+                    <th>OPPORTUNITIES</th>
+                    <th>DURATION</th>
+                    <th>CONVERSIONS</th>
+                    <th>CTR</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {currentPauseData.publishers && currentPauseData.publishers.length > 0 ? (
+                    currentPauseData.publishers.map((pub, idx) => (
+                      <tr key={idx}>
+                        <td>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <PublisherIcon name={pub.name} />
+                            {pub.name}
+                          </div>
+                        </td>
+                        <td>{pub.opportunities}</td>
+                        <td>{pub.duration}</td>
+                        <td>{pub.conversions}</td>
+                        <td>{pub.percentage}</td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="5" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>No data available</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === "queue" && (
+        <div className="view-container animate-fade-in">
+          <div style={{ padding: '20px' }}>
+            <h2 style={{ marginBottom: '16px' }}>Queue</h2>
+            <div className="dashboard-table-container">
+              <table className="dashboard-table">
+                <thead>
+                  <tr>
+                    <th>DATE</th>
+                    <th>QR CODE</th>
+                    <th>PUBLISHER</th>
+                    <th>STATUS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {queuedItems && queuedItems.length > 0 ? (
+                    queuedItems.map((item, idx) => (
+                      <tr key={idx}>
+                        <td>{item.date || 'N/A'}</td>
+                        <td>{item.qrCode || item.qrCodeId || 'N/A'}</td>
+                        <td>{item.publisher || 'N/A'}</td>
+                        <td>
+                          <span style={{ background: '#dcfce7', color: '#166534', padding: '4px 8px', borderRadius: '4px', fontSize: '12px' }}>Queued</span>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="4" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>Queue is empty</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === "guide" && (
+        <div className="view-container animate-fade-in">
+          <div style={{ padding: '20px' }}>
+            <h2 style={{ marginBottom: '30px' }}>Quick Start / Guide</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '20px' }}>
+              <button
+                onClick={() => navigate('/pause-opportunities')}
+                style={{
+                  padding: '30px',
+                  background: 'white',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  transition: 'all 0.2s',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+                  e.target.style.transform = 'translateY(-2px)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+                  e.target.style.transform = 'translateY(0)';
+                }}
+              >
+                <PauseCircle size={32} style={{ marginBottom: '12px', color: '#3b82f6' }} />
+                <h3 style={{ margin: '0 0 8px 0', fontSize: '18px' }}>Pause Opportunities</h3>
+                <p style={{ margin: '0', fontSize: '14px', color: '#64748b' }}>Track pause moments and conversions</p>
+              </button>
+
+              <button
+                onClick={() => navigate('/verified-engagements')}
+                style={{
+                  padding: '30px',
+                  background: 'white',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  transition: 'all 0.2s',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+                  e.target.style.transform = 'translateY(-2px)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+                  e.target.style.transform = 'translateY(0)';
+                }}
+              >
+                <QrCode size={32} style={{ marginBottom: '12px', color: '#10b981' }} />
+                <h3 style={{ margin: '0 0 8px 0', fontSize: '18px' }}>Verified QR Engagements</h3>
+                <p style={{ margin: '0', fontSize: '14px', color: '#64748b' }}>View QR code scan data</p>
+              </button>
+
+              <button
+                onClick={() => navigate('/spotlight')}
+                style={{
+                  padding: '30px',
+                  background: 'white',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  transition: 'all 0.2s',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+                  e.target.style.transform = 'translateY(-2px)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+                  e.target.style.transform = 'translateY(0)';
+                }}
+              >
+                <Target size={32} style={{ marginBottom: '12px', color: '#f59e0b' }} />
+                <h3 style={{ margin: '0 0 8px 0', fontSize: '18px' }}>Attention Spotlight</h3>
+                <p style={{ margin: '0', fontSize: '14px', color: '#64748b' }}>Monitor attention metrics</p>
+              </button>
+
+              <button
+                onClick={() => navigate('/wallet-activity')}
+                style={{
+                  padding: '30px',
+                  background: 'white',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  transition: 'all 0.2s',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+                  e.target.style.transform = 'translateY(-2px)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+                  e.target.style.transform = 'translateY(0)';
+                }}
+              >
+                <Wallet size={32} style={{ marginBottom: '12px', color: '#8b5cf6' }} />
+                <h3 style={{ margin: '0 0 8px 0', fontSize: '18px' }}>Your Wallet</h3>
+                <p style={{ margin: '0', fontSize: '14px', color: '#64748b' }}>Check your wallet activity</p>
+              </button>
+            </div>
           </div>
         </div>
       )}

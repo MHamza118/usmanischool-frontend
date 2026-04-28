@@ -18,6 +18,10 @@ const TopBar = ({ onToggleSidebar, user }) => {
     navigate("/login");
   };
 
+  const handleBack = () => {
+    navigate(-1);
+  };
+
   return (
     <>
       <header className="topbar">
@@ -25,6 +29,7 @@ const TopBar = ({ onToggleSidebar, user }) => {
           <button className="toggle-btn" onClick={onToggleSidebar}>
             <Menu size={24} />
           </button>
+          <img src="/unnamed (3).png" alt="iPause Ads" className="topbar-logo" />
         </div>
 
         <div className="topbar-center">
@@ -52,6 +57,22 @@ const TopBar = ({ onToggleSidebar, user }) => {
         </div>
       </header>
       <div className="yellow-accent-bar"></div>
+      <div className="breadcrumb-bar">
+        <div className="breadcrumb-actions">
+          <button className="breadcrumb-btn back-btn" onClick={handleBack}>
+            <span>⇨</span> Back
+          </button>
+          <button className="breadcrumb-btn menu-plus-btn">
+            ≡ +
+          </button>
+          <button className="breadcrumb-btn queue-btn">
+            Queue
+          </button>
+          <button className="breadcrumb-btn help-btn">
+            <span>?</span>
+          </button>
+        </div>
+      </div>
     </>
   );
 };

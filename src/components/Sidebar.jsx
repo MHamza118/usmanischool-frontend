@@ -1,5 +1,7 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
+import { useContext } from "react";
+import { QueueContext } from "../context/QueueContext";
 import { 
   BarChart3, 
   ListTodo, 
@@ -14,9 +16,10 @@ import {
 } from "lucide-react";
 
 const Sidebar = ({ isOpen }) => {
+  const { queueCount } = useContext(QueueContext);
   const navItems = [
     { name: "Performance Ledger", path: "/dashboard", icon: <BarChart3 size={20} /> },
-    { name: "Queue", path: "/queue", icon: <ListTodo size={20} />, badge: "" },
+    { name: "Queue", path: "/queue", icon: <ListTodo size={20} />, badge: queueCount.toString() },
     { name: "Message Center", path: "/messages", icon: <MessageSquare size={20} />, badge: "1" },
     { name: "divider", type: "divider" },
     { name: "Pause Opportunities", path: "/pause-opportunities", icon: <PauseCircle size={20} /> },
@@ -30,10 +33,6 @@ const Sidebar = ({ isOpen }) => {
 
   return (
     <aside className={`sidebar ${!isOpen ? "collapsed" : ""}`}>
-      <div className="sidebar-header">
-        <img src="/unnamed (3).png" alt="iPause Ads" className="sidebar-logo" />
-      </div>
-      
       <nav className="sidebar-nav">
         {navItems.map((item, index) => {
           if (item.type === "divider") {
@@ -52,6 +51,7 @@ const Sidebar = ({ isOpen }) => {
           );
         })}
       </nav>
+      <div className="sidebar-bottom-divider"></div>
     </aside>
   );
 };
