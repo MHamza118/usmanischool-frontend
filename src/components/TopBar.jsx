@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Menu, Bell } from "lucide-react";
 import api from "../services/api";
 
-const TopBar = ({ onToggleSidebar, user }) => {
+const TopBar = ({ onToggleSidebar, user, onQueueClick }) => {
   const navigate = useNavigate();
   const [currentDate, setCurrentDate] = useState("");
 
@@ -68,7 +68,7 @@ const TopBar = ({ onToggleSidebar, user }) => {
           <button className="breadcrumb-btn menu-plus-btn">
             ≡ +
           </button>
-          <button className="breadcrumb-btn queue-btn">
+          <button className="breadcrumb-btn queue-btn" onClick={onQueueClick}>
             Queue
           </button>
           <button className="breadcrumb-btn help-btn">

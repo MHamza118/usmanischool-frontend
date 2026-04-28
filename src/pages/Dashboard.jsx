@@ -34,6 +34,7 @@ import {
   Target,
   ChevronRight,
   Wallet,
+  Brackets,
 } from "lucide-react";
 
 //..
@@ -860,15 +861,21 @@ function Dashboard() {
   const [showLogsModal, setShowLogsModal] = useState(false);
   const [selectedLogRow, setSelectedLogRow] = useState(null);
   const [showQRCodeVideoModal, setShowQRCodeVideoModal] = useState(false);
-  const [queuedItems, setQueuedItems] = useState(() => {
+  
+  // Use context for queuedItems
+  const { queuedItems, setQueuedItems } = useContext(QueueContext);
+  
+  // Initialize queuedItems from localStorage on mount
+  useEffect(() => {
     try {
       const stored = localStorage.getItem(QUEUE_STORAGE_KEY);
-      return stored ? JSON.parse(stored) : [];
+      const items = stored ? JSON.parse(stored) : [];
+      setQueuedItems(items);
     } catch (error) {
       console.error("Error reading queued items from localStorage:", error);
-      return [];
     }
-  });
+  }, []);
+  
   const [showQueueModal, setShowQueueModal] = useState(false);
   const [currentQueueIndex, setCurrentQueueIndex] = useState(0);
   const [activeQualityControl, setActiveQualityControl] = useState(null); // Track active quality control inline view
@@ -1676,7 +1683,6 @@ function Dashboard() {
 
     exportClickTimeoutRef.current[key] = setTimeout(async () => {
       addToQueue(scan, "Moved to queue");
-      setShowQueueModal(true);
       delete exportClickTimeoutRef.current[key];
     }, 220);
   };
@@ -2093,7 +2099,6 @@ function Dashboard() {
                           className="btn-view-logs" 
                           onClick={() => { 
                             setSelectedLogRow(scan); 
-                            setQueuedItems([scan]); // Demo behavior for now
                             setShowQueueModal(true); 
                           }}
                         >
@@ -2101,8 +2106,12 @@ function Dashboard() {
                         </button>
                       </td>
                       <td>
-                        <button className="btn-export" onClick={() => handleScanExportClick(scan)}>
-                          <Archive size={16} />
+                        <button 
+                          className="btn-export" 
+                          onClick={() => handleScanExportClick(scan)}
+                          title={isScanExportDownloaded(scan) ? "Remove from queue" : "Add to queue"}
+                        >
+                          {isScanExportDownloaded(scan) ? "[Q]" : "[ ]"}
                         </button>
                       </td>
                     </tr>
@@ -2371,15 +2380,34 @@ function Dashboard() {
       {showQueueModal && (
         <div className="modal-overlay" onClick={() => setShowQueueModal(false)}>
           <div className="modal-large" onClick={(e) => e.stopPropagation()}>
-            <header className="modal-header">
-              <h2>Conversion Logs</h2>
-              <button className="close-btn" onClick={() => setShowQueueModal(false)}>✕</button>
+            <header className="modal-header-simple">
+              <div style={{ width: '100%' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>Conversion Logs</h2>
+                  <button className="close-btn" onClick={() => setShowQueueModal(false)}>✕</button>
+                </div>
+                <div style={{ borderBottom: '3px solid #3b82f6', width: '100%', marginBottom: '8px' }}></div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <span style={{ fontSize: '13px', color: '#64748b' }}>{selectedLogRow?.program || queuedItems[0]?.program || 'N/A'}</span>
+                  <button 
+                    className="btn-add-to-queue-modal"
+                    onClick={() => {
+                      const item = selectedLogRow || queuedItems[0];
+                      if (item) {
+                        addToQueue(item, "Added to queue");
+                      }
+                    }}
+                  >
+                    ADD TO QUEUE
+                  </button>
+                </div>
+                <div style={{ borderBottom: '1px solid #e2e8f0', width: '100%' }}></div>
+              </div>
             </header>
             <div className="modal-body">
               {/* Simplified queue view for now */}
               <div style={{ padding: '20px' }}>
-                <h3>Log Details</h3>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginTop: '20px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
                   <div>
                     <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
                       <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>TIMESTAMP</div>
