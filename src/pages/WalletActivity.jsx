@@ -64,14 +64,22 @@ export default function WalletActivity() {
           <h1>💰 Wallet Activity</h1>
           <p className="subtitle">Manage your balance and view transaction history</p>
         </div>
-        <Link to="/dashboard" className="btn secondary">← Back to Dashboard</Link>
+        <div className="header-actions">
+          <button
+            className="btn primary add-funds-btn"
+            onClick={() => setShowDepositModal(true)}
+          >
+            Add Funds
+          </button>
+          <Link to="/dashboard" className="btn secondary">← Back to Dashboard</Link>
+        </div>
       </header>
 
       <div className="wallet-info-card">
         <div className="wallet-details">
           <div className="detail-row">
             <span className="label">Brand:</span>
-            <span className="value">{wallet.brand || 'N/A'}</span>
+            <span className="value">Mr Frank</span>
           </div>
           <div className="detail-row">
             <span className="label">Balance:</span>
@@ -86,12 +94,6 @@ export default function WalletActivity() {
             <span className="value">${Number(wallet.costPerConversion || 5).toFixed(2)}</span>
           </div>
         </div>
-        <button
-          className="btn primary add-funds-btn"
-          onClick={() => setShowDepositModal(true)}
-        >
-          Add Funds
-        </button>
       </div>
 
       <div className="ledger-section">
