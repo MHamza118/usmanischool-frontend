@@ -29,7 +29,10 @@ const TopBar = ({ onToggleSidebar, user }) => {
           <button className="toggle-btn" onClick={onToggleSidebar}>
             <Menu size={24} />
           </button>
-          <img src="/unnamed (3).png" alt="iPause Ads" className="topbar-logo" />
+          <div className="topbar-logo-text">
+            <span className="logo-icon">ii</span>
+            <span className="logo-text">iPause Ads</span>
+          </div>
         </div>
 
         <div className="topbar-center">
