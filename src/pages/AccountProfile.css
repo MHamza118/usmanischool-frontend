@@ -102,6 +102,15 @@
   box-sizing: border-box;
 }
 
+/* Force select dropdowns to show limited options */
+select[size="1"] {
+  height: 42px !important;
+}
+
+select option {
+  padding: 8px;
+}
+
 /* Conversion Notification Section */
 .conversion-notification-section {
   max-width: 600px;

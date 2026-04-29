@@ -25,8 +25,22 @@ export default function AccountProfile() {
   });
 
   const [isSaved, setIsSaved] = useState(false);
+  const [countries, setCountries] = useState([]);
+  const [states, setStates] = useState([]);
   const { setShowLedger } = useContext(QueueContext);
   const navigate = useNavigate();
+
+  // Fetch countries from CountriesNow API
+  useEffect(() => {
+    fetch('https://countriesnow.space/api/v0.1/countries')
+      .then(res => res.json())
+      .then(data => {
+        if (data?.data) {
+          setCountries(data.data.map(c => c.country).sort());
+        }
+      })
+      .catch(err => console.error('Failed to fetch countries:', err));
+  }, []);
 
   // Show ledger only while success screen is visible; hide on unmount/navigate away
   useEffect(() => {
@@ -35,7 +49,6 @@ export default function AccountProfile() {
   }, [isSaved]);
 
   useEffect(() => {
-    // Fetch user data from localStorage or API
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       const user = JSON.parse(storedUser);
@@ -48,9 +61,23 @@ export default function AccountProfile() {
         country: user.country || '',
         state: user.state || '',
       });
+      // Fetch states if country is already set
+      if (user.country) {
+        fetch('https://countriesnow.space/api/v0.1/countries/states', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ country: user.country }),
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data?.data?.states) {
+              setStates(data.data.states.map(s => s.name).sort());
+            }
+          })
+          .catch(err => console.error('Failed to fetch states:', err));
+      }
     }
 
-    // Fetch notification settings
     const storedNotifications = localStorage.getItem('notificationSettings');
     if (storedNotifications) {
       setNotificationSettings(JSON.parse(storedNotifications));
@@ -59,10 +86,26 @@ export default function AccountProfile() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    const updatedData = {
-      ...userData,
-      [name]: value,
-    };
+    const updatedData = { ...userData, [name]: value };
+    // Reset state when country changes
+    if (name === 'country') {
+      updatedData.state = '';
+      setStates([]);
+      if (value) {
+        fetch('https://countriesnow.space/api/v0.1/countries/states', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ country: value }),
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data?.data?.states) {
+              setStates(data.data.states.map(s => s.name).sort());
+            }
+          })
+          .catch(err => console.error('Failed to fetch states:', err));
+      }
+    }
     setUserData(updatedData);
     localStorage.setItem('user', JSON.stringify(updatedData));
   };
@@ -175,24 +218,34 @@ export default function AccountProfile() {
 
           <div className="form-group">
             <label>Country</label>
-            <input
-              type="text"
+            <select
               name="country"
               value={userData.country}
               onChange={handleChange}
-              placeholder="Enter country"
-            />
+              className="position-select"
+            >
+              <option value="">Select a country</option>
+              {countries.map((country) => (
+                <option key={country} value={country}>{country}</option>
+              ))}
+            </select>
           </div>
 
           <div className="form-group">
             <label>State</label>
-            <input
-              type="text"
+            <select
               name="state"
               value={userData.state}
               onChange={handleChange}
-              placeholder="Enter state"
-            />
+              className="position-select"
+              disabled={states.length === 0}
+              size={1}
+            >
+              <option value="">{states.length === 0 ? 'Select a country first' : 'Select a state'}</option>
+              {states.map((state) => (
+                <option key={state} value={state}>{state}</option>
+              ))}
+            </select>
           </div>
         </form>
 
