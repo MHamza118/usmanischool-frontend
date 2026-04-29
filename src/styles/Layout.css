@@ -322,6 +322,7 @@
   align-items: center;
   padding: 0 24px;
   z-index: 999;
+  transition: left 0.3s ease;
 }
 
 .breadcrumb-actions {
@@ -441,6 +442,14 @@
   overflow-y: auto;
   padding-bottom: 80px;
   padding-top: 40px;
+}
+
+.page-container:has(.success-screen) {
+  overflow: hidden !important;
+  padding: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .page-header {

@@ -1,18 +1,30 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useRef } from "react";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
 import "../styles/Layout.css";
 import { QueueContext } from "../context/QueueContext";
+import { useLocation } from "react-router-dom";
 
 const Layout = ({ children }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [user, setUser] = useState(null);
   const [currentTime, setCurrentTime] = useState("");
-  const [showQueueModal, setShowQueueModal] = useState(false);
   const [currentQueueIndex, setCurrentQueueIndex] = useState(0);
   const [savedItems, setSavedItems] = useState([]);
   const queueContext = useContext(QueueContext);
   const queuedItems = queueContext?.queuedItems || [];
+  const showQueueModal = queueContext?.showQueueModal || false;
+  const setShowQueueModal = queueContext?.setShowQueueModal || (() => {});
+  const pageContainerRef = useRef(null);
+  const location = useLocation();
+
+  // Reset scroll to top on every route change
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    if (pageContainerRef.current) {
+      pageContainerRef.current.scrollTop = 0;
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     const userData = localStorage.getItem("user");
@@ -101,8 +113,8 @@ const Layout = ({ children }) => {
     <div className={`layout-container ${!isSidebarOpen ? "sidebar-collapsed" : ""}`}>
       <Sidebar isOpen={isSidebarOpen} />
       <div className="main-content">
-        <TopBar onToggleSidebar={toggleSidebar} user={user} onQueueClick={() => setShowQueueModal(true)} />
-        <main className="page-container">
+        <TopBar onToggleSidebar={toggleSidebar} user={user} onQueueClick={() => setShowQueueModal(true)} isSidebarOpen={isSidebarOpen} />
+        <main className="page-container" ref={pageContainerRef}>
           {children}
         </main>
         <div className="status-bar">

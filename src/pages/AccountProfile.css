@@ -3,6 +3,11 @@
   background: transparent;
 }
 
+.account-profile-container.success-state {
+  height: calc(100vh - 72px - 58px);
+  overflow: hidden;
+}
+
 .profile-header-section {
   display: flex;
   align-items: center;
@@ -35,22 +40,22 @@
 .profile-form {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-width: 600px;
+  gap: 12px;
+  max-width: 700px;
   margin: 0 auto;
   overflow: visible;
 }
 
 .form-group {
   display: grid;
-  grid-template-columns: 150px 300px;
+  grid-template-columns: 160px 1fr;
   gap: 20px;
   align-items: center;
   justify-items: start;
 }
 
 .form-group label {
-  font-size: 16px;
+  font-size: 15px;
   color: #1a3a52;
   font-weight: 700;
   display: flex;
@@ -59,45 +64,42 @@
 }
 
 .form-group input {
+  width: 100%;
   padding: 10px 14px;
   border: 1px solid #333;
-  border-radius: 3px;
+  border-radius: 6px;
   font-size: 14px;
   font-family: inherit;
   transition: all 0.3s ease;
-  min-height: 36px;
-  height: 36px;
+  min-height: 42px;
+  height: 42px;
+  box-sizing: border-box;
 }
 
 .form-group input:focus {
   outline: none;
-  border-color: #333;
+  border-color: #1a3a52;
   background: white;
+  box-shadow: 0 0 0 2px rgba(26, 58, 82, 0.1);
 }
 
 .form-group input::placeholder {
-  color: #ccc;
+  color: #aaa;
 }
 
 .position-select {
+  width: 100%;
   padding: 10px 14px;
   border: 1px solid #333;
-  border-radius: 3px;
+  border-radius: 6px;
   font-size: 14px;
-  min-height: 36px;
-  height: 36px;
+  min-height: 42px;
+  height: 42px;
   cursor: pointer;
   font-family: inherit;
   background-color: white;
   color: #333;
-  position: relative;
-  z-index: 1000;
-}
-
-.position-select option {
-  color: #333;
-  background-color: white;
-  padding: 10px 14px;
+  box-sizing: border-box;
 }
 
 /* Conversion Notification Section */
@@ -205,12 +207,21 @@
 
 /* Success Screen Styles */
 .success-screen {
+  position: fixed;
+  top: 118px; /* topbar 70px + yellow bar 8px + breadcrumb 40px */
+  left: 260px; /* sidebar width */
+  right: 0;
+  bottom: 58px; /* status bar height */
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 60vh;
-  padding: 40px 24px;
+  background-color: #f1f5f9;
+  z-index: 10;
+}
+
+.sidebar-collapsed .success-screen {
+  left: 0;
 }
 
 .success-header {

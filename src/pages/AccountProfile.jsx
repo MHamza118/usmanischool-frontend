@@ -82,7 +82,7 @@ export default function AccountProfile() {
   };
 
   return (
-    <div className="account-profile-container">
+    <div className={`account-profile-container ${isSaved ? 'success-state' : ''}`}>
       {isSaved ? (
         <div className="success-screen">
           <div

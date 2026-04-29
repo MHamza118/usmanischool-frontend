@@ -864,7 +864,7 @@ function Dashboard() {
   const [showQRCodeVideoModal, setShowQRCodeVideoModal] = useState(false);
   
   // Use context for queuedItems
-  const { queuedItems, setQueuedItems } = useContext(QueueContext);
+  const { queuedItems, setQueuedItems, setShowQueueModal: openQueueModal } = useContext(QueueContext);
   
   // Initialize queuedItems from localStorage on mount
   useEffect(() => {
@@ -1683,7 +1683,10 @@ function Dashboard() {
     }
 
     exportClickTimeoutRef.current[key] = setTimeout(async () => {
-      addToQueue(scan, "Moved to queue");
+      const added = addToQueue(scan, "Moved to queue");
+      if (added) {
+        openQueueModal(true);
+      }
       delete exportClickTimeoutRef.current[key];
     }, 220);
   };

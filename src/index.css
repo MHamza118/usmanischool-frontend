@@ -61,13 +61,17 @@ body {
 }
 
 .btn {
-  padding: 8px 12px;
+  padding: 12px 16px;
   border-radius: 8px;
   border: 1px solid #ddd;
   background: #fff;
   cursor: pointer;
   font-size: 14px;
   transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 .btn:hover {
   background: #f9fafb;
@@ -80,9 +84,11 @@ body {
   background: var(--accent);
   color: #fff;
   border: 0;
+  font-weight: 600;
+  min-height: 48px;
 }
 .btn.primary:hover {
-  background: #0d9488;
+  background: var(--accent);
 }
 .btn.ghost {
   background: transparent;
@@ -140,7 +146,16 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 16px;
+}
+.auth-form label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 2px;
+}
+.auth-form label:not(:first-of-type) {
+  margin-top: 2px;
 }
 .auth-form input {
   padding: 12px;
@@ -184,6 +199,34 @@ body {
 .password-toggle-btn svg {
   width: 20px;
   height: 20px;
+}
+
+.auth-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #e6e9ef;
+}
+
+.auth-footer a {
+  color: #112c4e;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.auth-footer a:hover {
+  color: #0d9488;
+  text-decoration: underline;
+}
+
+.auth-footer span {
+  color: #d1d5db;
+  font-weight: 300;
 }
 
 .dashboard {
