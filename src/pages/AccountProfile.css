@@ -227,6 +227,7 @@ select option {
   justify-content: center;
   background-color: #f1f5f9;
   z-index: 10;
+  padding-bottom: 140px;
 }
 
 .sidebar-collapsed .success-screen {
@@ -238,10 +239,10 @@ select option {
   color: white;
   padding: 30px 60px;
   border-radius: 4px;
-  margin-bottom: 30px;
+  margin-bottom: 12px;
   text-align: center;
   width: 100%;
-  max-width: 600px;
+  max-width: 360px;
 }
 
 .success-header h1 {
@@ -255,8 +256,9 @@ select option {
   font-size: 16px;
   color: #1a3a52;
   font-style: italic;
-  margin: 20px 0 40px 0;
+  margin: 0;
   text-align: center;
+  max-width: 360px;
 }
 
 .select-ledger {
