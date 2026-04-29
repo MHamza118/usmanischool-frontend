@@ -35,6 +35,7 @@ import {
   ChevronRight,
   Wallet,
   Brackets,
+  UserCircle,
 } from "lucide-react";
 
 //..
@@ -2040,7 +2041,54 @@ function Dashboard() {
   return (
     <div className="dashboard-main-content">
       {activeTab === null && (
-        <div className="view-container animate-fade-in">
+        <div className="view-container animate-fade-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: '24px' }}>
+          <div style={{
+            backgroundColor: '#1e3a4f',
+            borderRadius: '8px',
+            padding: '12px 32px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '24px',
+            justifyContent: 'center',
+          }}>
+            <span style={{ fontSize: '28px', fontWeight: '700', color: '#fff', letterSpacing: '0.5px' }}>
+              Welcome to
+            </span>
+            <img
+              src="/ipauselogo.png"
+              alt="iPause Ads"
+              style={{
+                height: '200px',
+                width: 'auto',
+                objectFit: 'contain',
+                margin: '-70px -10px',
+              }}
+            />
+          </div>
+
+          <p style={{ fontStyle: 'italic', fontWeight: '600', color: '#1e293b', fontSize: '16px', margin: 0 }}>
+            "Turning pause moments into verified conversions"
+          </p>
+
+          <button
+            onClick={() => navigate('/account-profile')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              padding: '14px 40px',
+              border: '2px solid #1e3a4f',
+              borderRadius: '6px',
+              background: '#fff',
+              color: '#1e3a4f',
+              fontSize: '17px',
+              fontWeight: '600',
+              cursor: 'pointer',
+            }}
+          >
+            <UserCircle size={26} color="#6366f1" strokeWidth={1.8} />
+            Set Your Account Profile
+          </button>
         </div>
       )}
 

@@ -11,12 +11,12 @@ import {
   Target, 
   Wallet, 
   HelpCircle, 
-  Settings,
+  UserCircle,
   LayoutDashboard
 } from "lucide-react";
 
 const Sidebar = ({ isOpen }) => {
-  const { queueCount } = useContext(QueueContext);
+  const { queueCount, showLedger } = useContext(QueueContext);
   const navItems = [
     { name: "Performance Ledger", path: "/dashboard", icon: <BarChart3 size={20} /> },
     { name: "Queue", path: "/queue", icon: <ListTodo size={20} />, badge: queueCount.toString() },
@@ -28,29 +28,37 @@ const Sidebar = ({ isOpen }) => {
     { name: "Your Wallet", path: "/wallet-activity", icon: <Wallet size={20} /> },
     { name: "divider", type: "divider" },
     { name: "Quick Start / Guide", path: "/guide", icon: <HelpCircle size={20} /> },
-    { name: "Settings", path: "/billing", icon: <Settings size={20} /> },
+    { name: "Account Profile", path: "/account-profile", icon: <UserCircle size={20} /> },
   ];
 
   return (
     <aside className={`sidebar ${!isOpen ? "collapsed" : ""}`}>
-      <nav className="sidebar-nav">
-        {navItems.map((item, index) => {
-          if (item.type === "divider") {
-            return <div key={`divider-${index}`} className="sidebar-divider" />;
-          }
-          return (
-            <NavLink 
-              key={item.name} 
-              to={item.path} 
-              className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-            >
-              <span className="nav-icon">{item.icon}</span>
-              <span className="nav-text">{item.name}</span>
-              {item.badge && <span className="nav-badge">{item.badge}</span>}
-            </NavLink>
-          );
-        })}
-      </nav>
+      <div className="sidebar-wrapper">
+        <nav className="sidebar-nav">
+          {navItems.map((item, index) => {
+            if (item.type === "divider") {
+              return <div key={`divider-${index}`} className="sidebar-divider" />;
+            }
+            return (
+              <NavLink 
+                key={item.name} 
+                to={item.path} 
+                className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+              >
+                <span className="nav-icon">{item.icon}</span>
+                <span className="nav-text">{item.name}</span>
+                {item.badge && <span className="nav-badge">{item.badge}</span>}
+              </NavLink>
+            );
+          })}
+        </nav>
+        {showLedger && (
+          <div className="sidebar-ledger-section">
+            <div className="ledger-bracket"></div>
+            <div className="ledger-text">Select a Ledger</div>
+          </div>
+        )}
+      </div>
       <div className="sidebar-bottom-divider"></div>
     </aside>
   );

@@ -71,7 +71,7 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick }) => {
           <button className="breadcrumb-btn queue-btn" onClick={onQueueClick}>
             Queue
           </button>
-          <button className="breadcrumb-btn help-btn">
+          <button className="breadcrumb-btn help-btn" onClick={() => navigate('/guide')}>
             <span>?</span>
           </button>
         </div>

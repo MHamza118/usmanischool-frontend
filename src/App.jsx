@@ -13,6 +13,7 @@ import WalletActivity from "./pages/WalletActivity";
 import SpotlightDashboard from "./pages/SpotlightDashboard";
 import PublisherOnboarding from "./pages/PublisherOnboarding";
 import QRLanding from "./pages/QRLanding";
+import AccountProfile from "./pages/AccountProfile";
 import Navbar from "./components/Navbar";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -118,6 +119,14 @@ function App() {
           <ProtectedRoute>
             <Layout>
               <Dashboard />
+            </Layout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/account-profile" element={
+          <ProtectedRoute>
+            <Layout>
+              <AccountProfile />
             </Layout>
           </ProtectedRoute>
         } />

@@ -1,0 +1,249 @@
+.account-profile-container {
+  width: 100%;
+  background: transparent;
+}
+
+.profile-header-section {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 30px 24px 20px 24px;
+  margin-bottom: 20px;
+}
+
+.profile-header-icon {
+  color: #7c5cff;
+  flex-shrink: 0;
+}
+
+.profile-header-title {
+  font-size: 20px;
+  color: #1a3a52;
+  font-weight: 700;
+  margin: 0;
+}
+
+.profile-content {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0 24px 24px 24px;
+}
+
+/* Profile Form Styles */
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 600px;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.form-group {
+  display: grid;
+  grid-template-columns: 150px 300px;
+  gap: 20px;
+  align-items: center;
+  justify-items: start;
+}
+
+.form-group label {
+  font-size: 16px;
+  color: #1a3a52;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-group input {
+  padding: 10px 14px;
+  border: 1px solid #333;
+  border-radius: 3px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: all 0.3s ease;
+  min-height: 36px;
+  height: 36px;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #333;
+  background: white;
+}
+
+.form-group input::placeholder {
+  color: #ccc;
+}
+
+.position-select {
+  padding: 10px 14px;
+  border: 1px solid #333;
+  border-radius: 3px;
+  font-size: 14px;
+  min-height: 36px;
+  height: 36px;
+  cursor: pointer;
+  font-family: inherit;
+  background-color: white;
+  color: #333;
+  position: relative;
+  z-index: 1000;
+}
+
+.position-select option {
+  color: #333;
+  background-color: white;
+  padding: 10px 14px;
+}
+
+/* Conversion Notification Section */
+.conversion-notification-section {
+  max-width: 600px;
+  margin: 15px auto 0;
+  padding: 20px;
+  border: none;
+  border-radius: 4px;
+}
+
+.conversion-notification-section h2 {
+  font-size: 18px;
+  color: #1a3a52;
+  font-weight: 700;
+  margin: 0 0 20px 0;
+  text-align: center;
+}
+
+.notification-options {
+  display: flex;
+  gap: 30px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox-group input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.checkbox-group label {
+  font-size: 14px;
+  color: #1a3a52;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.other-notification {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  justify-content: center;
+}
+
+.other-input {
+  padding: 6px 10px;
+  border: 1px solid #333;
+  border-radius: 3px;
+  font-size: 13px;
+  min-height: 28px;
+  flex: 1;
+  max-width: 300px;
+}
+
+.notification-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: flex-end;
+}
+
+.save-notification-btn,
+.close-notification-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.save-notification-btn {
+  background: #1a3a52;
+  color: white;
+}
+
+.save-notification-btn:hover {
+  background: #112c4e;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .account-profile-container {
+    padding: 20px 10px;
+  }
+
+  .profile-content {
+    padding: 20px;
+  }
+
+  .form-group {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Success Screen Styles */
+.success-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 40px 24px;
+}
+
+.success-header {
+  background: #1a3a52;
+  color: white;
+  padding: 30px 60px;
+  border-radius: 4px;
+  margin-bottom: 30px;
+  text-align: center;
+  width: 100%;
+  max-width: 600px;
+}
+
+.success-header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+
+.success-tagline {
+  font-size: 16px;
+  color: #1a3a52;
+  font-style: italic;
+  margin: 20px 0 40px 0;
+  text-align: center;
+}
+
+.select-ledger {
+  font-size: 18px;
+  color: #1a3a52;
+  font-weight: 600;
+  padding: 20px;
+  border-left: 4px solid #ffc107;
+  padding-left: 20px;
+}
