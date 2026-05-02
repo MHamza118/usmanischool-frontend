@@ -7,9 +7,10 @@ export const QueueProvider = ({ children }) => {
   const [queuedItems, setQueuedItems] = useState([]);
   const [showLedger, setShowLedger] = useState(false);
   const [showQueueModal, setShowQueueModal] = useState(false);
+  const [activeTab, setActiveTab] = useState(null);
 
   return (
-    <QueueContext.Provider value={{ queueCount, setQueueCount, queuedItems, setQueuedItems, showLedger, setShowLedger, showQueueModal, setShowQueueModal }}>
+    <QueueContext.Provider value={{ queueCount, setQueueCount, queuedItems, setQueuedItems, showLedger, setShowLedger, showQueueModal, setShowQueueModal, activeTab, setActiveTab }}>
       {children}
     </QueueContext.Provider>
   );

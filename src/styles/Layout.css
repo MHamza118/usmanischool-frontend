@@ -404,9 +404,11 @@
   background-color: #112c4e;
   color: #ffffff;
   border-color: #112c4e;
-  padding: 8px 20px;
+  padding: 8px 24px;
   font-size: 14px;
   font-weight: 700;
+  white-space: nowrap;
+  min-width: 140px;
 }
 
 .queue-btn:hover {
@@ -415,24 +417,26 @@
 }
 
 .help-btn {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border-radius: 50%;
-  background-color: #ffffff;
-  border: 2px solid #cbd5e1;
+  background-color: #112c4e;
+  border: 2px solid #112c4e;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
-  color: #64748b;
+  font-size: 16px;
+  color: #ffffff;
   font-weight: 700;
   flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.2s;
 }
 
 .help-btn:hover {
-  background-color: #f1f5f9;
-  border-color: #94a3b8;
+  background-color: #0d9488;
+  border-color: #0d9488;
 }
 
 /* Page Content Styles */

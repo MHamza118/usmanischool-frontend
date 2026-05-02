@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Menu, Bell } from "lucide-react";
 import api from "../services/api";
 
-const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen }) => {
+const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab }) => {
   const navigate = useNavigate();
   const [currentDate, setCurrentDate] = useState("");
 
@@ -20,6 +20,20 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen }) => {
 
   const handleBack = () => {
     navigate(-1);
+  };
+
+  // Map activeTab to breadcrumb text
+  const getBreadcrumbText = () => {
+    const tabMap = {
+      'pause': 'Pause Opportunities',
+      'queue': 'Report Builder',
+      'conversions': 'Verified QR Engagement',
+      'spotlight': 'Attention Spotlight',
+      'wallet': 'Your Wallet',
+      'guide': 'Guide & Insights',
+      'settings': 'Settings'
+    };
+    return tabMap[activeTab] || null;
   };
 
   return (
@@ -61,19 +75,21 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen }) => {
       </header>
       <div className="yellow-accent-bar"></div>
       <div className="breadcrumb-bar" style={{ left: isSidebarOpen ? '260px' : '0' }}>
-        <div className="breadcrumb-actions">
-          <button className="breadcrumb-btn back-btn" onClick={handleBack}>
-            <span>⇨</span> Back
-          </button>
-          <button className="breadcrumb-btn menu-plus-btn">
-            ≡ +
-          </button>
-          <button className="breadcrumb-btn queue-btn" onClick={onQueueClick}>
-            Queue
-          </button>
-          <button className="breadcrumb-btn help-btn" onClick={() => navigate('/guide')}>
-            <span>?</span>
-          </button>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', position: 'relative' }}>
+          <div style={{ fontSize: '16px', fontWeight: '600', color: '#ffffff' }}>
+            {getBreadcrumbText()}
+          </div>
+          <div className="breadcrumb-actions" style={{ position: 'absolute', right: '20px' }}>
+            <button className="breadcrumb-btn back-btn" onClick={handleBack}>
+              <span>⇨</span> Back
+            </button>
+            <button className="breadcrumb-btn queue-btn" onClick={onQueueClick}>
+              Add to Report
+            </button>
+            <button className="breadcrumb-btn help-btn" onClick={() => navigate('/guide')}>
+              <span>?</span>
+            </button>
+          </div>
         </div>
       </div>
     </>

@@ -120,7 +120,7 @@ const PublisherIcon = ({ name }) => {
 function Dashboard() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { setQueueCount } = useContext(QueueContext);
+  const { setQueueCount, setActiveTab: setContextActiveTab, activeTab } = useContext(QueueContext);
   const QUEUE_STORAGE_KEY = "ipauseads-queued-items";
   const [summary, setSummary] = useState({
     total: 0,
@@ -140,28 +140,27 @@ function Dashboard() {
   const [metricsLoading, setMetricsLoading] = useState(false);
   const [showPauseOpportunitiesModal, setShowPauseOpportunitiesModal] =
     useState(false);
-  const [activeTab, setActiveTab] = useState(null); // Default to empty/null
   const [showPauseDetails, setShowPauseDetails] = useState(false);
   const [pauseTimePeriod, setPauseTimePeriod] = useState("past7"); // 'past7' or 'past30'
 
   useEffect(() => {
     const path = location.pathname;
     if (path.includes("/dashboard")) {
-      setActiveTab(null);
+      setContextActiveTab(null);
     } else if (path.includes("/queue")) {
-      setActiveTab("queue");
+      setContextActiveTab("queue");
     } else if (path.includes("/guide")) {
-      setActiveTab("guide");
+      setContextActiveTab("guide");
     } else if (path.includes("/spotlight")) {
-      setActiveTab("spotlight");
+      setContextActiveTab("spotlight");
     } else if (path.includes("/wallet-activity")) {
-      setActiveTab("wallet");
+      setContextActiveTab("wallet");
     } else if (path.includes("/billing")) {
-      setActiveTab("settings");
+      setContextActiveTab("settings");
     } else if (path.includes("/pause-opportunities")) {
-      setActiveTab("pause");
+      setContextActiveTab("pause");
     } else if (path.includes("/verified-engagements")) {
-      setActiveTab("conversions");
+      setContextActiveTab("conversions");
     }
   }, [location]);
 
@@ -862,10 +861,10 @@ function Dashboard() {
   const [showLogsModal, setShowLogsModal] = useState(false);
   const [selectedLogRow, setSelectedLogRow] = useState(null);
   const [showQRCodeVideoModal, setShowQRCodeVideoModal] = useState(false);
-  
+
   // Use context for queuedItems
   const { queuedItems, setQueuedItems, setShowQueueModal: openQueueModal } = useContext(QueueContext);
-  
+
   // Initialize queuedItems from localStorage on mount
   useEffect(() => {
     try {
@@ -876,7 +875,7 @@ function Dashboard() {
       console.error("Error reading queued items from localStorage:", error);
     }
   }, []);
-  
+
   const [showQueueModal, setShowQueueModal] = useState(false);
   const [currentQueueIndex, setCurrentQueueIndex] = useState(0);
   const [activeQualityControl, setActiveQualityControl] = useState(null); // Track active quality control inline view
@@ -937,7 +936,7 @@ function Dashboard() {
     }
   };
 
-  const addToQueue = (item, successMessage = "Added to queue") => {
+  const addToQueue = (item, successMessage = "Moved to report") => {
     if (!item) return false;
 
     const key = getScanKey(item);
@@ -1683,7 +1682,7 @@ function Dashboard() {
     }
 
     exportClickTimeoutRef.current[key] = setTimeout(async () => {
-      const added = addToQueue(scan, "Moved to queue");
+      const added = addToQueue(scan, "Moved to report");
       if (added) {
         openQueueModal(true);
       }
@@ -2003,7 +2002,7 @@ function Dashboard() {
     }
 
     try {
-      addToQueue(scan, "Moved to queue");
+      addToQueue(scan, "Moved to Report");
       setShowQueueModal(true);
       setDownloadedScanExports((prev) => ({
         ...prev,
@@ -2011,7 +2010,7 @@ function Dashboard() {
       }));
     } catch (error) {
       console.error('Error moving scan to queue:', error);
-      toast.error('Failed to move item to queue', {
+      toast.error('Failed to move item to report', {
         containerId: "app-toast",
       });
     }
@@ -2108,7 +2107,10 @@ function Dashboard() {
                   <th>QR CODE ID</th>
                   <th>TIMESTAMP</th>
                   <th style={{ textAlign: 'center' }}>
-                    <img src="/verified.jpeg" alt="Verified" style={{ height: '28px', width: 'auto' }} />
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                      <CheckCircle size={20} style={{ color: '#000000' }} />
+                      <span>Verified</span>
+                    </div>
                   </th>
                   <th>LOGS</th>
                   <th>EXPORT</th>
@@ -2128,8 +2130,8 @@ function Dashboard() {
                       </td>
                       <td>{scan.program || 'N/A'}</td>
                       <td>
-                        <button 
-                          className="qr-id-link" 
+                        <button
+                          className="qr-id-link"
                           style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }}
                           onClick={() => setShowQRCodeVideoModal(true)}
                         >
@@ -2139,26 +2141,23 @@ function Dashboard() {
                       <td style={{ fontSize: '12px', color: '#64748b' }}>
                         {scan.timestamp ? new Date(scan.timestamp).toLocaleString() : 'N/A'}
                       </td>
-                      <td>
-                        <div className="verified-badge">
-                          <CheckCircle className="verified-icon" />
-                          Verified
-                        </div>
+                      <td style={{ textAlign: 'center' }}>
+                        <CheckCircle size={24} style={{ color: '#000000' }} />
                       </td>
                       <td>
-                        <button 
-                          className="btn-view-logs" 
-                          onClick={() => { 
-                            setSelectedLogRow(scan); 
-                            setShowQueueModal(true); 
+                        <button
+                          className="btn-view-logs"
+                          onClick={() => {
+                            setSelectedLogRow(scan);
+                            setShowQueueModal(true);
                           }}
                         >
                           VIEW
                         </button>
                       </td>
                       <td>
-                        <button 
-                          className="btn-export" 
+                        <button
+                          className="btn-export"
                           onClick={() => handleScanExportClick(scan)}
                           title={isScanExportDownloaded(scan) ? "Remove from queue" : "Add to queue"}
                         >
@@ -2182,7 +2181,7 @@ function Dashboard() {
 
       {activeTab === "spotlight" && (
         <div className="view-container animate-fade-in">
-           <div style={{ padding: '20px', background: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+          <div style={{ padding: '20px', background: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
             <h2 style={{ marginBottom: '16px' }}>Attention Spotlight</h2>
             <p>This section is under construction to match the new design.</p>
           </div>
@@ -2194,25 +2193,25 @@ function Dashboard() {
           <div style={{ padding: '20px' }}>
             <div style={{ marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '20px' }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-                <input 
-                  type="radio" 
-                  name="pausePeriod" 
-                  value="past7" 
+                <input
+                  type="radio"
+                  name="pausePeriod"
+                  value="past7"
                   checked={pauseTimePeriod === 'past7'}
                   onChange={(e) => setPauseTimePeriod(e.target.value)}
                   style={{ cursor: 'pointer' }}
-                /> 
+                />
                 <span style={{ fontSize: '14px', color: '#1e293b' }}>Past 7 Days</span>
               </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-                <input 
-                  type="radio" 
-                  name="pausePeriod" 
-                  value="past30" 
+                <input
+                  type="radio"
+                  name="pausePeriod"
+                  value="past30"
                   checked={pauseTimePeriod === 'past30'}
                   onChange={(e) => setPauseTimePeriod(e.target.value)}
                   style={{ cursor: 'pointer' }}
-                /> 
+                />
                 <span style={{ fontSize: '14px', color: '#1e293b' }}>Past 30 Days</span>
               </label>
             </div>
@@ -2220,19 +2219,19 @@ function Dashboard() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '24px' }}>
               <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
                 <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Total Opportunities</div>
-                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>{currentPauseData.totalOpportunities}</div>
+                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
               </div>
               <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
                 <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Average Duration</div>
-                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>{currentPauseData.averageDuration}</div>
+                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
               </div>
               <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
                 <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Total Conversions</div>
-                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>{currentPauseData.totalConversions}</div>
+                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
               </div>
               <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
                 <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Click Through Rate</div>
-                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>{currentPauseData.clickThroughRate}</div>
+                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
               </div>
             </div>
 
@@ -2258,10 +2257,10 @@ function Dashboard() {
                             {pub.name}
                           </div>
                         </td>
-                        <td>{pub.opportunities}</td>
-                        <td>{pub.duration}</td>
-                        <td>{pub.conversions}</td>
-                        <td>{pub.percentage}</td>
+                        <td>(—)</td>
+                        <td>(—)</td>
+                        <td>(—)</td>
+                        <td>(—)</td>
                       </tr>
                     ))
                   ) : (
@@ -2440,16 +2439,16 @@ function Dashboard() {
                 <div style={{ borderBottom: '3px solid #3b82f6', width: '100%', marginBottom: '8px' }}></div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <span style={{ fontSize: '13px', color: '#64748b' }}>{selectedLogRow?.program || queuedItems[0]?.program || 'N/A'}</span>
-                  <button 
+                  <button
                     className="btn-add-to-queue-modal"
                     onClick={() => {
                       const item = selectedLogRow || queuedItems[0];
                       if (item) {
-                        addToQueue(item, "Added to queue");
+                        addToQueue(item, "Moved to report");
                       }
                     }}
                   >
-                    ADD TO QUEUE
+                    ADD TO REPORT
                   </button>
                 </div>
                 <div style={{ borderBottom: '1px solid #e2e8f0', width: '100%' }}></div>
@@ -2475,8 +2474,8 @@ function Dashboard() {
                     <div style={{ marginBottom: '20px', borderLeft: '4px solid #22c55e', paddingLeft: '12px' }}>
                       <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>ENGAGEMENTS STATUS</div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ fontSize: '16px', fontWeight: '600', color: '#22c55e' }}>VERIFIED</div>
-                        <img src="/verified.jpeg" alt="Verified" style={{ height: '24px', width: 'auto' }} />
+                        <CheckCircle size={20} style={{ color: '#000000' }} />
+                        <div style={{ fontSize: '16px', fontWeight: '600', color: '#000000' }}>Verified</div>
                       </div>
                     </div>
                   </div>

@@ -4,6 +4,7 @@ import TopBar from "./TopBar";
 import "../styles/Layout.css";
 import { QueueContext } from "../context/QueueContext";
 import { useLocation } from "react-router-dom";
+import { CheckCircle } from "lucide-react";
 
 const Layout = ({ children }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -15,6 +16,7 @@ const Layout = ({ children }) => {
   const queuedItems = queueContext?.queuedItems || [];
   const showQueueModal = queueContext?.showQueueModal || false;
   const setShowQueueModal = queueContext?.setShowQueueModal || (() => {});
+  const activeTab = queueContext?.activeTab || null;
   const pageContainerRef = useRef(null);
   const location = useLocation();
 
@@ -113,7 +115,7 @@ const Layout = ({ children }) => {
     <div className={`layout-container ${!isSidebarOpen ? "sidebar-collapsed" : ""}`}>
       <Sidebar isOpen={isSidebarOpen} />
       <div className="main-content">
-        <TopBar onToggleSidebar={toggleSidebar} user={user} onQueueClick={() => setShowQueueModal(true)} isSidebarOpen={isSidebarOpen} />
+        <TopBar onToggleSidebar={toggleSidebar} user={user} onQueueClick={() => setShowQueueModal(true)} isSidebarOpen={isSidebarOpen} activeTab={activeTab} />
         <main className="page-container" ref={pageContainerRef}>
           {children}
         </main>
@@ -166,8 +168,8 @@ const Layout = ({ children }) => {
                           <div style={{ marginBottom: '20px', borderLeft: '4px solid #22c55e', paddingLeft: '12px' }}>
                             <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>ENGAGEMENTS STATUS</div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#22c55e' }}>VERIFIED</div>
-                              <img src="/verified.jpeg" alt="Verified" style={{ height: '24px', width: 'auto' }} />
+                              <CheckCircle size={20} style={{ color: '#000000' }} />
+                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#000000' }}>Verified</div>
                             </div>
                           </div>
                         </div>
@@ -196,40 +198,66 @@ const Layout = ({ children }) => {
               </div>
 
               {/* Right Sidebar */}
-              <div style={{ width: '200px', backgroundColor: '#ffffff', color: '#1e3a5f', padding: '20px 20px 20px 0px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0px' }}>
+              <div style={{ width: '280px', backgroundColor: '#f5f5f5', color: '#1e3a5f', padding: '0px', display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '0px' }}>
+                {/* Header with iPause Ads */}
                 <div style={{ 
-                  backgroundColor: '#3d6fa8', 
-                  padding: '40px 20px', 
-                  borderRadius: '0px',
-                  textAlign: 'center', 
-                  width: '100%',
-                  border: '4px solid #1a2f47',
+                  backgroundColor: '#1a3a52', 
+                  padding: '12px 20px', 
                   display: 'flex',
-                  flexDirection: 'column',
+                  alignItems: 'center',
                   justifyContent: 'center',
-                  alignItems: 'center'
+                  gap: '12px',
+                  borderBottom: '3px solid #fbbf24',
+                  marginTop: '20px'
                 }}>
-                  <div style={{ fontSize: '32px', fontWeight: '700', color: '#ffffff', letterSpacing: '3px' }}>QUEUE</div>
-                  <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff', letterSpacing: '1px', whiteSpace: 'nowrap', marginTop: '8px' }}>CREATE REPORT</div>
-                </div>
-                
-                <div style={{ display: 'flex', gap: '0px', alignItems: 'stretch', justifyContent: 'center', marginTop: '0px', width: '100%' }}>
-                  <input type="number" value={currentQueueIndex + 1} readOnly style={{ width: '50px', padding: '10px', textAlign: 'center', border: '2px solid #1a2f47', borderRadius: '0px', backgroundColor: '#ffffff', fontSize: '16px', fontWeight: '600', color: '#000000' }} />
-                  <div style={{ padding: '10px 12px 10px 12px', backgroundColor: '#c5dff8', color: '#1a2f47', fontWeight: '600', fontSize: '12px', border: '2px solid #1a2f47', borderLeft: 'none', borderRight: 'none', borderTop: '2px solid #1a2f47', borderBottom: '2px solid #1a2f47' }}>OF</div>
-                  <input type="number" value={queuedItems.length} readOnly style={{ width: '50px', padding: '10px', textAlign: 'center', border: '2px solid #1a2f47', borderRadius: '0px', backgroundColor: '#ffffff', fontSize: '16px', fontWeight: '600', color: '#000000' }} />
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', width: '100%', marginTop: '0px' }}>
-                  <button onClick={handleSave} style={{ padding: '12px', backgroundColor: '#2d5a8c', color: 'white', border: '2px solid #1a2f47', borderRadius: '0px', cursor: 'pointer', fontSize: '12px', fontWeight: '600', boxShadow: 'inset 1px 1px 0px rgba(255,255,255,0.2), inset -1px -1px 0px rgba(0,0,0,0.3)' }}>SAVE</button>
-                  <button onClick={handleRemove} style={{ padding: '12px', backgroundColor: '#2d5a8c', color: 'white', border: '2px solid #1a2f47', borderRadius: '0px', cursor: 'pointer', fontSize: '12px', fontWeight: '600', boxShadow: 'inset 1px 1px 0px rgba(255,255,255,0.2), inset -1px -1px 0px rgba(0,0,0,0.3)' }}>REMOVE</button>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', width: '100%', marginTop: '8px' }}>
-                  <button onClick={handleNext} style={{ padding: '12px', backgroundColor: '#2d5a8c', color: 'white', border: '2px solid #1a2f47', borderRadius: '0px', cursor: 'pointer', fontSize: '12px', fontWeight: '600', position: 'relative', clipPath: 'polygon(0 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 0 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>NEXT</button>
-                  <button onClick={handleBack} style={{ padding: '12px', backgroundColor: '#2d5a8c', color: 'white', border: '2px solid #1a2f47', borderRadius: '0px', cursor: 'pointer', fontSize: '12px', fontWeight: '600', position: 'relative', clipPath: 'polygon(15px 0, 100% 0, 100% 100%, 15px 100%, 0 50%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>BACK</button>
+                  <div style={{ 
+                    width: '32px', 
+                    height: '32px', 
+                    border: '2px solid #ffffff', 
+                    borderRadius: '50%', 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    justifyContent: 'center',
+                    flexShrink: 0
+                  }}>
+                    <div style={{ fontSize: '12px', fontWeight: '700', color: '#ffffff', letterSpacing: '0.5px' }}>ii</div>
+                  </div>
+                  <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff' }}>iPause Ads</div>
                 </div>
 
-                <button onClick={handleExportAllSaved} style={{ padding: '12px', backgroundColor: '#2d5a8c', color: 'white', border: '2px solid #1a2f47', borderRadius: '0px', cursor: 'pointer', fontSize: '12px', fontWeight: '600', width: '100%', marginTop: '8px', boxShadow: 'inset 1px 1px 0px rgba(255,255,255,0.2), inset -1px -1px 0px rgba(0,0,0,0.3)' }}>EXPORT ALL SAVED</button>
+                {/* Report Builder Title */}
+                <div style={{ 
+                  backgroundColor: '#2d5a8c', 
+                  padding: '12px 20px',
+                  textAlign: 'center',
+                  borderBottom: '2px solid #1a3a52'
+                }}>
+                  <div style={{ fontSize: '16px', fontWeight: '700', color: '#ffffff' }}>Report Builder</div>
+                </div>
+
+                {/* Counter Section */}
+                <div style={{ padding: '24px 20px 20px 20px', backgroundColor: '#ffffff', borderBottom: '1px solid #e2e8f0', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginBottom: '0px' }}>
+                    <input type="number" value={currentQueueIndex + 1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #1a3a52', borderRadius: '4px', backgroundColor: '#ffffff', fontSize: '16px', fontWeight: '600', color: '#000000' }} />
+                    <div style={{ fontSize: '14px', fontWeight: '600', color: '#1a3a52' }}>of</div>
+                    <input type="number" value={queuedItems.length} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #1a3a52', borderRadius: '4px', backgroundColor: '#ffffff', fontSize: '16px', fontWeight: '600', color: '#000000' }} />
+                  </div>
+
+                  {/* Save and Remove Buttons */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px', marginTop: '16px' }}>
+                    <button onClick={handleSave} style={{ padding: '12px', backgroundColor: '#2d5a8c', color: 'white', border: '2px solid #1a3a52', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}>Save</button>
+                    <button onClick={handleRemove} style={{ padding: '12px', backgroundColor: '#2d5a8c', color: 'white', border: '2px solid #1a3a52', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}>Remove</button>
+                  </div>
+
+                  {/* Next and Back Buttons */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+                    <button onClick={handleNext} style={{ padding: '12px', backgroundColor: '#2d5a8c', color: 'white', border: '2px solid #1a3a52', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}>Next →</button>
+                    <button onClick={handleBack} style={{ padding: '12px', backgroundColor: '#2d5a8c', color: 'white', border: '2px solid #1a3a52', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}>← Back</button>
+                  </div>
+
+                  {/* Print Button */}
+                  <button onClick={() => window.print()} style={{ padding: '12px', backgroundColor: '#ffffff', color: '#1a3a52', border: '2px solid #1a3a52', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', width: '100%' }}>PRINT</button>
+                </div>
               </div>
             </div>
           </div>

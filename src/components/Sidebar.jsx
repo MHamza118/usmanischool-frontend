@@ -2,15 +2,13 @@ import React from "react";
 import { NavLink } from "react-router-dom";
 import { useContext } from "react";
 import { QueueContext } from "../context/QueueContext";
-import { 
-  BarChart3, 
-  ListTodo, 
-  MessageSquare, 
-  PauseCircle, 
-  QrCode, 
-  Target, 
-  Wallet, 
-  HelpCircle, 
+import {
+  MessageSquare,
+  PauseCircle,
+  QrCode,
+  Target,
+  Wallet,
+  HelpCircle,
   UserCircle,
   LayoutDashboard
 } from "lucide-react";
@@ -18,8 +16,8 @@ import {
 const Sidebar = ({ isOpen }) => {
   const { queueCount, showLedger } = useContext(QueueContext);
   const navItems = [
-    { name: "Performance Ledger", path: "/dashboard", icon: <BarChart3 size={20} /> },
-    { name: "Queue", path: "/queue", icon: <ListTodo size={20} />, badge: queueCount.toString() },
+    { name: "Performance Ledger", path: "/dashboard", icon: <img src="/lodger.svg" alt="Performance Ledger" style={{ width: 20, height: 20 }} /> },
+    { name: "Report Builder", path: "/queue", icon: <img src="/reportbuilder.svg" alt="Report Builder" style={{ width: 20, height: 20 }} />, badge: queueCount.toString() },
     { name: "Message Center", path: "/messages", icon: <MessageSquare size={20} />, badge: "1" },
     { name: "divider", type: "divider" },
     { name: "Pause Opportunities", path: "/pause-opportunities", icon: <PauseCircle size={20} /> },
@@ -27,7 +25,7 @@ const Sidebar = ({ isOpen }) => {
     { name: "Attention Spotlight", path: "/spotlight", icon: <Target size={20} /> },
     { name: "Your Wallet", path: "/wallet-activity", icon: <Wallet size={20} /> },
     { name: "divider", type: "divider" },
-    { name: "Quick Start / Guide", path: "/guide", icon: <HelpCircle size={20} /> },
+    { name: "Guide & Insights", path: "/guide", icon: <HelpCircle size={20} /> },
     { name: "Account Profile", path: "/account-profile", icon: <UserCircle size={20} /> },
   ];
 
@@ -40,9 +38,9 @@ const Sidebar = ({ isOpen }) => {
               return <div key={`divider-${index}`} className="sidebar-divider" />;
             }
             return (
-              <NavLink 
-                key={item.name} 
-                to={item.path} 
+              <NavLink
+                key={item.name}
+                to={item.path}
                 className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
               >
                 <span className="nav-icon">{item.icon}</span>
