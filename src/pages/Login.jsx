@@ -41,7 +41,9 @@ export default function Login() {
       </video>
       <div className="auth-video-overlay"></div>
 
-      <div className="auth-card">
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 10 }}>
+        <img src="/src/assets/signup.png" alt="iPause Ads" style={{ height: '80px', width: 'auto', marginBottom: '20px' }} />
+        <div className="auth-card">
         <h1>Welcome back</h1>
         <p className="muted">Sign in to view iPauseAds dashboard</p>
 
@@ -85,6 +87,7 @@ export default function Login() {
           <Link to="/register">Create an account</Link>
           <span> • </span>
           <Link to="/forgot-password">Forgot password?</Link>
+        </div>
         </div>
       </div>
     </div>
