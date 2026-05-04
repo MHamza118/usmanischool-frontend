@@ -42,7 +42,7 @@ export default function Register() {
       <div className="auth-video-overlay"></div>
 
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 10 }}>
-        <img src="/src/assets/signup.png" alt="iPause Ads" style={{ height: '80px', width: 'auto', marginBottom: '20px' }} />
+        <img src="/src/assets/logo.png" alt="iPause Ads" style={{ height: '80px', width: 'auto', marginBottom: '20px' }} />
         <div className="auth-card">
         <h1>Create account</h1>
         <p className="muted">Get access to the analytics dashboard</p>
