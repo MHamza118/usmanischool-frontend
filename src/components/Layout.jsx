@@ -4,7 +4,7 @@ import TopBar from "./TopBar";
 import "../styles/Layout.css";
 import { QueueContext } from "../context/QueueContext";
 import { useLocation } from "react-router-dom";
-import { CheckCircle } from "lucide-react";
+import { CheckCircle, Printer } from "lucide-react";
 
 const Layout = ({ children }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -236,12 +236,12 @@ const Layout = ({ children }) => {
                               <td style={{ padding: '14px 12px', color: '#1e293b', fontWeight: '500' }}>Attention to Action Rate (A2AR)</td>
                               <td style={{ padding: '14px 12px' }}>
                                 <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
-                                  {spotlightReportData?.a2ar?.percentage != null ? `${spotlightReportData.a2ar.percentage.toFixed(0)}%` : '(—)'}
+                                  {spotlightReportData?.a2ar?.percentage != null ? `${Number(spotlightReportData.a2ar.percentage).toFixed(2)}%` : '0.00%'}
                                 </span>
                               </td>
                               <td style={{ padding: '14px 12px' }}>
                                 <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
-                                  {spotlightReportData?.a2ar?.label || '(—)'}
+                                  {spotlightReportData?.a2ar?.label || 'N/A'}
                                 </span>
                               </td>
                             </tr>
@@ -249,12 +249,12 @@ const Layout = ({ children }) => {
                               <td style={{ padding: '14px 12px', color: '#1e293b', fontWeight: '500' }}>Attention Response Velocity (ARV)</td>
                               <td style={{ padding: '14px 12px' }}>
                                 <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
-                                  {spotlightReportData?.asv?.averageSeconds != null ? `${Math.round(spotlightReportData.asv.averageSeconds)} sec` : '(—)'}
+                                  {spotlightReportData?.asv?.averageSeconds != null ? `${Number(spotlightReportData.asv.averageSeconds).toFixed(1)} sec` : '0.0 sec'}
                                 </span>
                               </td>
                               <td style={{ padding: '14px 12px' }}>
                                 <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
-                                  {spotlightReportData?.asv?.label || '(—)'}
+                                  {spotlightReportData?.asv?.label || 'N/A'}
                                 </span>
                               </td>
                             </tr>
@@ -262,12 +262,12 @@ const Layout = ({ children }) => {
                               <td style={{ padding: '14px 12px', color: '#1e293b', fontWeight: '500' }}>Attention Composite Index (ACI)</td>
                               <td style={{ padding: '14px 12px' }}>
                                 <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
-                                  {spotlightReportData?.aci?.score != null ? Math.round(spotlightReportData.aci.score) : '(—)'}
+                                  {spotlightReportData?.aci?.score != null ? Number(spotlightReportData.aci.score).toFixed(1) : '0.0'}
                                 </span>
                               </td>
                               <td style={{ padding: '14px 12px' }}>
                                 <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
-                                  {spotlightReportData?.aci?.label || '(—)'}
+                                  {spotlightReportData?.aci?.label || 'N/A'}
                                 </span>
                               </td>
                             </tr>
@@ -383,65 +383,62 @@ const Layout = ({ children }) => {
               </div>
 
               {/* Right Sidebar */}
-              <div style={{ width: '280px', backgroundColor: '#f5f5f5', color: '#1e3a5f', padding: '0px', display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '0px' }}>
+              <div style={{ width: '280px', backgroundColor: '#112c4e', color: '#1e3a5f', padding: '0px', display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'center' }}>
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {/* Header with iPause Ads */}
                 <div style={{ 
-                  backgroundColor: '#1a3a52', 
+                  backgroundImage: 'url(/picture2.png)',
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
                   padding: '12px 20px', 
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '12px',
-                  borderBottom: '3px solid #fbbf24',
-                  marginTop: '20px'
+                  borderBottom: '2px solid #0f2438',
                 }}>
-                  <div style={{ 
-                    width: '32px', 
-                    height: '32px', 
-                    border: '2px solid #ffffff', 
-                    borderRadius: '50%', 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    justifyContent: 'center',
-                    flexShrink: 0
-                  }}>
-                    <div style={{ fontSize: '12px', fontWeight: '700', color: '#ffffff', letterSpacing: '0.5px' }}>ii</div>
-                  </div>
-                  <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff' }}>iPause Ads</div>
+                  <img src="/logo.png" alt="iPause Ads" style={{ height: '40px', width: 'auto' }} />
                 </div>
 
                 {/* Report Builder Title */}
                 <div style={{ 
-                  backgroundColor: '#2d5a8c', 
+                  backgroundColor: '#112c4e', 
                   padding: '12px 20px',
                   textAlign: 'center',
-                  borderBottom: '2px solid #1a3a52'
+                  borderBottom: '3px solid #fbbf24'
                 }}>
                   <div style={{ fontSize: '16px', fontWeight: '700', color: '#ffffff' }}>Report Builder</div>
                 </div>
 
                 {/* Counter Section */}
-                <div style={{ padding: '24px 20px 20px 20px', backgroundColor: '#ffffff', borderBottom: '1px solid #e2e8f0', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                <div style={{ padding: '24px 20px 20px 20px', backgroundColor: '#112c4e', display: 'flex', flexDirection: 'column' }}>
                   <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginBottom: '0px' }}>
-                    <input type="number" value={currentQueueIndex + 1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #1a3a52', borderRadius: '4px', backgroundColor: '#ffffff', fontSize: '16px', fontWeight: '600', color: '#000000' }} />
-                    <div style={{ fontSize: '14px', fontWeight: '600', color: '#1a3a52' }}>of</div>
-                    <input type="number" value={queuedItems.length} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #1a3a52', borderRadius: '4px', backgroundColor: '#ffffff', fontSize: '16px', fontWeight: '600', color: '#000000' }} />
+                    <input type="number" value={currentQueueIndex + 1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: '#112c4e', fontSize: '16px', fontWeight: '600', color: '#ffffff' }} />
+                    <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff' }}>of</div>
+                    <input type="number" value={queuedItems.length} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: '#112c4e', fontSize: '16px', fontWeight: '600', color: '#ffffff' }} />
                   </div>
 
                   {/* Save and Remove Buttons */}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px', marginTop: '16px' }}>
-                    <button onClick={handleSave} style={{ padding: '12px', backgroundColor: '#2d5a8c', color: 'white', border: '2px solid #1a3a52', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}>Save</button>
-                    <button onClick={handleRemove} style={{ padding: '12px', backgroundColor: '#2d5a8c', color: 'white', border: '2px solid #1a3a52', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}>Remove</button>
+                    <button onClick={handleSave} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}>Save</button>
+                    <button onClick={handleRemove} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}>Remove</button>
                   </div>
 
                   {/* Next and Back Buttons */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
-                    <button onClick={handleNext} style={{ padding: '12px', backgroundColor: '#2d5a8c', color: 'white', border: '2px solid #1a3a52', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}>Next →</button>
-                    <button onClick={handleBack} style={{ padding: '12px', backgroundColor: '#2d5a8c', color: 'white', border: '2px solid #1a3a52', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}>← Back</button>
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', justifyContent: 'center' }}>
+                    <button onClick={handleNext} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      Next <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>→</span>
+                    </button>
+                    <button onClick={handleBack} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>←</span> Back
+                    </button>
                   </div>
 
                   {/* Print Button */}
-                  <button onClick={() => window.print()} style={{ padding: '12px', backgroundColor: '#ffffff', color: '#1a3a52', border: '2px solid #1a3a52', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', width: '100%' }}>PRINT</button>
+                  <button onClick={() => window.print()} style={{ padding: '12px', backgroundColor: '#112c4e', color: '#ffffff', border: 'none', borderRadius: '4px', cursor: 'pointer', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Printer size={28} />
+                  </button>
+                </div>
                 </div>
               </div>
             </div>
