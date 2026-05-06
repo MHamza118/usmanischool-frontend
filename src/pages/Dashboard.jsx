@@ -120,7 +120,7 @@ const PublisherIcon = ({ name }) => {
 function Dashboard() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { setQueueCount, setActiveTab: setContextActiveTab, activeTab, setPauseReportData } = useContext(QueueContext);
+  const { setQueueCount, setActiveTab: setContextActiveTab, activeTab, setPauseReportData, setSpotlightReportData } = useContext(QueueContext);
   const QUEUE_STORAGE_KEY = "ipauseads-queued-items";
   const [summary, setSummary] = useState({
     total: 0,
@@ -857,6 +857,11 @@ function Dashboard() {
   const [attentionMetrics, setAttentionMetrics] = useState(null);
   const [attentionLoading, setAttentionLoading] = useState(false);
   const [attentionTimePeriod, setAttentionTimePeriod] = useState("past7"); // 'past7' or 'past30'
+
+  // Sync spotlight data to context so the report modal can access it
+  useEffect(() => {
+    setSpotlightReportData(attentionMetrics);
+  }, [attentionMetrics]);
   const [spotlightView, setSpotlightView] = useState("summary"); // 'summary', 'a2ar', 'arv', 'aci'
   const [showTimestampModal, setShowTimestampModal] = useState(false);
   const [timestampPeriod, setTimestampPeriod] = useState(null); // 'past7' or 'past30'

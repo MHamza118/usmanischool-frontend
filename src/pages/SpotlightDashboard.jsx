@@ -1,9 +1,11 @@
 // src/pages/SpotlightDashboard.jsx
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import api from '../services/api';
 import './SpotlightDashboard.css';
+import { QueueContext } from '../context/QueueContext';
 
 export default function SpotlightDashboard() {
+  const { setActiveTab, setSpotlightReportData } = useContext(QueueContext);
   const [pauseMoments, setPauseMoments] = useState([]);
   const [a2arMetrics, setA2arMetrics] = useState(null);
   const [selectedMoment, setSelectedMoment] = useState(null);
@@ -28,6 +30,17 @@ export default function SpotlightDashboard() {
       <line x1="12" y1="8" x2="12.01" y2="8"></line>
     </svg>
   );
+
+  // Set activeTab to spotlight in context when this page mounts
+  useEffect(() => {
+    setActiveTab('spotlight');
+    return () => setActiveTab(null);
+  }, []);
+
+  // Sync a2arMetrics to context whenever it updates
+  useEffect(() => {
+    setSpotlightReportData(a2arMetrics);
+  }, [a2arMetrics]);
 
   useEffect(() => {
     fetchSpotlightData();

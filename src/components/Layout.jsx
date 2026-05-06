@@ -18,6 +18,7 @@ const Layout = ({ children }) => {
   const setShowQueueModal = queueContext?.setShowQueueModal || (() => {});
   const activeTab = queueContext?.activeTab || null;
   const pauseReportData = queueContext?.pauseReportData || null;
+  const spotlightReportData = queueContext?.spotlightReportData || null;
   const pageContainerRef = useRef(null);
   const location = useLocation();
 
@@ -136,7 +137,7 @@ const Layout = ({ children }) => {
                   <div style={{ width: '100%' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                       <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>
-                        {activeTab === 'pause' ? 'Pause Opportunities' : 'Conversion Logs'}
+                        {activeTab === 'pause' ? 'Pause Opportunities' : activeTab === 'spotlight' ? 'Attention Spotlight' : 'Conversion Logs'}
                       </h2>
                       <button className="close-btn" onClick={() => setShowQueueModal(false)}>✕</button>
                     </div>
@@ -151,6 +152,8 @@ const Layout = ({ children }) => {
                             <input type="radio" readOnly checked={pauseReportData?.timePeriod === 'past30'} /> Past 30 Days
                           </label>
                         </div>
+                      ) : activeTab === 'spotlight' ? (
+                        <span style={{ fontSize: '13px', color: '#64748b' }}>Learnings are AGGREGATED from VERIFIED TIMESTAMP EVENTS and UPDATED in REAL TIME</span>
                       ) : (
                         <span style={{ fontSize: '13px', color: '#64748b' }}>Details for {queuedItems.length > 0 ? new Date(queuedItems[0]?.timestamp).toLocaleString() : 'N/A'}</span>
                       )}
@@ -202,6 +205,69 @@ const Layout = ({ children }) => {
                             )) : (
                               <tr><td colSpan="5" style={{ padding: '20px', textAlign: 'center', color: '#64748b' }}>No publisher data available</td></tr>
                             )}
+                          </tbody>
+                        </table>
+                      </div>
+
+                    ) : activeTab === 'spotlight' ? (
+                      /* ATTENTION SPOTLIGHT CONTENT */
+                      <div>
+                        {/* Last Update */}
+                        <div style={{ backgroundColor: '#f1f5f9', padding: '10px 16px', borderRadius: '6px', marginBottom: '20px', fontSize: '13px', color: '#1e293b', textAlign: 'center' }}>
+                          <span style={{ fontWeight: '600' }}>LAST UPDATE: </span>
+                          <span style={{ color: '#3b82f6' }}>{new Date().toLocaleDateString()}</span>
+                          <span style={{ fontWeight: '600', marginLeft: '16px' }}>TIME </span>
+                          <span style={{ color: '#3b82f6' }}>{new Date().toLocaleTimeString()}</span>
+                        </div>
+                        {/* Metrics Table */}
+                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                          <thead>
+                            <tr style={{ backgroundColor: '#f1f5f9' }}>
+                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Metric</th>
+                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Result</th>
+                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Performance</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
+                              <td style={{ padding: '14px 12px', color: '#1e293b', fontWeight: '500' }}>Attention to Action Rate (A2AR)</td>
+                              <td style={{ padding: '14px 12px' }}>
+                                <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
+                                  {spotlightReportData?.a2ar?.percentage != null ? `${spotlightReportData.a2ar.percentage.toFixed(0)}%` : '(—)'}
+                                </span>
+                              </td>
+                              <td style={{ padding: '14px 12px' }}>
+                                <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
+                                  {spotlightReportData?.a2ar?.label || '(—)'}
+                                </span>
+                              </td>
+                            </tr>
+                            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
+                              <td style={{ padding: '14px 12px', color: '#1e293b', fontWeight: '500' }}>Attention Response Velocity (ARV)</td>
+                              <td style={{ padding: '14px 12px' }}>
+                                <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
+                                  {spotlightReportData?.asv?.averageSeconds != null ? `${Math.round(spotlightReportData.asv.averageSeconds)} sec` : '(—)'}
+                                </span>
+                              </td>
+                              <td style={{ padding: '14px 12px' }}>
+                                <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
+                                  {spotlightReportData?.asv?.label || '(—)'}
+                                </span>
+                              </td>
+                            </tr>
+                            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
+                              <td style={{ padding: '14px 12px', color: '#1e293b', fontWeight: '500' }}>Attention Composite Index (ACI)</td>
+                              <td style={{ padding: '14px 12px' }}>
+                                <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
+                                  {spotlightReportData?.aci?.score != null ? Math.round(spotlightReportData.aci.score) : '(—)'}
+                                </span>
+                              </td>
+                              <td style={{ padding: '14px 12px' }}>
+                                <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
+                                  {spotlightReportData?.aci?.label || '(—)'}
+                                </span>
+                              </td>
+                            </tr>
                           </tbody>
                         </table>
                       </div>
