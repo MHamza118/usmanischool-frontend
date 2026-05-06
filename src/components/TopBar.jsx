@@ -44,8 +44,7 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab 
             <Menu size={24} />
           </button>
           <div className="topbar-logo-text">
-            <span className="logo-icon">ii</span>
-            <span className="logo-text">iPause Ads</span>
+            <img src="/logo.png" alt="iPause Ads" style={{ height: '36px', width: 'auto' }} />
           </div>
         </div>
 
