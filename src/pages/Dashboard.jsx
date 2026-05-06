@@ -120,7 +120,7 @@ const PublisherIcon = ({ name }) => {
 function Dashboard() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { setQueueCount, setActiveTab: setContextActiveTab, activeTab } = useContext(QueueContext);
+  const { setQueueCount, setActiveTab: setContextActiveTab, activeTab, setPauseReportData } = useContext(QueueContext);
   const QUEUE_STORAGE_KEY = "ipauseads-queued-items";
   const [summary, setSummary] = useState({
     total: 0,
@@ -280,6 +280,11 @@ function Dashboard() {
   */
 
   const currentPauseData = pauseOpportunitiesData[pauseTimePeriod];
+
+  // Sync pause data to context so the report modal can access it
+  useEffect(() => {
+    setPauseReportData({ ...currentPauseData, timePeriod: pauseTimePeriod });
+  }, [currentPauseData, pauseTimePeriod]);
 
   // State for real QR conversions data from API
   const [qrScansData, setQrScansData] = useState({

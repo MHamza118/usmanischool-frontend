@@ -17,6 +17,7 @@ const Layout = ({ children }) => {
   const showQueueModal = queueContext?.showQueueModal || false;
   const setShowQueueModal = queueContext?.setShowQueueModal || (() => {});
   const activeTab = queueContext?.activeTab || null;
+  const pauseReportData = queueContext?.pauseReportData || null;
   const pageContainerRef = useRef(null);
   const location = useLocation();
 
@@ -134,64 +135,126 @@ const Layout = ({ children }) => {
                 <header className="modal-header-simple">
                   <div style={{ width: '100%' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>Conversion Logs</h2>
+                      <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>
+                        {activeTab === 'pause' ? 'Pause Opportunities' : 'Conversion Logs'}
+                      </h2>
                       <button className="close-btn" onClick={() => setShowQueueModal(false)}>✕</button>
                     </div>
                     <div style={{ borderBottom: '3px solid #3b82f6', width: '100%', marginBottom: '8px' }}></div>
                     <div style={{ marginBottom: '8px' }}>
-                      <span style={{ fontSize: '13px', color: '#64748b' }}>Details for {queuedItems.length > 0 ? new Date(queuedItems[0]?.timestamp).toLocaleString() : 'N/A'}</span>
+                      {activeTab === 'pause' ? (
+                        <div style={{ display: 'flex', gap: '16px' }}>
+                          <label style={{ fontSize: '13px', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                            <input type="radio" readOnly checked={pauseReportData?.timePeriod === 'past7'} /> Past 7 Days
+                          </label>
+                          <label style={{ fontSize: '13px', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                            <input type="radio" readOnly checked={pauseReportData?.timePeriod === 'past30'} /> Past 30 Days
+                          </label>
+                        </div>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#64748b' }}>Details for {queuedItems.length > 0 ? new Date(queuedItems[0]?.timestamp).toLocaleString() : 'N/A'}</span>
+                      )}
                     </div>
                     <div style={{ borderBottom: '1px solid #e2e8f0', width: '100%' }}></div>
                   </div>
                 </header>
                 <div className="modal-body" style={{ flex: 1, overflowY: 'auto' }}>
                   <div style={{ padding: '20px' }}>
-                    {queuedItems.length === 0 ? (
-                      <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748b' }}>
-                        No items in queue
+
+                    {/* PAUSE OPPORTUNITIES CONTENT */}
+                    {activeTab === 'pause' ? (
+                      <div>
+                        {/* Stats Cards */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '24px' }}>
+                          {[
+                            { label: 'Total Opportunities' },
+                            { label: 'Average Duration' },
+                            { label: 'Total Conversions' },
+                            { label: 'Click Through Rate' },
+                          ].map((stat) => (
+                            <div key={stat.label} style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
+                              <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>{stat.label}</div>
+                              <div style={{ fontSize: '22px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
+                            </div>
+                          ))}
+                        </div>
+                        {/* Publishers Table */}
+                        <div style={{ fontWeight: '700', fontSize: '16px', marginBottom: '12px', color: '#1e293b' }}>Publishers</div>
+                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                          <thead>
+                            <tr style={{ backgroundColor: '#f1f5f9' }}>
+                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Publisher</th>
+                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Opportunities</th>
+                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Duration</th>
+                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Conversions</th>
+                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>CTR</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {(pauseReportData?.publishers || []).length > 0 ? pauseReportData.publishers.map((pub, idx) => (
+                              <tr key={idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                                <td style={{ padding: '10px 12px', color: '#1e293b', fontWeight: '500' }}>{pub.name}</td>
+                                <td style={{ padding: '10px 12px', color: '#1e293b' }}>(—)</td>
+                                <td style={{ padding: '10px 12px', color: '#1e293b' }}>(—)</td>
+                                <td style={{ padding: '10px 12px', color: '#1e293b' }}>(—)</td>
+                                <td style={{ padding: '10px 12px', color: '#1e293b' }}>(—)</td>
+                              </tr>
+                            )) : (
+                              <tr><td colSpan="5" style={{ padding: '20px', textAlign: 'center', color: '#64748b' }}>No publisher data available</td></tr>
+                            )}
+                          </tbody>
+                        </table>
                       </div>
+
                     ) : (
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', border: '1px solid #e2e8f0', padding: '20px', borderRadius: '8px' }}>
-                        <div>
-                          <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
-                            <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>TIMESTAMP</div>
-                            <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.timestamp ? new Date(queuedItems[currentQueueIndex].timestamp).toLocaleString() : 'N/A'}</div>
+                      /* CONVERSION LOGS CONTENT */
+                      queuedItems.length === 0 ? (
+                        <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748b' }}>
+                          No items in queue
+                        </div>
+                      ) : (
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', border: '1px solid #e2e8f0', padding: '20px', borderRadius: '8px' }}>
+                          <div>
+                            <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
+                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>TIMESTAMP</div>
+                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.timestamp ? new Date(queuedItems[currentQueueIndex].timestamp).toLocaleString() : 'N/A'}</div>
+                            </div>
+                            <div style={{ marginBottom: '20px', borderLeft: '4px solid #ef4444', paddingLeft: '12px' }}>
+                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PROGRAM ID</div>
+                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.program || 'N/A'}</div>
+                            </div>
+                            <div style={{ marginBottom: '20px', borderLeft: '4px solid #10b981', paddingLeft: '12px' }}>
+                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>QR CODE ID</div>
+                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.qrCode || 'N/A'}</div>
+                            </div>
+                            <div style={{ marginBottom: '20px', borderLeft: '4px solid #22c55e', paddingLeft: '12px' }}>
+                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>ENGAGEMENTS STATUS</div>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <CheckCircle size={20} style={{ color: '#000000' }} />
+                                <div style={{ fontSize: '16px', fontWeight: '600', color: '#000000' }}>Verified</div>
+                              </div>
+                            </div>
                           </div>
-                          <div style={{ marginBottom: '20px', borderLeft: '4px solid #ef4444', paddingLeft: '12px' }}>
-                            <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PROGRAM ID</div>
-                            <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.program || 'N/A'}</div>
-                          </div>
-                          <div style={{ marginBottom: '20px', borderLeft: '4px solid #10b981', paddingLeft: '12px' }}>
-                            <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>QR CODE ID</div>
-                            <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.qrCode || 'N/A'}</div>
-                          </div>
-                          <div style={{ marginBottom: '20px', borderLeft: '4px solid #22c55e', paddingLeft: '12px' }}>
-                            <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>ENGAGEMENTS STATUS</div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              <CheckCircle size={20} style={{ color: '#000000' }} />
-                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#000000' }}>Verified</div>
+                          <div>
+                            <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
+                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>IP REGION</div>
+                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.city || 'N/A'}</div>
+                            </div>
+                            <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
+                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>DEVICE</div>
+                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.device || 'N/A'}</div>
+                            </div>
+                            <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
+                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PUBLISHER</div>
+                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.publisher || 'N/A'}</div>
+                            </div>
+                            <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
+                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>BROWSER</div>
+                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.browser || 'N/A'}</div>
                             </div>
                           </div>
                         </div>
-                        <div>
-                          <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
-                            <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>IP REGION</div>
-                            <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.city || 'N/A'}</div>
-                          </div>
-                          <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
-                            <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>DEVICE</div>
-                            <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.device || 'N/A'}</div>
-                          </div>
-                          <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
-                            <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PUBLISHER</div>
-                            <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.publisher || 'N/A'}</div>
-                          </div>
-                          <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
-                            <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>BROWSER</div>
-                            <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.browser || 'N/A'}</div>
-                          </div>
-                        </div>
-                      </div>
+                      )
                     )}
                   </div>
                 </div>
