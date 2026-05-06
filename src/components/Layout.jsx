@@ -19,6 +19,7 @@ const Layout = ({ children }) => {
   const activeTab = queueContext?.activeTab || null;
   const pauseReportData = queueContext?.pauseReportData || null;
   const spotlightReportData = queueContext?.spotlightReportData || null;
+  const walletReportData = queueContext?.walletReportData || null;
   const pageContainerRef = useRef(null);
   const location = useLocation();
 
@@ -137,7 +138,7 @@ const Layout = ({ children }) => {
                   <div style={{ width: '100%' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                       <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>
-                        {activeTab === 'pause' ? 'Pause Opportunities' : activeTab === 'spotlight' ? 'Attention Spotlight' : 'Conversion Logs'}
+                        {activeTab === 'pause' ? 'Pause Opportunities' : activeTab === 'spotlight' ? 'Attention Spotlight' : activeTab === 'wallet' ? 'Your Wallet' : 'Conversion Logs'}
                       </h2>
                       <button className="close-btn" onClick={() => setShowQueueModal(false)}>✕</button>
                     </div>
@@ -154,6 +155,8 @@ const Layout = ({ children }) => {
                         </div>
                       ) : activeTab === 'spotlight' ? (
                         <span style={{ fontSize: '13px', color: '#64748b' }}>Learnings are AGGREGATED from VERIFIED TIMESTAMP EVENTS and UPDATED in REAL TIME</span>
+                      ) : activeTab === 'wallet' ? (
+                        <span style={{ fontSize: '13px', color: '#64748b' }}>Manage your balance and view transaction history</span>
                       ) : (
                         <span style={{ fontSize: '13px', color: '#64748b' }}>Details for {queuedItems.length > 0 ? new Date(queuedItems[0]?.timestamp).toLocaleString() : 'N/A'}</span>
                       )}
@@ -268,6 +271,59 @@ const Layout = ({ children }) => {
                                 </span>
                               </td>
                             </tr>
+                          </tbody>
+                        </table>
+                      </div>
+
+                    ) : activeTab === 'wallet' ? (
+                      /* WALLET CONTENT */
+                      <div>
+                        {/* Wallet Info Cards */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '24px' }}>
+                          {[
+                            { label: 'Balance', value: `$${Number(walletReportData?.wallet?.balance || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}` },
+                            { label: 'Daily Cap', value: `$${Number(walletReportData?.wallet?.dailyCap || 0).toLocaleString()}` },
+                            { label: 'Cost per Conversion', value: `$${Number(walletReportData?.wallet?.costPerConversion || 5).toFixed(2)}` },
+                            { label: 'Total Transactions', value: walletReportData?.transactions?.length || 0 },
+                          ].map((stat) => (
+                            <div key={stat.label} style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
+                              <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>{stat.label}</div>
+                              <div style={{ fontSize: '20px', fontWeight: '700', color: '#1e293b' }}>{stat.value}</div>
+                            </div>
+                          ))}
+                        </div>
+                        {/* Transaction Ledger */}
+                        <div style={{ fontWeight: '700', fontSize: '16px', marginBottom: '12px', color: '#1e293b' }}>Transaction Ledger</div>
+                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                          <thead>
+                            <tr style={{ backgroundColor: '#f1f5f9' }}>
+                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Timestamp</th>
+                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Event</th>
+                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Campaign</th>
+                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Amount</th>
+                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Status</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {(walletReportData?.transactions || []).length === 0 ? (
+                              <tr><td colSpan="5" style={{ padding: '20px', textAlign: 'center', color: '#64748b' }}>No transactions yet</td></tr>
+                            ) : (
+                              walletReportData.transactions.map((tx, idx) => (
+                                <tr key={idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                                  <td style={{ padding: '10px 12px', color: '#1e293b' }}>{new Date(tx.createdAt).toLocaleString()}</td>
+                                  <td style={{ padding: '10px 12px', color: '#1e293b' }}>{tx.type === 'deposit' ? 'Deposit' : tx.type === 'conversion_fee' ? 'Verified Conversion' : tx.type === 'refund' ? 'Refund' : tx.type}</td>
+                                  <td style={{ padding: '10px 12px', color: '#1e293b' }}>{tx.referenceType || 'N/A'}</td>
+                                  <td style={{ padding: '10px 12px', color: tx.amount >= 0 ? '#22c55e' : '#ef4444', fontWeight: '600' }}>
+                                    {tx.amount >= 0 ? '+' : '-'}${Math.abs(Number(tx.amount)).toFixed(2)}
+                                  </td>
+                                  <td style={{ padding: '10px 12px' }}>
+                                    <span style={{ padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '600', backgroundColor: tx.type === 'deposit' || tx.type === 'refund' ? '#dcfce7' : tx.type === 'conversion_fee' ? '#dbeafe' : '#fee2e2', color: tx.type === 'deposit' || tx.type === 'refund' ? '#16a34a' : tx.type === 'conversion_fee' ? '#2563eb' : '#dc2626' }}>
+                                      {tx.type === 'deposit' || tx.type === 'refund' ? 'Success' : tx.type === 'conversion_fee' ? 'Settled' : 'Blocked'}
+                                    </span>
+                                  </td>
+                                </tr>
+                              ))
+                            )}
                           </tbody>
                         </table>
                       </div>

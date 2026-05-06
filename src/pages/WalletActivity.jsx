@@ -1,14 +1,30 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import './WalletActivity.css';
+import { QueueContext } from '../context/QueueContext';
 
 export default function WalletActivity() {
+  const { setActiveTab, setWalletReportData } = useContext(QueueContext);
   const [wallet, setWallet] = useState({ balance: 0, brand: '', dailyCap: 0, costPerConversion: 0 });
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showDepositModal, setShowDepositModal] = useState(false);
   const [depositAmount, setDepositAmount] = useState('');
+
+  // Set activeTab to wallet in context when this page mounts
+  useEffect(() => {
+    setActiveTab('wallet');
+    return () => setActiveTab(null);
+  }, []);
+
+  // Sync wallet and transactions to context whenever they change
+  useEffect(() => {
+    setWalletReportData({
+      wallet,
+      transactions
+    });
+  }, [wallet, transactions]);
 
   useEffect(() => {
     fetchWalletData();
