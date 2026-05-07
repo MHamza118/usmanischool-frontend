@@ -389,6 +389,52 @@
   background: #e4edf7;
 }
 
+.spotlight-dashboard .spotlight-header-tabs {
+  background: transparent;
+  padding: 16px 24px;
+  margin-bottom: 24px;
+  border-radius: 8px;
+  border: none;
+}
+
+.spotlight-dashboard .tabs-container {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.spotlight-dashboard .tab-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.spotlight-dashboard .tab-option input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: #0284c7;
+}
+
+.spotlight-dashboard .tab-option .tab-label {
+  font-size: 15px;
+  font-weight: 500;
+  color: #333;
+}
+
+.spotlight-dashboard .tab-option input[type="radio"]:checked + .tab-label {
+  font-weight: 600;
+  color: #0284c7;
+}
+
+.spotlight-dashboard .aggregation-text {
+  font-size: 15px;
+  color: #666;
+  font-weight: 500;
+}
+
 .spotlight-dashboard .a2ar-section {
   background: transparent;
   padding: 0;
@@ -516,50 +562,173 @@
   width: 100%;
   border-collapse: collapse;
   border-spacing: 0;
-  table-layout: auto;
-  background: rgba(255, 255, 255, 0.99);
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
-  border: 1px solid rgba(147, 197, 253, 0.45);
-  border-left: 6px solid #6aa9e9;
-  min-width: 820px;
-}
-
-.spotlight-dashboard .spotlight-table-shell {
-  padding: 0;
-  overflow: hidden;
+  table-layout: fixed;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  margin-bottom: 0;
 }
 
 .spotlight-dashboard .spotlight-table thead th {
   text-align: left;
-  padding: 10px 14px 9px;
-  background: #f8fafc;
-  font-size: 11px;
+  padding: 16px 20px;
+  background: #f3f4f6;
+  font-size: 13px;
   font-weight: 700;
-  color: #8792a3;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  border-bottom: 1px solid #e8edf5;
+  color: #1f2937;
+  text-transform: none;
+  letter-spacing: 0;
+  border-bottom: 1px solid #e5e7eb;
+  width: 20%;
+}
+
+.spotlight-dashboard .spotlight-table thead th:last-child {
+  width: 10%;
+  text-align: center;
 }
 
 .spotlight-dashboard .spotlight-table tbody td {
-  padding: 12px 14px;
+  padding: 20px 20px;
   font-size: 14px;
   color: #111827;
-  border-bottom: 1px solid #e9edf3;
+  border-bottom: none;
   vertical-align: middle;
+  width: 20%;
 }
 
-.spotlight-dashboard .spotlight-table tbody tr:last-child td {
+.spotlight-dashboard .spotlight-table tbody td:last-child {
+  width: 10%;
+  text-align: center;
+}
+
+.spotlight-dashboard .spotlight-table tbody tr {
+  background: #ffffff;
+  border-bottom: 8px solid #f3f4f6;
+}
+
+.spotlight-dashboard .spotlight-table tbody tr:nth-child(even) {
+  background: #ffffff;
+  border-bottom: 8px solid #f3f4f6;
+}
+
+.spotlight-dashboard .spotlight-table tbody tr:last-child {
   border-bottom: none;
 }
 
 .spotlight-dashboard .spotlight-table tbody tr:hover {
-  background: #fafcff;
+  background: #ffffff;
 }
 
-.spotlight-dashboard .spotlight-table tbody td:first-child {
+.spotlight-dashboard .metric-name {
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 15px;
+}
+
+.spotlight-dashboard .metric-description {
+  color: #6b7280;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.spotlight-dashboard .metric-value {
   font-weight: 700;
+  color: #1f2937;
+  font-size: 15px;
+  text-align: left;
+}
+
+.spotlight-dashboard .value-with-period {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  justify-content: flex-start;
+}
+
+.spotlight-dashboard .value-number {
+  font-weight: 700;
+  color: #1f2937;
+  font-size: 15px;
+}
+
+.spotlight-dashboard .value-period {
+  font-weight: 500;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.spotlight-dashboard .metric-performance {
+  text-align: left;
+}
+
+.spotlight-dashboard .performance-badge {
+  display: inline-block;
+  padding: 0;
+  background: transparent;
+  color: #1f2937;
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: 0;
+}
+
+.spotlight-dashboard .metric-details {
+  text-align: center;
+}
+
+.spotlight-dashboard .attention-spotlight-footer {
+  background: #f9fafb;
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  border-top: none;
+  margin-bottom: 28px;
+}
+
+.spotlight-dashboard .attention-spotlight-footer h3 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #1f2937;
+}
+
+.spotlight-dashboard .attention-spotlight-footer p {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.spotlight-dashboard .info-tier-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  margin-top: 20px;
+}
+
+.spotlight-dashboard .info-tier-table thead th {
+  text-align: left;
+  padding: 14px 16px;
+  background: #f3f4f6;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1f2937;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.spotlight-dashboard .info-tier-table tbody tr {
+  background: #ffffff;
+  border-bottom: 8px solid #f3f4f6;
+}
+
+.spotlight-dashboard .info-tier-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.spotlight-dashboard .info-tier-table tbody td {
+  padding: 16px 16px;
+  font-size: 14px;
   color: #111827;
+  border-bottom: none;
+  vertical-align: middle;
 }
 
 .spotlight-dashboard .spotlight-table--image2 thead th {
@@ -591,102 +760,30 @@
   text-align: center;
 }
 
-.spotlight-dashboard .spotlight-table td.spotlight-result-cell .spotlight-pill,
-.spotlight-dashboard .spotlight-table td.spotlight-performance-cell .spotlight-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 96px !important;
-  padding: 8px 14px !important;
-  border-radius: 0 !important;
-  font-weight: 800 !important;
-  font-size: 13px !important;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.spotlight-dashboard .spotlight-table td.spotlight-result-cell .spotlight-result-pill,
-.spotlight-dashboard .spotlight-table td.spotlight-performance-cell .spotlight-performance-pill {
-  border-radius: 0 !important;
-}
-
-.spotlight-dashboard .spotlight-table tbody tr:nth-child(1) .spotlight-result-pill {
-  background: #3b82f6 !important;
-  color: #fff !important;
-}
-
-.spotlight-dashboard .spotlight-table tbody tr:nth-child(2) .spotlight-result-pill,
-.spotlight-dashboard .spotlight-table tbody tr:nth-child(3) .spotlight-result-pill {
-  background: #60a5fa !important;
-  color: #fff !important;
-}
-
-.spotlight-dashboard .spotlight-table td.spotlight-result-cell .spotlight-result-pill,
-.spotlight-dashboard .spotlight-table td.spotlight-performance-cell .spotlight-performance-pill {
-  box-shadow: none !important;
-}
-
-.spotlight-dashboard .spotlight-table tbody tr:nth-child(1) .spotlight-performance-pill {
-  background: #3b82f6 !important;
-  color: #fff !important;
-}
-
-.spotlight-dashboard .spotlight-table tbody tr:nth-child(2) .spotlight-performance-pill,
-.spotlight-dashboard .spotlight-table tbody tr:nth-child(3) .spotlight-performance-pill {
-  background: #60a5fa !important;
-  color: #fff !important;
-}
-
-.spotlight-dashboard .spotlight-table td.spotlight-details-cell {
-  min-width: 120px !important;
-}
-
-.spotlight-dashboard .spotlight-table td.spotlight-details-cell .spotlight-icon-btn {
-  background: linear-gradient(180deg, #b7d0e8 0%, #9dbcd7 100%) !important;
-  border: 1px solid #0f1724 !important;
-  box-shadow: inset 0 0 0 2px #d9e8f4, inset 0 0 0 5px #4b789b !important;
-  width: 42px !important;
-  height: 42px !important;
+.spotlight-dashboard .spotlight-icon-btn {
+  background: #112c4e;
+  border: none;
+  color: #ffffff;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  border-radius: 0 !important;
-  transition: transform 0.18s ease, background 0.18s ease;
+  transition: all 0.2s ease;
   padding: 0;
 }
 
-.spotlight-dashboard .spotlight-table td.spotlight-details-cell .spotlight-icon-btn:hover {
-  background: linear-gradient(180deg, #adc7df 0%, #92b2d0 100%) !important;
+.spotlight-dashboard .spotlight-icon-btn:hover {
+  background: #0d1f35;
   transform: translateY(-1px);
 }
 
-.spotlight-dashboard .spotlight-table td.spotlight-details-cell .info-icon {
-  color: #0f1724 !important;
-}
-
-.spotlight-dashboard .spotlight-table td.spotlight-details-cell .spotlight-icon-btn {
-  background: linear-gradient(180deg, #b7d0e8 0%, #9dbcd7 100%) !important;
-  border: 1px solid #0f1724 !important;
-  box-shadow: inset 0 0 0 2px #d9e8f4, inset 0 0 0 5px #4b789b !important;
-  width: 42px !important;
-  height: 42px !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  border-radius: 0 !important;
-  transition: transform 0.18s ease, background 0.18s ease;
-  padding: 0;
-}
-
-.spotlight-dashboard .spotlight-table td.spotlight-details-cell .spotlight-icon-btn:hover {
-  background: linear-gradient(180deg, #adc7df 0%, #92b2d0 100%) !important;
-  transform: translateY(-1px);
-}
-
-.spotlight-dashboard .spotlight-table td.spotlight-details-cell .info-icon {
-  color: #0f1724 !important;
+.spotlight-dashboard .spotlight-icon-btn .info-icon {
+  color: #ffffff;
+  width: 20px;
+  height: 20px;
 }
 
 .spotlight-dashboard .filters-section,
@@ -1054,24 +1151,318 @@
   .spotlight-dashboard .spotlight-header h1 { font-size: 26px; }
   .spotlight-dashboard .detail-grid { grid-template-columns: 1fr 1fr; }
   .spotlight-dashboard .spotlight-table { min-width: 760px; }
+
+  .spotlight-dashboard .metric-detail-content {
+    padding: 24px;
+  }
+
+  .spotlight-dashboard .metric-detail-table .interpretation-cell {
+    min-width: 200px;
+  }
+}
+.spotlight-dashboard .metric-detail-view {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+}
+
+.spotlight-dashboard .metric-detail-simple-header {
+  background: #ffffff;
+  padding: 16px 32px;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+}
+
+.spotlight-dashboard .btn-back-simple {
+  background: transparent;
+  border: none;
+  color: #667eea;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.spotlight-dashboard .btn-back-simple:hover {
+  background: #f3f4f6;
+  color: #5568d3;
+}
+
+.spotlight-dashboard .metric-detail-content {
+  padding: 32px;
+  overflow-x: auto;
+}
+
+.spotlight-dashboard .metric-detail-title {
+  margin-bottom: 32px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.spotlight-dashboard .metric-detail-title h1 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.spotlight-dashboard .metric-detail-title p {
+  margin: 0;
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.5;
+  max-width: 800px;
+}
+
+.spotlight-dashboard .metric-detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  table-layout: auto;
+}
+
+.spotlight-dashboard .metric-detail-table thead {
+  background: #f3f4f6;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.spotlight-dashboard .metric-detail-table thead th {
+  text-align: left;
+  padding: 16px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1f2937;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.spotlight-dashboard .metric-detail-table tbody tr {
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  transition: background 0.2s ease;
+}
+
+.spotlight-dashboard .metric-detail-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.spotlight-dashboard .metric-detail-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.spotlight-dashboard .metric-detail-table tbody td {
+  padding: 18px 20px;
+  font-size: 14px;
+  color: #111827;
+  vertical-align: middle;
+}
+
+.spotlight-dashboard .metric-detail-table .range-cell {
+  font-weight: 600;
+  color: #1f2937;
+  min-width: 120px;
+}
+
+.spotlight-dashboard .metric-detail-table .performance-cell {
+  font-weight: 400;
+  color: #000000;
+  min-width: 140px;
+}
+
+.spotlight-dashboard .metric-detail-table tbody tr:first-child {
+  background: #f3f4f6;
+}
+
+.spotlight-dashboard .metric-detail-table tbody tr:first-child .performance-cell {
+  font-weight: 400;
+  color: #6b7280;
+}
+
+.spotlight-dashboard .metric-detail-table tbody tr:first-child .interpretation-cell {
+  font-weight: 400;
+  color: #6b7280;
+}
+
+/* A2AR: First row should be black and bold */
+.spotlight-dashboard .metric-detail-table[data-metric="a2ar"] tbody tr:first-child {
+  background: #ffffff;
+}
+
+.spotlight-dashboard .metric-detail-table[data-metric="a2ar"] tbody tr:first-child .performance-cell {
+  font-weight: 700;
+  color: #000000;
+}
+
+.spotlight-dashboard .metric-detail-table[data-metric="a2ar"] tbody tr:first-child .interpretation-cell {
+  font-weight: 700;
+  color: #000000;
+}
+
+/* ARV: Second row should be black and bold */
+.spotlight-dashboard .metric-detail-table[data-metric="arv"] tbody tr:nth-child(2) .performance-cell {
+  font-weight: 700;
+  color: #000000;
+}
+
+.spotlight-dashboard .metric-detail-table[data-metric="arv"] tbody tr:nth-child(2) .interpretation-cell {
+  font-weight: 700;
+  color: #000000;
+}
+
+.spotlight-dashboard .metric-detail-table[data-metric="arv"] tbody tr:nth-child(2) .result-cell {
+  font-weight: 700;
+  color: #000000;
+}
+
+/* ACI: Second row should be black and bold */
+.spotlight-dashboard .metric-detail-table[data-metric="aci"] tbody tr:nth-child(2) .performance-cell {
+  font-weight: 700;
+  color: #000000;
+}
+
+.spotlight-dashboard .metric-detail-table[data-metric="aci"] tbody tr:nth-child(2) .interpretation-cell {
+  font-weight: 700;
+  color: #000000;
+}
+
+.spotlight-dashboard .metric-detail-table[data-metric="aci"] tbody tr:nth-child(2) .result-cell {
+  font-weight: 700;
+  color: #000000;
+}
+
+.spotlight-dashboard .metric-detail-table .interpretation-cell {
+  color: #6b7280;
+  line-height: 1.5;
+  min-width: 300px;
+}
+
+.spotlight-dashboard .metric-detail-table .result-cell {
+  font-weight: 700;
+  color: #1f2937;
+  text-align: center;
+  min-width: 120px;
+  background: transparent;
+  border-radius: 0;
+}
+
+@media (max-width: 1200px) {
+  .spotlight-dashboard .metric-detail-header {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 24px 24px;
+  }
+
+  .spotlight-dashboard .metric-detail-header .btn-back {
+    align-self: flex-start;
+  }
+
+  .spotlight-dashboard .metric-detail-title h1 {
+    font-size: 24px;
+  }
+
+  .spotlight-dashboard .metric-detail-content {
+    padding: 24px;
+  }
+
+  .spotlight-dashboard .metric-detail-table .interpretation-cell {
+    min-width: 200px;
+  }
 }
 
 @media (max-width: 768px) {
-  .spotlight-dashboard { padding: 16px; }
-  .spotlight-dashboard .spotlight-header { flex-direction: column; align-items: flex-start; padding: 20px 16px; }
-  .spotlight-dashboard .spotlight-header h1 { font-size: 22px; }
-  .spotlight-dashboard .header-actions { width: 100%; justify-content: flex-start; }
-  .spotlight-dashboard .spotlight-section-header { flex-direction: column; align-items: stretch; padding: 18px 16px 14px; }
-  .spotlight-dashboard .spotlight-section-header h2 { font-size: 20px; }
-  .spotlight-dashboard .last-update-info { flex-wrap: wrap; justify-content: flex-start; width: 100%; }
-  .spotlight-dashboard .header-buttons { flex-direction: row; width: 100%; }
-  .spotlight-dashboard .btn-back,
-  .spotlight-dashboard .btn-queue { flex: 1; }
-  .spotlight-dashboard .spotlight-table { min-width: 720px; }
-  .spotlight-dashboard .filters-section,
-  .spotlight-dashboard .moment-cards-section { padding: 18px 16px; }
-  .spotlight-dashboard .filters-row { flex-direction: column; gap: 12px; }
-  .spotlight-dashboard .filter-group { min-width: 100%; }
-  .spotlight-dashboard .moment-cards-grid { grid-template-columns: 1fr; }
-  .spotlight-dashboard .detail-grid { grid-template-columns: 1fr; }
+  .spotlight-dashboard .metric-detail-header {
+    padding: 20px 16px;
+  }
+
+  .spotlight-dashboard .metric-detail-title h1 {
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+
+  .spotlight-dashboard .metric-detail-title p {
+    font-size: 14px;
+  }
+
+  .spotlight-dashboard .metric-detail-content {
+    padding: 16px;
+    overflow-x: auto;
+  }
+
+  .spotlight-dashboard .metric-detail-table {
+    min-width: 600px;
+  }
+
+  .spotlight-dashboard .metric-detail-table thead th {
+    padding: 12px 14px;
+    font-size: 12px;
+  }
+
+  .spotlight-dashboard .metric-detail-table tbody td {
+    padding: 14px 14px;
+    font-size: 13px;
+  }
+
+  .spotlight-dashboard .metric-detail-table .range-cell {
+    min-width: 100px;
+  }
+
+  .spotlight-dashboard .metric-detail-table .performance-cell {
+    min-width: 110px;
+  }
+
+  .spotlight-dashboard .metric-detail-table .interpretation-cell {
+    min-width: 180px;
+  }
+
+  .spotlight-dashboard .metric-detail-table .result-cell {
+    min-width: 100px;
+  }
+}
+
+
+@media (max-width: 768px) {
+  .spotlight-dashboard .metric-detail-simple-header {
+    padding: 12px 16px;
+  }
+
+  .spotlight-dashboard .metric-detail-content {
+    padding: 16px;
+    overflow-x: auto;
+  }
+
+  .spotlight-dashboard .metric-detail-table {
+    min-width: 600px;
+  }
+
+  .spotlight-dashboard .metric-detail-table thead th {
+    padding: 12px 14px;
+    font-size: 12px;
+  }
+
+  .spotlight-dashboard .metric-detail-table tbody td {
+    padding: 14px 14px;
+    font-size: 13px;
+  }
+
+  .spotlight-dashboard .metric-detail-table .range-cell {
+    min-width: 100px;
+  }
+
+  .spotlight-dashboard .metric-detail-table .performance-cell {
+    min-width: 110px;
+  }
+
+  .spotlight-dashboard .metric-detail-table .interpretation-cell {
+    min-width: 180px;
+  }
+
+  .spotlight-dashboard .metric-detail-table .result-cell {
+    min-width: 100px;
+  }
 }

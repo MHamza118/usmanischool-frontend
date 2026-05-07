@@ -11,9 +11,11 @@ export const QueueProvider = ({ children }) => {
   const [pauseReportData, setPauseReportData] = useState(null);
   const [spotlightReportData, setSpotlightReportData] = useState(null);
   const [walletReportData, setWalletReportData] = useState(null);
+  const [onBackCallback, setOnBackCallback] = useState(null);
+  const [selectedMetric, setSelectedMetric] = useState(null);
 
   return (
-    <QueueContext.Provider value={{ queueCount, setQueueCount, queuedItems, setQueuedItems, showLedger, setShowLedger, showQueueModal, setShowQueueModal, activeTab, setActiveTab, pauseReportData, setPauseReportData, spotlightReportData, setSpotlightReportData, walletReportData, setWalletReportData }}>
+    <QueueContext.Provider value={{ queueCount, setQueueCount, queuedItems, setQueuedItems, showLedger, setShowLedger, showQueueModal, setShowQueueModal, activeTab, setActiveTab, pauseReportData, setPauseReportData, spotlightReportData, setSpotlightReportData, walletReportData, setWalletReportData, onBackCallback, setOnBackCallback, selectedMetric, setSelectedMetric }}>
       {children}
     </QueueContext.Provider>
   );

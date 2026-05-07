@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Menu, Bell } from "lucide-react";
 import api from "../services/api";
 
-const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab }) => {
+const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab, onBack, selectedMetric }) => {
   const navigate = useNavigate();
   const [currentDate, setCurrentDate] = useState("");
 
@@ -19,11 +19,25 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab 
   };
 
   const handleBack = () => {
-    navigate(-1);
+    if (onBack) {
+      onBack();
+    } else {
+      navigate(-1);
+    }
   };
 
   // Map activeTab to breadcrumb text
   const getBreadcrumbText = () => {
+    // If viewing a metric detail, show the metric name
+    if (selectedMetric) {
+      const metricNames = {
+        'a2ar': 'A2AR Attention to Action Rate',
+        'arv': 'ARV Attention Response Velocity',
+        'aci': 'ACI Attention Composite Index'
+      };
+      return metricNames[selectedMetric] || 'Attention Spotlight';
+    }
+
     const tabMap = {
       'pause': 'Pause Opportunities',
       'queue': 'Report Builder',
@@ -80,7 +94,7 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab 
           </div>
           <div className="breadcrumb-actions" style={{ position: 'absolute', right: '20px' }}>
             <button className="breadcrumb-btn back-btn" onClick={handleBack}>
-              <span>⇨</span> Back
+              <span>⇦</span> Back
             </button>
             <button className="breadcrumb-btn queue-btn" onClick={onQueueClick}>
               Add to Report

@@ -5,7 +5,7 @@ import './SpotlightDashboard.css';
 import { QueueContext } from '../context/QueueContext';
 
 export default function SpotlightDashboard() {
-  const { setActiveTab, setSpotlightReportData } = useContext(QueueContext);
+  const { setActiveTab, setSpotlightReportData, setOnBackCallback, setSelectedMetric: setContextSelectedMetric } = useContext(QueueContext);
   const [pauseMoments, setPauseMoments] = useState([]);
   const [a2arMetrics, setA2arMetrics] = useState(null);
   const [selectedMoment, setSelectedMoment] = useState(null);
@@ -16,11 +16,57 @@ export default function SpotlightDashboard() {
     converted: ''
   });
   const [publishers, setPublishers] = useState([]);
+  const [timePeriod, setTimePeriod] = useState('7days');
+  const [selectedMetric, setSelectedMetric] = useState(null);
 
-  // Modal states for Metric Info
-  const [showA2ARModal, setShowA2ARModal] = useState(false);
-  const [showARVModal, setShowARVModal] = useState(false);
-  const [showACIModal, setShowACIModal] = useState(false);
+  // Metric details configuration
+  const metricDetails = {
+    a2ar: {
+      title: 'Attention-to-Action Rate (A2AR)',
+      description: 'Measures the percentage of a QR opportunities a viewer converts following exposure to the QR code.',
+      data: [
+        { range: '2.51 - 3.50%', performance: 'Exceptional', interpretation: 'Top Tier Performance with viewer engagement' },
+        { range: '1.51 - 2.50%', performance: 'Above Benchmark', interpretation: 'Strong, above norm viewer engagement' },
+        { range: '0.76 - 1.50%', performance: 'At Benchmark', interpretation: 'Expected Performance of viewer engagement' },
+        { range: '0.25 - 0.75%', performance: 'Below Benchmark', interpretation: 'Limited Engagement, hesitation before action' },
+        { range: '0.01 - 0.24%', performance: 'Weak', interpretation: 'Needs optimization' }
+      ]
+    },
+    arv: {
+      title: 'Attention Response Velocity (ARV)',
+      description: 'Measures the immediacy of viewer response speed at which attention becomes action',
+      data: [
+        { range: '1-2 sec', performance: 'Exceptional', interpretation: 'Immediate Reaction – very strong attention & curiosity' },
+        { range: '2.1-2.5 sec', performance: 'Fast', interpretation: 'Highly Engage Viewer – strong intent' },
+        { range: '4.6-6 sec', performance: 'At Benchmark', interpretation: 'Average Response Velocity , needed moment to act' },
+        { range: '6.1-8 sec', performance: 'Delayed', interpretation: 'Limited Engagement -hesitation before action' },
+        { range: '8.1 - 10 sec', performance: 'Slow', interpretation: 'Last Second Engagement – as interest was fading' }
+      ]
+    },
+    aci: {
+      title: 'Attention Composite Index (ACI)',
+      description: 'Combines the results from both the A2AR and ARV that provides a composite assessment of the quality of the attention.',
+      data: [
+        { range: '5', performance: 'Exceptionalble', interpretation: 'Top Tier – composite attention assessment' },
+        { range: '4', performance: 'Above Benchmark', interpretation: 'Strong – composite attention assessment' },
+        { range: '3', performance: 'At Benchmark', interpretation: 'Expected – composite attention assessment' },
+        { range: '2', performance: 'Below Benchmark', interpretation: 'Slightly Below – composite attention assessment' },
+        { range: '1', performance: 'Low Performance', interpretation: 'Needs Optimization – to ensure quality of attention' }
+      ]
+    }
+  };
+
+  // Get current value based on metric type
+  const getCurrentValue = () => {
+    if (selectedMetric === 'a2ar') {
+      return a2arMetrics?.a2ar?.percentage;
+    } else if (selectedMetric === 'arv') {
+      return a2arMetrics?.asv?.averageSeconds;
+    } else if (selectedMetric === 'aci') {
+      return a2arMetrics?.aci?.score;
+    }
+    return null;
+  };
 
   // SVG Info Icon
   const InfoIcon = () => (
@@ -36,6 +82,17 @@ export default function SpotlightDashboard() {
     setActiveTab('spotlight');
     return () => setActiveTab(null);
   }, []);
+
+  // Set onBackCallback when viewing metric details
+  useEffect(() => {
+    if (selectedMetric) {
+      setOnBackCallback(() => () => setSelectedMetric(null));
+      setContextSelectedMetric(selectedMetric);
+    } else {
+      setOnBackCallback(null);
+      setContextSelectedMetric(null);
+    }
+  }, [selectedMetric, setOnBackCallback, setContextSelectedMetric]);
 
   // Sync a2arMetrics to context whenever it updates
   useEffect(() => {
@@ -136,109 +193,163 @@ export default function SpotlightDashboard() {
     );
   }
 
+  // Render metric detail view
+  if (selectedMetric && metricDetails[selectedMetric]) {
+    const metric = metricDetails[selectedMetric];
+    return (
+      <div className="spotlight-dashboard">
+        <div className="metric-detail-view">
+          <div className="metric-detail-content">
+            <table className="metric-detail-table" data-metric={selectedMetric}>
+              <thead>
+                <tr>
+                  <th>Range</th>
+                  <th>Performance</th>
+                  <th>Interpretation</th>
+                  <th>Your Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                {metric.data.map((row, idx) => {
+                  let resultValue = '';
+                  if (selectedMetric === 'a2ar' && idx === 0) {
+                    resultValue = '5.34%';
+                  } else if (selectedMetric === 'arv' && idx === 1) {
+                    resultValue = '2.3 sec';
+                  } else if (selectedMetric === 'aci' && idx === 1) {
+                    resultValue = '4.5';
+                  }
+                  
+                  return (
+                    <tr key={idx}>
+                      <td className="range-cell">{row.range}</td>
+                      <td className="performance-cell">{row.performance}</td>
+                      <td className="interpretation-cell">{row.interpretation}</td>
+                      <td className="result-cell">{resultValue}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <div className="metric-detail-title">
+              <h1>{metric.title}</h1>
+              <p>{metric.description}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Render main table view
   return (
     <div className="spotlight-dashboard">
-      <header className="spotlight-header">
-        <div>
-          <h1>📺 Spotlight - Pause Moments</h1>
-          <p>Verified pause events and A2AR tracking</p>
-        </div>
-        <div className="header-actions">
-          <button onClick={generateTestData} className="btn secondary">
-            🧪 Generate Test Data
-          </button>
-          <button onClick={fetchSpotlightData} className="btn secondary">
-            ↻ Refresh
-          </button>
+      <header className="spotlight-header-tabs">
+        <div className="tabs-container">
+          <label className="tab-option">
+            <input
+              type="radio"
+              name="timePeriod"
+              value="7days"
+              checked={timePeriod === '7days'}
+              onChange={(e) => setTimePeriod(e.target.value)}
+            />
+            <span className="tab-label">Past 7 Days</span>
+          </label>
+          <label className="tab-option">
+            <input
+              type="radio"
+              name="timePeriod"
+              value="30days"
+              checked={timePeriod === '30days'}
+              onChange={(e) => setTimePeriod(e.target.value)}
+            />
+            <span className="tab-label">Past 30 Days</span>
+          </label>
+          <span className="aggregation-text">Aggregated in Real Time</span>
         </div>
       </header>
 
       {/* Attention Spotlight Section */}
       <div className="a2ar-section">
-        <div className="spotlight-section-header">
-          <div className="header-content">
-            <h2>Attention Spotlight</h2>
-            <p>Learnings are AGGREGATED from VERIFIED TIMESTAMP EVENTS and UPDATED in REAL TIME</p>
-            <div className="last-update-info">
-              <span className="last-update-label">LAST UPDATE:</span>
-              <span className="last-update-date">{new Date().toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' })}</span>
-              <span className="last-update-time-label">TIME</span>
-              <span className="last-update-time">{new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}</span>
-            </div>
-          </div>
-          <div className="header-buttons">
-            <button className="btn-back">← BACK</button>
-            <button className="btn-queue">ADD TO QUEUE</button>
-          </div>
-        </div>
-
         <table className="spotlight-table">
           <thead>
             <tr>
               <th>Metric</th>
-              <th>Result</th>
-              <th>Performance</th>
+              <th>Description of Metric</th>
+              <th>Total Converted QR</th>
+              <th>Performance Results</th>
               <th>View Details</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Attention to Action Rate (A2AR)</td>
-              <td className="spotlight-result-cell">
-                <span className="spotlight-pill spotlight-result-pill">
-                  {a2arMetrics?.a2ar?.percentage || '0.00'}%
-                </span>
+              <td className="metric-name">A2AR</td>
+              <td className="metric-description">Attention to Action Rate</td>
+              <td className="metric-value">
+                <div className="value-with-period">
+                  <div className="value-number">10</div>
+                  <div className="value-period">{timePeriod === '7days' ? 'Past 7 Days' : 'Past 30 Days'}</div>
+                </div>
               </td>
-              <td className="spotlight-performance-cell">
-                <span className="spotlight-pill spotlight-performance-pill">
+              <td className="metric-performance">
+                <span className="performance-badge">
                   {a2arMetrics?.a2ar?.label || 'Low'}
                 </span>
               </td>
-              <td className="spotlight-details-cell">
-                <button className="spotlight-icon-btn" onClick={() => setShowA2ARModal(true)}>
+              <td className="metric-details">
+                <button className="spotlight-icon-btn" onClick={() => setSelectedMetric('a2ar')}>
                   <InfoIcon />
                 </button>
               </td>
             </tr>
             <tr>
-              <td>Attention Response Velocity (ARV)</td>
-              {/* Note: using ASV data for ARV as per backend naming */}
-              <td className="spotlight-result-cell">
-                <span className="spotlight-pill spotlight-result-pill">
-                  {a2arMetrics?.asv?.averageSeconds || '0.0'} sec
-                </span>
+              <td className="metric-name">ARV</td>
+              <td className="metric-description">Attention Response Velocity</td>
+              <td className="metric-value">
+                <div className="value-with-period">
+                  <div className="value-number">10</div>
+                  <div className="value-period">{timePeriod === '7days' ? 'Past 7 Days' : 'Past 30 Days'}</div>
+                </div>
               </td>
-              <td className="spotlight-performance-cell">
-                <span className="spotlight-pill spotlight-performance-pill">
+              <td className="metric-performance">
+                <span className="performance-badge">
                   {a2arMetrics?.asv?.label || 'N/A'}
                 </span>
               </td>
-              <td className="spotlight-details-cell">
-                <button className="spotlight-icon-btn" onClick={() => setShowARVModal(true)}>
+              <td className="metric-details">
+                <button className="spotlight-icon-btn" onClick={() => setSelectedMetric('arv')}>
                   <InfoIcon />
                 </button>
               </td>
             </tr>
             <tr>
-              <td>Attention Composite Index (ACI)</td>
-              <td className="spotlight-result-cell">
-                <span className="spotlight-pill spotlight-result-pill">
-                  {a2arMetrics?.aci?.score || '0.0'}
-                </span>
+              <td className="metric-name">ACI</td>
+              <td className="metric-description">Attention Composite Index</td>
+              <td className="metric-value">
+                <div className="value-with-period">
+                  <div className="value-number">10</div>
+                  <div className="value-period">{timePeriod === '7days' ? 'Past 7 Days' : 'Past 30 Days'}</div>
+                </div>
               </td>
-              <td className="spotlight-performance-cell">
-                <span className="spotlight-pill spotlight-performance-pill">
+              <td className="metric-performance">
+                <span className="performance-badge">
                   {a2arMetrics?.aci?.label || 'N/A'}
                 </span>
               </td>
-              <td className="spotlight-details-cell">
-                <button className="spotlight-icon-btn" onClick={() => setShowACIModal(true)}>
+              <td className="metric-details">
+                <button className="spotlight-icon-btn" onClick={() => setSelectedMetric('aci')}>
                   <InfoIcon />
                 </button>
               </td>
             </tr>
           </tbody>
         </table>
+
+        <div className="attention-spotlight-footer">
+          <h3>Attention Spotlight</h3>
+          <p>Provides three metrics on attention performance in relation to QR code conversions</p>
+        </div>
       </div>
 
       {/* Filters */}
@@ -520,170 +631,6 @@ export default function SpotlightDashboard() {
                 Close
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* A2AR Info Modal */}
-      {showA2ARModal && (
-        <div className="modal-overlay" onClick={() => setShowA2ARModal(false)}>
-          <div className="modal-content info-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="info-modal-header">
-              <h3>Attention-to-Action Rate (A2AR)</h3>
-            </div>
-            <div className="info-explanation">
-              <p>Measures the percentage of viewers who convert their attention into a verified QR action after the QR code appears</p>
-            </div>
-
-            <table className="info-tier-table">
-              <thead>
-                <tr>
-                  <th>Range</th>
-                  <th>Performance</th>
-                  <th>Interpretation</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>2.6% +</td>
-                  <td>Exceptional</td>
-                  <td>Top-tier attention to action; very high engagement.</td>
-                </tr>
-                <tr>
-                  <td>1.6% - 2.5%</td>
-                  <td>Strong</td>
-                  <td>Strong viewer engagement; well above average.</td>
-                </tr>
-                <tr>
-                  <td>0.8% - 1.5%</td>
-                  <td>Average</td>
-                  <td>Good engagement matching healthy Pause campaign.</td>
-                </tr>
-                <tr>
-                  <td>0.5% - 0.7%</td>
-                  <td>Fair</td>
-                  <td>Moderate engagement; opportunity to optimize.</td>
-                </tr>
-                <tr>
-                  <td>0.2% - 0.4%</td>
-                  <td>Low</td>
-                  <td>Needs immediate improvement; low attention conversion.</td>
-                </tr>
-                <tr>
-                  <td>Gaps (0.0-0.19, 0.41-0.49, 0.71-0.79, 1.51-1.59, 2.51-2.59)</td>
-                  <td>Between</td>
-                  <td>These values are auto-snapped to nearest tier for continuity.</td>
-                </tr>
-              </tbody>
-            </table>
-            <div className="info-modal-footer"></div>
-            <button className="close-btn modal-absolute-close" onClick={() => setShowA2ARModal(false)}>✕</button>
-          </div>
-        </div>
-      )}
-
-      {/* ARV Info Modal */}
-      {showARVModal && (
-        <div className="modal-overlay" onClick={() => setShowARVModal(false)}>
-          <div className="modal-content info-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="info-modal-header">
-              <h3>Attention Response Velocity (ARV)</h3>
-            </div>
-            <div className="info-explanation">
-              <p>Measures the time between the QR appearance and the QR Scan</p>
-            </div>
-
-            <table className="info-tier-table">
-              <thead>
-                <tr>
-                  <th>Range</th>
-                  <th>Performance</th>
-                  <th>Interpretation</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>1-2 sec</td>
-                  <td>Exceptional</td>
-                  <td>Immediate Reaction, very strong attention & curiosity</td>
-                </tr>
-                <tr>
-                  <td>2.1-4.5 sec</td>
-                  <td>Very Strong</td>
-                  <td>Highly engage viewer, strong intent</td>
-                </tr>
-                <tr>
-                  <td>4.6-6 sec</td>
-                  <td>Average</td>
-                  <td>Viewer interested, needed a moment to act</td>
-                </tr>
-                <tr>
-                  <td>6.1-8 sec</td>
-                  <td>Weak</td>
-                  <td>Limited engagement, hesitation before action</td>
-                </tr>
-                <tr>
-                  <td>8.1-10 sec</td>
-                  <td>Late</td>
-                  <td>Last second engagement as interest was fading</td>
-                </tr>
-              </tbody>
-            </table>
-            <div className="info-modal-footer"></div>
-            <button className="close-btn modal-absolute-close" onClick={() => setShowARVModal(false)}>✕</button>
-          </div>
-        </div>
-      )}
-
-      {/* ACI Info Modal */}
-      {showACIModal && (
-        <div className="modal-overlay" onClick={() => setShowACIModal(false)}>
-          <div className="modal-content info-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="info-modal-header">
-              <h3>Attention Composite Index - (ACI)</h3>
-            </div>
-            <div className="info-explanation">
-              <p>Measures the overall attention score combining viewer response rate and response speed to measure the strength and health of audience attention to the pause ad.</p>
-            </div>
-
-            <table className="info-tier-table">
-              <thead>
-                <tr>
-                  <th>Range</th>
-                  <th>Performance</th>
-                  <th>Interpretation</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>4.5-5.0</td>
-                  <td>Exceptional</td>
-                  <td>Extremely strong attention and rapid consumer response</td>
-                </tr>
-                <tr>
-                  <td>3.5-4.4</td>
-                  <td>Strong</td>
-                  <td>Highly engage and constant viewer reaction</td>
-                </tr>
-                <tr>
-                  <td>2.5-3.4</td>
-                  <td>Average</td>
-                  <td>Moderate attention and typical response behavior</td>
-                </tr>
-                <tr>
-                  <td>1.5-2.4</td>
-                  <td>Weak</td>
-                  <td>Limited engagement and slower response patterns</td>
-                </tr>
-                <tr>
-                  <td>1.0-1.4</td>
-                  <td>Very Weak</td>
-                  <td>Minimal attention and response to the Pause ad</td>
-                </tr>
-              </tbody>
-            </table>
-            <div className="info-modal-footer"></div>
-            <button className="close-btn modal-absolute-close" onClick={() => setShowACIModal(false)}>✕</button>
           </div>
         </div>
       )}

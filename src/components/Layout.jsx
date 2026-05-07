@@ -20,6 +20,8 @@ const Layout = ({ children }) => {
   const pauseReportData = queueContext?.pauseReportData || null;
   const spotlightReportData = queueContext?.spotlightReportData || null;
   const walletReportData = queueContext?.walletReportData || null;
+  const onBackCallback = queueContext?.onBackCallback || null;
+  const selectedMetric = queueContext?.selectedMetric || null;
   const pageContainerRef = useRef(null);
   const location = useLocation();
 
@@ -118,7 +120,7 @@ const Layout = ({ children }) => {
     <div className={`layout-container ${!isSidebarOpen ? "sidebar-collapsed" : ""}`}>
       <Sidebar isOpen={isSidebarOpen} />
       <div className="main-content">
-        <TopBar onToggleSidebar={toggleSidebar} user={user} onQueueClick={() => setShowQueueModal(true)} isSidebarOpen={isSidebarOpen} activeTab={activeTab} />
+        <TopBar onToggleSidebar={toggleSidebar} user={user} onQueueClick={() => setShowQueueModal(true)} isSidebarOpen={isSidebarOpen} activeTab={activeTab} onBack={onBackCallback} selectedMetric={selectedMetric} />
         <main className="page-container" ref={pageContainerRef}>
           {children}
         </main>
