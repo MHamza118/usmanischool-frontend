@@ -217,64 +217,62 @@ const Layout = ({ children }) => {
                     ) : activeTab === 'spotlight' ? (
                       /* ATTENTION SPOTLIGHT CONTENT */
                       <div>
-                        {/* Last Update */}
-                        <div style={{ backgroundColor: '#f1f5f9', padding: '10px 16px', borderRadius: '6px', marginBottom: '20px', fontSize: '13px', color: '#1e293b', textAlign: 'center' }}>
-                          <span style={{ fontWeight: '600' }}>LAST UPDATE: </span>
-                          <span style={{ color: '#3b82f6' }}>{new Date().toLocaleDateString()}</span>
-                          <span style={{ fontWeight: '600', marginLeft: '16px' }}>TIME </span>
-                          <span style={{ color: '#3b82f6' }}>{new Date().toLocaleTimeString()}</span>
-                        </div>
                         {/* Metrics Table */}
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
                           <thead>
-                            <tr style={{ backgroundColor: '#f1f5f9' }}>
-                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Metric</th>
-                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Result</th>
-                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Performance</th>
+                            <tr style={{ backgroundColor: '#f3f4f6' }}>
+                              <th style={{ padding: '12px 14px', textAlign: 'left', fontWeight: '700', color: '#1f2937', fontSize: '12px', textTransform: 'none', borderBottom: '1px solid #e5e7eb' }}>Metric</th>
+                              <th style={{ padding: '12px 14px', textAlign: 'left', fontWeight: '700', color: '#1f2937', fontSize: '12px', textTransform: 'none', borderBottom: '1px solid #e5e7eb' }}>Description of Metric</th>
+                              <th style={{ padding: '12px 14px', textAlign: 'left', fontWeight: '700', color: '#1f2937', fontSize: '12px', textTransform: 'none', borderBottom: '1px solid #e5e7eb' }}>Total Converted QR</th>
+                              <th style={{ padding: '12px 14px', textAlign: 'left', fontWeight: '700', color: '#1f2937', fontSize: '12px', textTransform: 'none', borderBottom: '1px solid #e5e7eb' }}>Performance Results</th>
                             </tr>
                           </thead>
                           <tbody>
-                            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-                              <td style={{ padding: '14px 12px', color: '#1e293b', fontWeight: '500' }}>Attention to Action Rate (A2AR)</td>
-                              <td style={{ padding: '14px 12px' }}>
-                                <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
-                                  {spotlightReportData?.a2ar?.percentage != null ? `${Number(spotlightReportData.a2ar.percentage).toFixed(2)}%` : '0.00%'}
-                                </span>
+                            <tr style={{ backgroundColor: '#ffffff', borderBottom: '6px solid #f3f4f6' }}>
+                              <td style={{ padding: '14px 14px', color: '#1f2937', fontWeight: '600', fontSize: '13px' }}>A2AR</td>
+                              <td style={{ padding: '14px 14px', color: '#6b7280', fontWeight: '500', fontSize: '12px' }}>Attention to Action Rate</td>
+                              <td style={{ padding: '14px 14px', color: '#1f2937', fontWeight: '600', fontSize: '13px' }}>
+                                <div style={{ fontWeight: '600', fontSize: '13px' }}>10</div>
+                                <div style={{ fontWeight: '500', fontSize: '11px', color: '#6b7280' }}>Past 7 Days</div>
                               </td>
-                              <td style={{ padding: '14px 12px' }}>
-                                <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
-                                  {spotlightReportData?.a2ar?.label || 'N/A'}
+                              <td style={{ padding: '14px 14px', textAlign: 'left' }}>
+                                <span style={{ display: 'inline-block', padding: '0', background: 'transparent', color: '#1f2937', fontWeight: '600', fontSize: '12px', borderRadius: '0' }}>
+                                  {spotlightReportData?.a2ar?.label || 'Low'}
                                 </span>
                               </td>
                             </tr>
-                            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-                              <td style={{ padding: '14px 12px', color: '#1e293b', fontWeight: '500' }}>Attention Response Velocity (ARV)</td>
-                              <td style={{ padding: '14px 12px' }}>
-                                <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
-                                  {spotlightReportData?.asv?.averageSeconds != null ? `${Number(spotlightReportData.asv.averageSeconds).toFixed(1)} sec` : '0.0 sec'}
-                                </span>
+                            <tr style={{ backgroundColor: '#ffffff', borderBottom: '6px solid #f3f4f6' }}>
+                              <td style={{ padding: '14px 14px', color: '#1f2937', fontWeight: '600', fontSize: '13px' }}>ARV</td>
+                              <td style={{ padding: '14px 14px', color: '#6b7280', fontWeight: '500', fontSize: '12px' }}>Attention Response Velocity</td>
+                              <td style={{ padding: '14px 14px', color: '#1f2937', fontWeight: '600', fontSize: '13px' }}>
+                                <div style={{ fontWeight: '600', fontSize: '13px' }}>10</div>
+                                <div style={{ fontWeight: '500', fontSize: '11px', color: '#6b7280' }}>Past 7 Days</div>
                               </td>
-                              <td style={{ padding: '14px 12px' }}>
-                                <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
+                              <td style={{ padding: '14px 14px', textAlign: 'left' }}>
+                                <span style={{ display: 'inline-block', padding: '0', background: 'transparent', color: '#1f2937', fontWeight: '600', fontSize: '12px', borderRadius: '0' }}>
                                   {spotlightReportData?.asv?.label || 'N/A'}
                                 </span>
                               </td>
                             </tr>
-                            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-                              <td style={{ padding: '14px 12px', color: '#1e293b', fontWeight: '500' }}>Attention Composite Index (ACI)</td>
-                              <td style={{ padding: '14px 12px' }}>
-                                <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
-                                  {spotlightReportData?.aci?.score != null ? Number(spotlightReportData.aci.score).toFixed(1) : '0.0'}
-                                </span>
+                            <tr style={{ backgroundColor: '#ffffff', borderBottom: 'none' }}>
+                              <td style={{ padding: '14px 14px', color: '#1f2937', fontWeight: '600', fontSize: '13px' }}>ACI</td>
+                              <td style={{ padding: '14px 14px', color: '#6b7280', fontWeight: '500', fontSize: '12px' }}>Attention Composite Index</td>
+                              <td style={{ padding: '14px 14px', color: '#1f2937', fontWeight: '600', fontSize: '13px' }}>
+                                <div style={{ fontWeight: '600', fontSize: '13px' }}>10</div>
+                                <div style={{ fontWeight: '500', fontSize: '11px', color: '#6b7280' }}>Past 7 Days</div>
                               </td>
-                              <td style={{ padding: '14px 12px' }}>
-                                <span style={{ backgroundColor: '#3b82f6', color: 'white', padding: '4px 12px', borderRadius: '4px', fontWeight: '600', fontSize: '13px' }}>
+                              <td style={{ padding: '14px 14px', textAlign: 'left' }}>
+                                <span style={{ display: 'inline-block', padding: '0', background: 'transparent', color: '#1f2937', fontWeight: '600', fontSize: '12px', borderRadius: '0' }}>
                                   {spotlightReportData?.aci?.label || 'N/A'}
                                 </span>
                               </td>
                             </tr>
                           </tbody>
                         </table>
+                        <div style={{ backgroundColor: '#f9fafb', padding: '16px 14px', border: '1px solid #e5e7eb', borderTop: 'none', marginBottom: '0' }}>
+                          <h3 style={{ margin: '0 0 6px 0', fontSize: '14px', fontWeight: '700', color: '#1f2937' }}>Attention Spotlight</h3>
+                          <p style={{ margin: '0', fontSize: '12px', color: '#6b7280' }}>Provides three metrics on attention performance in relation to QR code conversions</p>
+                        </div>
                       </div>
 
                     ) : activeTab === 'wallet' ? (
@@ -385,49 +383,52 @@ const Layout = ({ children }) => {
               </div>
 
               {/* Right Sidebar */}
-              <div style={{ width: '280px', backgroundColor: '#112c4e', color: '#1e3a5f', padding: '0px', display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'center' }}>
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <div style={{ width: '280px', backgroundColor: '#112c4e', color: '#1e3a5f', padding: '0px', display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'center', backgroundImage: 'url(/picture2.png)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', position: 'relative', minHeight: '100%' }}>
+                <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(17, 44, 78, 0.15)', zIndex: 1, pointerEvents: 'none' }}></div>
+                <div style={{ display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 2 }}>
                 {/* Header with iPause Ads */}
                 <div style={{ 
-                  backgroundImage: 'url(/picture2.png)',
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
+                  backgroundColor: 'transparent',
                   padding: '12px 20px', 
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '12px',
                   borderBottom: '2px solid #0f2438',
+                  position: 'relative',
+                  zIndex: 3
                 }}>
                   <img src="/logo.png" alt="iPause Ads" style={{ height: '40px', width: 'auto' }} />
                 </div>
 
                 {/* Report Builder Title */}
                 <div style={{ 
-                  backgroundColor: '#112c4e', 
+                  backgroundColor: 'transparent', 
                   padding: '12px 20px',
                   textAlign: 'center',
-                  borderBottom: '3px solid #fbbf24'
+                  borderBottom: '3px solid #fbbf24',
+                  position: 'relative',
+                  zIndex: 3
                 }}>
                   <div style={{ fontSize: '16px', fontWeight: '700', color: '#ffffff' }}>Report Builder</div>
                 </div>
 
                 {/* Counter Section */}
-                <div style={{ padding: '24px 20px 20px 20px', backgroundColor: '#112c4e', display: 'flex', flexDirection: 'column' }}>
+                <div style={{ padding: '24px 20px 20px 20px', backgroundColor: 'transparent', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 3 }}>
                   <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginBottom: '0px' }}>
-                    <input type="number" value={currentQueueIndex + 1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: '#112c4e', fontSize: '16px', fontWeight: '600', color: '#ffffff' }} />
-                    <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff' }}>of</div>
-                    <input type="number" value={queuedItems.length} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: '#112c4e', fontSize: '16px', fontWeight: '600', color: '#ffffff' }} />
+                    <input type="number" value={currentQueueIndex + 1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
+                    <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }}>of</div>
+                    <input type="number" value={queuedItems.length} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
                   </div>
 
                   {/* Save and Remove Buttons */}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px', marginTop: '16px' }}>
-                    <button onClick={handleSave} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}>Save</button>
-                    <button onClick={handleRemove} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}>Remove</button>
+                    <button onClick={handleSave} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', position: 'relative', zIndex: 3 }}>Save</button>
+                    <button onClick={handleRemove} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', position: 'relative', zIndex: 3 }}>Remove</button>
                   </div>
 
                   {/* Next and Back Buttons */}
-                  <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', justifyContent: 'center' }}>
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', justifyContent: 'center', position: 'relative', zIndex: 3 }}>
                     <button onClick={handleNext} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
                       Next <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>→</span>
                     </button>
@@ -437,7 +438,7 @@ const Layout = ({ children }) => {
                   </div>
 
                   {/* Print Button */}
-                  <button onClick={() => window.print()} style={{ padding: '12px', backgroundColor: '#112c4e', color: '#ffffff', border: 'none', borderRadius: '4px', cursor: 'pointer', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <button onClick={() => window.print()} style={{ padding: '12px', backgroundColor: 'transparent', color: '#ffffff', border: 'none', borderRadius: '4px', cursor: 'pointer', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 3 }}>
                     <Printer size={28} />
                   </button>
                 </div>

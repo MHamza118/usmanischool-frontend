@@ -14,6 +14,7 @@ import SpotlightDashboard from "./pages/SpotlightDashboard";
 import PublisherOnboarding from "./pages/PublisherOnboarding";
 import QRLanding from "./pages/QRLanding";
 import AccountProfile from "./pages/AccountProfile";
+import Messages from "./pages/Messages";
 import Navbar from "./components/Navbar";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -127,6 +128,14 @@ function App() {
           <ProtectedRoute>
             <Layout>
               <AccountProfile />
+            </Layout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/messages" element={
+          <ProtectedRoute>
+            <Layout>
+              <Messages />
             </Layout>
           </ProtectedRoute>
         } />
