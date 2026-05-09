@@ -88,11 +88,11 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab,
       </header>
       <div className="yellow-accent-bar"></div>
       <div className="breadcrumb-bar" style={{ left: isSidebarOpen ? '260px' : '0' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', position: 'relative' }}>
-          <div style={{ fontSize: '16px', fontWeight: '600', color: '#ffffff' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', position: 'relative', paddingLeft: '340px' }}>
+          <div style={{ fontSize: '18px', fontWeight: '700', color: '#ffffff', letterSpacing: '0.5px' }}>
             {getBreadcrumbText()}
           </div>
-          <div className="breadcrumb-actions" style={{ position: 'absolute', right: '20px' }}>
+          <div className="breadcrumb-actions" style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
             <button className="breadcrumb-btn back-btn" onClick={handleBack}>
               <span>⇦</span> Back
             </button>
