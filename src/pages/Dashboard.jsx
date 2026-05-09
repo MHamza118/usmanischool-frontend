@@ -2057,28 +2057,29 @@ function Dashboard() {
           <div style={{
             backgroundColor: '#1e3a4f',
             borderRadius: '8px',
-            padding: '12px 32px',
+            padding: '8px 16px',
             display: 'flex',
             alignItems: 'center',
-            gap: '24px',
+            gap: '12px',
             justifyContent: 'center',
+            flexWrap: 'wrap',
           }}>
-            <span style={{ fontSize: '28px', fontWeight: '700', color: '#fff', letterSpacing: '0.5px' }}>
+            <span style={{ fontSize: 'clamp(18px, 5vw, 28px)', fontWeight: '700', color: '#fff', letterSpacing: '0.5px', whiteSpace: 'nowrap' }}>
               Welcome to
             </span>
             <img
-              src="/ipauselogo.png"
+              src="/logo.png"
               alt="iPause Ads"
               style={{
-                height: '200px',
+                height: '40px',
                 width: 'auto',
                 objectFit: 'contain',
-                margin: '-70px -10px',
+                margin: '0',
               }}
             />
           </div>
 
-          <p style={{ fontStyle: 'italic', fontWeight: '600', color: '#1e293b', fontSize: '16px', margin: 0 }}>
+          <p style={{ fontStyle: 'italic', fontWeight: '600', color: '#1e293b', fontSize: 'clamp(14px, 4vw, 16px)', margin: 0, textAlign: 'center', maxWidth: '90vw', paddingX: '16px' }}>
             "Turning pause moments into verified conversions"
           </p>
 
@@ -2088,14 +2089,17 @@ function Dashboard() {
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
-              padding: '14px 40px',
+              padding: 'clamp(10px, 3vw, 14px) clamp(20px, 8vw, 40px)',
               border: '2px solid #1e3a4f',
               borderRadius: '6px',
               background: '#fff',
               color: '#1e3a4f',
-              fontSize: '17px',
+              fontSize: 'clamp(14px, 4vw, 17px)',
               fontWeight: '600',
               cursor: 'pointer',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              maxWidth: '90vw',
             }}
           >
             <UserCircle size={26} color="#6366f1" strokeWidth={1.8} />
@@ -2202,27 +2206,27 @@ function Dashboard() {
         <div className="view-container animate-fade-in">
           <div style={{ padding: '20px' }}>
             <div style={{ marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '20px' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
                 <input
                   type="radio"
                   name="pausePeriod"
                   value="past7"
                   checked={pauseTimePeriod === 'past7'}
                   onChange={(e) => setPauseTimePeriod(e.target.value)}
-                  style={{ cursor: 'pointer' }}
+                  style={{ cursor: 'pointer', margin: 0, verticalAlign: 'middle' }}
                 />
-                <span style={{ fontSize: '14px', color: '#1e293b' }}>Past 7 Days</span>
+                <span style={{ fontSize: '14px', color: '#1e293b', lineHeight: '1' }}>Past 7 Days</span>
               </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
                 <input
                   type="radio"
                   name="pausePeriod"
                   value="past30"
                   checked={pauseTimePeriod === 'past30'}
                   onChange={(e) => setPauseTimePeriod(e.target.value)}
-                  style={{ cursor: 'pointer' }}
+                  style={{ cursor: 'pointer', margin: 0, verticalAlign: 'middle' }}
                 />
-                <span style={{ fontSize: '14px', color: '#1e293b' }}>Past 30 Days</span>
+                <span style={{ fontSize: '14px', color: '#1e293b', lineHeight: '1' }}>Past 30 Days</span>
               </label>
             </div>
 

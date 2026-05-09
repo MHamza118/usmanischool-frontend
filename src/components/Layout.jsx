@@ -7,7 +7,8 @@ import { useLocation } from "react-router-dom";
 import { CheckCircle, Printer } from "lucide-react";
 
 const Layout = ({ children }) => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth > 768);
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [user, setUser] = useState(null);
   const [currentTime, setCurrentTime] = useState("");
   const [currentQueueIndex, setCurrentQueueIndex] = useState(0);
@@ -24,6 +25,19 @@ const Layout = ({ children }) => {
   const selectedMetric = queueContext?.selectedMetric || null;
   const pageContainerRef = useRef(null);
   const location = useLocation();
+
+  // Handle window resize for responsive sidebar
+  useEffect(() => {
+    const handleResize = () => {
+      const isNowMobile = window.innerWidth <= 768;
+      setIsMobile(isNowMobile);
+      // Auto-close sidebar on mobile, auto-open on desktop
+      setIsSidebarOpen(!isNowMobile);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Reset scroll to top on every route change
   useEffect(() => {
@@ -116,9 +130,15 @@ const Layout = ({ children }) => {
     alert(`Exporting ${savedItems.length} saved items`);
   };
 
+  const closeSidebarOnMobile = () => {
+    if (isMobile && isSidebarOpen) {
+      setIsSidebarOpen(false);
+    }
+  };
+
   return (
     <div className={`layout-container ${!isSidebarOpen ? "sidebar-collapsed" : ""}`}>
-      <Sidebar isOpen={isSidebarOpen} />
+      <Sidebar isOpen={isSidebarOpen} onNavClick={closeSidebarOnMobile} />
       <div className="main-content">
         <TopBar onToggleSidebar={toggleSidebar} user={user} onQueueClick={() => setShowQueueModal(true)} isSidebarOpen={isSidebarOpen} activeTab={activeTab} onBack={onBackCallback} selectedMetric={selectedMetric} />
         <main className="page-container" ref={pageContainerRef}>

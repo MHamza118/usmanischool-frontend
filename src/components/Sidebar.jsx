@@ -1,6 +1,6 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
-import { useContext } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useContext, useState, useEffect } from "react";
 import { QueueContext } from "../context/QueueContext";
 import {
   MessageSquare,
@@ -13,8 +13,26 @@ import {
   LayoutDashboard
 } from "lucide-react";
 
-const Sidebar = ({ isOpen }) => {
+const Sidebar = ({ isOpen, onNavClick }) => {
   const { queueCount, showLedger } = useContext(QueueContext);
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const handleNavClick = () => {
+    // Close sidebar on mobile after navigation
+    if (isMobile && onNavClick) {
+      onNavClick();
+    }
+  };
   const navItems = [
     { name: "Performance Ledger", path: "/dashboard", icon: <img src="/lodger.svg" alt="Performance Ledger" style={{ width: 20, height: 20 }} /> },
     { name: "Report Builder", path: "/queue", icon: <img src="/reportbuilder.svg" alt="Report Builder" style={{ width: 20, height: 20 }} />, badge: queueCount.toString() },
@@ -42,6 +60,7 @@ const Sidebar = ({ isOpen }) => {
                 key={item.name}
                 to={item.path}
                 className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+                onClick={handleNavClick}
               >
                 <span className="nav-icon">{item.icon}</span>
                 <span className="nav-text">{item.name}</span>

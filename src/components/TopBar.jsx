@@ -6,6 +6,16 @@ import api from "../services/api";
 const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab, onBack, selectedMetric }) => {
   const navigate = useNavigate();
   const [currentDate, setCurrentDate] = useState("");
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     const options = { year: 'numeric', month: 'short', day: 'numeric' };
@@ -88,11 +98,11 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab,
       </header>
       <div className="yellow-accent-bar"></div>
       <div className="breadcrumb-bar" style={{ left: isSidebarOpen ? '260px' : '0' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', position: 'relative', paddingLeft: '340px' }}>
-          <div style={{ fontSize: '18px', fontWeight: '700', color: '#ffffff', letterSpacing: '0.5px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', position: 'relative', gap: 'clamp(4px, 2vw, 24px)' }}>
+          <div style={{ fontSize: 'clamp(14px, 3vw, 18px)', fontWeight: '700', color: '#ffffff', letterSpacing: '0.5px', textAlign: 'center', flex: 1 }}>
             {getBreadcrumbText()}
           </div>
-          <div className="breadcrumb-actions" style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
+          <div className="breadcrumb-actions" style={{ display: 'flex', gap: '3px', alignItems: 'center', flexShrink: 0 }}>
             <button className="breadcrumb-btn back-btn" onClick={handleBack}>
               <span>⇦</span> Back
             </button>
