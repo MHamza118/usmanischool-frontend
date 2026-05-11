@@ -887,6 +887,7 @@ function Dashboard() {
   }, []);
 
   const [showQueueModal, setShowQueueModal] = useState(false);
+  const [showVerifiedModal, setShowVerifiedModal] = useState(false);
   const [currentQueueIndex, setCurrentQueueIndex] = useState(0);
   const [activeQualityControl, setActiveQualityControl] = useState(null); // Track active quality control inline view
   const [scansData, setScansData] = useState([]);
@@ -2155,8 +2156,17 @@ function Dashboard() {
                       <td style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: '14px', fontWeight: 'normal', color: '#1e293b' }}>
                         {scan.timestamp ? new Date(scan.timestamp).toLocaleString() : 'N/A'}
                       </td>
-                      <td style={{ textAlign: 'center' }}>
-                        <CheckCircle size={24} style={{ color: '#000000' }} />
+                      <td style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '12px 16px' }}>
+                        <button
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                          onClick={() => {
+                            setSelectedLogRow(scan);
+                            setShowVerifiedModal(true);
+                          }}
+                          title="View verification details"
+                        >
+                          <CheckCircle size={24} style={{ color: '#000000' }} />
+                        </button>
                       </td>
                       <td>
                         <button
@@ -2469,49 +2479,81 @@ function Dashboard() {
               </div>
             </header>
             <div className="modal-body">
-              {/* Simplified queue view for now */}
-              <div style={{ padding: '20px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
-                  <div>
-                    <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>TIMESTAMP</div>
-                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{formatTimestamp(selectedLogRow?.timestamp || queuedItems[0]?.timestamp)}</div>
-                    </div>
-                    <div style={{ marginBottom: '20px', borderLeft: '4px solid #ef4444', paddingLeft: '12px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PROGRAM ID</div>
-                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{selectedLogRow?.program || queuedItems[0]?.program || 'N/A'}</div>
-                    </div>
-                    <div style={{ marginBottom: '20px', borderLeft: '4px solid #10b981', paddingLeft: '12px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>QR CODE ID</div>
-                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{selectedLogRow?.qrCode || queuedItems[0]?.qrCode || 'N/A'}</div>
-                    </div>
-                    <div style={{ marginBottom: '20px', borderLeft: '4px solid #22c55e', paddingLeft: '12px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>ENGAGEMENTS STATUS</div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <CheckCircle size={20} style={{ color: '#000000' }} />
-                        <div style={{ fontSize: '16px', fontWeight: '600', color: '#000000' }}>Verified</div>
-                      </div>
-                    </div>
-                  </div>
-                  <div>
-                    <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>IP REGION</div>
-                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{selectedLogRow?.city || queuedItems[0]?.city || 'N/A'}</div>
-                    </div>
-                    <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>DEVICE</div>
-                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{selectedLogRow?.device || queuedItems[0]?.device || 'N/A'}</div>
-                    </div>
-                    <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PUBLISHER</div>
-                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{selectedLogRow?.publisher || queuedItems[0]?.publisher || 'N/A'}</div>
-                    </div>
-                    <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>BROWSER</div>
-                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{selectedLogRow?.browser || queuedItems[0]?.browser || 'N/A'}</div>
-                    </div>
-                  </div>
-                </div>
+              <div style={{ padding: '24px', overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 20px', tableLayout: 'auto', background: 'transparent' }}>
+                  <thead>
+                    <tr>
+                      <th style={{ textAlign: 'left', padding: '12px 16px', background: '#e8e8e8', fontSize: '14px', fontWeight: '700', color: '#1f2937', textTransform: 'none', letterSpacing: 0, borderBottom: 'none', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>DATE</th>
+                      <th style={{ textAlign: 'left', padding: '12px 16px', background: '#e8e8e8', fontSize: '14px', fontWeight: '700', color: '#1f2937', textTransform: 'none', letterSpacing: 0, borderBottom: 'none', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>TIME</th>
+                      <th style={{ textAlign: 'left', padding: '12px 16px', background: '#e8e8e8', fontSize: '14px', fontWeight: '700', color: '#1f2937', textTransform: 'none', letterSpacing: 0, borderBottom: 'none', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>PUBLISHER</th>
+                      <th style={{ textAlign: 'left', padding: '12px 16px', background: '#e8e8e8', fontSize: '14px', fontWeight: '700', color: '#1f2937', textTransform: 'none', letterSpacing: 0, borderBottom: 'none', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>PROGRAM</th>
+                      <th style={{ textAlign: 'left', padding: '12px 16px', background: '#e8e8e8', fontSize: '14px', fontWeight: '700', color: '#1f2937', textTransform: 'none', letterSpacing: 0, borderBottom: 'none', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>QR CODE ID</th>
+                      <th style={{ textAlign: 'left', padding: '12px 16px', background: '#e8e8e8', fontSize: '14px', fontWeight: '700', color: '#1f2937', textTransform: 'none', letterSpacing: 0, borderBottom: 'none', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>TIMESTAMP</th>
+                      <th style={{ textAlign: 'center', padding: '12px 16px', background: '#e8e8e8', fontSize: '14px', fontWeight: '700', color: '#1f2937', textTransform: 'none', letterSpacing: 0, borderBottom: 'none', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>VERIFIED</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selectedLogRow ? (
+                      <tr style={{ background: 'transparent', borderBottom: 'none' }}>
+                        <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>{selectedLogRow.date}</td>
+                        <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>{selectedLogRow.time}</td>
+                        <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <PublisherIcon name={selectedLogRow.publisher} />
+                          {selectedLogRow.publisher}
+                        </td>
+                        <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>{selectedLogRow.program || 'N/A'}</td>
+                        <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>
+                          <button
+                            className="qr-id-link"
+                            style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }}
+                            onClick={() => setShowQRCodeVideoModal(true)}
+                          >
+                            {selectedLogRow.qrCode || selectedLogRow.qrCodeId}
+                          </button>
+                        </td>
+                        <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>
+                          {selectedLogRow.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : 'N/A'}
+                        </td>
+                        <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <CheckCircle size={20} style={{ color: '#000000' }} />
+                        </td>
+                      </tr>
+                    ) : queuedItems.length > 0 ? (
+                      queuedItems.map((item, idx) => (
+                        <tr key={idx} style={{ background: 'transparent', borderBottom: 'none' }}>
+                          <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>{item.date}</td>
+                          <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>{item.time}</td>
+                          <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <PublisherIcon name={item.publisher} />
+                            {item.publisher}
+                          </td>
+                          <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>{item.program || 'N/A'}</td>
+                          <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>
+                            <button
+                              className="qr-id-link"
+                              style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }}
+                              onClick={() => setShowQRCodeVideoModal(true)}
+                            >
+                              {item.qrCode || item.qrCodeId}
+                            </button>
+                          </td>
+                          <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>
+                            {item.timestamp ? new Date(item.timestamp).toLocaleString() : 'N/A'}
+                          </td>
+                          <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <CheckCircle size={20} style={{ color: '#000000' }} />
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="7" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
+                          No conversion logs found.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -2530,6 +2572,72 @@ function Dashboard() {
                 <source src={qrCodeIdVideo} type="video/mp4" />
                 Your browser does not support the video tag.
               </video>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showVerifiedModal && (
+        <div className="modal-overlay" onClick={() => setShowVerifiedModal(false)}>
+          <div className="modal-large" onClick={(e) => e.stopPropagation()}>
+            <header className="modal-header-simple">
+              <div style={{ width: '100%' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>Verification Details</h2>
+                  <button className="close-btn" onClick={() => setShowVerifiedModal(false)}>✕</button>
+                </div>
+                <div style={{ borderBottom: '3px solid #112c4e', width: '100%', marginBottom: '8px' }}></div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <span style={{ fontSize: '14px', color: '#64748b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'bold' }}>This QR engagement has been verified by the publisher</span>
+                </div>
+                <div style={{ borderBottom: '1px solid #e2e8f0', width: '100%' }}></div>
+              </div>
+            </header>
+            <div className="modal-body">
+              <div style={{ padding: '20px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px' }}>
+                  {/* Left Column */}
+                  <div>
+                    <div style={{ marginBottom: '24px', borderLeft: '2px solid #112c4e', paddingLeft: '12px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>DATE</div>
+                      <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.date || 'N/A'}</div>
+                    </div>
+                    <div style={{ marginBottom: '24px', borderLeft: '2px solid #112c4e', paddingLeft: '12px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>TIME</div>
+                      <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.time || 'N/A'}</div>
+                    </div>
+                    <div style={{ marginBottom: '24px', borderLeft: '2px solid #112c4e', paddingLeft: '12px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PUBLISHER</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <PublisherIcon name={selectedLogRow?.publisher} />
+                        <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.publisher || 'N/A'}</div>
+                      </div>
+                    </div>
+                    <div style={{ marginBottom: '24px', borderLeft: '2px solid #112c4e', paddingLeft: '12px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PROGRAM</div>
+                      <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.program || 'N/A'}</div>
+                    </div>
+                  </div>
+                  {/* Right Column */}
+                  <div>
+                    <div style={{ marginBottom: '24px', borderLeft: '2px solid #112c4e', paddingLeft: '12px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>QR CODE ID</div>
+                      <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.qrCode || 'N/A'}</div>
+                    </div>
+                    <div style={{ marginBottom: '24px', borderLeft: '2px solid #112c4e', paddingLeft: '12px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>TIMESTAMP</div>
+                      <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : 'N/A'}</div>
+                    </div>
+                    <div style={{ marginBottom: '24px', borderLeft: '2px solid #112c4e', paddingLeft: '12px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>VERIFICATION STATUS</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <CheckCircle size={20} style={{ color: '#112c4e' }} />
+                        <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#112c4e', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Verified</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
