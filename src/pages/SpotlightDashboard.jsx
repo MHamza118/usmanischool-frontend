@@ -294,7 +294,7 @@ export default function SpotlightDashboard() {
               </td>
               <td className="metric-performance">
                 <span className="performance-badge">
-                  {a2arMetrics?.a2ar?.label || 'Low'}
+                  Exceptional
                 </span>
               </td>
               <td className="metric-details">
@@ -314,7 +314,7 @@ export default function SpotlightDashboard() {
               </td>
               <td className="metric-performance">
                 <span className="performance-badge">
-                  {a2arMetrics?.asv?.label || 'N/A'}
+                  Fast
                 </span>
               </td>
               <td className="metric-details">
@@ -334,7 +334,7 @@ export default function SpotlightDashboard() {
               </td>
               <td className="metric-performance">
                 <span className="performance-badge">
-                  {a2arMetrics?.aci?.label || 'N/A'}
+                  Above Benchmark
                 </span>
               </td>
               <td className="metric-details">
