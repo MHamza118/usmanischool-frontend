@@ -1133,6 +1133,12 @@ body {
 }
 .modal-body {
   padding: 0px 20px 20px 20px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.modal-body::-webkit-scrollbar {
+  display: none;
 }
 .modal-footer {
   padding: 20px;
