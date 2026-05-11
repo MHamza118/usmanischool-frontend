@@ -2152,7 +2152,7 @@ function Dashboard() {
                           {scan.qrCode || scan.qrCodeId}
                         </button>
                       </td>
-                      <td style={{ fontSize: '12px', color: '#64748b' }}>
+                      <td style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: '14px', fontWeight: 'normal', color: '#1e293b' }}>
                         {scan.timestamp ? new Date(scan.timestamp).toLocaleString() : 'N/A'}
                       </td>
                       <td style={{ textAlign: 'center' }}>
@@ -2215,7 +2215,7 @@ function Dashboard() {
                   onChange={(e) => setPauseTimePeriod(e.target.value)}
                   style={{ cursor: 'pointer', margin: 0, verticalAlign: 'middle' }}
                 />
-                <span style={{ fontSize: '14px', color: '#1e293b', lineHeight: '1' }}>Past 7 Days</span>
+                <span style={{ fontSize: '14px', color: '#1e293b', lineHeight: '1', fontFamily: 'Aptos, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif', fontWeight: 'normal' }}>Past 7 Days</span>
               </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
                 <input
@@ -2226,7 +2226,7 @@ function Dashboard() {
                   onChange={(e) => setPauseTimePeriod(e.target.value)}
                   style={{ cursor: 'pointer', margin: 0, verticalAlign: 'middle' }}
                 />
-                <span style={{ fontSize: '14px', color: '#1e293b', lineHeight: '1' }}>Past 30 Days</span>
+                <span style={{ fontSize: '14px', color: '#1e293b', lineHeight: '1', fontFamily: 'Aptos, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif', fontWeight: 'normal' }}>Past 30 Days</span>
               </label>
             </div>
 
