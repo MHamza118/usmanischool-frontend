@@ -400,7 +400,24 @@ const Layout = ({ children }) => {
               </div>
 
               {/* Right Sidebar */}
-              <div style={{ width: '280px', backgroundColor: '#112c4e', color: '#1e3a5f', padding: '0px', display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'center', backgroundImage: 'url(/picture2.png)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', position: 'relative', minHeight: '100%' }}>
+              <div style={{ width: '280px', backgroundColor: '#112c4e', color: '#1e3a5f', padding: '0px', display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'center', position: 'relative', minHeight: '100%', overflow: 'hidden' }}>
+                <video
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    zIndex: 0
+                  }}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                >
+                  <source src="/background.mp4" type="video/mp4" />
+                </video>
                 <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(17, 44, 78, 0.15)', zIndex: 1, pointerEvents: 'none' }}></div>
                 <div style={{ display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 2 }}>
                 {/* Header with iPause Ads */}
@@ -411,7 +428,6 @@ const Layout = ({ children }) => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '12px',
-                  borderBottom: '2px solid #0f2438',
                   position: 'relative',
                   zIndex: 3
                 }}>
