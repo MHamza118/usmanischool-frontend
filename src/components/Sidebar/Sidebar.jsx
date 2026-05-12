@@ -1,7 +1,7 @@
 import React from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useContext, useState, useEffect } from "react";
-import { QueueContext } from "../context/QueueContext";
+import { QueueContext } from "../../context/QueueContext";
 import {
   MessageSquare,
   PauseCircle,
@@ -12,6 +12,7 @@ import {
   UserCircle,
   LayoutDashboard
 } from "lucide-react";
+import './Sidebar.css';
 
 const Sidebar = ({ isOpen, onNavClick }) => {
   const { queueCount, showLedger } = useContext(QueueContext);

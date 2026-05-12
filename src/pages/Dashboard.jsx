@@ -120,7 +120,7 @@ const PublisherIcon = ({ name }) => {
 function Dashboard() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { setQueueCount, setActiveTab: setContextActiveTab, activeTab, setPauseReportData, setSpotlightReportData } = useContext(QueueContext);
+  const { setQueueCount, setActiveTab: setContextActiveTab, activeTab, setSpotlightReportData } = useContext(QueueContext);
   const QUEUE_STORAGE_KEY = "ipauseads-queued-items";
   const [summary, setSummary] = useState({
     total: 0,
@@ -138,10 +138,6 @@ function Dashboard() {
   const [loading, setLoading] = useState(false);
   const [selectedIpMetrics, setSelectedIpMetrics] = useState(null);
   const [metricsLoading, setMetricsLoading] = useState(false);
-  const [showPauseOpportunitiesModal, setShowPauseOpportunitiesModal] =
-    useState(false);
-  const [showPauseDetails, setShowPauseDetails] = useState(false);
-  const [pauseTimePeriod, setPauseTimePeriod] = useState("past7"); // 'past7' or 'past30'
 
   useEffect(() => {
     const path = location.pathname;
@@ -157,134 +153,10 @@ function Dashboard() {
       setContextActiveTab("wallet");
     } else if (path.includes("/billing")) {
       setContextActiveTab("settings");
-    } else if (path.includes("/pause-opportunities")) {
-      setContextActiveTab("pause");
     } else if (path.includes("/verified-engagements")) {
       setContextActiveTab("conversions");
     }
   }, [location]);
-
-  // Open pause opportunities modal when navigating to /pause-opportunities
-  // (handled in location-based useEffect above)
-
-  // State for real pause opportunities data from API
-  const [pauseOpportunitiesData, setPauseOpportunitiesData] = useState({
-    past7: {
-      totalOpportunities: "0",
-      averageDuration: "0 sec",
-      totalConversions: "0",
-      clickThroughRate: "0%",
-      dateFrom: "02/20/2026",
-      dateTo: "02/26/2026",
-      publishers: [],
-    },
-    past30: {
-      totalOpportunities: "0",
-      averageDuration: "0 sec",
-      totalConversions: "0",
-      clickThroughRate: "0%",
-      dateFrom: "01/28/2026",
-      dateTo: "02/26/2026",
-      publishers: [],
-    },
-  });
-
-  // DEPRECATED: Demo data for pause opportunities (COMMENTED OUT - using real DB data instead)
-  /*
-  const pauseDemoData = {
-    past7: {
-      totalOpportunities: "14,256",
-      averageDuration: "45 sec",
-      totalConversions: "8,934",
-      clickThroughRate: "62.5%",
-      dateFrom: "02/20/2026",
-      dateTo: "02/26/2026",
-      publishers: [
-        {
-          name: "Tubi",
-          icon: "tubi-icon",
-          opportunities: "14,256",
-          duration: "45 sec",
-          conversions: "8,934",
-          percentage: "62.5%",
-        },
-        {
-          name: "Hulu",
-          icon: "hulu-icon",
-          opportunities: "32,145",
-          duration: "52 sec",
-          conversions: "19,234",
-          percentage: "59.8%",
-        },
-        {
-          name: "YouTube",
-          icon: "youtube-icon",
-          opportunities: "28,934",
-          duration: "38 sec",
-          conversions: "15,678",
-          percentage: "54.2%",
-        },
-        {
-          name: "Prime Video",
-          icon: "primevideo-icon",
-          opportunities: "19,867",
-          duration: "41 sec",
-          conversions: "11,234",
-          percentage: "56.3%",
-        },
-      ],
-    },
-    past30: {
-      totalOpportunities: "58,432",
-      averageDuration: "48 sec",
-      totalConversions: "36,782",
-      clickThroughRate: "62.9%",
-      dateFrom: "01/28/2026",
-      dateTo: "02/26/2026",
-      publishers: [
-        {
-          name: "Tubi",
-          icon: "tubi-icon",
-          opportunities: "58,432",
-          duration: "48 sec",
-          conversions: "36,782",
-          percentage: "63.0%",
-        },
-        {
-          name: "Hulu",
-          icon: "hulu-icon",
-          opportunities: "125,678",
-          duration: "55 sec",
-          conversions: "79,456",
-          percentage: "63.2%",
-        },
-        {
-          name: "YouTube",
-          icon: "youtube-icon",
-          opportunities: "112,345",
-          duration: "42 sec",
-          conversions: "68,234",
-          percentage: "60.7%",
-        },
-        {
-          name: "Prime Video",
-          icon: "primevideo-icon",
-          opportunities: "78,912",
-          duration: "44 sec",
-          conversions: "47,890",
-          percentage: "60.7%",
-        },
-      ],
-    },
-  };
-  */
-
-  const currentPauseData = pauseOpportunitiesData[pauseTimePeriod];
-
-  // Sync pause data to context so the report modal can access it
-  useEffect(() => {
-    setPauseReportData({ ...currentPauseData, timePeriod: pauseTimePeriod });
-  }, [currentPauseData, pauseTimePeriod]);
 
   // State for real QR conversions data from API
   const [qrScansData, setQrScansData] = useState({
@@ -1042,104 +914,6 @@ function Dashboard() {
     }
   }, [selectedLogRow]);
 
-  // Fetch real pause opportunities data from backend
-  useEffect(() => {
-    const fetchPauseOpportunities = async () => {
-      try {
-        const response = await api.get('/api/pause/moments?limit=1000');
-        const moments = response.data?.moments || [];
-
-        // Aggregate data by publisher and calculate statistics
-        const publisherStats = {};
-        let totalOpportunities = 0;
-        let totalConversions = 0;
-        let totalDuration = 0;
-
-        moments.forEach((moment) => {
-          const pub = moment.publisher || 'Unknown';
-          totalOpportunities++;
-
-          if (!publisherStats[pub]) {
-            publisherStats[pub] = {
-              opportunities: 0,
-              conversions: 0,
-              durations: [],
-            };
-          }
-
-          publisherStats[pub].opportunities++;
-          if (moment.conversionOccurred) {
-            publisherStats[pub].conversions++;
-            totalConversions++;
-          }
-
-          // Calculate average duration from playback position and content duration
-          if (moment.playbackPositionMs && moment.contentDurationMs) {
-            const durationSec = Math.round(moment.playbackPositionMs / 1000);
-            publisherStats[pub].durations.push(durationSec);
-            totalDuration += durationSec;
-          }
-        });
-
-        // Format the aggregated data for display
-        const publishersArray = Object.entries(publisherStats).map(([name, stats]) => {
-          const avgDuration = stats.durations.length > 0
-            ? Math.round(stats.durations.reduce((a, b) => a + b, 0) / stats.durations.length)
-            : 0;
-          const percentage = stats.opportunities > 0
-            ? ((stats.conversions / stats.opportunities) * 100).toFixed(1)
-            : 0;
-
-          return {
-            name,
-            icon: `${name.toLowerCase()}-icon`,
-            opportunities: stats.opportunities.toLocaleString(),
-            duration: `${avgDuration} sec`,
-            conversions: stats.conversions.toLocaleString(),
-            percentage: `${percentage}%`,
-          };
-        });
-
-        const avgDuration = totalOpportunities > 0
-          ? Math.round(totalDuration / totalOpportunities)
-          : 0;
-        const clickThroughRate = totalOpportunities > 0
-          ? ((totalConversions / totalOpportunities) * 100).toFixed(1)
-          : 0;
-
-        // Update state with real data
-        setPauseOpportunitiesData({
-          past7: {
-            totalOpportunities: totalOpportunities.toLocaleString(),
-            averageDuration: `${avgDuration} sec`,
-            totalConversions: totalConversions.toLocaleString(),
-            clickThroughRate: `${clickThroughRate}%`,
-            dateFrom: "02/20/2026",
-            dateTo: "02/26/2026",
-            publishers: publishersArray,
-          },
-          past30: {
-            totalOpportunities: totalOpportunities.toLocaleString(),
-            averageDuration: `${avgDuration} sec`,
-            totalConversions: totalConversions.toLocaleString(),
-            clickThroughRate: `${clickThroughRate}%`,
-            dateFrom: "01/28/2026",
-            dateTo: "02/26/2026",
-            publishers: publishersArray,
-          },
-        });
-      } catch (error) {
-        console.error('Error fetching pause opportunities:', error);
-        // Keep existing state on error
-      }
-    };
-
-    fetchPauseOpportunities();
-    // Refresh every 30 seconds to get live data
-    const interval = setInterval(fetchPauseOpportunities, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
   // Fetch real QR conversions data from backend
   useEffect(() => {
     const fetchQRConversions = async () => {
@@ -1418,11 +1192,9 @@ function Dashboard() {
   const handleBackToMain = () => {
     setActiveTab(null);
     setShowInlineMessages(false);
-    setShowPauseOpportunitiesModal(false);
     setShowVerifiedConversionsModal(false);
     setShowAttentionSpotlightModal(false);
     setShowWalletModal(false);
-    setShowPauseDetails(false);
     setShowConversionsDetails(false);
     setShowAttentionDetails(false);
     setShowWalletDetails(false);
@@ -1908,70 +1680,6 @@ function Dashboard() {
 
     // Save PDF
     pdf.save(`conversion_logs_export_${new Date().toISOString().split("T")[0]}.pdf`);
-  };
-
-  const generatePauseOpportunityReport = () => {
-    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-    const period = pauseTimePeriod === "past7" ? "Past 7 Days" : "Past 30 Days";
-
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(16);
-    pdf.text("Pause Opportunities Report", 14, 16);
-
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(11);
-    pdf.text(`Period: ${period}`, 14, 24);
-    pdf.text(`Date Range: ${currentPauseData.dateFrom} to ${currentPauseData.dateTo}`, 14, 30);
-
-    let y = 42;
-    const summaryLines = [
-      ["Total Opportunities", currentPauseData.totalOpportunities],
-      ["Average Duration", currentPauseData.averageDuration],
-      ["Total QR Conversions", currentPauseData.totalConversions],
-      ["Click Through Rate", currentPauseData.clickThroughRate],
-    ];
-
-    summaryLines.forEach(([label, value]) => {
-      pdf.setFont("helvetica", "bold");
-      pdf.text(`${label}:`, 14, y);
-      pdf.setFont("helvetica", "normal");
-      pdf.text(String(value || "N/A"), 70, y);
-      y += 7;
-    });
-
-    y += 6;
-    pdf.setFont("helvetica", "bold");
-    pdf.text("Publisher Breakdown", 14, y);
-    y += 8;
-
-    const publishers = currentPauseData.publishers || [];
-    if (publishers.length === 0) {
-      pdf.setFont("helvetica", "normal");
-      pdf.text("No publisher data available.", 14, y);
-    } else {
-      publishers.forEach((publisher, index) => {
-        if (y > 274) {
-          pdf.addPage();
-          y = 18;
-        }
-
-        pdf.setFont("helvetica", "bold");
-        pdf.text(`${index + 1}. ${publisher.name || "N/A"}`, 14, y);
-        y += 6;
-
-        pdf.setFont("helvetica", "normal");
-        pdf.text(`Opportunities: ${publisher.opportunities || "N/A"}`, 20, y);
-        y += 5;
-        pdf.text(`Duration: ${publisher.duration || "N/A"}`, 20, y);
-        y += 5;
-        pdf.text(`Conversions: ${publisher.conversions || "N/A"}`, 20, y);
-        y += 5;
-        pdf.text(`Percentage: ${publisher.percentage || "N/A"}`, 20, y);
-        y += 8;
-      });
-    }
-
-    pdf.save(`pause_opportunity_report_${new Date().toISOString().split("T")[0]}.pdf`);
   };
 
   const generateAttentionSpotlightReport = () => {

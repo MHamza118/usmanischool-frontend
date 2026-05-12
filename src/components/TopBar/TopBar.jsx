@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Menu, Bell } from "lucide-react";
-import api from "../services/api";
+import './TopBar.css';
 
 const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab, onBack, selectedMetric }) => {
   const navigate = useNavigate();
