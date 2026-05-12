@@ -1182,7 +1182,6 @@ function Dashboard() {
 
   const getHeaderTitle = () => {
     if (showInlineMessages) return "MESSAGE CENTER";
-    if (activeTab === "pause") return "PAUSE OPPORTUNITIES";
     if (activeTab === "conversions") return "VERIFIED QR ENGAGEMENT";
     if (activeTab === "spotlight") return "ATTENTION SPOTLIGHT";
     if (activeTab === "wallet") return "YOUR WALLET";
@@ -1916,93 +1915,6 @@ function Dashboard() {
           <div style={{ padding: '20px', background: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
             <h2 style={{ marginBottom: '16px' }}>Attention Spotlight</h2>
             <p>This section is under construction to match the new design.</p>
-          </div>
-        </div>
-      )}
-
-      {activeTab === "pause" && (
-        <div className="view-container animate-fade-in">
-          <div style={{ padding: '20px' }}>
-            <div style={{ marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '20px' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                <input
-                  type="radio"
-                  name="pausePeriod"
-                  value="past7"
-                  checked={pauseTimePeriod === 'past7'}
-                  onChange={(e) => setPauseTimePeriod(e.target.value)}
-                  style={{ cursor: 'pointer', margin: 0, verticalAlign: 'middle' }}
-                />
-                <span style={{ fontSize: '14px', color: '#1e293b', lineHeight: '1', fontFamily: 'Aptos, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif', fontWeight: 'normal' }}>Past 7 Days</span>
-              </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                <input
-                  type="radio"
-                  name="pausePeriod"
-                  value="past30"
-                  checked={pauseTimePeriod === 'past30'}
-                  onChange={(e) => setPauseTimePeriod(e.target.value)}
-                  style={{ cursor: 'pointer', margin: 0, verticalAlign: 'middle' }}
-                />
-                <span style={{ fontSize: '14px', color: '#1e293b', lineHeight: '1', fontFamily: 'Aptos, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif', fontWeight: 'normal' }}>Past 30 Days</span>
-              </label>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '24px' }}>
-              <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
-                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Total Opportunities</div>
-                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
-              </div>
-              <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
-                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Average Duration</div>
-                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
-              </div>
-              <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
-                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Total Conversions</div>
-                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
-              </div>
-              <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
-                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Click Through Rate</div>
-                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
-              </div>
-            </div>
-
-            <h3 style={{ marginTop: '20px', marginBottom: '12px' }}>Publishers</h3>
-            <div className="dashboard-table-container">
-              <table className="dashboard-table">
-                <thead>
-                  <tr>
-                    <th>PUBLISHER</th>
-                    <th>OPPORTUNITIES</th>
-                    <th>DURATION</th>
-                    <th>CONVERSIONS</th>
-                    <th>CTR</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {currentPauseData.publishers && currentPauseData.publishers.length > 0 ? (
-                    currentPauseData.publishers.map((pub, idx) => (
-                      <tr key={idx}>
-                        <td>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <PublisherIcon name={pub.name} />
-                            {pub.name}
-                          </div>
-                        </td>
-                        <td>(—)</td>
-                        <td>(—)</td>
-                        <td>(—)</td>
-                        <td>(—)</td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan="5" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>No data available</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
           </div>
         </div>
       )}
