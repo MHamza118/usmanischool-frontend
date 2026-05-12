@@ -95,7 +95,7 @@ const PublisherIcon = ({ name }) => {
     "YouTube TV": "/youtube.png",
     "Prime Video": "/primeVideo.png",
     Netflix: "/netflix-logo-icon.svg",
-    Peacock: "/peacock.png",
+    Peacock: "/peacock-logo.svg",
     Betflix: "/netflix-logo-icon.svg",
   };
 
