@@ -306,7 +306,6 @@
 .spotlight-dashboard {
   padding: 28px;
   width: 100%;
-  min-height: 100vh;
   box-sizing: border-box;
   background: transparent;
   color: #101828;
@@ -439,7 +438,6 @@
   background: #ffffff;
   padding: 20px 0;
   margin-bottom: 12px;
-  overflow-x: auto;
   border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
@@ -1219,7 +1217,6 @@
 
 .spotlight-dashboard .metric-detail-content {
   padding: 32px;
-  overflow-x: auto;
 }
 
 .spotlight-dashboard .metric-detail-title {
@@ -1433,7 +1430,6 @@
 
   .spotlight-dashboard .metric-detail-content {
     padding: 16px;
-    overflow-x: auto;
   }
 
   .spotlight-dashboard .metric-detail-table {
@@ -1481,7 +1477,6 @@
 
   .spotlight-dashboard .metric-detail-content {
     padding: 16px;
-    overflow-x: auto;
   }
 
   .spotlight-dashboard .metric-detail-table {
