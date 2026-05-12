@@ -1,3 +1,4 @@
+// src/App.js
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
@@ -14,7 +15,6 @@ import PublisherOnboarding from "./pages/PublisherOnboarding";
 import QRLanding from "./pages/QRLanding";
 import AccountProfile from "./pages/AccountProfile";
 import Messages from "./pages/Messages";
-import PauseOpportunities from "./pages/PauseOpportunities/PauseOpportunities";
 import Navbar from "./components/Navbar";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -95,7 +95,7 @@ function App() {
         <Route path="/pause-opportunities" element={
           <ProtectedRoute>
             <Layout>
-              <PauseOpportunities />
+              <Dashboard />
             </Layout>
           </ProtectedRoute>
         } />

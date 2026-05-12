@@ -1,13 +1,25 @@
 import React, { useState, useEffect, useContext, useRef } from "react";
-import Sidebar from "./Sidebar/Sidebar";
-import TopBar from "./TopBar/TopBar";
+import Sidebar from "./Sidebar";
+import TopBar from "./TopBar";
 import "../styles/Layout.css";
 import { QueueContext } from "../context/QueueContext";
 import { useLocation } from "react-router-dom";
 import { CheckCircle, Printer } from "lucide-react";
 
 const Layout = ({ children }) => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth > 768);
+  // Detect iPad Air (820x1180 resolution)
+  const isIpadAir = () => {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const userAgent = navigator.userAgent;
+    return (
+      (width === 820 && height === 1180) || 
+      (width === 1180 && height === 820) ||
+      (userAgent.includes('iPad') && (width === 820 || width === 1180))
+    );
+  };
+
+  const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth > 768 && !isIpadAir());
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [user, setUser] = useState(null);
   const [currentTime, setCurrentTime] = useState("");
@@ -18,6 +30,7 @@ const Layout = ({ children }) => {
   const showQueueModal = queueContext?.showQueueModal || false;
   const setShowQueueModal = queueContext?.setShowQueueModal || (() => {});
   const activeTab = queueContext?.activeTab || null;
+  const pauseReportData = queueContext?.pauseReportData || null;
   const spotlightReportData = queueContext?.spotlightReportData || null;
   const walletReportData = queueContext?.walletReportData || null;
   const onBackCallback = queueContext?.onBackCallback || null;
@@ -30,8 +43,8 @@ const Layout = ({ children }) => {
     const handleResize = () => {
       const isNowMobile = window.innerWidth <= 768;
       setIsMobile(isNowMobile);
-      // Auto-close sidebar on mobile, auto-open on desktop
-      setIsSidebarOpen(!isNowMobile);
+      // Auto-close sidebar on mobile and iPad Air, auto-open on desktop
+      setIsSidebarOpen(!isNowMobile && !isIpadAir());
     };
 
     window.addEventListener('resize', handleResize);
@@ -159,13 +172,22 @@ const Layout = ({ children }) => {
                   <div style={{ width: '100%' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                       <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>
-                        {activeTab === 'spotlight' ? 'Attention Spotlight' : activeTab === 'wallet' ? 'Your Wallet' : 'Conversion Logs'}
+                        {activeTab === 'pause' ? 'Pause Opportunities' : activeTab === 'spotlight' ? 'Attention Spotlight' : activeTab === 'wallet' ? 'Your Wallet' : 'Engagement Logs'}
                       </h2>
                       <button className="close-btn" onClick={() => setShowQueueModal(false)}>✕</button>
                     </div>
                     <div style={{ borderBottom: '3px solid #3b82f6', width: '100%', marginBottom: '8px' }}></div>
                     <div style={{ marginBottom: '8px' }}>
-                      {activeTab === 'spotlight' ? (
+                      {activeTab === 'pause' ? (
+                        <div style={{ display: 'flex', gap: '16px' }}>
+                          <label style={{ fontSize: '13px', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                            <input type="radio" readOnly checked={pauseReportData?.timePeriod === 'past7'} /> Past 7 Days
+                          </label>
+                          <label style={{ fontSize: '13px', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                            <input type="radio" readOnly checked={pauseReportData?.timePeriod === 'past30'} /> Past 30 Days
+                          </label>
+                        </div>
+                      ) : activeTab === 'spotlight' ? (
                         <span style={{ fontSize: '13px', color: '#64748b' }}>Learnings are AGGREGATED from VERIFIED TIMESTAMP EVENTS and UPDATED in REAL TIME</span>
                       ) : activeTab === 'wallet' ? (
                         <span style={{ fontSize: '13px', color: '#64748b' }}>Manage your balance and view transaction history</span>
@@ -179,7 +201,52 @@ const Layout = ({ children }) => {
                 <div className="modal-body" style={{ flex: 1, overflowY: 'auto' }}>
                   <div style={{ padding: '12px' }}>
 
-                    {activeTab === 'spotlight' ? (
+                    {/* PAUSE OPPORTUNITIES CONTENT */}
+                    {activeTab === 'pause' ? (
+                      <div>
+                        {/* Stats Cards */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '8px' }}>
+                          {[
+                            { label: 'Total Opportunities' },
+                            { label: 'Average Duration' },
+                            { label: 'Total Conversions' },
+                            { label: 'Click Through Rate' },
+                          ].map((stat) => (
+                            <div key={stat.label} style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
+                              <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>{stat.label}</div>
+                              <div style={{ fontSize: '22px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
+                            </div>
+                          ))}
+                        </div>
+                        {/* Publishers Table */}
+                        <div style={{ fontWeight: '700', fontSize: '16px', marginBottom: '12px', color: '#1e293b' }}>Publishers</div>
+                        <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 8px', fontSize: '14px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                          <thead>
+                            <tr style={{ backgroundColor: '#e8e8e8' }}>
+                              <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Publisher</th>
+                              <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Opportunities</th>
+                              <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Duration</th>
+                              <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Conversions</th>
+                              <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>CTR</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {(pauseReportData?.publishers || []).length > 0 ? pauseReportData.publishers.map((pub, idx) => (
+                              <tr key={idx} style={{ backgroundColor: '#ffffff' }}>
+                                <td style={{ padding: '8px 16px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>{pub.name}</td>
+                                <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>(—)</td>
+                                <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>(—)</td>
+                                <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>(—)</td>
+                                <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>(—)</td>
+                              </tr>
+                            )) : (
+                              <tr><td colSpan="5" style={{ padding: '20px', textAlign: 'center', color: '#64748b', backgroundColor: '#e8e8e8' }}>No publisher data available</td></tr>
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+
+                    ) : activeTab === 'spotlight' ? (
                       /* ATTENTION SPOTLIGHT CONTENT */
                       <div>
                         {/* Metrics Table */}

@@ -120,7 +120,7 @@ const PublisherIcon = ({ name }) => {
 function Dashboard() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { setQueueCount, setActiveTab: setContextActiveTab, activeTab, setSpotlightReportData } = useContext(QueueContext);
+  const { setQueueCount, setActiveTab: setContextActiveTab, activeTab, setPauseReportData, setSpotlightReportData } = useContext(QueueContext);
   const QUEUE_STORAGE_KEY = "ipauseads-queued-items";
   const [summary, setSummary] = useState({
     total: 0,
@@ -138,6 +138,10 @@ function Dashboard() {
   const [loading, setLoading] = useState(false);
   const [selectedIpMetrics, setSelectedIpMetrics] = useState(null);
   const [metricsLoading, setMetricsLoading] = useState(false);
+  const [showPauseOpportunitiesModal, setShowPauseOpportunitiesModal] =
+    useState(false);
+  const [showPauseDetails, setShowPauseDetails] = useState(false);
+  const [pauseTimePeriod, setPauseTimePeriod] = useState("past7"); // 'past7' or 'past30'
 
   useEffect(() => {
     const path = location.pathname;
@@ -153,10 +157,134 @@ function Dashboard() {
       setContextActiveTab("wallet");
     } else if (path.includes("/billing")) {
       setContextActiveTab("settings");
+    } else if (path.includes("/pause-opportunities")) {
+      setContextActiveTab("pause");
     } else if (path.includes("/verified-engagements")) {
       setContextActiveTab("conversions");
     }
   }, [location]);
+
+  // Open pause opportunities modal when navigating to /pause-opportunities
+  // (handled in location-based useEffect above)
+
+  // State for real pause opportunities data from API
+  const [pauseOpportunitiesData, setPauseOpportunitiesData] = useState({
+    past7: {
+      totalOpportunities: "0",
+      averageDuration: "0 sec",
+      totalConversions: "0",
+      clickThroughRate: "0%",
+      dateFrom: "02/20/2026",
+      dateTo: "02/26/2026",
+      publishers: [],
+    },
+    past30: {
+      totalOpportunities: "0",
+      averageDuration: "0 sec",
+      totalConversions: "0",
+      clickThroughRate: "0%",
+      dateFrom: "01/28/2026",
+      dateTo: "02/26/2026",
+      publishers: [],
+    },
+  });
+
+  // DEPRECATED: Demo data for pause opportunities (COMMENTED OUT - using real DB data instead)
+  /*
+  const pauseDemoData = {
+    past7: {
+      totalOpportunities: "14,256",
+      averageDuration: "45 sec",
+      totalConversions: "8,934",
+      clickThroughRate: "62.5%",
+      dateFrom: "02/20/2026",
+      dateTo: "02/26/2026",
+      publishers: [
+        {
+          name: "Tubi",
+          icon: "tubi-icon",
+          opportunities: "14,256",
+          duration: "45 sec",
+          conversions: "8,934",
+          percentage: "62.5%",
+        },
+        {
+          name: "Hulu",
+          icon: "hulu-icon",
+          opportunities: "32,145",
+          duration: "52 sec",
+          conversions: "19,234",
+          percentage: "59.8%",
+        },
+        {
+          name: "YouTube",
+          icon: "youtube-icon",
+          opportunities: "28,934",
+          duration: "38 sec",
+          conversions: "15,678",
+          percentage: "54.2%",
+        },
+        {
+          name: "Prime Video",
+          icon: "primevideo-icon",
+          opportunities: "19,867",
+          duration: "41 sec",
+          conversions: "11,234",
+          percentage: "56.3%",
+        },
+      ],
+    },
+    past30: {
+      totalOpportunities: "58,432",
+      averageDuration: "48 sec",
+      totalConversions: "36,782",
+      clickThroughRate: "62.9%",
+      dateFrom: "01/28/2026",
+      dateTo: "02/26/2026",
+      publishers: [
+        {
+          name: "Tubi",
+          icon: "tubi-icon",
+          opportunities: "58,432",
+          duration: "48 sec",
+          conversions: "36,782",
+          percentage: "63.0%",
+        },
+        {
+          name: "Hulu",
+          icon: "hulu-icon",
+          opportunities: "125,678",
+          duration: "55 sec",
+          conversions: "79,456",
+          percentage: "63.2%",
+        },
+        {
+          name: "YouTube",
+          icon: "youtube-icon",
+          opportunities: "112,345",
+          duration: "42 sec",
+          conversions: "68,234",
+          percentage: "60.7%",
+        },
+        {
+          name: "Prime Video",
+          icon: "primevideo-icon",
+          opportunities: "78,912",
+          duration: "44 sec",
+          conversions: "47,890",
+          percentage: "60.7%",
+        },
+      ],
+    },
+  };
+  */
+
+  const currentPauseData = pauseOpportunitiesData[pauseTimePeriod];
+
+  // Sync pause data to context so the report modal can access it
+  useEffect(() => {
+    setPauseReportData({ ...currentPauseData, timePeriod: pauseTimePeriod });
+  }, [currentPauseData, pauseTimePeriod]);
 
   // State for real QR conversions data from API
   const [qrScansData, setQrScansData] = useState({
@@ -914,6 +1042,104 @@ function Dashboard() {
     }
   }, [selectedLogRow]);
 
+  // Fetch real pause opportunities data from backend
+  useEffect(() => {
+    const fetchPauseOpportunities = async () => {
+      try {
+        const response = await api.get('/api/pause/moments?limit=1000');
+        const moments = response.data?.moments || [];
+
+        // Aggregate data by publisher and calculate statistics
+        const publisherStats = {};
+        let totalOpportunities = 0;
+        let totalConversions = 0;
+        let totalDuration = 0;
+
+        moments.forEach((moment) => {
+          const pub = moment.publisher || 'Unknown';
+          totalOpportunities++;
+
+          if (!publisherStats[pub]) {
+            publisherStats[pub] = {
+              opportunities: 0,
+              conversions: 0,
+              durations: [],
+            };
+          }
+
+          publisherStats[pub].opportunities++;
+          if (moment.conversionOccurred) {
+            publisherStats[pub].conversions++;
+            totalConversions++;
+          }
+
+          // Calculate average duration from playback position and content duration
+          if (moment.playbackPositionMs && moment.contentDurationMs) {
+            const durationSec = Math.round(moment.playbackPositionMs / 1000);
+            publisherStats[pub].durations.push(durationSec);
+            totalDuration += durationSec;
+          }
+        });
+
+        // Format the aggregated data for display
+        const publishersArray = Object.entries(publisherStats).map(([name, stats]) => {
+          const avgDuration = stats.durations.length > 0
+            ? Math.round(stats.durations.reduce((a, b) => a + b, 0) / stats.durations.length)
+            : 0;
+          const percentage = stats.opportunities > 0
+            ? ((stats.conversions / stats.opportunities) * 100).toFixed(1)
+            : 0;
+
+          return {
+            name,
+            icon: `${name.toLowerCase()}-icon`,
+            opportunities: stats.opportunities.toLocaleString(),
+            duration: `${avgDuration} sec`,
+            conversions: stats.conversions.toLocaleString(),
+            percentage: `${percentage}%`,
+          };
+        });
+
+        const avgDuration = totalOpportunities > 0
+          ? Math.round(totalDuration / totalOpportunities)
+          : 0;
+        const clickThroughRate = totalOpportunities > 0
+          ? ((totalConversions / totalOpportunities) * 100).toFixed(1)
+          : 0;
+
+        // Update state with real data
+        setPauseOpportunitiesData({
+          past7: {
+            totalOpportunities: totalOpportunities.toLocaleString(),
+            averageDuration: `${avgDuration} sec`,
+            totalConversions: totalConversions.toLocaleString(),
+            clickThroughRate: `${clickThroughRate}%`,
+            dateFrom: "02/20/2026",
+            dateTo: "02/26/2026",
+            publishers: publishersArray,
+          },
+          past30: {
+            totalOpportunities: totalOpportunities.toLocaleString(),
+            averageDuration: `${avgDuration} sec`,
+            totalConversions: totalConversions.toLocaleString(),
+            clickThroughRate: `${clickThroughRate}%`,
+            dateFrom: "01/28/2026",
+            dateTo: "02/26/2026",
+            publishers: publishersArray,
+          },
+        });
+      } catch (error) {
+        console.error('Error fetching pause opportunities:', error);
+        // Keep existing state on error
+      }
+    };
+
+    fetchPauseOpportunities();
+    // Refresh every 30 seconds to get live data
+    const interval = setInterval(fetchPauseOpportunities, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
   // Fetch real QR conversions data from backend
   useEffect(() => {
     const fetchQRConversions = async () => {
@@ -1182,6 +1408,7 @@ function Dashboard() {
 
   const getHeaderTitle = () => {
     if (showInlineMessages) return "MESSAGE CENTER";
+    if (activeTab === "pause") return "PAUSE OPPORTUNITIES";
     if (activeTab === "conversions") return "VERIFIED QR ENGAGEMENT";
     if (activeTab === "spotlight") return "ATTENTION SPOTLIGHT";
     if (activeTab === "wallet") return "YOUR WALLET";
@@ -1191,9 +1418,11 @@ function Dashboard() {
   const handleBackToMain = () => {
     setActiveTab(null);
     setShowInlineMessages(false);
+    setShowPauseOpportunitiesModal(false);
     setShowVerifiedConversionsModal(false);
     setShowAttentionSpotlightModal(false);
     setShowWalletModal(false);
+    setShowPauseDetails(false);
     setShowConversionsDetails(false);
     setShowAttentionDetails(false);
     setShowWalletDetails(false);
@@ -1681,6 +1910,70 @@ function Dashboard() {
     pdf.save(`conversion_logs_export_${new Date().toISOString().split("T")[0]}.pdf`);
   };
 
+  const generatePauseOpportunityReport = () => {
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const period = pauseTimePeriod === "past7" ? "Past 7 Days" : "Past 30 Days";
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(16);
+    pdf.text("Pause Opportunities Report", 14, 16);
+
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(11);
+    pdf.text(`Period: ${period}`, 14, 24);
+    pdf.text(`Date Range: ${currentPauseData.dateFrom} to ${currentPauseData.dateTo}`, 14, 30);
+
+    let y = 42;
+    const summaryLines = [
+      ["Total Opportunities", currentPauseData.totalOpportunities],
+      ["Average Duration", currentPauseData.averageDuration],
+      ["Total QR Conversions", currentPauseData.totalConversions],
+      ["Click Through Rate", currentPauseData.clickThroughRate],
+    ];
+
+    summaryLines.forEach(([label, value]) => {
+      pdf.setFont("helvetica", "bold");
+      pdf.text(`${label}:`, 14, y);
+      pdf.setFont("helvetica", "normal");
+      pdf.text(String(value || "N/A"), 70, y);
+      y += 7;
+    });
+
+    y += 6;
+    pdf.setFont("helvetica", "bold");
+    pdf.text("Publisher Breakdown", 14, y);
+    y += 8;
+
+    const publishers = currentPauseData.publishers || [];
+    if (publishers.length === 0) {
+      pdf.setFont("helvetica", "normal");
+      pdf.text("No publisher data available.", 14, y);
+    } else {
+      publishers.forEach((publisher, index) => {
+        if (y > 274) {
+          pdf.addPage();
+          y = 18;
+        }
+
+        pdf.setFont("helvetica", "bold");
+        pdf.text(`${index + 1}. ${publisher.name || "N/A"}`, 14, y);
+        y += 6;
+
+        pdf.setFont("helvetica", "normal");
+        pdf.text(`Opportunities: ${publisher.opportunities || "N/A"}`, 20, y);
+        y += 5;
+        pdf.text(`Duration: ${publisher.duration || "N/A"}`, 20, y);
+        y += 5;
+        pdf.text(`Conversions: ${publisher.conversions || "N/A"}`, 20, y);
+        y += 5;
+        pdf.text(`Percentage: ${publisher.percentage || "N/A"}`, 20, y);
+        y += 8;
+      });
+    }
+
+    pdf.save(`pause_opportunity_report_${new Date().toISOString().split("T")[0]}.pdf`);
+  };
+
   const generateAttentionSpotlightReport = () => {
     const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
     const period = attentionTimePeriod === "past7" ? "Past 7 Days" : "Past 30 Days";
@@ -1824,14 +2117,14 @@ function Dashboard() {
                 <tr>
                   <th>DATE</th>
                   <th>TIME</th>
+                  <th>TIMESTAMP</th>
                   <th>PUBLISHER</th>
                   <th>PROGRAM</th>
                   <th>QR CODE ID</th>
-                  <th>TIMESTAMP</th>
-                  <th style={{ textAlign: 'center' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                  <th style={{ textAlign: 'left' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <CheckCircle size={20} style={{ color: '#000000' }} />
-                      <span>Verified</span>
+                      <span>VERIFIED</span>
                     </div>
                   </th>
                   <th>LOGS</th>
@@ -1844,6 +2137,9 @@ function Dashboard() {
                     <tr key={idx}>
                       <td>{scan.date}</td>
                       <td>{scan.time}</td>
+                      <td style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: '10px', fontWeight: 'normal', color: '#1e293b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '150px' }}>
+                        {scan.timestamp ? new Date(scan.timestamp).toLocaleString() : 'N/A'}
+                      </td>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <PublisherIcon name={scan.publisher} />
@@ -1860,10 +2156,7 @@ function Dashboard() {
                           {scan.qrCode || scan.qrCodeId}
                         </button>
                       </td>
-                      <td style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: '14px', fontWeight: 'normal', color: '#1e293b' }}>
-                        {scan.timestamp ? new Date(scan.timestamp).toLocaleString() : 'N/A'}
-                      </td>
-                      <td style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '12px 16px' }}>
+                      <td style={{ textAlign: 'center', padding: '6px 6px' }}>
                         <button
                           style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                           onClick={() => {
@@ -1919,10 +2212,97 @@ function Dashboard() {
         </div>
       )}
 
+      {activeTab === "pause" && (
+        <div className="view-container animate-fade-in">
+          <div style={{ padding: '20px' }}>
+            <div style={{ marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '20px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                <input
+                  type="radio"
+                  name="pausePeriod"
+                  value="past7"
+                  checked={pauseTimePeriod === 'past7'}
+                  onChange={(e) => setPauseTimePeriod(e.target.value)}
+                  style={{ cursor: 'pointer', margin: 0, verticalAlign: 'middle' }}
+                />
+                <span style={{ fontSize: '14px', color: '#1e293b', lineHeight: '1', fontFamily: 'Aptos, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif', fontWeight: 'normal' }}>Past 7 Days</span>
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                <input
+                  type="radio"
+                  name="pausePeriod"
+                  value="past30"
+                  checked={pauseTimePeriod === 'past30'}
+                  onChange={(e) => setPauseTimePeriod(e.target.value)}
+                  style={{ cursor: 'pointer', margin: 0, verticalAlign: 'middle' }}
+                />
+                <span style={{ fontSize: '14px', color: '#1e293b', lineHeight: '1', fontFamily: 'Aptos, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif', fontWeight: 'normal' }}>Past 30 Days</span>
+              </label>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '24px' }}>
+              <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
+                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Total Opportunities</div>
+                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
+              </div>
+              <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
+                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Average Duration</div>
+                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
+              </div>
+              <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
+                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Total Conversions</div>
+                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
+              </div>
+              <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
+                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Click Through Rate</div>
+                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
+              </div>
+            </div>
+
+            <h3 style={{ marginTop: '20px', marginBottom: '12px' }}>Publishers</h3>
+            <div className="dashboard-table-container">
+              <table className="dashboard-table">
+                <thead>
+                  <tr>
+                    <th>PUBLISHER</th>
+                    <th>OPPORTUNITIES</th>
+                    <th>DURATION</th>
+                    <th>CONVERSIONS</th>
+                    <th>CTR</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {currentPauseData.publishers && currentPauseData.publishers.length > 0 ? (
+                    currentPauseData.publishers.map((pub, idx) => (
+                      <tr key={idx}>
+                        <td>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <PublisherIcon name={pub.name} />
+                            {pub.name}
+                          </div>
+                        </td>
+                        <td>(—)</td>
+                        <td>(—)</td>
+                        <td>(—)</td>
+                        <td>(—)</td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="5" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>No data available</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
       {activeTab === "queue" && (
         <div className="view-container animate-fade-in">
           <div style={{ padding: '20px' }}>
-            <h2 style={{ marginBottom: '16px' }}>Queue</h2>
+            <h2 style={{ marginBottom: '16px' }}>Reports</h2>
             <div className="dashboard-table-container">
               <table className="dashboard-table">
                 <thead>
@@ -1947,7 +2327,7 @@ function Dashboard() {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="4" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>Queue is empty</td>
+                      <td colSpan="4" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>Report is empty</td>
                     </tr>
                   )}
                 </tbody>
@@ -2077,7 +2457,7 @@ function Dashboard() {
             <header className="modal-header-simple">
               <div style={{ width: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>Conversion Logs</h2>
+                  <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>Engagement Logs</h2>
                   <button className="close-btn" onClick={() => setShowQueueModal(false)}>✕</button>
                 </div>
                 <div style={{ borderBottom: '3px solid #3b82f6', width: '100%', marginBottom: '8px' }}></div>
@@ -2099,81 +2479,115 @@ function Dashboard() {
               </div>
             </header>
             <div className="modal-body">
-              <div style={{ padding: '24px', overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 20px', tableLayout: 'auto', background: 'transparent' }}>
-                  <thead>
-                    <tr>
-                      <th style={{ textAlign: 'left', padding: '12px 16px', background: '#e8e8e8', fontSize: '16px', fontWeight: 'bold', color: '#1f2937', textTransform: 'none', letterSpacing: 0, borderBottom: 'none', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>DATE</th>
-                      <th style={{ textAlign: 'left', padding: '12px 16px', background: '#e8e8e8', fontSize: '16px', fontWeight: 'bold', color: '#1f2937', textTransform: 'none', letterSpacing: 0, borderBottom: 'none', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>TIME</th>
-                      <th style={{ textAlign: 'left', padding: '12px 16px', background: '#e8e8e8', fontSize: '16px', fontWeight: 'bold', color: '#1f2937', textTransform: 'none', letterSpacing: 0, borderBottom: 'none', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>PUBLISHER</th>
-                      <th style={{ textAlign: 'left', padding: '12px 16px', background: '#e8e8e8', fontSize: '16px', fontWeight: 'bold', color: '#1f2937', textTransform: 'none', letterSpacing: 0, borderBottom: 'none', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>PROGRAM</th>
-                      <th style={{ textAlign: 'left', padding: '12px 16px', background: '#e8e8e8', fontSize: '16px', fontWeight: 'bold', color: '#1f2937', textTransform: 'none', letterSpacing: 0, borderBottom: 'none', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>QR CODE ID</th>
-                      <th style={{ textAlign: 'left', padding: '12px 16px', background: '#e8e8e8', fontSize: '16px', fontWeight: 'bold', color: '#1f2937', textTransform: 'none', letterSpacing: 0, borderBottom: 'none', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>TIMESTAMP</th>
-                      <th style={{ textAlign: 'center', padding: '12px 16px', background: '#e8e8e8', fontSize: '16px', fontWeight: 'bold', color: '#1f2937', textTransform: 'none', letterSpacing: 0, borderBottom: 'none', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>VERIFIED</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {selectedLogRow ? (
-                      <tr style={{ background: 'transparent', borderBottom: 'none' }}>
-                        <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>{selectedLogRow.date}</td>
-                        <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>{selectedLogRow.time}</td>
-                        <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <PublisherIcon name={selectedLogRow.publisher} />
-                          {selectedLogRow.publisher}
-                        </td>
-                        <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>{selectedLogRow.program || 'N/A'}</td>
-                        <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>
-                          <button
-                            className="qr-id-link"
-                            style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }}
-                            onClick={() => setShowQRCodeVideoModal(true)}
-                          >
-                            {selectedLogRow.qrCode || selectedLogRow.qrCodeId}
-                          </button>
-                        </td>
-                        <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>
-                          {selectedLogRow.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : 'N/A'}
-                        </td>
-                        <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <CheckCircle size={20} style={{ color: '#000000' }} />
-                        </td>
-                      </tr>
-                    ) : queuedItems.length > 0 ? (
-                      queuedItems.map((item, idx) => (
-                        <tr key={idx} style={{ background: 'transparent', borderBottom: 'none' }}>
-                          <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>{item.date}</td>
-                          <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>{item.time}</td>
-                          <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ padding: '24px' }}>
+                {selectedLogRow ? (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '24px' }}>
+                    <div style={{ borderLeft: '4px solid #3b82f6', paddingLeft: '16px' }}>
+                      <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em' }}>TIMESTAMP</div>
+                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                        {selectedLogRow.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : 'N/A'}
+                      </div>
+                    </div>
+                    <div style={{ borderLeft: '4px solid #3b82f6', paddingLeft: '16px' }}>
+                      <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em' }}>IP REGION</div>
+                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                        {selectedLogRow.city || 'N/A'}
+                      </div>
+                    </div>
+                    <div style={{ borderLeft: '4px solid #ef4444', paddingLeft: '16px' }}>
+                      <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em' }}>PROGRAM ID</div>
+                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                        {selectedLogRow.program || 'N/A'}
+                      </div>
+                    </div>
+                    <div style={{ borderLeft: '4px solid #3b82f6', paddingLeft: '16px' }}>
+                      <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em' }}>DEVICE</div>
+                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                        {selectedLogRow.device || 'N/A'}
+                      </div>
+                    </div>
+                    <div style={{ borderLeft: '4px solid #10b981', paddingLeft: '16px' }}>
+                      <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em' }}>QR CODE ID</div>
+                      <button
+                        className="qr-id-link"
+                        style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer', fontSize: '16px', fontWeight: '600', color: '#1e293b' }}
+                        onClick={() => setShowQRCodeVideoModal(true)}
+                      >
+                        {selectedLogRow.qrCode || selectedLogRow.qrCodeId}
+                      </button>
+                    </div>
+                    <div style={{ borderLeft: '4px solid #3b82f6', paddingLeft: '16px' }}>
+                      <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em' }}>BROWSER</div>
+                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                        {selectedLogRow.browser || 'N/A'}
+                      </div>
+                    </div>
+                    <div style={{ borderLeft: '4px solid #10b981', paddingLeft: '16px' }}>
+                      <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em' }}>ENGAGEMENTS STATUS</div>
+                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <CheckCircle size={20} style={{ color: '#10b981' }} />
+                        Verified
+                      </div>
+                    </div>
+                    <div style={{ borderLeft: '4px solid #3b82f6', paddingLeft: '16px' }}>
+                      <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em' }}>PUBLISHER</div>
+                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <PublisherIcon name={selectedLogRow.publisher} />
+                        {selectedLogRow.publisher}
+                      </div>
+                    </div>
+                  </div>
+                ) : queuedItems.length > 0 ? (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+                    {queuedItems.map((item, idx) => (
+                      <div key={idx} style={{ padding: '12px', backgroundColor: '#e8e8e8', borderRadius: '4px' }}>
+                        <div style={{ marginBottom: '12px' }}>
+                          <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>DATE</div>
+                          <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{item.date}</div>
+                        </div>
+                        <div style={{ marginBottom: '12px' }}>
+                          <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>TIME</div>
+                          <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{item.time}</div>
+                        </div>
+                        <div style={{ marginBottom: '12px' }}>
+                          <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PUBLISHER</div>
+                          <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <PublisherIcon name={item.publisher} />
                             {item.publisher}
-                          </td>
-                          <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>{item.program || 'N/A'}</td>
-                          <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>
-                            <button
-                              className="qr-id-link"
-                              style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }}
-                              onClick={() => setShowQRCodeVideoModal(true)}
-                            >
-                              {item.qrCode || item.qrCodeId}
-                            </button>
-                          </td>
-                          <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'normal' }}>
+                          </div>
+                        </div>
+                        <div style={{ marginBottom: '12px' }}>
+                          <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PROGRAM</div>
+                          <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{item.program || 'N/A'}</div>
+                        </div>
+                        <div style={{ marginBottom: '12px' }}>
+                          <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>QR CODE ID</div>
+                          <button
+                            className="qr-id-link"
+                            style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer', fontSize: '14px' }}
+                            onClick={() => setShowQRCodeVideoModal(true)}
+                          >
+                            {item.qrCode || item.qrCodeId}
+                          </button>
+                        </div>
+                        <div style={{ marginBottom: '12px' }}>
+                          <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>TIMESTAMP</div>
+                          <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
                             {item.timestamp ? new Date(item.timestamp).toLocaleString() : 'N/A'}
-                          </td>
-                          <td style={{ padding: '1px 16px', fontSize: '14px', color: '#111827', borderBottom: 'none', verticalAlign: 'middle', background: '#e8e8e8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <CheckCircle size={20} style={{ color: '#000000' }} />
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan="7" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
-                          No conversion logs found.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase' }}>VERIFIED</div>
+                          <CheckCircle size={20} style={{ color: '#000000' }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
+                    No conversion logs found.
+                  </div>
+                )}
               </div>
             </div>
           </div>
