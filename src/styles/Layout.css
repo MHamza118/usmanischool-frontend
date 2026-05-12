@@ -726,9 +726,10 @@
 
   /* Modal Responsiveness */
   .modal-large {
-    max-width: 95vw !important;
+    max-width: 1400px !important;
     max-height: 90vh !important;
     flex-direction: column;
+    width: 100%;
   }
 
   .modal-large > div:last-child {
@@ -907,9 +908,10 @@
 
   /* Modal Responsiveness */
   .modal-large {
-    max-width: 90vw !important;
+    max-width: 1400px !important;
     max-height: 85vh !important;
     flex-direction: column;
+    width: 100%;
   }
 
   .modal-large > div:last-child {

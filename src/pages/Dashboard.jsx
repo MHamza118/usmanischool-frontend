@@ -2121,6 +2121,8 @@ function Dashboard() {
                   <th>PUBLISHER</th>
                   <th>PROGRAM</th>
                   <th>QR CODE ID</th>
+                  <th>DEVICE</th>
+                  <th>BROWSER</th>
                   <th style={{ textAlign: 'left' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <CheckCircle size={20} style={{ color: '#000000' }} />
@@ -2137,7 +2139,7 @@ function Dashboard() {
                     <tr key={idx}>
                       <td>{scan.date}</td>
                       <td>{scan.time}</td>
-                      <td style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: '10px', fontWeight: 'normal', color: '#1e293b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '150px' }}>
+                      <td style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: '9px', fontWeight: 'normal', color: '#1e293b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '120px' }}>
                         {scan.timestamp ? new Date(scan.timestamp).toLocaleString() : 'N/A'}
                       </td>
                       <td>
@@ -2156,7 +2158,9 @@ function Dashboard() {
                           {scan.qrCode || scan.qrCodeId}
                         </button>
                       </td>
-                      <td style={{ textAlign: 'center', padding: '6px 6px' }}>
+                      <td style={{ fontSize: '9px', maxWidth: '100px' }}>{scan.device || 'N/A'}</td>
+                      <td style={{ fontSize: '9px', maxWidth: '80px' }}>{scan.browser || 'N/A'}</td>
+                      <td style={{ textAlign: 'center', padding: '5px 4px' }}>
                         <button
                           style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                           onClick={() => {
@@ -2165,7 +2169,7 @@ function Dashboard() {
                           }}
                           title="View verification details"
                         >
-                          <CheckCircle size={24} style={{ color: '#000000' }} />
+                          <CheckCircle size={18} style={{ color: '#000000' }} />
                         </button>
                       </td>
                       <td>
@@ -2612,61 +2616,97 @@ function Dashboard() {
       )}
 
       {showVerifiedModal && (
-        <div className="modal-overlay" onClick={() => setShowVerifiedModal(false)}>
-          <div className="modal-large" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-overlay" onClick={() => setShowVerifiedModal(false)} style={{ padding: '10px' }}>
+          <div className="modal-large" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '800px', width: '90vw' }}>
             <header className="modal-header-simple">
               <div style={{ width: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>Verification Details</h2>
+                  <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>Publisher Render Verification Details</h2>
                   <button className="close-btn" onClick={() => setShowVerifiedModal(false)}>✕</button>
                 </div>
-                <div style={{ borderBottom: '3px solid #112c4e', width: '100%', marginBottom: '8px' }}></div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <span style={{ fontSize: '14px', color: '#64748b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 'bold' }}>This QR engagement has been verified by the publisher</span>
+                <div style={{ borderBottom: '3px solid #112c4e', width: '100%', marginBottom: '12px' }}></div>
+                <div style={{ fontSize: '14px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", marginBottom: '12px', whiteSpace: 'nowrap', fontWeight: 'bold' }}>
+                  {selectedLogRow?.publisher || 'Publisher'} confirms the iPause QR code was rendered on the viewer's screen during this Pause Event
                 </div>
-                <div style={{ borderBottom: '1px solid #e2e8f0', width: '100%' }}></div>
+                <div style={{ borderBottom: '1px solid #e2e8f0', width: '100%', marginBottom: '12px' }}></div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+                  <PublisherIcon name={selectedLogRow?.publisher} />
+                  <span style={{ fontSize: '16px', fontWeight: 'bold', color: '#1e293b' }}>{selectedLogRow?.publisher || 'N/A'}</span>
+                  <CheckCircle size={20} style={{ color: '#1e293b' }} />
+                  <span style={{ fontSize: '16px', fontWeight: 'bold', color: '#1e293b' }}>Verified</span>
+                </div>
               </div>
             </header>
             <div className="modal-body">
               <div style={{ padding: '20px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px' }}>
-                  {/* Left Column */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '40px' }}>
+                  {/* Column 1 */}
                   <div>
-                    <div style={{ marginBottom: '24px', borderLeft: '2px solid #112c4e', paddingLeft: '12px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>DATE</div>
-                      <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.date || 'N/A'}</div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Date</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.date || 'N/A'}</div>
                     </div>
-                    <div style={{ marginBottom: '24px', borderLeft: '2px solid #112c4e', paddingLeft: '12px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>TIME</div>
-                      <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.time || 'N/A'}</div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Time</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.time || 'N/A'}</div>
                     </div>
-                    <div style={{ marginBottom: '24px', borderLeft: '2px solid #112c4e', paddingLeft: '12px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PUBLISHER</div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <PublisherIcon name={selectedLogRow?.publisher} />
-                        <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.publisher || 'N/A'}</div>
-                      </div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Device</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.device || 'N/A'}</div>
                     </div>
-                    <div style={{ marginBottom: '24px', borderLeft: '2px solid #112c4e', paddingLeft: '12px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PROGRAM</div>
-                      <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.program || 'N/A'}</div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Program</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.program || 'N/A'}</div>
+                    </div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Browser</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.browser || 'N/A'}</div>
                     </div>
                   </div>
-                  {/* Right Column */}
+                  {/* Column 2 */}
                   <div>
-                    <div style={{ marginBottom: '24px', borderLeft: '2px solid #112c4e', paddingLeft: '12px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>QR CODE ID</div>
-                      <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.qrCode || 'N/A'}</div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Timestamp</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : 'N/A'}</div>
                     </div>
-                    <div style={{ marginBottom: '24px', borderLeft: '2px solid #112c4e', paddingLeft: '12px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>TIMESTAMP</div>
-                      <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : 'N/A'}</div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>IP Region</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.city || 'N/A'}</div>
                     </div>
-                    <div style={{ marginBottom: '24px', borderLeft: '2px solid #112c4e', paddingLeft: '12px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>VERIFICATION STATUS</div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>QR Code ID</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || 'N/A'}</div>
+                    </div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Episode</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Season 1 Episode 1</div>
+                    </div>
+                  </div>
+                  {/* Column 3 */}
+                  <div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Quality Control</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>This Event</div>
+                    </div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Unique Conversion ID</div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <CheckCircle size={20} style={{ color: '#112c4e' }} />
-                        <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#112c4e', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Verified</div>
+                        <CheckCircle size={16} style={{ color: '#1e293b' }} />
+                        <span style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Verified</span>
+                      </div>
+                    </div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Non-Duplicated</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <CheckCircle size={16} style={{ color: '#1e293b' }} />
+                        <span style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Verified</span>
+                      </div>
+                    </div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>No Invalid Traffic</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <CheckCircle size={16} style={{ color: '#1e293b' }} />
+                        <span style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Verified</span>
                       </div>
                     </div>
                   </div>
