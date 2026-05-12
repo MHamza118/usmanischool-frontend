@@ -2196,7 +2196,7 @@ function Dashboard() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="9" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
+                    <td colSpan="11" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
                       No verified engagements found for this period.
                     </td>
                   </tr>
