@@ -1712,7 +1712,7 @@ body {
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   overflow-x: auto;
   overflow-y: hidden;
-  margin-top: 24px;
+  margin-top: 0;
 }
 
 .dashboard-table {
@@ -1721,6 +1721,21 @@ body {
   border-spacing: 0 6px;
   font-size: 10px;
   min-width: 100%;
+}
+
+/* Dashboard Table Filters - Outside Container */
+.dashboard-table-filters {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  padding: 20px 24px;
+  background-color: transparent;
+  border-radius: 0;
+  border-bottom: none;
+  margin-bottom: 12px;
+  margin-top: 24px;
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .dashboard-table th {
@@ -2233,6 +2248,24 @@ body {
 .view-log-modal .modal-body {
   max-height: 70vh;
   padding: 24px;
+}
+
+/* Print Styles */
+@media print {
+  /* Hide everything on the main page when printing */
+  body > *:not(#print-iframe) {
+    display: none !important;
+  }
+
+  #print-iframe {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    visibility: visible !important;
+    border: none !important;
+  }
 }
 
 .scans-detail-table {

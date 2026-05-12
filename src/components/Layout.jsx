@@ -133,6 +133,211 @@ const Layout = ({ children }) => {
     }
   };
 
+  const handlePrint = () => {
+    const items = queuedItems;
+
+    const itemsHTML = items.map((item, idx) => `
+      <div style="page-break-after: ${idx < items.length - 1 ? 'always' : 'auto'}; padding: 32px; font-family: 'Segoe UI', Arial, sans-serif; width: 100%; box-sizing: border-box;">
+
+        <!-- Page header -->
+        <div style="font-size: 10px; color: #94a3b8; margin-bottom: 6px;">${new Date().toLocaleString()}</div>
+        <div style="font-size: 10px; color: #94a3b8; text-align: right; margin-top: -16px; margin-bottom: 16px;">iPause Ads — Verified QR Engagement Report</div>
+
+        <!-- Two-panel layout matching the modal -->
+        <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+          <colgroup>
+            <col style="width: 65%;" />
+            <col style="width: 35%;" />
+          </colgroup>
+          <tbody>
+            <tr>
+
+              <!-- LEFT PANEL: Engagement Logs -->
+              <td style="vertical-align: top; padding-right: 16px;">
+                <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px; background: #ffffff; height: 100%;">
+
+                  <!-- Modal header -->
+                  <div style="margin-bottom: 8px;">
+                    <div style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">Engagement Logs</div>
+                    <div style="border-bottom: 3px solid #3b82f6; margin-bottom: 8px;"></div>
+                    <div style="font-size: 12px; color: #64748b; margin-bottom: 8px;">Details for ${item.timestamp ? new Date(item.timestamp).toLocaleString() : 'N/A'}</div>
+                    <div style="border-bottom: 1px solid #e2e8f0; margin-bottom: 16px;"></div>
+                  </div>
+
+                  <!-- Fields grid -->
+                  <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                    <colgroup><col style="width: 50%;" /><col style="width: 50%;" /></colgroup>
+                    <tbody>
+                      <tr>
+                        <td style="padding: 0 20px 20px 0; vertical-align: top;">
+                          <div style="border-left: 4px solid #3b82f6; padding-left: 10px;">
+                            <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">TIMESTAMP</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.timestamp ? new Date(item.timestamp).toLocaleString() : 'N/A'}</div>
+                          </div>
+                        </td>
+                        <td style="padding: 0 0 20px 0; vertical-align: top;">
+                          <div style="border-left: 4px solid #3b82f6; padding-left: 10px;">
+                            <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">IP REGION</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.city || 'N/A'}</div>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 0 20px 20px 0; vertical-align: top;">
+                          <div style="border-left: 4px solid #ef4444; padding-left: 10px;">
+                            <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">PROGRAM ID</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.program || 'N/A'}</div>
+                          </div>
+                        </td>
+                        <td style="padding: 0 0 20px 0; vertical-align: top;">
+                          <div style="border-left: 4px solid #3b82f6; padding-left: 10px;">
+                            <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">DEVICE</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.device || 'N/A'}</div>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 0 20px 20px 0; vertical-align: top;">
+                          <div style="border-left: 4px solid #10b981; padding-left: 10px;">
+                            <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">QR CODE ID</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.qrCode || item.qrCodeId || 'N/A'}</div>
+                          </div>
+                        </td>
+                        <td style="padding: 0 0 20px 0; vertical-align: top;">
+                          <div style="border-left: 4px solid #3b82f6; padding-left: 10px;">
+                            <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">PUBLISHER</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.publisher || 'N/A'}</div>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 0 20px 0 0; vertical-align: top;">
+                          <div style="border-left: 4px solid #10b981; padding-left: 10px;">
+                            <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">ENGAGEMENTS STATUS</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">&#10003; Verified</div>
+                          </div>
+                        </td>
+                        <td style="padding: 0; vertical-align: top;">
+                          <div style="border-left: 4px solid #3b82f6; padding-left: 10px;">
+                            <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">BROWSER</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.browser || 'N/A'}</div>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </td>
+
+              <!-- RIGHT PANEL: Report Builder (dark blue) -->
+              <td style="vertical-align: top; padding-left: 0;">
+                <div style="background-color: #112c4e; border-radius: 0; padding: 0; text-align: center; color: #ffffff; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; justify-content: center; overflow: hidden; position: relative;">
+
+                  <!-- Logo -->
+                  <div style="background: transparent; padding: 12px 20px; display: flex; align-items: center; justify-content: center; gap: 12px;">
+                    <img src="/logo.png" alt="iPause Ads" style="height: 40px; width: auto;" onerror="this.style.display='none'" />
+                  </div>
+
+                  <!-- Report Builder Title -->
+                  <div style="background: transparent; padding: 12px 20px; text-align: center; border-bottom: 3px solid #fbbf24;">
+                    <div style="font-size: 16px; font-weight: 700; color: #ffffff;">Report Builder</div>
+                  </div>
+
+                  <!-- Counter + Buttons -->
+                  <div style="padding: 24px 20px 20px 20px; background: transparent; display: flex; flex-direction: column;">
+
+                    <!-- Counter -->
+                    <div style="display: flex; gap: 12px; align-items: center; justify-content: center; margin-bottom: 0;">
+                      <div style="width: 60px; padding: 12px; text-align: center; border: 2px solid #ffffff; border-radius: 4px; background: rgba(17,44,78,0.6); font-size: 16px; font-weight: 600; color: #ffffff;">${idx + 1}</div>
+                      <div style="font-size: 14px; font-weight: 600; color: #ffffff;">of</div>
+                      <div style="width: 60px; padding: 12px; text-align: center; border: 2px solid #ffffff; border-radius: 4px; background: rgba(17,44,78,0.6); font-size: 16px; font-weight: 600; color: #ffffff;">${items.length}</div>
+                    </div>
+
+                    <!-- Save / Remove -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; margin-bottom: 16px;">
+                      <div style="padding: 12px; background: transparent; color: white; font-size: 13px; font-weight: 600; text-align: center;">Save</div>
+                      <div style="padding: 12px; background: transparent; color: white; font-size: 13px; font-weight: 600; text-align: center;">Remove</div>
+                    </div>
+
+                    <!-- Next / Back -->
+                    <div style="display: flex; gap: 8px; margin-bottom: 16px; justify-content: center;">
+                      <div style="padding: 12px; background: transparent; color: white; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px;">
+                        Next <span style="background: #2d5a8c; padding: 2px 8px; border-radius: 4px; font-weight: 900; font-size: 16px;">&#8594;</span>
+                      </div>
+                      <div style="padding: 12px; background: transparent; color: white; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px;">
+                        <span style="background: #2d5a8c; padding: 2px 8px; border-radius: 4px; font-weight: 900; font-size: 16px;">&#8592;</span> Back
+                      </div>
+                    </div>
+
+                    <!-- Print icon -->
+                    <div style="display: flex; justify-content: center;">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                        <rect x="6" y="14" width="12" height="8"></rect>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </td>
+
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Footer -->
+        <div style="margin-top: 16px; font-size: 10px; color: #94a3b8; text-align: center;">
+          iPause Ads — Verified QR Engagement Report — Generated ${new Date().toLocaleString()}
+        </div>
+      </div>
+    `).join('');
+
+    const fullHTML = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>iPause Ads — Verified QR Engagement Report</title>
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body { background: white; font-family: 'Segoe UI', Arial, sans-serif; }
+            @media print {
+              @page { margin: 10mm; size: A4 landscape; }
+              body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            }
+          </style>
+        </head>
+        <body>${itemsHTML}</body>
+      </html>
+    `;
+
+    // Use a hidden iframe instead of a new window
+    const existingIframe = document.getElementById('print-iframe');
+    if (existingIframe) existingIframe.remove();
+
+    const iframe = document.createElement('iframe');
+    iframe.id = 'print-iframe';
+    iframe.style.position = 'fixed';
+    iframe.style.top = '-9999px';
+    iframe.style.left = '-9999px';
+    iframe.style.width = '1px';
+    iframe.style.height = '1px';
+    iframe.style.border = 'none';
+    iframe.style.opacity = '0';
+    document.body.appendChild(iframe);
+
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(fullHTML);
+    iframe.contentDocument.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => {
+        iframe.remove();
+      }, 1000);
+    }, 500);
+  };
+
   const handleExportAllSaved = () => {
     if (savedItems.length === 0) {
       alert('No saved items to export');
@@ -483,7 +688,7 @@ const Layout = ({ children }) => {
                   </div>
 
                   {/* Print Button */}
-                  <button onClick={() => window.print()} style={{ padding: '12px', backgroundColor: 'transparent', color: '#ffffff', border: 'none', borderRadius: '4px', cursor: 'pointer', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 3 }}>
+                  <button onClick={handlePrint} style={{ padding: '12px', backgroundColor: 'transparent', color: '#ffffff', border: 'none', borderRadius: '4px', cursor: 'pointer', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 3 }}>
                     <Printer size={28} />
                   </button>
                 </div>

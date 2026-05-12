@@ -1380,6 +1380,13 @@ function Dashboard() {
           past7: formattedScansPast7.slice(0, 15),
           past30: formattedScansPast30,
         });
+
+        console.log('QR Scans Data:', {
+          past7Count: formattedScansPast7.length,
+          past30Count: formattedScansPast30.length,
+          past7Data: formattedScansPast7.slice(0, 15),
+          past30Data: formattedScansPast30,
+        });
       } catch (error) {
         console.error('Error fetching QR conversions:', error);
         // Keep existing state on error
@@ -2110,7 +2117,72 @@ function Dashboard() {
       )}
 
       {activeTab === "conversions" && (
-        <div className="view-container animate-fade-in">
+        <>
+          {/* Radio Filters - Completely Outside */}
+          <div className="dashboard-table-filters">
+            <label style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              cursor: 'pointer',
+              userSelect: 'none',
+            }}>
+              <input
+                type="radio"
+                name="qrTimePeriod"
+                value="past7"
+                checked={qrTimePeriod === "past7"}
+                onChange={(e) => setQrTimePeriod(e.target.value)}
+                style={{
+                  width: '20px',
+                  height: '20px',
+                  cursor: 'pointer',
+                  accentColor: '#0284c7',
+                }}
+              />
+              <span style={{
+                fontSize: '16px',
+                fontWeight: qrTimePeriod === "past7" ? '600' : '500',
+                color: qrTimePeriod === "past7" ? '#0284c7' : '#64748b',
+                fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+              }}>
+                Past 7 Days
+              </span>
+            </label>
+
+            <label style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              cursor: 'pointer',
+              userSelect: 'none',
+            }}>
+              <input
+                type="radio"
+                name="qrTimePeriod"
+                value="past30"
+                checked={qrTimePeriod === "past30"}
+                onChange={(e) => setQrTimePeriod(e.target.value)}
+                style={{
+                  width: '20px',
+                  height: '20px',
+                  cursor: 'pointer',
+                  accentColor: '#0284c7',
+                }}
+              />
+              <span style={{
+                fontSize: '16px',
+                fontWeight: qrTimePeriod === "past30" ? '600' : '500',
+                color: qrTimePeriod === "past30" ? '#0284c7' : '#64748b',
+                fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+              }}>
+                Past 30 Days
+              </span>
+            </label>
+          </div>
+
+          <div className="view-container animate-fade-in">
+
           <div className="dashboard-table-container">
             <table className="dashboard-table">
               <thead>
@@ -2204,7 +2276,8 @@ function Dashboard() {
               </tbody>
             </table>
           </div>
-        </div>
+          </div>
+        </>
       )}
 
       {activeTab === "spotlight" && (
