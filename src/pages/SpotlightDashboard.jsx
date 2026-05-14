@@ -298,8 +298,8 @@ export default function SpotlightDashboard() {
                 </span>
               </td>
               <td className="metric-details">
-                <button className="spotlight-icon-btn" onClick={() => setSelectedMetric('a2ar')}>
-                  <InfoIcon />
+                <button className="btn-view-details-spotlight" onClick={() => setSelectedMetric('a2ar')}>
+                  View Details <span>›</span>
                 </button>
               </td>
             </tr>
@@ -318,8 +318,8 @@ export default function SpotlightDashboard() {
                 </span>
               </td>
               <td className="metric-details">
-                <button className="spotlight-icon-btn" onClick={() => setSelectedMetric('arv')}>
-                  <InfoIcon />
+                <button className="btn-view-details-spotlight" onClick={() => setSelectedMetric('arv')}>
+                  View Details <span>›</span>
                 </button>
               </td>
             </tr>
@@ -338,8 +338,8 @@ export default function SpotlightDashboard() {
                 </span>
               </td>
               <td className="metric-details">
-                <button className="spotlight-icon-btn" onClick={() => setSelectedMetric('aci')}>
-                  <InfoIcon />
+                <button className="btn-view-details-spotlight" onClick={() => setSelectedMetric('aci')}>
+                  View Details <span>›</span>
                 </button>
               </td>
             </tr>

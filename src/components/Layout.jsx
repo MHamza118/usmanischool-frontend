@@ -141,7 +141,7 @@ const Layout = ({ children }) => {
 
         <!-- Page header -->
         <div style="font-size: 10px; color: #94a3b8; margin-bottom: 6px;">${new Date().toLocaleString()}</div>
-        <div style="font-size: 10px; color: #94a3b8; text-align: right; margin-top: -16px; margin-bottom: 16px;">iPause Ads — Verified QR Engagement Report</div>
+        <div style="font-size: 10px; color: #94a3b8; text-align: right; margin-top: -16px; margin-bottom: 16px;">iPause Ads — Verified QR conversions Report</div>
 
         <!-- Two-panel layout matching the modal -->
         <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
@@ -152,13 +152,13 @@ const Layout = ({ children }) => {
           <tbody>
             <tr>
 
-              <!-- LEFT PANEL: Engagement Logs -->
+              <!-- LEFT PANEL: Conversion Logs -->
               <td style="vertical-align: top; padding-right: 16px;">
                 <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px; background: #ffffff; height: 100%;">
 
                   <!-- Modal header -->
                   <div style="margin-bottom: 8px;">
-                    <div style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">Engagement Logs</div>
+                    <div style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">Conversion Logs</div>
                     <div style="border-bottom: 3px solid #3b82f6; margin-bottom: 8px;"></div>
                     <div style="font-size: 12px; color: #64748b; margin-bottom: 8px;">Details for ${item.timestamp ? new Date(item.timestamp).toLocaleString() : 'N/A'}</div>
                     <div style="border-bottom: 1px solid #e2e8f0; margin-bottom: 16px;"></div>
@@ -287,7 +287,7 @@ const Layout = ({ children }) => {
 
         <!-- Footer -->
         <div style="margin-top: 16px; font-size: 10px; color: #94a3b8; text-align: center;">
-          iPause Ads — Verified QR Engagement Report — Generated ${new Date().toLocaleString()}
+          iPause Ads — Verified QR conversions Report — Generated ${new Date().toLocaleString()}
         </div>
       </div>
     `).join('');
@@ -296,7 +296,7 @@ const Layout = ({ children }) => {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>iPause Ads — Verified QR Engagement Report</title>
+          <title>iPause Ads — Verified QR conversions Report</title>
           <style>
             * { box-sizing: border-box; margin: 0; padding: 0; }
             body { background: white; font-family: 'Segoe UI', Arial, sans-serif; }
@@ -377,7 +377,7 @@ const Layout = ({ children }) => {
                   <div style={{ width: '100%' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                       <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>
-                        {activeTab === 'pause' ? 'Pause Opportunities' : activeTab === 'spotlight' ? 'Attention Spotlight' : activeTab === 'wallet' ? 'Your Wallet' : 'Engagement Logs'}
+                        {activeTab === 'pause' ? 'Pause Opportunities' : activeTab === 'spotlight' ? 'Attention Spotlight' : activeTab === 'wallet' ? 'Your Wallet' : 'Conversion Logs'}
                       </h2>
                       <button className="close-btn" onClick={() => setShowQueueModal(false)}>✕</button>
                     </div>
@@ -410,39 +410,53 @@ const Layout = ({ children }) => {
                     {activeTab === 'pause' ? (
                       <div>
                         {/* Stats Cards */}
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '8px' }}>
-                          {[
-                            { label: 'Total Opportunities' },
-                            { label: 'Average Duration' },
-                            { label: 'Total Conversions' },
-                            { label: 'Click Through Rate' },
-                          ].map((stat) => (
-                            <div key={stat.label} style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
-                              <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>{stat.label}</div>
-                              <div style={{ fontSize: '22px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
-                            </div>
-                          ))}
+                        <div style={{ backgroundColor: '#e8e8e8', padding: '16px', borderRadius: '6px', marginBottom: '8px', marginLeft: '-16px', marginRight: '-16px', paddingLeft: '16px', paddingRight: '16px' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '12px' }}>
+                            {[
+                              { label: 'Total Opportunities' },
+                              { label: 'Average Duration' },
+                              { label: 'Total Conversions' },
+                              { label: 'Average Conversion Rate' },
+                            ].map((stat) => (
+                              <div key={stat.label} style={{ textAlign: 'center' }}>
+                                <div style={{ fontSize: '14px', color: '#000000', fontWeight: 'bold' }}>{stat.label}</div>
+                              </div>
+                            ))}
+                          </div>
+                          <div style={{ borderTop: '3px solid #1e293b', marginBottom: '12px', marginLeft: '-16px', marginRight: '-16px' }}></div>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
+                            {[
+                              { label: 'Total Opportunities' },
+                              { label: 'Average Duration' },
+                              { label: 'Total Conversions' },
+                              { label: 'Average Conversion Rate' },
+                            ].map((stat) => (
+                              <div key={stat.label} style={{ textAlign: 'center' }}>
+                                <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#000000' }}>(----)</div>
+                              </div>
+                            ))}
+                          </div>
                         </div>
                         {/* Publishers Table */}
                         <div style={{ fontWeight: '700', fontSize: '16px', marginBottom: '12px', color: '#1e293b' }}>Publishers</div>
-                        <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 8px', fontSize: '14px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                        <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 8px', fontSize: '14px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", tableLayout: 'fixed' }}>
                           <thead>
                             <tr style={{ backgroundColor: '#e8e8e8' }}>
-                              <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Publisher</th>
-                              <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Opportunities</th>
-                              <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Duration</th>
-                              <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Conversions</th>
-                              <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>CTR</th>
+                              <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '30%' }}>Publisher</th>
+                              <th style={{ padding: '8px 16px', textAlign: 'center', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17.5%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Opportunities</th>
+                              <th style={{ padding: '8px 16px', textAlign: 'center', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17.5%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Duration</th>
+                              <th style={{ padding: '8px 16px', textAlign: 'center', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17.5%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Conversions</th>
+                              <th style={{ padding: '8px 16px', textAlign: 'center', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17.5%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>CTR</th>
                             </tr>
                           </thead>
                           <tbody>
                             {(pauseReportData?.publishers || []).length > 0 ? pauseReportData.publishers.map((pub, idx) => (
-                              <tr key={idx} style={{ backgroundColor: '#ffffff' }}>
-                                <td style={{ padding: '8px 16px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>{pub.name}</td>
-                                <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>(—)</td>
-                                <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>(—)</td>
-                                <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>(—)</td>
-                                <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>(—)</td>
+                              <tr key={idx} style={{ backgroundColor: '#e8e8e8' }}>
+                                <td style={{ padding: '12px 16px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '30%', textAlign: 'left', fontSize: '16px' }}>{pub.name}</td>
+                                <td style={{ padding: '12px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '17.5%', fontSize: '20px', textAlign: 'center' }}>(—)</td>
+                                <td style={{ padding: '12px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '17.5%', fontSize: '20px', textAlign: 'center' }}>(—)</td>
+                                <td style={{ padding: '12px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '17.5%', fontSize: '20px', textAlign: 'center' }}>(—)</td>
+                                <td style={{ padding: '12px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '17.5%', fontSize: '20px', textAlign: 'center' }}>(—)</td>
                               </tr>
                             )) : (
                               <tr><td colSpan="5" style={{ padding: '20px', textAlign: 'center', color: '#64748b', backgroundColor: '#e8e8e8' }}>No publisher data available</td></tr>

@@ -304,7 +304,7 @@
 }
 
 .spotlight-dashboard {
-  padding: 28px;
+  padding: 0px 28px 28px 28px;
   width: 100%;
   box-sizing: border-box;
   background: transparent;
@@ -388,7 +388,7 @@
 
 .spotlight-dashboard .spotlight-header-tabs {
   background: transparent;
-  padding: 16px 24px;
+  padding: 8px 24px 16px 24px;
   margin-bottom: 24px;
   border-radius: 8px;
   border: none;
@@ -806,6 +806,41 @@
   color: #ffffff;
   width: 20px;
   height: 20px;
+}
+
+.spotlight-dashboard .btn-view-details-spotlight {
+  background: linear-gradient(180deg, #c5e3f6 0%, #a8d5f0 100%);
+  border: 2px solid #7db8d9;
+  color: #1f2937;
+  padding: 6px 6px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  box-shadow: 0 4px 12px rgba(122, 184, 217, 0.3);
+}
+
+.spotlight-dashboard .btn-view-details-spotlight:hover {
+  background: linear-gradient(180deg, #b8ddf2 0%, #9bcfed 100%);
+  box-shadow: 0 6px 16px rgba(122, 184, 217, 0.4);
+  transform: translateY(-2px);
+}
+
+.spotlight-dashboard .btn-view-details-spotlight:active {
+  transform: translateY(0);
+}
+
+.spotlight-dashboard .btn-view-details-spotlight span {
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
 }
 
 .spotlight-dashboard .filters-section,
@@ -1254,7 +1289,7 @@
 
 .spotlight-dashboard .metric-detail-table thead th {
   text-align: left;
-  padding: 12px 32px;
+  padding: 12px 16px;
   font-size: 16px;
   font-weight: bold;
   color: #1f2937;
@@ -1281,8 +1316,8 @@
 }
 
 .spotlight-dashboard .metric-detail-table tbody td {
-  padding: 12px 32px;
-  font-size: 14px;
+  padding: 12px 16px;
+  font-size: 10px;
   color: #111827;
   vertical-align: middle;
   font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -1307,11 +1342,11 @@
 }
 
 .spotlight-dashboard .metric-detail-table tbody tr:first-child .range-cell {
-  font-weight: bold;
+  font-weight: 600;
 }
 
 .spotlight-dashboard .metric-detail-table tbody tr:first-child .performance-cell {
-  font-weight: bold;
+  font-weight: 600;
   color: #1f2937;
 }
 
@@ -1335,7 +1370,21 @@
   color: #000000;
 }
 
+/* ARV: First row should have normal weight for range and performance */
+.spotlight-dashboard .metric-detail-table[data-metric="arv"] tbody tr:nth-child(1) .range-cell {
+  font-weight: normal;
+}
+
+.spotlight-dashboard .metric-detail-table[data-metric="arv"] tbody tr:nth-child(1) .performance-cell {
+  font-weight: normal;
+  color: #000000;
+}
+
 /* ARV: Second row should be black and bold */
+.spotlight-dashboard .metric-detail-table[data-metric="arv"] tbody tr:nth-child(2) .range-cell {
+  font-weight: 700;
+}
+
 .spotlight-dashboard .metric-detail-table[data-metric="arv"] tbody tr:nth-child(2) .performance-cell {
   font-weight: 700;
   color: #000000;
@@ -1351,7 +1400,21 @@
   color: #000000;
 }
 
+/* ACI: First row should have normal weight for range and performance */
+.spotlight-dashboard .metric-detail-table[data-metric="aci"] tbody tr:nth-child(1) .range-cell {
+  font-weight: normal;
+}
+
+.spotlight-dashboard .metric-detail-table[data-metric="aci"] tbody tr:nth-child(1) .performance-cell {
+  font-weight: normal;
+  color: #000000;
+}
+
 /* ACI: Second row should be black and bold */
+.spotlight-dashboard .metric-detail-table[data-metric="aci"] tbody tr:nth-child(2) .range-cell {
+  font-weight: 700;
+}
+
 .spotlight-dashboard .metric-detail-table[data-metric="aci"] tbody tr:nth-child(2) .performance-cell {
   font-weight: 700;
   color: #000000;
@@ -1370,18 +1433,22 @@
 .spotlight-dashboard .metric-detail-table .interpretation-cell {
   color: #6b7280;
   line-height: 1.5;
-  min-width: 300px;
+  min-width: 180px;
 }
 
 .spotlight-dashboard .metric-detail-table .result-cell {
   font-weight: bold;
   color: #1f2937;
   text-align: center;
-  min-width: 120px;
+  vertical-align: middle;
+  width: 15%;
   background: #e8e8e8;
   border-radius: 0;
   font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-size: 14px;
+  font-size: 10px;
+  padding: 12px 16px;
+  height: 50px;
+  line-height: 26px;
 }
 
 @media (max-width: 1200px) {

@@ -1728,12 +1728,12 @@ body {
   display: flex;
   gap: 32px;
   align-items: center;
-  padding: 20px 24px;
+  padding: 16px 24px;
   background-color: transparent;
   border-radius: 0;
   border-bottom: none;
-  margin-bottom: 12px;
-  margin-top: 24px;
+  margin-bottom: 24px;
+  margin-top: -12px;
   margin-left: 0;
   margin-right: 0;
 }

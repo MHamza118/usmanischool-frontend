@@ -34,12 +34,12 @@ const Sidebar = ({ isOpen, onNavClick }) => {
     }
   };
   const navItems = [
-    { name: "Performance Ledger", path: "/dashboard", icon: <img src="/lodger.svg" alt="Performance Ledger" style={{ width: 20, height: 20 }} /> },
+    { name: "Performance Ledger Agenda", path: "/dashboard", icon: <img src="/lodger.svg" alt="Performance Ledger Agenda" style={{ width: 20, height: 20 }} /> },
     { name: "Report Builder", path: "/queue", icon: <img src="/reportbuilder.svg" alt="Report Builder" style={{ width: 20, height: 20 }} />, badge: queueCount.toString() },
     { name: "Message Center", path: "/messages", icon: <MessageSquare size={20} />, badge: "1" },
     { name: "divider", type: "divider" },
     { name: "Pause Opportunities", path: "/pause-opportunities", icon: <PauseCircle size={20} /> },
-    { name: "Verified QR Engagements", path: "/verified-engagements", icon: <QrCode size={20} /> },
+    { name: "Verified QR conversions", path: "/verified-engagements", icon: <QrCode size={20} /> },
     { name: "Attention Spotlight", path: "/spotlight", icon: <Target size={20} /> },
     { name: "Your Wallet", path: "/wallet-activity", icon: <Wallet size={20} /> },
     { name: "divider", type: "divider" },

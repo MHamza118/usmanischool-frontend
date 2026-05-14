@@ -1416,7 +1416,7 @@ function Dashboard() {
   const getHeaderTitle = () => {
     if (showInlineMessages) return "MESSAGE CENTER";
     if (activeTab === "pause") return "PAUSE OPPORTUNITIES";
-    if (activeTab === "conversions") return "VERIFIED QR ENGAGEMENT";
+    if (activeTab === "conversions") return "VERIFIED QR CONVERSIONS";
     if (activeTab === "spotlight") return "ATTENTION SPOTLIGHT";
     if (activeTab === "wallet") return "YOUR WALLET";
     return "iPause Performance Ledger";
@@ -1935,7 +1935,7 @@ function Dashboard() {
       ["Total Opportunities", currentPauseData.totalOpportunities],
       ["Average Duration", currentPauseData.averageDuration],
       ["Total QR Conversions", currentPauseData.totalConversions],
-      ["Click Through Rate", currentPauseData.clickThroughRate],
+      ["Average Conversion Rate", currentPauseData.clickThroughRate],
     ];
 
     summaryLines.forEach(([label, value]) => {
@@ -2052,67 +2052,43 @@ function Dashboard() {
     { label: "Performance Ledger", icon: BarChart3, tab: null },
     { label: "Queue", badge: queuedItems.length, icon: Archive, tab: "queue" },
     { label: "Pause Opportunities", icon: Tv2, tab: "pause" },
-    { label: "Verified QR Engagement", icon: CheckCircle, tab: "conversions" },
+    { label: "Verified QR conversions", icon: CheckCircle, tab: "conversions" },
     { label: "Attention Spotlight", icon: Zap, tab: "spotlight" },
     { label: "Your Wallet", icon: Monitor, tab: "wallet" },
     { label: "Settings", icon: Settings, tab: "settings" },
   ];
 
   return (
-    <div className="dashboard-main-content">
+    <div className="dashboard-main-content" style={{ position: 'relative', width: '100%', overflow: 'hidden', margin: 0, padding: 0 }}>
       {activeTab === null && (
-        <div className="view-container animate-fade-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: '24px' }}>
-          <div style={{
-            backgroundColor: '#1e3a4f',
-            borderRadius: '8px',
-            padding: '8px 16px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            justifyContent: 'center',
-            flexWrap: 'wrap',
-          }}>
-            <span style={{ fontSize: 'clamp(18px, 5vw, 28px)', fontWeight: '700', color: '#fff', letterSpacing: '0.5px', whiteSpace: 'nowrap' }}>
-              Welcome to
-            </span>
-            <img
-              src="/logo.png"
-              alt="iPause Ads"
-              style={{
-                height: '40px',
-                width: 'auto',
-                objectFit: 'contain',
-                margin: '0',
-              }}
-            />
-          </div>
-
-          <p style={{ fontStyle: 'italic', fontWeight: '600', color: '#1e293b', fontSize: 'clamp(14px, 4vw, 16px)', margin: 0, textAlign: 'center', maxWidth: '90vw', paddingX: '16px' }}>
-            "Turning pause moments into verified conversions"
-          </p>
-
-          <button
-            onClick={() => navigate('/account-profile')}
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100vh', overflow: 'hidden', margin: 0, padding: 0, zIndex: 0 }}>
+          <video
+            autoPlay
+            muted
+            loop
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              padding: 'clamp(10px, 3vw, 14px) clamp(20px, 8vw, 40px)',
-              border: '2px solid #1e3a4f',
-              borderRadius: '6px',
-              background: '#fff',
-              color: '#1e3a4f',
-              fontSize: 'clamp(14px, 4vw, 17px)',
-              fontWeight: '600',
-              cursor: 'pointer',
-              flexWrap: 'wrap',
-              justifyContent: 'center',
-              maxWidth: '90vw',
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              zIndex: 0,
+              opacity: 1,
             }}
           >
-            <UserCircle size={26} color="#6366f1" strokeWidth={1.8} />
-            Set Your Account Profile
-          </button>
+            <source src="/background.mp4" type="video/mp4" />
+          </video>
+        </div>
+      )}
+      <div style={{ position: 'relative', zIndex: activeTab === null ? 1 : 'auto', width: '100%', minHeight: activeTab === null ? '100vh' : 'auto', overflow: activeTab === null ? 'auto' : 'visible', margin: 0, padding: 0 }}>
+      {activeTab === null && (
+        <div className="view-container animate-fade-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100vh', margin: 0, padding: 0, boxSizing: 'border-box', zIndex: 1 }}>
+          <div style={{ textAlign: 'center' }}>
+            <h1 style={{ fontSize: '48px', fontWeight: '700', color: '#ffffff', margin: '0 0 8px 0', letterSpacing: '0.5px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Today's</h1>
+            <h1 style={{ fontSize: '48px', fontWeight: '700', color: '#ffffff', margin: '0 0 8px 0', letterSpacing: '0.5px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Performance Ledger</h1>
+            <h1 style={{ fontSize: '48px', fontWeight: '700', color: '#ffffff', margin: 0, letterSpacing: '0.5px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Agenda</h1>
+          </div>
         </div>
       )}
 
@@ -2141,8 +2117,8 @@ function Dashboard() {
                 }}
               />
               <span style={{
-                fontSize: '16px',
-                fontWeight: qrTimePeriod === "past7" ? '600' : '500',
+                fontSize: '14px',
+                fontWeight: qrTimePeriod === "past7" ? '600' : 'normal',
                 color: qrTimePeriod === "past7" ? '#0284c7' : '#64748b',
                 fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
               }}>
@@ -2171,8 +2147,8 @@ function Dashboard() {
                 }}
               />
               <span style={{
-                fontSize: '16px',
-                fontWeight: qrTimePeriod === "past30" ? '600' : '500',
+                fontSize: '14px',
+                fontWeight: qrTimePeriod === "past30" ? '600' : 'normal',
                 color: qrTimePeriod === "past30" ? '#0284c7' : '#64748b',
                 fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
               }}>
@@ -2234,7 +2210,7 @@ function Dashboard() {
                       <td style={{ fontSize: '9px', maxWidth: '80px' }}>{scan.browser || 'N/A'}</td>
                       <td style={{ textAlign: 'center', padding: '5px 4px' }}>
                         <button
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', height: '24px', width: '24px', margin: '0 auto' }}
                           onClick={() => {
                             setSelectedLogRow(scan);
                             setShowVerifiedModal(true);
@@ -2317,22 +2293,35 @@ function Dashboard() {
               </label>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '24px' }}>
-              <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
-                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Total Opportunities</div>
-                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
+            <div style={{ backgroundColor: '#e8e8e8', padding: '16px', borderRadius: '6px', marginBottom: '24px', marginLeft: '-16px', marginRight: '-16px', paddingLeft: '16px', paddingRight: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '12px' }}>
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: '14px', color: '#000000', fontWeight: 'bold' }}>Total Opportunities</div>
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: '14px', color: '#000000', fontWeight: 'bold' }}>Average Duration</div>
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: '14px', color: '#000000', fontWeight: 'bold' }}>Total Conversions</div>
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: '14px', color: '#000000', fontWeight: 'bold' }}>Average Conversion Rate</div>
+                </div>
               </div>
-              <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
-                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Average Duration</div>
-                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
-              </div>
-              <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
-                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Total Conversions</div>
-                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
-              </div>
-              <div style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
-                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>Click Through Rate</div>
-                <div style={{ fontSize: '24px', fontWeight: '700', color: '#1e293b' }}>(—)</div>
+              <div style={{ borderTop: '3px solid #1e293b', marginBottom: '12px', marginLeft: '-16px', marginRight: '-16px' }}></div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#000000' }}>(----)</div>
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#000000' }}>(----)</div>
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#000000' }}>(----)</div>
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#000000' }}>(----)</div>
+                </div>
               </div>
             </div>
 
@@ -2467,7 +2456,7 @@ function Dashboard() {
                 }}
               >
                 <QrCode size={32} style={{ marginBottom: '12px', color: '#10b981' }} />
-                <h3 style={{ margin: '0 0 8px 0', fontSize: '18px' }}>Verified QR Engagements</h3>
+                <h3 style={{ margin: '0 0 8px 0', fontSize: '18px' }}>Verified QR conversions</h3>
                 <p style={{ margin: '0', fontSize: '14px', color: '#64748b' }}>View QR code scan data</p>
               </button>
 
@@ -2534,7 +2523,7 @@ function Dashboard() {
             <header className="modal-header-simple">
               <div style={{ width: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>Engagement Logs</h2>
+                  <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>Conversion Logs</h2>
                   <button className="close-btn" onClick={() => setShowQueueModal(false)}>✕</button>
                 </div>
                 <div style={{ borderBottom: '3px solid #3b82f6', width: '100%', marginBottom: '8px' }}></div>
@@ -2789,6 +2778,7 @@ function Dashboard() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

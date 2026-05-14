@@ -51,7 +51,7 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab,
     const tabMap = {
       'pause': 'Pause Opportunities',
       'queue': 'Report Builder',
-      'conversions': 'Verified QR Engagement',
+      'conversions': 'Verified QR conversions',
       'spotlight': 'Attention Spotlight',
       'wallet': 'Your Wallet',
       'guide': 'Guide & Insights',

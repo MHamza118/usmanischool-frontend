@@ -58,6 +58,9 @@
   transition: all 0.2s;
   border-left: 4px solid transparent;
   gap: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav-item:hover {
