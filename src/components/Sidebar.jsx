@@ -1,5 +1,5 @@
 import React from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useContext, useState, useEffect } from "react";
 import { QueueContext } from "../context/QueueContext";
 import {
@@ -17,6 +17,8 @@ const Sidebar = ({ isOpen, onNavClick }) => {
   const { queueCount, showLedger } = useContext(QueueContext);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [isFirstTime, setIsFirstTime] = useState(true);
+  const location = useLocation();
+  const isOnDashboard = location.pathname === '/dashboard';
 
   useEffect(() => {
     // Check localStorage on mount
@@ -51,13 +53,13 @@ const Sidebar = ({ isOpen, onNavClick }) => {
     { name: "Report Builder", path: "/queue", icon: <img src="/reportbuilder.svg" alt="Report Builder" style={{ width: 20, height: 20 }} />, badge: queueCount.toString() },
     { name: "Message Center", path: "/messages", icon: <MessageSquare size={20} />, badge: "1" },
     { name: "divider", type: "divider" },
-    { name: "Pause Opportunities", path: "/pause-opportunities", icon: <PauseCircle size={20} />, number: !isFirstTime ? 3 : null },
-    { name: "Verified QR conversions", path: "/verified-engagements", icon: <QrCode size={20} />, number: !isFirstTime ? 1 : null },
-    { name: "Attention Spotlight", path: "/spotlight", icon: <Target size={20} />, number: !isFirstTime ? 2 : null },
-    { name: "Your Wallet", path: "/wallet-activity", icon: <Wallet size={20} />, number: !isFirstTime ? 4 : null },
+    { name: "Pause Opportunities", path: "/pause-opportunities", icon: <PauseCircle size={20} />, number: isOnDashboard && !isFirstTime ? 3 : null },
+    { name: "Verified QR conversions", path: "/verified-engagements", icon: <QrCode size={20} />, number: isOnDashboard && !isFirstTime ? 1 : null },
+    { name: "Attention Spotlight", path: "/spotlight", icon: <Target size={20} />, number: isOnDashboard && !isFirstTime ? 2 : null },
+    { name: "Your Wallet", path: "/wallet-activity", icon: <Wallet size={20} />, number: isOnDashboard && !isFirstTime ? 4 : null },
     { name: "divider", type: "divider" },
-    { name: "Guide & Insights", path: "/guide", icon: <HelpCircle size={20} />, number: isFirstTime ? 2 : null },
-    { name: "Account Profile", path: "/account-profile", icon: <UserCircle size={20} />, number: isFirstTime ? 1 : null },
+    { name: "Guide & Insights", path: "/guide", icon: <HelpCircle size={20} />, number: isOnDashboard && isFirstTime ? 2 : null },
+    { name: "Account Profile", path: "/account-profile", icon: <UserCircle size={20} />, number: isOnDashboard && isFirstTime ? 1 : null },
   ];
 
   return (

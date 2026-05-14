@@ -36,6 +36,12 @@
   width: 100%;
 }
 
+@media (max-width: 1024px) {
+  .spotlight-table-container {
+    overflow-x: hidden;
+  }
+}
+
 .spotlight-table {
   width: 100%;
   max-width: 100%;

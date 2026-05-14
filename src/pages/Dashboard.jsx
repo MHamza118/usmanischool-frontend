@@ -2238,8 +2238,8 @@ function Dashboard() {
 
       {activeTab === "pause" && (
         <div className="view-container animate-fade-in">
-          <div style={{ padding: '20px' }}>
-            <div style={{ marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '20px' }}>
+          <div style={{ padding: '8px 20px 20px 20px' }}>
+            <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '20px' }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
                 <input
                   type="radio"
@@ -2264,7 +2264,7 @@ function Dashboard() {
               </label>
             </div>
 
-            <div style={{ backgroundColor: '#e8e8e8', padding: '16px', borderRadius: '6px', marginBottom: '24px', marginLeft: '-16px', marginRight: '-16px', paddingLeft: '16px', paddingRight: '16px' }}>
+            <div style={{ backgroundColor: '#e8e8e8', padding: '16px', borderRadius: '6px', marginBottom: '8px', marginLeft: '-16px', marginRight: '-16px', paddingLeft: '16px', paddingRight: '16px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '12px' }}>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '14px', color: '#000000', fontWeight: 'bold' }}>Total Opportunities</div>
@@ -2296,7 +2296,7 @@ function Dashboard() {
               </div>
             </div>
 
-            <h3 style={{ marginTop: '20px', marginBottom: '12px' }}>Publishers</h3>
+            <h3 style={{ marginTop: '0px', marginBottom: '8px' }}>Publishers</h3>
             <div className="dashboard-table-container">
               <table className="dashboard-table">
                 <thead>

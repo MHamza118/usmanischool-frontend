@@ -225,7 +225,7 @@ export default function SpotlightDashboard() {
                       <td className="range-cell">{row.range}</td>
                       <td className="performance-cell">{row.performance}</td>
                       <td className="interpretation-cell">{row.interpretation}</td>
-                      <td className="result-cell">{resultValue}</td>
+                      <td className="result-cell" style={{ paddingLeft: '32px' }}>{resultValue}</td>
                     </tr>
                   );
                 })}

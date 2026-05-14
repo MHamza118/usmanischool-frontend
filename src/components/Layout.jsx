@@ -442,11 +442,11 @@ const Layout = ({ children }) => {
                         <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 8px', fontSize: '14px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", tableLayout: 'fixed' }}>
                           <thead>
                             <tr style={{ backgroundColor: '#e8e8e8' }}>
-                              <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '30%' }}>Publisher</th>
-                              <th style={{ padding: '8px 16px', textAlign: 'center', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17.5%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Opportunities</th>
-                              <th style={{ padding: '8px 16px', textAlign: 'center', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17.5%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Duration</th>
-                              <th style={{ padding: '8px 16px', textAlign: 'center', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17.5%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Conversions</th>
-                              <th style={{ padding: '8px 16px', textAlign: 'center', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17.5%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>CTR</th>
+                              <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '30%' }}>Publisher</th>
+                              <th style={{ padding: '12px 16px', textAlign: 'center', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17.5%' }}>Opportunities</th>
+                              <th style={{ padding: '12px 16px', textAlign: 'center', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17.5%' }}>Duration</th>
+                              <th style={{ padding: '12px 16px', textAlign: 'center', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17.5%' }}>Conversions</th>
+                              <th style={{ padding: '12px 16px', textAlign: 'center', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17.5%' }}>CTR</th>
                             </tr>
                           </thead>
                           <tbody>

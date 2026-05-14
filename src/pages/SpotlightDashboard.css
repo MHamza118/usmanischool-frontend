@@ -351,10 +351,11 @@
 
 .spotlight-dashboard .spotlight-header h1 {
   margin: 0;
-  font-size: 30px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: #1f2a44;
+  white-space: nowrap;
 }
 
 .spotlight-dashboard .spotlight-header p {
@@ -388,8 +389,8 @@
 
 .spotlight-dashboard .spotlight-header-tabs {
   background: transparent;
-  padding: 8px 24px 16px 24px;
-  margin-bottom: 24px;
+  padding: 0px 24px 8px 24px;
+  margin-bottom: 0;
   border-radius: 8px;
   border: none;
 }
@@ -440,6 +441,7 @@
   margin-bottom: 12px;
   border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
 }
 
 .spotlight-dashboard .spotlight-section-header {
@@ -575,7 +577,7 @@
   text-align: left;
   padding: 12px 16px;
   background: #e8e8e8;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: #1f2937;
   text-transform: none;
@@ -584,6 +586,7 @@
   width: auto;
   margin-left: 20px;
   margin-right: 20px;
+  white-space: nowrap;
 }
 
 .spotlight-dashboard .spotlight-table thead th:first-child {
@@ -604,6 +607,7 @@
   vertical-align: middle;
   width: auto;
   background: #e8e8e8;
+  white-space: nowrap;
 }
 
 .spotlight-dashboard .spotlight-table tbody td:first-child {
@@ -824,6 +828,7 @@
   gap: 6px;
   font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   box-shadow: 0 4px 12px rgba(122, 184, 217, 0.3);
+  white-space: nowrap;
 }
 
 .spotlight-dashboard .btn-view-details-spotlight:hover {
@@ -1203,9 +1208,60 @@
   background: #eee;
 }
 
+@media (min-width: 1024px) {
+  .spotlight-dashboard .metric-detail-table {
+    table-layout: fixed;
+  }
+
+  .spotlight-dashboard .metric-detail-table thead th:nth-child(1),
+  .spotlight-dashboard .metric-detail-table tbody td:nth-child(1) {
+    width: 20%;
+  }
+
+  .spotlight-dashboard .metric-detail-table thead th:nth-child(2),
+  .spotlight-dashboard .metric-detail-table tbody td:nth-child(2) {
+    width: 20%;
+  }
+
+  .spotlight-dashboard .metric-detail-table thead th:nth-child(3),
+  .spotlight-dashboard .metric-detail-table tbody td:nth-child(3) {
+    width: 40%;
+  }
+
+  .spotlight-dashboard .metric-detail-table thead th:nth-child(4),
+  .spotlight-dashboard .metric-detail-table tbody td:nth-child(4) {
+    width: 20%;
+    text-align: center;
+  }
+
+  .spotlight-dashboard .metric-detail-table .interpretation-cell {
+    min-width: auto;
+  }
+}
+
+@media (max-width: 1024px) {
+  .spotlight-dashboard .metric-detail-table .result-cell {
+    padding-right: 8px;
+  }
+
+  .spotlight-dashboard .a2ar-section {
+    padding: 0 20px;
+  }
+
+  .spotlight-dashboard .spotlight-table {
+    margin: 0 -20px;
+  }
+
+  .spotlight-dashboard .spotlight-table thead th,
+  .spotlight-dashboard .spotlight-table tbody td {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
 @media (max-width: 1200px) {
-  .spotlight-dashboard { padding: 20px; }
-  .spotlight-dashboard .spotlight-header h1 { font-size: 26px; }
+  .spotlight-dashboard { padding: 0px 20px 20px 20px; overflow: hidden; }
+  .spotlight-dashboard .spotlight-header h1 { font-size: 14px; white-space: nowrap; }
   .spotlight-dashboard .detail-grid { grid-template-columns: 1fr 1fr; }
   .spotlight-dashboard .spotlight-table { min-width: 760px; }
 
@@ -1273,13 +1329,14 @@
   color: #6b7280;
   line-height: 1.5;
   max-width: 800px;
+  white-space: nowrap;
 }
 
 .spotlight-dashboard .metric-detail-table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0 20px;
-  table-layout: auto;
+  table-layout: fixed;
 }
 
 .spotlight-dashboard .metric-detail-table thead {
@@ -1317,7 +1374,7 @@
 
 .spotlight-dashboard .metric-detail-table tbody td {
   padding: 12px 16px;
-  font-size: 10px;
+  font-size: 14px;
   color: #111827;
   vertical-align: middle;
   font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -1335,6 +1392,7 @@
   font-weight: normal;
   color: #000000;
   min-width: 140px;
+  white-space: nowrap;
 }
 
 .spotlight-dashboard .metric-detail-table tbody tr:first-child {
@@ -1360,6 +1418,11 @@
   background: #ffffff;
 }
 
+.spotlight-dashboard .metric-detail-table[data-metric="a2ar"] tbody tr:first-child .range-cell {
+  font-weight: 700;
+  color: #000000;
+}
+
 .spotlight-dashboard .metric-detail-table[data-metric="a2ar"] tbody tr:first-child .performance-cell {
   font-weight: bold;
   color: #000000;
@@ -1368,6 +1431,11 @@
 .spotlight-dashboard .metric-detail-table[data-metric="a2ar"] tbody tr:first-child .interpretation-cell {
   font-weight: 700;
   color: #000000;
+}
+
+.spotlight-dashboard .metric-detail-table[data-metric="a2ar"] tbody tr:first-child .result-cell {
+  font-weight: 700 !important;
+  color: #000000 !important;
 }
 
 /* ARV: First row should have normal weight for range and performance */
@@ -1433,7 +1501,8 @@
 .spotlight-dashboard .metric-detail-table .interpretation-cell {
   color: #6b7280;
   line-height: 1.5;
-  min-width: 180px;
+  min-width: 280px;
+  white-space: nowrap;
 }
 
 .spotlight-dashboard .metric-detail-table .result-cell {
@@ -1441,7 +1510,7 @@
   color: #1f2937;
   text-align: center;
   vertical-align: middle;
-  width: 15%;
+  width: 700px;
   background: #e8e8e8;
   border-radius: 0;
   font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -1525,14 +1594,16 @@
 
   .spotlight-dashboard .metric-detail-table .performance-cell {
     min-width: 110px;
+    white-space: nowrap;
   }
 
   .spotlight-dashboard .metric-detail-table .interpretation-cell {
-    min-width: 180px;
+    min-width: 280px;
   }
 
   .spotlight-dashboard .metric-detail-table .result-cell {
     min-width: 100px;
+    padding-right: 8px;
   }
 }
 
@@ -1575,10 +1646,36 @@
   }
 
   .spotlight-dashboard .metric-detail-table .interpretation-cell {
-    min-width: 180px;
+    min-width: 280px;
   }
 
   .spotlight-dashboard .metric-detail-table .result-cell {
     min-width: 100px;
+  }
+}
+
+@media (max-width: 480px) {
+  .spotlight-dashboard .metric-detail-table tbody td {
+    padding: 8px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .spotlight-dashboard .metric-detail-table .range-cell {
+    min-width: auto;
+  }
+
+  .spotlight-dashboard .metric-detail-table .performance-cell {
+    min-width: auto;
+  }
+
+  .spotlight-dashboard .metric-detail-table .interpretation-cell {
+    min-width: auto;
+  }
+
+  .spotlight-dashboard .metric-detail-table .result-cell {
+    min-width: auto;
   }
 }
