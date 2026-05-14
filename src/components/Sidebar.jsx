@@ -16,7 +16,15 @@ import {
 const Sidebar = ({ isOpen, onNavClick }) => {
   const { queueCount, showLedger } = useContext(QueueContext);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-  const navigate = useNavigate();
+  const [isFirstTime, setIsFirstTime] = useState(true);
+
+  useEffect(() => {
+    // Check localStorage on mount
+    const firstTimeFlag = localStorage.getItem('isFirstTimeUser');
+    console.log('First time flag from localStorage:', firstTimeFlag);
+    // Default to true if not set (for new users or first time)
+    setIsFirstTime(firstTimeFlag === null || firstTimeFlag === 'true');
+  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -33,6 +41,13 @@ const Sidebar = ({ isOpen, onNavClick }) => {
       onNavClick();
     }
   };
+
+  const handleFirstTimeItemClick = () => {
+    console.log('Marking as not first time');
+    localStorage.setItem('isFirstTimeUser', 'false');
+    setIsFirstTime(false);
+  };
+
   const navItems = [
     { name: "Performance Ledger Agenda", path: "/dashboard", icon: <img src="/lodger.svg" alt="Performance Ledger Agenda" style={{ width: 20, height: 20 }} /> },
     { name: "Report Builder", path: "/queue", icon: <img src="/reportbuilder.svg" alt="Report Builder" style={{ width: 20, height: 20 }} />, badge: queueCount.toString() },
@@ -43,29 +58,59 @@ const Sidebar = ({ isOpen, onNavClick }) => {
     { name: "Attention Spotlight", path: "/spotlight", icon: <Target size={20} /> },
     { name: "Your Wallet", path: "/wallet-activity", icon: <Wallet size={20} /> },
     { name: "divider", type: "divider" },
-    { name: "Guide & Insights", path: "/guide", icon: <HelpCircle size={20} /> },
-    { name: "Account Profile", path: "/account-profile", icon: <UserCircle size={20} /> },
+    { name: "Guide & Insights", path: "/guide", icon: <HelpCircle size={20} />, firstTimeNumber: isFirstTime ? 2 : null },
+    { name: "Account Profile", path: "/account-profile", icon: <UserCircle size={20} />, firstTimeNumber: isFirstTime ? 1 : null },
   ];
 
   return (
-    <aside className={`sidebar ${!isOpen ? "collapsed" : ""}`}>
-      <div className="sidebar-wrapper">
-        <nav className="sidebar-nav">
+    <aside className={`sidebar ${!isOpen ? "collapsed" : ""}`} style={{ overflow: 'visible' }}>
+      <div className="sidebar-wrapper" style={{ overflow: 'visible' }}>
+        <nav className="sidebar-nav" style={{ position: 'relative', overflow: 'visible' }}>
           {navItems.map((item, index) => {
             if (item.type === "divider") {
               return <div key={`divider-${index}`} className="sidebar-divider" />;
             }
             return (
-              <NavLink
-                key={item.name}
-                to={item.path}
-                className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-                onClick={handleNavClick}
-              >
-                <span className="nav-icon">{item.icon}</span>
-                <span className="nav-text">{item.name}</span>
-                {item.badge && <span className="nav-badge">{item.badge}</span>}
-              </NavLink>
+              <div key={item.name} style={{ position: 'relative', display: 'flex', alignItems: 'center', width: '100%', overflow: 'visible' }}>
+                <NavLink
+                  to={item.path}
+                  className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+                  onClick={() => {
+                    handleNavClick();
+                    if (item.firstTimeNumber) {
+                      handleFirstTimeItemClick();
+                    }
+                  }}
+                  style={{ flex: 1 }}
+                >
+                  <span className="nav-icon">{item.icon}</span>
+                  <span className="nav-text">{item.name}</span>
+                  {item.badge && <span className="nav-badge">{item.badge}</span>}
+                </NavLink>
+                {item.firstTimeNumber !== null && item.firstTimeNumber !== undefined && (
+                  <div style={{
+                    position: 'absolute',
+                    right: '-50px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    width: '40px',
+                    height: '40px',
+                    borderRadius: '50%',
+                    border: '2px solid #ffffff',
+                    backgroundColor: 'transparent',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '18px',
+                    fontWeight: 'bold',
+                    color: '#ffffff',
+                    zIndex: 9999,
+                    pointerEvents: 'none'
+                  }}>
+                    {item.firstTimeNumber}
+                  </div>
+                )}
+              </div>
             );
           })}
         </nav>

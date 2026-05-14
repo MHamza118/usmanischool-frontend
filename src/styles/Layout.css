@@ -25,6 +25,7 @@
   top: 72px;
   height: calc(100vh - 72px);
   z-index: 1000;
+  overflow: visible;
 }
 
 .sidebar.collapsed {
@@ -39,12 +40,15 @@
   display: flex;
   flex-direction: column;
   position: relative;
+  overflow: visible;
 }
 
 .sidebar-nav {
   flex: 1;
   padding: 10px 0;
   overflow-y: auto;
+  overflow-x: visible;
+  position: relative;
 }
 
 .nav-item {

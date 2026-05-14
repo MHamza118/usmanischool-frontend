@@ -18,6 +18,10 @@ export default function Login() {
       const res = await api.post("/auth/login", { email, password });
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
+      // Set first time flag to false for existing users logging in
+      if (!localStorage.getItem('isFirstTimeUser')) {
+        localStorage.setItem('isFirstTimeUser', 'false');
+      }
       navigate("/dashboard");
     } catch (error) {
       const errorMsg = error.response?.data?.message || error.response?.data?.error || "Login failed";

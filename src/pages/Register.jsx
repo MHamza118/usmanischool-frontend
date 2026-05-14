@@ -19,6 +19,7 @@ export default function Register() {
       const res = await api.post("/auth/register", { fullName, email, password });
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
+      localStorage.setItem("isFirstTimeUser", "true");
       navigate("/dashboard");
     } catch (error) {
       setErr(error.response?.data?.error || error.response?.data?.message || "Registration failed");
