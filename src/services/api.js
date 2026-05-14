@@ -26,8 +26,6 @@ const API_URL =
     ? 'http://localhost:4000'
     : 'https://api.ipauseads.com');
 
-console.log('API Base URL:', API_URL); // Debug log to verify correct URL
-
 const api = axios.create({
   baseURL: API_URL,
   headers: { "Content-Type": "application/json" },

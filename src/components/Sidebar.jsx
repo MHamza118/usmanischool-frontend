@@ -21,7 +21,6 @@ const Sidebar = ({ isOpen, onNavClick }) => {
   useEffect(() => {
     // Check localStorage on mount
     const firstTimeFlag = localStorage.getItem('isFirstTimeUser');
-    console.log('First time flag from localStorage:', firstTimeFlag);
     // Default to true if not set (for new users or first time)
     setIsFirstTime(firstTimeFlag === null || firstTimeFlag === 'true');
   }, []);
@@ -43,7 +42,6 @@ const Sidebar = ({ isOpen, onNavClick }) => {
   };
 
   const handleFirstTimeItemClick = () => {
-    console.log('Marking as not first time');
     localStorage.setItem('isFirstTimeUser', 'false');
     setIsFirstTime(false);
   };
@@ -53,13 +51,13 @@ const Sidebar = ({ isOpen, onNavClick }) => {
     { name: "Report Builder", path: "/queue", icon: <img src="/reportbuilder.svg" alt="Report Builder" style={{ width: 20, height: 20 }} />, badge: queueCount.toString() },
     { name: "Message Center", path: "/messages", icon: <MessageSquare size={20} />, badge: "1" },
     { name: "divider", type: "divider" },
-    { name: "Pause Opportunities", path: "/pause-opportunities", icon: <PauseCircle size={20} /> },
-    { name: "Verified QR conversions", path: "/verified-engagements", icon: <QrCode size={20} /> },
-    { name: "Attention Spotlight", path: "/spotlight", icon: <Target size={20} /> },
-    { name: "Your Wallet", path: "/wallet-activity", icon: <Wallet size={20} /> },
+    { name: "Pause Opportunities", path: "/pause-opportunities", icon: <PauseCircle size={20} />, number: !isFirstTime ? 3 : null },
+    { name: "Verified QR conversions", path: "/verified-engagements", icon: <QrCode size={20} />, number: !isFirstTime ? 1 : null },
+    { name: "Attention Spotlight", path: "/spotlight", icon: <Target size={20} />, number: !isFirstTime ? 2 : null },
+    { name: "Your Wallet", path: "/wallet-activity", icon: <Wallet size={20} />, number: !isFirstTime ? 4 : null },
     { name: "divider", type: "divider" },
-    { name: "Guide & Insights", path: "/guide", icon: <HelpCircle size={20} />, firstTimeNumber: isFirstTime ? 2 : null },
-    { name: "Account Profile", path: "/account-profile", icon: <UserCircle size={20} />, firstTimeNumber: isFirstTime ? 1 : null },
+    { name: "Guide & Insights", path: "/guide", icon: <HelpCircle size={20} />, number: isFirstTime ? 2 : null },
+    { name: "Account Profile", path: "/account-profile", icon: <UserCircle size={20} />, number: isFirstTime ? 1 : null },
   ];
 
   return (
@@ -87,7 +85,7 @@ const Sidebar = ({ isOpen, onNavClick }) => {
                   <span className="nav-text">{item.name}</span>
                   {item.badge && <span className="nav-badge">{item.badge}</span>}
                 </NavLink>
-                {item.firstTimeNumber !== null && item.firstTimeNumber !== undefined && (
+                {item.number !== null && item.number !== undefined && (
                   <div style={{
                     position: 'absolute',
                     right: '-50px',
@@ -107,7 +105,7 @@ const Sidebar = ({ isOpen, onNavClick }) => {
                     zIndex: 9999,
                     pointerEvents: 'none'
                   }}>
-                    {item.firstTimeNumber}
+                    {item.number}
                   </div>
                 )}
               </div>

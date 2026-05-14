@@ -1354,38 +1354,9 @@ function Dashboard() {
           },
         });
 
-        console.log('QC stats:', {
-          qrConversionsSummary: {
-            past7: {
-              totalConversions: totalConversions7,
-              uniqueEngagements: uniqueEngagements7,
-              duplicates: duplicatesCount7,
-              invalidTraffic: invalidTrafficCount7,
-            },
-            past30: {
-              totalConversions: totalConversions30,
-              uniqueEngagements: uniqueEngagements30,
-              duplicates: duplicatesCount30,
-              invalidTraffic: invalidTrafficCount30,
-            },
-          },
-          qualityControlData,
-          archiveStats: {
-            total: 0,
-            dateRange: `${past30Start.toLocaleDateString()} and earlier`,
-          },
-        });
-
         setQrScansData({
           past7: formattedScansPast7.slice(0, 15),
           past30: formattedScansPast30,
-        });
-
-        console.log('QR Scans Data:', {
-          past7Count: formattedScansPast7.length,
-          past30Count: formattedScansPast30.length,
-          past7Data: formattedScansPast7.slice(0, 15),
-          past30Data: formattedScansPast30,
         });
       } catch (error) {
         console.error('Error fetching QR conversions:', error);
