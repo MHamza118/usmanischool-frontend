@@ -134,6 +134,357 @@ const Layout = ({ children }) => {
   };
 
   const handlePrint = () => {
+    // Check if we're printing pause opportunities or conversion logs
+    if (activeTab === 'pause') {
+      // Print Pause Opportunities
+      const pauseHTML = `
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <title>Pause Opportunities Report</title>
+            <style>
+              * { box-sizing: border-box; margin: 0; padding: 0; }
+              body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+              @media print {
+                @page { margin: 10mm; size: A4; }
+                body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+              }
+              .header { margin-bottom: 24px; }
+              .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+              .header p { font-size: 12px; color: #64748b; }
+              .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; background: #e8e8e8; padding: 16px; border-radius: 6px; }
+              .stat-card { text-align: center; }
+              .stat-label { font-size: 12px; font-weight: 600; color: #000000; text-transform: uppercase; margin-bottom: 8px; }
+              .stat-value { font-size: 18px; font-weight: 700; color: #000000; }
+              .section-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 12px; margin-top: 24px; }
+              table { width: 100%; border-collapse: separate; border-spacing: 0 8px; margin-bottom: 24px; }
+              th { background: #e8e8e8; padding: 12px 16px; text-align: left; font-weight: 700; color: #000000; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+              td { padding: 12px 16px; color: #1e293b; background: #e8e8e8; }
+              .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <h1>Pause Opportunities Report</h1>
+              <p>Generated on ${new Date().toLocaleString()}</p>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-label">Total Opportunities</div>
+                <div class="stat-value">(—)</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Average Duration</div>
+                <div class="stat-value">(—)</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Total Conversions</div>
+                <div class="stat-value">(—)</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Average Conversion Rate</div>
+                <div class="stat-value">(—)</div>
+              </div>
+            </div>
+
+            <div class="section-title">Publishers</div>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 30%;">Publisher</th>
+                  <th style="width: 17.5%; text-align: center;">Opportunities</th>
+                  <th style="width: 17.5%; text-align: center;">Duration</th>
+                  <th style="width: 17.5%; text-align: center;">Conversions</th>
+                  <th style="width: 17.5%; text-align: center;">CTR</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${(pauseReportData?.publishers || []).map(pub => `
+                  <tr>
+                    <td style="width: 30%; text-align: left;">${pub.name}</td>
+                    <td style="width: 17.5%; text-align: center;">(—)</td>
+                    <td style="width: 17.5%; text-align: center;">(—)</td>
+                    <td style="width: 17.5%; text-align: center;">(—)</td>
+                    <td style="width: 17.5%; text-align: center;">(—)</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+
+            <div class="footer">
+              <p>iPause Ads — Pause Opportunities Report</p>
+              <p>Generated ${new Date().toLocaleString()}</p>
+            </div>
+          </body>
+        </html>
+      `;
+
+      const existingIframe = document.getElementById('print-iframe');
+      if (existingIframe) existingIframe.remove();
+
+      const iframe = document.createElement('iframe');
+      iframe.id = 'print-iframe';
+      iframe.style.position = 'fixed';
+      iframe.style.top = '-9999px';
+      iframe.style.left = '-9999px';
+      iframe.style.width = '1px';
+      iframe.style.height = '1px';
+      iframe.style.border = 'none';
+      iframe.style.opacity = '0';
+      document.body.appendChild(iframe);
+
+      iframe.contentDocument.open();
+      iframe.contentDocument.write(pauseHTML);
+      iframe.contentDocument.close();
+
+      setTimeout(() => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+        setTimeout(() => {
+          iframe.remove();
+        }, 1000);
+      }, 500);
+      return;
+    }
+
+    if (activeTab === 'spotlight') {
+      // Print Attention Spotlight
+      const spotlightHTML = `
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <title>Attention Spotlight Report</title>
+            <style>
+              * { box-sizing: border-box; margin: 0; padding: 0; }
+              body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+              @media print {
+                @page { margin: 10mm; size: A4; }
+                body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+              }
+              .header { margin-bottom: 24px; }
+              .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+              .header p { font-size: 12px; color: #64748b; }
+              .section-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 12px; margin-top: 24px; }
+              table { width: 100%; border-collapse: separate; border-spacing: 0 8px; margin-bottom: 24px; }
+              th { background: #e8e8e8; padding: 12px 16px; text-align: left; font-weight: 700; color: #000000; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+              td { padding: 12px 16px; color: #1e293b; background: #e8e8e8; }
+              .performance-badge { display: inline-block; padding: 4px 12px; background: #f1f5f9; color: #1f2937; font-weight: 600; font-size: 12px; border-radius: 4px; }
+              .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
+              .info-box { background: #f9fafb; padding: 16px 14px; border: 1px solid #e5e7eb; border-radius: 4px; margin-top: 16px; }
+              .info-box h3 { margin: 0 0 6px 0; font-size: 14px; font-weight: 700; color: #1f2937; }
+              .info-box p { margin: 0; font-size: 12px; color: #6b7280; }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <h1>Attention Spotlight Report</h1>
+              <p>Generated on ${new Date().toLocaleString()}</p>
+            </div>
+
+            <div class="section-title">Metrics</div>
+            
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 15%;">Metric</th>
+                  <th style="width: 35%;">Description of Metric</th>
+                  <th style="width: 25%;">Total Converted QR</th>
+                  <th style="width: 25%;">Performance Results</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>A2AR</td>
+                  <td>Attention to Action Rate</td>
+                  <td>10 Past 7 Days</td>
+                  <td><span class="performance-badge">Exceptional</span></td>
+                </tr>
+                <tr>
+                  <td>ARV</td>
+                  <td>Attention Response Velocity</td>
+                  <td>10 Past 7 Days</td>
+                  <td><span class="performance-badge">Fast</span></td>
+                </tr>
+                <tr>
+                  <td>ACI</td>
+                  <td>Attention Composite Index</td>
+                  <td>10 Past 7 Days</td>
+                  <td><span class="performance-badge">Above Benchmark</span></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="info-box">
+              <h3>Attention Spotlight</h3>
+              <p>Provides three metrics on attention performance in relation to QR code conversions</p>
+            </div>
+
+            <div class="footer">
+              <p>iPause Ads — Attention Spotlight Report</p>
+              <p>Generated ${new Date().toLocaleString()}</p>
+            </div>
+          </body>
+        </html>
+      `;
+
+      const existingIframe = document.getElementById('print-iframe');
+      if (existingIframe) existingIframe.remove();
+
+      const iframe = document.createElement('iframe');
+      iframe.id = 'print-iframe';
+      iframe.style.position = 'fixed';
+      iframe.style.top = '-9999px';
+      iframe.style.left = '-9999px';
+      iframe.style.width = '1px';
+      iframe.style.height = '1px';
+      iframe.style.border = 'none';
+      iframe.style.opacity = '0';
+      document.body.appendChild(iframe);
+
+      iframe.contentDocument.open();
+      iframe.contentDocument.write(spotlightHTML);
+      iframe.contentDocument.close();
+
+      setTimeout(() => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+        setTimeout(() => {
+          iframe.remove();
+        }, 1000);
+      }, 500);
+      return;
+    }
+
+    if (activeTab === 'wallet') {
+      // Print Your Wallet
+      const walletHTML = `
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <title>Your Wallet Report</title>
+            <style>
+              * { box-sizing: border-box; margin: 0; padding: 0; }
+              body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+              @media print {
+                @page { margin: 10mm; size: A4; }
+                body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+              }
+              .header { margin-bottom: 24px; }
+              .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+              .header p { font-size: 12px; color: #64748b; }
+              .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+              .stat-card { background: white; padding: 16px; border-radius: 6px; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+              .stat-label { font-size: 11px; color: #64748b; font-weight: 500; margin-bottom: 8px; }
+              .stat-value { font-size: 20px; font-weight: 700; color: #1e293b; }
+              .section-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 12px; margin-top: 24px; }
+              table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+              th { background: #f1f5f9; padding: 10px 12px; text-align: left; font-weight: 600; color: #64748b; font-size: 11px; text-transform: uppercase; }
+              td { padding: 10px 12px; color: #1e293b; border-bottom: 1px solid #e2e8f0; }
+              tr:last-child td { border-bottom: none; }
+              .status-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+              .status-success { background: #dcfce7; color: #16a34a; }
+              .status-settled { background: #dbeafe; color: #2563eb; }
+              .status-blocked { background: #fee2e2; color: #dc2626; }
+              .amount-positive { color: #22c55e; font-weight: 600; }
+              .amount-negative { color: #ef4444; font-weight: 600; }
+              .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <h1>Your Wallet Report</h1>
+              <p>Generated on ${new Date().toLocaleString()}</p>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-label">Balance</div>
+                <div class="stat-value">$${Number(walletReportData?.wallet?.balance || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Daily Cap</div>
+                <div class="stat-value">$${Number(walletReportData?.wallet?.dailyCap || 0).toLocaleString()}</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Cost per Conversion</div>
+                <div class="stat-value">$${Number(walletReportData?.wallet?.costPerConversion || 5).toFixed(2)}</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Total Transactions</div>
+                <div class="stat-value">${walletReportData?.transactions?.length || 0}</div>
+              </div>
+            </div>
+
+            <div class="section-title">Transaction Ledger</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Event</th>
+                  <th>Campaign</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${(walletReportData?.transactions || []).length === 0 ? `
+                  <tr><td colspan="5" style="text-align: center; color: #64748b;">No transactions yet</td></tr>
+                ` : (walletReportData?.transactions || []).map(tx => `
+                  <tr>
+                    <td>${new Date(tx.createdAt).toLocaleString()}</td>
+                    <td>${tx.type === 'deposit' ? 'Deposit' : tx.type === 'conversion_fee' ? 'Verified Conversion' : tx.type === 'refund' ? 'Refund' : tx.type}</td>
+                    <td>${tx.referenceType || 'N/A'}</td>
+                    <td class="${tx.amount >= 0 ? 'amount-positive' : 'amount-negative'}">
+                      ${tx.amount >= 0 ? '+' : '-'}$${Math.abs(Number(tx.amount)).toFixed(2)}
+                    </td>
+                    <td>
+                      <span class="status-badge ${tx.type === 'deposit' || tx.type === 'refund' ? 'status-success' : tx.type === 'conversion_fee' ? 'status-settled' : 'status-blocked'}">
+                        ${tx.type === 'deposit' || tx.type === 'refund' ? 'Success' : tx.type === 'conversion_fee' ? 'Settled' : 'Blocked'}
+                      </span>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+
+            <div class="footer">
+              <p>iPause Ads — Your Wallet Report</p>
+              <p>Generated ${new Date().toLocaleString()}</p>
+            </div>
+          </body>
+        </html>
+      `;
+
+      const existingIframe = document.getElementById('print-iframe');
+      if (existingIframe) existingIframe.remove();
+
+      const iframe = document.createElement('iframe');
+      iframe.id = 'print-iframe';
+      iframe.style.position = 'fixed';
+      iframe.style.top = '-9999px';
+      iframe.style.left = '-9999px';
+      iframe.style.width = '1px';
+      iframe.style.height = '1px';
+      iframe.style.border = 'none';
+      iframe.style.opacity = '0';
+      document.body.appendChild(iframe);
+
+      iframe.contentDocument.open();
+      iframe.contentDocument.write(walletHTML);
+      iframe.contentDocument.close();
+
+      setTimeout(() => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+        setTimeout(() => {
+          iframe.remove();
+        }, 1000);
+      }, 500);
+      return;
+    }
+
+    // Original conversion logs print
     const items = queuedItems;
 
     const itemsHTML = items.map((item, idx) => `

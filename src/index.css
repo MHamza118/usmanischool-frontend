@@ -1056,7 +1056,7 @@ body {
 /* Modal Styles */
 .modal-overlay {
   position: fixed;
-  top: 0;
+  top: 78px;
   left: 0;
   right: 0;
   bottom: 0;
@@ -1064,7 +1064,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 2000;
   padding: 10px;
 }
 .modal {
@@ -2259,10 +2259,10 @@ body {
 
   #print-iframe {
     position: fixed !important;
-    top: 0 !important;
+    top: 78px !important;
     left: 0 !important;
     width: 100vw !important;
-    height: 100vh !important;
+    height: calc(100vh - 78px) !important;
     visibility: visible !important;
     border: none !important;
   }
