@@ -54,7 +54,7 @@ const Sidebar = ({ isOpen, onNavClick }) => {
     { name: "Message Center", path: "/messages", icon: <MessageSquare size={20} />, badge: "1" },
     { name: "divider", type: "divider" },
     { name: "Pause Opportunities", path: "/pause-opportunities", icon: <PauseCircle size={20} />, number: isOnDashboard && !isFirstTime ? 3 : null },
-    { name: "Verified QR conversions", path: "/verified-engagements", icon: <QrCode size={20} />, number: isOnDashboard && !isFirstTime ? 1 : null },
+    { name: "Verified QR Conversions", path: "/verified-engagements", icon: <QrCode size={20} />, number: isOnDashboard && !isFirstTime ? 1 : null },
     { name: "Attention Spotlight", path: "/spotlight", icon: <Target size={20} />, number: isOnDashboard && !isFirstTime ? 2 : null },
     { name: "Your Wallet", path: "/wallet-activity", icon: <Wallet size={20} />, number: isOnDashboard && !isFirstTime ? 4 : null },
     { name: "divider", type: "divider" },

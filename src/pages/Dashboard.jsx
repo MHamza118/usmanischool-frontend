@@ -36,6 +36,7 @@ import {
   Wallet,
   Brackets,
   UserCircle,
+  Printer,
 } from "lucide-react";
 
 //..
@@ -122,6 +123,31 @@ function Dashboard() {
   const navigate = useNavigate();
   const { setQueueCount, setActiveTab: setContextActiveTab, activeTab, setPauseReportData, setSpotlightReportData } = useContext(QueueContext);
   const QUEUE_STORAGE_KEY = "ipauseads-queued-items";
+  
+  // Helper function to parse device string and extract device type, OS, and browser
+  const parseDeviceInfo = (deviceString) => {
+    if (!deviceString) return { deviceType: 'N/A', os: 'N/A', browser: 'N/A' };
+    
+    // deviceString format: "Android / Chrome" or "iOS / Safari" etc.
+    // Split by "/" to get OS and browser
+    const parts = deviceString.split('/').map(p => p.trim());
+    
+    // Determine device type based on OS
+    let deviceType = 'N/A';
+    const os = parts[0] || 'N/A';
+    
+    if (os.toLowerCase().includes('android') || os.toLowerCase().includes('ios')) {
+      deviceType = 'Mobile';
+    } else if (os.toLowerCase().includes('windows') || os.toLowerCase().includes('mac') || os.toLowerCase().includes('linux')) {
+      deviceType = 'Desktop';
+    }
+    
+    return {
+      deviceType: deviceType,           // Mobile, Desktop, Tablet, etc.
+      os: os,                           // Android, iOS, Windows, Mac, etc.
+      browser: parts[1] || 'N/A'        // Chrome, Safari, Firefox, etc.
+    };
+  };
   const [summary, setSummary] = useState({
     total: 0,
     registered: 0,
@@ -2141,13 +2167,13 @@ function Dashboard() {
                   <th>PROGRAM</th>
                   <th>QR CODE ID</th>
                   <th>DEVICE</th>
-                  <th>BROWSER</th>
-                  <th style={{ textAlign: 'left' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <th style={{ textAlign: 'center' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
                       <CheckCircle size={20} style={{ color: '#000000' }} />
                       <span>VERIFIED</span>
                     </div>
                   </th>
+                  <th>CPVC</th>
                   <th>LOGS</th>
                   <th>EXPORT</th>
                 </tr>
@@ -2162,26 +2188,25 @@ function Dashboard() {
                         {scan.timestamp ? new Date(scan.timestamp).toLocaleString() : 'N/A'}
                       </td>
                       <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
                           <PublisherIcon name={scan.publisher} />
                           {scan.publisher}
                         </div>
                       </td>
                       <td>{scan.program || 'N/A'}</td>
-                      <td>
+                      <td style={{ maxWidth: '100px' }}>
                         <button
                           className="qr-id-link"
-                          style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }}
+                          style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block', width: '100%' }}
                           onClick={() => setShowQRCodeVideoModal(true)}
                         >
                           {scan.qrCode || scan.qrCodeId}
                         </button>
                       </td>
                       <td style={{ fontSize: '9px', maxWidth: '100px' }}>{scan.device || 'N/A'}</td>
-                      <td style={{ fontSize: '9px', maxWidth: '80px' }}>{scan.browser || 'N/A'}</td>
                       <td style={{ textAlign: 'center', padding: '5px 4px' }}>
                         <button
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', height: '24px', width: '24px', margin: '0 auto' }}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: '24px', width: '24px' }}
                           onClick={() => {
                             setSelectedLogRow(scan);
                             setShowVerifiedModal(true);
@@ -2191,6 +2216,7 @@ function Dashboard() {
                           <CheckCircle size={18} style={{ color: '#000000' }} />
                         </button>
                       </td>
+                      <td style={{ fontSize: '12px', fontWeight: '600', color: '#1e293b' }}>$5.00</td>
                       <td>
                         <button
                           className="btn-view-logs"
@@ -2205,6 +2231,7 @@ function Dashboard() {
                       <td>
                         <button
                           className="btn-export"
+                          style={{ margin: '0 auto' }}
                           onClick={() => handleScanExportClick(scan)}
                           title={isScanExportDownloaded(scan) ? "Remove from queue" : "Add to queue"}
                         >
@@ -2490,87 +2517,98 @@ function Dashboard() {
       {/* Modals - Keeping them for functionality */}
       {showQueueModal && (
         <div className="modal-overlay" onClick={() => setShowQueueModal(false)}>
-          <div className="modal-large" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-large" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '900px', display: 'flex', height: 'auto', maxHeight: '70vh' }}>
+            {/* Main Content */}
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
             <header className="modal-header-simple">
               <div style={{ width: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>Conversion Logs</h2>
-                  <button className="close-btn" onClick={() => setShowQueueModal(false)}>✕</button>
+                  <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 'bold', color: '#0f172a' }}>Conversion Log Details</h2>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <button
+                      className="btn-add-to-queue-modal"
+                      onClick={() => {
+                        const item = selectedLogRow || queuedItems[0];
+                        if (item) {
+                          addToQueue(item, "Moved to report");
+                        }
+                      }}
+                    >
+                      ADD TO REPORT
+                    </button>
+                    <button className="close-btn" onClick={() => setShowQueueModal(false)}>✕</button>
+                  </div>
                 </div>
-                <div style={{ borderBottom: '3px solid #3b82f6', width: '100%', marginBottom: '8px' }}></div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <span style={{ fontSize: '13px', color: '#64748b' }}>{selectedLogRow?.program || queuedItems[0]?.program || 'N/A'}</span>
-                  <button
-                    className="btn-add-to-queue-modal"
-                    onClick={() => {
-                      const item = selectedLogRow || queuedItems[0];
-                      if (item) {
-                        addToQueue(item, "Moved to report");
-                      }
-                    }}
-                  >
-                    ADD TO REPORT
-                  </button>
+                <div style={{ borderBottom: '3px solid #112c4e', width: '100%', marginBottom: '8px' }}></div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '8px' }}>
+                  <div>
+                    <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Program</div>
+                    <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.program || queuedItems[0]?.program || 'N/A'}</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Timestamp</div>
+                    <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : queuedItems[0]?.timestamp ? new Date(queuedItems[0].timestamp).toLocaleString() : 'N/A'}</div>
+                  </div>
                 </div>
-                <div style={{ borderBottom: '1px solid #e2e8f0', width: '100%' }}></div>
+                <div style={{ borderBottom: '3px solid #112c4e', width: '100%' }}></div>
               </div>
             </header>
-            <div className="modal-body">
-              <div style={{ padding: '24px' }}>
+            <div className="modal-body" style={{ flex: 1, overflowY: 'auto', padding: '0px' }}>
+              <div style={{ padding: '16px' }}>
                 {selectedLogRow ? (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '24px' }}>
-                    <div style={{ borderLeft: '4px solid #3b82f6', paddingLeft: '16px' }}>
-                      <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em' }}>TIMESTAMP</div>
-                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-                        {selectedLogRow.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : 'N/A'}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '32px', marginBottom: '24px' }}>
+                    <div>
+                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', marginBottom: '8px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Publisher</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#e8e8e8', padding: '6px 10px', borderRadius: '4px', width: 'fit-content', height: 'fit-content', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                        <PublisherIcon name={selectedLogRow.publisher} />
+                        {selectedLogRow.publisher}
                       </div>
                     </div>
-                    <div style={{ borderLeft: '4px solid #3b82f6', paddingLeft: '16px' }}>
-                      <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em' }}>IP REGION</div>
-                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                    <div>
+                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', marginBottom: '8px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>IP Region</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
                         {selectedLogRow.city || 'N/A'}
                       </div>
                     </div>
-                    <div style={{ borderLeft: '4px solid #ef4444', paddingLeft: '16px' }}>
-                      <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em' }}>PROGRAM ID</div>
-                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                    <div>
+                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', marginBottom: '8px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Program ID</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
                         {selectedLogRow.program || 'N/A'}
                       </div>
                     </div>
-                    <div style={{ borderLeft: '4px solid #3b82f6', paddingLeft: '16px' }}>
-                      <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em' }}>DEVICE</div>
-                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                    <div>
+                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', marginBottom: '8px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Device/OS</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
                         {selectedLogRow.device || 'N/A'}
                       </div>
                     </div>
-                    <div style={{ borderLeft: '4px solid #10b981', paddingLeft: '16px' }}>
-                      <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em' }}>QR CODE ID</div>
+                    <div>
+                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', marginBottom: '8px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>QR Code ID</div>
                       <button
                         className="qr-id-link"
-                        style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer', fontSize: '16px', fontWeight: '600', color: '#1e293b' }}
+                        style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer', fontSize: '14px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}
                         onClick={() => setShowQRCodeVideoModal(true)}
                       >
                         {selectedLogRow.qrCode || selectedLogRow.qrCodeId}
                       </button>
                     </div>
-                    <div style={{ borderLeft: '4px solid #3b82f6', paddingLeft: '16px' }}>
-                      <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em' }}>BROWSER</div>
-                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                    <div>
+                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', marginBottom: '8px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Browser</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
                         {selectedLogRow.browser || 'N/A'}
                       </div>
                     </div>
-                    <div style={{ borderLeft: '4px solid #10b981', paddingLeft: '16px' }}>
-                      <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em' }}>ENGAGEMENTS STATUS</div>
-                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div>
+                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', marginBottom: '8px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Conversion Status</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
                         <CheckCircle size={20} style={{ color: '#10b981' }} />
                         Verified
                       </div>
                     </div>
-                    <div style={{ borderLeft: '4px solid #3b82f6', paddingLeft: '16px' }}>
-                      <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.05em' }}>PUBLISHER</div>
-                      <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <PublisherIcon name={selectedLogRow.publisher} />
-                        {selectedLogRow.publisher}
+                    <div>
+                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', marginBottom: '8px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>CPVC</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                        $5.00
                       </div>
                     </div>
                   </div>
@@ -2627,6 +2665,208 @@ function Dashboard() {
                 )}
               </div>
             </div>
+            </div>
+
+            {/* Right Sidebar - Report Builder */}
+            <div style={{ width: '280px', backgroundColor: '#112c4e', color: '#1e3a5f', padding: '0px', display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'center', position: 'relative', minHeight: '100%', overflow: 'hidden' }}>
+              <video
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  zIndex: 0
+                }}
+                autoPlay
+                loop
+                muted
+                playsInline
+              >
+                <source src="/background.mp4" type="video/mp4" />
+              </video>
+              <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(17, 44, 78, 0.15)', zIndex: 1, pointerEvents: 'none' }}></div>
+              <div style={{ display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 2 }}>
+              {/* Header with iPause Ads */}
+              <div style={{ 
+                backgroundColor: 'transparent',
+                padding: '12px 20px', 
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '12px',
+                position: 'relative',
+                zIndex: 3
+              }}>
+                <img src="/logo.png" alt="iPause Ads" style={{ height: '40px', width: 'auto' }} />
+              </div>
+
+              {/* Report Builder Title */}
+              <div style={{ 
+                backgroundColor: 'transparent', 
+                padding: '12px 20px',
+                textAlign: 'center',
+                borderBottom: '3px solid #fbbf24',
+                position: 'relative',
+                zIndex: 3
+              }}>
+                <div style={{ fontSize: '16px', fontWeight: '700', color: '#ffffff' }}>Report Builder</div>
+              </div>
+
+              {/* Counter Section */}
+              <div style={{ padding: '24px 20px 20px 20px', backgroundColor: 'transparent', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 3 }}>
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginBottom: '0px' }}>
+                  <input type="number" value={1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
+                  <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }}>of</div>
+                  <input type="number" value={1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
+                </div>
+
+                {/* Save and Remove Buttons */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px', marginTop: '16px' }}>
+                  <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', position: 'relative', zIndex: 3 }}>Save</button>
+                  <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', position: 'relative', zIndex: 3 }}>Remove</button>
+                </div>
+
+                {/* Next and Back Buttons */}
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', justifyContent: 'center', position: 'relative', zIndex: 3 }}>
+                  <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    Next <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>→</span>
+                  </button>
+                  <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>←</span> Back
+                  </button>
+                </div>
+
+                {/* Print Button */}
+                <button 
+                  onClick={() => {
+                    const logRowToPrint = selectedLogRow || queuedItems[0];
+                    if (logRowToPrint) {
+                      const deviceInfo = parseDeviceInfo(logRowToPrint?.device);
+                      const printHTML = `
+                        <!DOCTYPE html>
+                        <html>
+                          <head>
+                            <title>Conversion Log Details</title>
+                            <style>
+                              * { box-sizing: border-box; margin: 0; padding: 0; }
+                              body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+                              @media print {
+                                @page { margin: 10mm; size: A4; }
+                                body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                              }
+                              .header { margin-bottom: 24px; }
+                              .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+                              .header p { font-size: 12px; color: #64748b; }
+                              .section-title { font-size: 14px; font-weight: 700; color: #1e293b; text-transform: uppercase; margin-top: 20px; margin-bottom: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+                              .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 24px; }
+                              .detail-item { }
+                              .detail-label { font-size: 12px; font-weight: 700; color: #1e293b; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.05em; }
+                              .detail-value { font-size: 14px; font-weight: normal; color: #1e293b; }
+                              .publisher-badge { display: inline-flex; align-items: center; gap: 8px; background: #e8e8e8; padding: 6px 10px; border-radius: 4px; width: fit-content; }
+                              .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
+                            </style>
+                          </head>
+                          <body>
+                            <div class="header">
+                              <h1>Conversion Log Details</h1>
+                              <p>Generated on ${new Date().toLocaleString()}</p>
+                            </div>
+
+                            <div class="section-title">Program & Timestamp</div>
+                            <div class="detail-grid">
+                              <div class="detail-item">
+                                <div class="detail-label">Program</div>
+                                <div class="detail-value">${logRowToPrint?.program || 'N/A'}</div>
+                              </div>
+                              <div class="detail-item">
+                                <div class="detail-label">Timestamp</div>
+                                <div class="detail-value">${logRowToPrint?.timestamp ? new Date(logRowToPrint.timestamp).toLocaleString() : 'N/A'}</div>
+                              </div>
+                            </div>
+
+                            <div class="section-title">Conversion Details</div>
+                            <div class="detail-grid">
+                              <div class="detail-item">
+                                <div class="detail-label">Publisher</div>
+                                <div class="detail-value">${logRowToPrint?.publisher || 'N/A'}</div>
+                              </div>
+                              <div class="detail-item">
+                                <div class="detail-label">IP Region</div>
+                                <div class="detail-value">${logRowToPrint?.city || 'N/A'}</div>
+                              </div>
+                              <div class="detail-item">
+                                <div class="detail-label">Program ID</div>
+                                <div class="detail-value">${logRowToPrint?.program || 'N/A'}</div>
+                              </div>
+                              <div class="detail-item">
+                                <div class="detail-label">Device/OS</div>
+                                <div class="detail-value">${logRowToPrint?.device || 'N/A'}</div>
+                              </div>
+                              <div class="detail-item">
+                                <div class="detail-label">QR Code ID</div>
+                                <div class="detail-value">${logRowToPrint?.qrCode || logRowToPrint?.qrCodeId || 'N/A'}</div>
+                              </div>
+                              <div class="detail-item">
+                                <div class="detail-label">Browser</div>
+                                <div class="detail-value">${logRowToPrint?.browser || 'N/A'}</div>
+                              </div>
+                              <div class="detail-item">
+                                <div class="detail-label">Conversion Status</div>
+                                <div class="detail-value">✓ Verified</div>
+                              </div>
+                              <div class="detail-item">
+                                <div class="detail-label">CPVC</div>
+                                <div class="detail-value">\$5.00</div>
+                              </div>
+                            </div>
+
+                            <div class="footer">
+                              <p>iPause Ads — Conversion Log Details</p>
+                              <p>Generated ${new Date().toLocaleString()}</p>
+                            </div>
+                          </body>
+                        </html>
+                      `;
+
+                      const existingIframe = document.getElementById('print-iframe');
+                      if (existingIframe) existingIframe.remove();
+
+                      const iframe = document.createElement('iframe');
+                      iframe.id = 'print-iframe';
+                      iframe.style.position = 'fixed';
+                      iframe.style.top = '-9999px';
+                      iframe.style.left = '-9999px';
+                      iframe.style.width = '1px';
+                      iframe.style.height = '1px';
+                      iframe.style.border = 'none';
+                      iframe.style.opacity = '0';
+                      document.body.appendChild(iframe);
+
+                      iframe.contentDocument.open();
+                      iframe.contentDocument.write(printHTML);
+                      iframe.contentDocument.close();
+
+                      setTimeout(() => {
+                        iframe.contentWindow.focus();
+                        iframe.contentWindow.print();
+                        setTimeout(() => {
+                          iframe.remove();
+                        }, 1000);
+                      }, 500);
+                    } else {
+                      toast.error('No conversion log data available to print');
+                    }
+                  }} 
+                  style={{ padding: '12px', backgroundColor: 'transparent', color: '#ffffff', border: 'none', borderRadius: '4px', cursor: 'pointer', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 3 }}
+                  title="Print conversion log details"
+                >
+                  <Printer size={28} />
+                </button>
+              </div>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -2650,12 +2890,26 @@ function Dashboard() {
 
       {showVerifiedModal && (
         <div className="modal-overlay" onClick={() => setShowVerifiedModal(false)} style={{ padding: '10px' }}>
-          <div className="modal-large" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '800px', width: '90vw' }}>
+          <div className="modal-large" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '900px', width: '90vw', display: 'flex', height: 'auto', maxHeight: '70vh' }}>
+            {/* Main Content */}
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
             <header className="modal-header-simple">
               <div style={{ width: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>Publisher Render Verification Details</h2>
-                  <button className="close-btn" onClick={() => setShowVerifiedModal(false)}>✕</button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <button
+                      className="btn-add-to-queue-modal"
+                      onClick={() => {
+                        if (selectedLogRow) {
+                          addToQueue(selectedLogRow, "Moved to report");
+                        }
+                      }}
+                    >
+                      ADD TO REPORT
+                    </button>
+                    <button className="close-btn" onClick={() => setShowVerifiedModal(false)}>✕</button>
+                  </div>
                 </div>
                 <div style={{ borderBottom: '3px solid #112c4e', width: '100%', marginBottom: '12px' }}></div>
                 <div style={{ fontSize: '14px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", marginBottom: '12px', whiteSpace: 'nowrap', fontWeight: 'bold' }}>
@@ -2670,8 +2924,8 @@ function Dashboard() {
                 </div>
               </div>
             </header>
-            <div className="modal-body">
-              <div style={{ padding: '20px' }}>
+            <div className="modal-body" style={{ flex: 1, overflowY: 'auto', padding: '0px' }}>
+              <div style={{ padding: '8px 16px 16px 16px' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '40px' }}>
                   {/* Column 1 */}
                   <div>
@@ -2685,15 +2939,15 @@ function Dashboard() {
                     </div>
                     <div style={{ marginBottom: '28px' }}>
                       <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Device</div>
-                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.device || 'N/A'}</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{parseDeviceInfo(selectedLogRow?.device).deviceType}</div>
                     </div>
                     <div style={{ marginBottom: '28px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Program</div>
-                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.program || 'N/A'}</div>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Operating System</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{parseDeviceInfo(selectedLogRow?.device).os}</div>
                     </div>
                     <div style={{ marginBottom: '28px' }}>
                       <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Browser</div>
-                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.browser || 'N/A'}</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{parseDeviceInfo(selectedLogRow?.device).browser}</div>
                     </div>
                   </div>
                   {/* Column 2 */}
@@ -2707,12 +2961,16 @@ function Dashboard() {
                       <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.city || 'N/A'}</div>
                     </div>
                     <div style={{ marginBottom: '28px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>QR Code ID</div>
-                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || 'N/A'}</div>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Program</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.program || 'N/A'}</div>
                     </div>
                     <div style={{ marginBottom: '28px' }}>
                       <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Episode</div>
                       <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Season 1 Episode 1</div>
+                    </div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>QR Code ID</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || 'N/A'}</div>
                     </div>
                   </div>
                   {/* Column 3 */}
@@ -2742,8 +3000,241 @@ function Dashboard() {
                         <span style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Verified</span>
                       </div>
                     </div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>CPVC</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <CheckCircle size={16} style={{ color: '#1e293b' }} />
+                        <span style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Verified $5.00</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
+              </div>
+            </div>
+            </div>
+
+            {/* Right Sidebar - Report Builder */}
+            <div style={{ width: '280px', backgroundColor: '#112c4e', color: '#1e3a5f', padding: '0px', display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'center', position: 'relative', minHeight: '100%', overflow: 'hidden' }}>
+              <video
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  zIndex: 0
+                }}
+                autoPlay
+                loop
+                muted
+                playsInline
+              >
+                <source src="/background.mp4" type="video/mp4" />
+              </video>
+              <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(17, 44, 78, 0.15)', zIndex: 1, pointerEvents: 'none' }}></div>
+              <div style={{ display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 2 }}>
+              {/* Header with iPause Ads */}
+              <div style={{ 
+                backgroundColor: 'transparent',
+                padding: '12px 20px', 
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '12px',
+                position: 'relative',
+                zIndex: 3
+              }}>
+                <img src="/logo.png" alt="iPause Ads" style={{ height: '40px', width: 'auto' }} />
+              </div>
+
+              {/* Report Builder Title */}
+              <div style={{ 
+                backgroundColor: 'transparent', 
+                padding: '12px 20px',
+                textAlign: 'center',
+                borderBottom: '3px solid #fbbf24',
+                position: 'relative',
+                zIndex: 3
+              }}>
+                <div style={{ fontSize: '16px', fontWeight: '700', color: '#ffffff' }}>Report Builder</div>
+              </div>
+
+              {/* Counter Section */}
+              <div style={{ padding: '24px 20px 20px 20px', backgroundColor: 'transparent', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 3 }}>
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginBottom: '0px' }}>
+                  <input type="number" value={1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
+                  <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }}>of</div>
+                  <input type="number" value={1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
+                </div>
+
+                {/* Save and Remove Buttons */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px', marginTop: '16px' }}>
+                  <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', position: 'relative', zIndex: 3 }}>Save</button>
+                  <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', position: 'relative', zIndex: 3 }}>Remove</button>
+                </div>
+
+                {/* Next and Back Buttons */}
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', justifyContent: 'center', position: 'relative', zIndex: 3 }}>
+                  <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    Next <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>→</span>
+                  </button>
+                  <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>←</span> Back
+                  </button>
+                </div>
+
+                {/* Print Button */}
+                <button onClick={() => {
+                  if (selectedLogRow) {
+                    const deviceInfo = parseDeviceInfo(selectedLogRow?.device);
+                    const printHTML = `
+                      <!DOCTYPE html>
+                      <html>
+                        <head>
+                          <title>Publisher Render Verification Details</title>
+                          <style>
+                            * { box-sizing: border-box; margin: 0; padding: 0; }
+                            body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+                            @media print {
+                              @page { margin: 10mm; size: A4; }
+                              body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                            }
+                            .header { margin-bottom: 24px; }
+                            .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+                            .header p { font-size: 12px; color: #64748b; }
+                            .verification-badge { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+                            .badge-icon { color: #1e293b; font-size: 20px; }
+                            .badge-text { font-size: 16px; font-weight: bold; color: #1e293b; }
+                            .section-title { font-size: 14px; font-weight: 700; color: #1e293b; text-transform: uppercase; margin-top: 20px; margin-bottom: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+                            .detail-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; margin-bottom: 24px; }
+                            .detail-item { }
+                            .detail-label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+                            .detail-value { font-size: 14px; font-weight: 600; color: #1e293b; }
+                            .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
+                          </style>
+                        </head>
+                        <body>
+                          <div class="header">
+                            <h1>Publisher Render Verification Details</h1>
+                            <p>Generated on ${new Date().toLocaleString()}</p>
+                          </div>
+
+                          <div class="verification-badge">
+                            <span class="badge-icon">✓</span>
+                            <span class="badge-text">${selectedLogRow?.publisher || 'N/A'} - Verified</span>
+                          </div>
+
+                          <div class="section-title">Column 1</div>
+                          <div class="detail-grid">
+                            <div class="detail-item">
+                              <div class="detail-label">Date</div>
+                              <div class="detail-value">${selectedLogRow?.date || 'N/A'}</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">Time</div>
+                              <div class="detail-value">${selectedLogRow?.time || 'N/A'}</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">Device</div>
+                              <div class="detail-value">${deviceInfo.deviceType}</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">Operating System</div>
+                              <div class="detail-value">${deviceInfo.os}</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">Browser</div>
+                              <div class="detail-value">${deviceInfo.browser}</div>
+                            </div>
+                          </div>
+
+                          <div class="section-title">Column 2</div>
+                          <div class="detail-grid">
+                            <div class="detail-item">
+                              <div class="detail-label">Timestamp</div>
+                              <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : 'N/A'}</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">IP Region</div>
+                              <div class="detail-value">${selectedLogRow?.city || 'N/A'}</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">Program</div>
+                              <div class="detail-value">${selectedLogRow?.program || 'N/A'}</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">Episode</div>
+                              <div class="detail-value">Season 1 Episode 1</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">QR Code ID</div>
+                              <div class="detail-value">${selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || 'N/A'}</div>
+                            </div>
+                          </div>
+
+                          <div class="section-title">Column 3</div>
+                          <div class="detail-grid">
+                            <div class="detail-item">
+                              <div class="detail-label">Quality Control</div>
+                              <div class="detail-value">This Event</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">Unique Conversion ID</div>
+                              <div class="detail-value">✓ Verified</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">Non-Duplicated</div>
+                              <div class="detail-value">✓ Verified</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">No Invalid Traffic</div>
+                              <div class="detail-value">✓ Verified</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">CPVC</div>
+                              <div class="detail-value">✓ Verified \$5.00</div>
+                            </div>
+                          </div>
+
+                          <div class="footer">
+                            <p>iPause Ads — Publisher Render Verification Details</p>
+                            <p>Generated ${new Date().toLocaleString()}</p>
+                          </div>
+                        </body>
+                      </html>
+                    `;
+
+                    const existingIframe = document.getElementById('print-iframe');
+                    if (existingIframe) existingIframe.remove();
+
+                    const iframe = document.createElement('iframe');
+                    iframe.id = 'print-iframe';
+                    iframe.style.position = 'fixed';
+                    iframe.style.top = '-9999px';
+                    iframe.style.left = '-9999px';
+                    iframe.style.width = '1px';
+                    iframe.style.height = '1px';
+                    iframe.style.border = 'none';
+                    iframe.style.opacity = '0';
+                    document.body.appendChild(iframe);
+
+                    iframe.contentDocument.open();
+                    iframe.contentDocument.write(printHTML);
+                    iframe.contentDocument.close();
+
+                    setTimeout(() => {
+                      iframe.contentWindow.focus();
+                      iframe.contentWindow.print();
+                      setTimeout(() => {
+                        iframe.remove();
+                      }, 1000);
+                    }, 500);
+                  }
+                }} style={{ padding: '12px', backgroundColor: 'transparent', color: '#ffffff', border: 'none', borderRadius: '4px', cursor: 'pointer', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 3 }}>
+                  <Printer size={28} />
+                </button>
+              </div>
               </div>
             </div>
           </div>

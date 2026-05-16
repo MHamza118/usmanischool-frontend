@@ -1742,7 +1742,7 @@ body {
   background-color: #e8e8e8;
   color: #000000;
   font-weight: bold;
-  text-align: left;
+  text-align: center;
   padding: 5px 4px;
   text-transform: uppercase;
   font-size: 10px;
@@ -1761,6 +1761,7 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-align: center;
 }
 
 .dashboard-table tr:hover {
@@ -1872,11 +1873,11 @@ body {
 
 .btn-export {
   background: #f0f4f8;
-  border: 1px solid #3b82f6;
+  border: 1px solid #112c4e;
   padding: 3px 6px;
   border-radius: 4px;
   cursor: pointer;
-  color: #3b82f6;
+  color: #112c4e;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1894,12 +1895,12 @@ body {
 }
 
 .btn-add-to-queue-modal {
-  background: #e0f2fe;
-  border: 2px solid #0c4a6e;
+  background: #112c4e;
+  border: 2px solid #112c4e;
   padding: 6px 16px;
   border-radius: 4px;
   cursor: pointer;
-  color: #0c4a6e;
+  color: #ffffff;
   font-weight: 700;
   font-size: 14px;
   text-transform: uppercase;
@@ -1908,8 +1909,8 @@ body {
 }
 
 .btn-add-to-queue-modal:hover {
-  background-color: #cffafe;
-  border-color: #0a3e5e;
+  background-color: #0d1f35;
+  border-color: #0d1f35;
 }
 
 .single-scan-note {
