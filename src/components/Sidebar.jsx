@@ -10,7 +10,8 @@ import {
   Wallet,
   HelpCircle,
   UserCircle,
-  LayoutDashboard
+  LayoutDashboard,
+  ArrowBigLeft
 } from "lucide-react";
 
 const Sidebar = ({ isOpen, onNavClick }) => {
@@ -53,13 +54,13 @@ const Sidebar = ({ isOpen, onNavClick }) => {
     { name: "Report Builder", path: "/queue", icon: <img src="/reportbuilder.svg" alt="Report Builder" style={{ width: 20, height: 20 }} />, badge: queueCount.toString() },
     { name: "Message Center", path: "/messages", icon: <MessageSquare size={20} />, badge: "1" },
     { name: "divider", type: "divider" },
-    { name: "Pause Opportunities", path: "/pause-opportunities", icon: <PauseCircle size={20} />, number: isOnDashboard && !isFirstTime ? 3 : null },
-    { name: "Verified QR Conversions", path: "/verified-engagements", icon: <QrCode size={20} />, number: isOnDashboard && !isFirstTime ? 1 : null },
-    { name: "Attention Spotlight", path: "/spotlight", icon: <Target size={20} />, number: isOnDashboard && !isFirstTime ? 2 : null },
-    { name: "Your Wallet", path: "/wallet-activity", icon: <Wallet size={20} />, number: isOnDashboard && !isFirstTime ? 4 : null },
+    { name: "Pause Opportunities", path: "/pause-opportunities", icon: <PauseCircle size={20} />, number: !isFirstTime ? 3 : null },
+    { name: "Verified Conversions", path: "/verified-engagements", icon: <QrCode size={20} />, number: !isFirstTime ? 1 : null },
+    { name: "Attention Spotlight", path: "/spotlight", icon: <Target size={20} />, number: !isFirstTime ? 2 : null },
+    { name: "Your Wallet", path: "/wallet-activity", icon: <Wallet size={20} />, number: !isFirstTime ? 4 : null },
     { name: "divider", type: "divider" },
-    { name: "Guide & Insights", path: "/guide", icon: <HelpCircle size={20} />, number: isOnDashboard && isFirstTime ? 2 : null },
-    { name: "Account Profile", path: "/account-profile", icon: <UserCircle size={20} />, number: isOnDashboard && isFirstTime ? 1 : null },
+    { name: "Guide & Insights", path: "/guide", icon: <HelpCircle size={20} />, number: isFirstTime ? 2 : null },
+    { name: "Account Profile", path: "/account-profile", icon: <UserCircle size={20} />, number: isFirstTime ? 1 : null },
   ];
 
   return (
@@ -88,26 +89,9 @@ const Sidebar = ({ isOpen, onNavClick }) => {
                   {item.badge && <span className="nav-badge">{item.badge}</span>}
                 </NavLink>
                 {item.number !== null && item.number !== undefined && (
-                  <div style={{
-                    position: 'absolute',
-                    right: '-50px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    width: '40px',
-                    height: '40px',
-                    borderRadius: '50%',
-                    border: '2px solid #ffffff',
-                    backgroundColor: 'transparent',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '18px',
-                    fontWeight: 'bold',
-                    color: '#ffffff',
-                    zIndex: 9999,
-                    pointerEvents: 'none'
-                  }}>
-                    {item.number}
+                  <div className="nav-number-chevron">
+                    <ArrowBigLeft size={32} strokeWidth={1.5} />
+                    <span className="chevron-number">{item.number}</span>
                   </div>
                 )}
               </div>

@@ -552,6 +552,73 @@
   font-family: 'Courier New', monospace;
 }
 
+/* Chevron Number Indicator Styles */
+.nav-number-chevron {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-left: auto;
+  margin-right: -12px;
+  color: #1e293b;
+  flex-shrink: 0;
+}
+
+.nav-number-chevron svg {
+  width: 36px;
+  height: 36px;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: #d1d5db;
+}
+
+.chevron-number {
+  position: absolute;
+  font-size: 9px;
+  font-weight: 900;
+  color: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  top: 50%;
+  left: 38%;
+  transform: translate(-50%, -50%);
+  width: auto;
+  height: auto;
+  line-height: 1;
+  letter-spacing: -0.5px;
+}
+
+.nav-item.active + .nav-number-chevron {
+  color: var(--yellow) !important;
+}
+
+.nav-item.active + .nav-number-chevron svg {
+  stroke: var(--yellow) !important;
+  fill: #000000 !important;
+}
+
+.nav-item.active + .nav-number-chevron svg * {
+  stroke: var(--yellow) !important;
+  fill: #000000 !important;
+}
+
+.nav-item.active + .nav-number-chevron .chevron-number {
+  color: #ffffff !important;
+}
+
+.nav-item:hover .nav-number-chevron {
+  color: #1e293b;
+}
+
+.nav-item:hover .chevron-number {
+  color: #1e293b;
+}
+
 /* ===== MOBILE RESPONSIVENESS ===== */
 
 /* Extra Small Devices (Mobile) - 320px to 480px */
