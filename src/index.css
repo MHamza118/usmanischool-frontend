@@ -1772,6 +1772,63 @@ body {
   background-color: #ffffff;
 }
 
+/* Pause Opportunities Table - 5 columns with fixed layout */
+.pause-opportunities-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  font-size: 10px;
+  min-width: 100%;
+  table-layout: fixed;
+}
+
+.pause-opportunities-table th {
+  background-color: #e8e8e8;
+  color: #000000;
+  font-weight: bold;
+  text-align: center;
+  padding: 5px 4px;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  border-bottom: 2px solid var(--border-color);
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.pause-opportunities-table th:first-child {
+  text-align: left;
+}
+
+.pause-opportunities-table td {
+  padding: 5px 4px;
+  color: #1e293b;
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 10px;
+  font-weight: normal;
+  background-color: #e8e8e8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.pause-opportunities-table td:first-child {
+  text-align: left;
+}
+
+.pause-opportunities-table th,
+.pause-opportunities-table td {
+  width: 20%;
+}
+
+.pause-opportunities-table tr:hover {
+  background-color: #f8fafc;
+}
+
+.pause-opportunities-table tbody tr {
+  background-color: #ffffff;
+}
+
 /* Responsive Dashboard Table */
 @media (max-width: 1024px) {
   .dashboard-table th {
@@ -1895,8 +1952,8 @@ body {
 }
 
 .btn-add-to-queue-modal {
-  background: #112c4e;
-  border: 2px solid #112c4e;
+  background: transparent;
+  border: 2px solid #ffffff;
   padding: 6px 16px;
   border-radius: 4px;
   cursor: pointer;
@@ -1909,8 +1966,8 @@ body {
 }
 
 .btn-add-to-queue-modal:hover {
-  background-color: #0d1f35;
-  border-color: #0d1f35;
+  background-color: transparent;
+  border-color: #ffffff;
 }
 
 .single-scan-note {

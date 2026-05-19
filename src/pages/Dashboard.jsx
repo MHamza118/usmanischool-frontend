@@ -1124,6 +1124,11 @@ function Dashboard() {
             conversions: stats.conversions.toLocaleString(),
             percentage: `${percentage}%`,
           };
+        }).sort((a, b) => {
+          // Put Tubi at the top
+          if (a.name === 'Tubi') return -1;
+          if (b.name === 'Tubi') return 1;
+          return 0;
         });
 
         const avgDuration = totalOpportunities > 0
@@ -2081,10 +2086,10 @@ function Dashboard() {
       <div style={{ position: 'relative', zIndex: activeTab === null ? 1 : 'auto', width: '100%', minHeight: activeTab === null ? '100vh' : 'auto', overflow: activeTab === null ? 'auto' : 'visible', margin: 0, padding: 0 }}>
       {activeTab === null && (
         <div className="view-container animate-fade-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100vh', margin: 0, padding: 0, boxSizing: 'border-box', zIndex: 1 }}>
-          <div style={{ textAlign: 'center' }}>
-            <h1 style={{ fontSize: '48px', fontWeight: '700', color: '#ffffff', margin: '0 0 8px 0', letterSpacing: '0.5px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Today's</h1>
-            <h1 style={{ fontSize: '48px', fontWeight: '700', color: '#ffffff', margin: '0 0 8px 0', letterSpacing: '0.5px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Performance Ledger</h1>
-            <h1 style={{ fontSize: '48px', fontWeight: '700', color: '#ffffff', margin: 0, letterSpacing: '0.5px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Agenda</h1>
+          <div style={{ textAlign: 'center', marginLeft: '250px' }}>
+            <h1 style={{ fontSize: '24px', fontWeight: 'bold', color: '#ffffff', margin: '0 0 8px 0', letterSpacing: '0.5px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Today's</h1>
+            <h1 style={{ fontSize: '24px', fontWeight: 'bold', color: '#ffffff', margin: '0 0 8px 0', letterSpacing: '0.5px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Performance Ledger</h1>
+            <h1 style={{ fontSize: '24px', fontWeight: 'bold', color: '#ffffff', margin: 0, letterSpacing: '0.5px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Agenda</h1>
           </div>
         </div>
       )}
@@ -2167,15 +2172,10 @@ function Dashboard() {
                   <th>PROGRAM</th>
                   <th>QR CODE ID</th>
                   <th>DEVICE</th>
-                  <th style={{ textAlign: 'center' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                      <CheckCircle size={20} style={{ color: '#000000' }} />
-                      <span>VERIFIED</span>
-                    </div>
-                  </th>
+                  <th>VERIFIED</th>
                   <th>CPVC</th>
                   <th>LOGS</th>
-                  <th>EXPORT</th>
+                  {/* <th>EXPORT</th> */}
                 </tr>
               </thead>
               <tbody>
@@ -2204,16 +2204,16 @@ function Dashboard() {
                         </button>
                       </td>
                       <td style={{ fontSize: '9px', maxWidth: '100px' }}>{scan.device || 'N/A'}</td>
-                      <td style={{ textAlign: 'center', padding: '5px 4px' }}>
+                      <td>
                         <button
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: '24px', width: '24px' }}
+                          className="btn-view-logs"
                           onClick={() => {
                             setSelectedLogRow(scan);
                             setShowVerifiedModal(true);
                           }}
                           title="View verification details"
                         >
-                          <CheckCircle size={18} style={{ color: '#000000' }} />
+                          VIEW
                         </button>
                       </td>
                       <td style={{ fontSize: '12px', fontWeight: '600', color: '#1e293b' }}>$5.00</td>
@@ -2228,7 +2228,7 @@ function Dashboard() {
                           VIEW
                         </button>
                       </td>
-                      <td>
+                      {/* <td>
                         <button
                           className="btn-export"
                           style={{ margin: '0 auto' }}
@@ -2237,12 +2237,12 @@ function Dashboard() {
                         >
                           {isScanExportDownloaded(scan) ? "[Q]" : "[ ]"}
                         </button>
-                      </td>
+                      </td> */}
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="11" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
+                    <td colSpan="10" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
                       No verified engagements found for this period.
                     </td>
                   </tr>
@@ -2323,9 +2323,9 @@ function Dashboard() {
               </div>
             </div>
 
-            <h3 style={{ marginTop: '0px', marginBottom: '8px' }}>Publishers</h3>
+
             <div className="dashboard-table-container">
-              <table className="dashboard-table">
+              <table className="pause-opportunities-table">
                 <thead>
                   <tr>
                     <th>PUBLISHER</th>
@@ -2524,20 +2524,7 @@ function Dashboard() {
               <div style={{ width: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 'bold', color: '#0f172a' }}>Conversion Log Details</h2>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <button
-                      className="btn-add-to-queue-modal"
-                      onClick={() => {
-                        const item = selectedLogRow || queuedItems[0];
-                        if (item) {
-                          addToQueue(item, "Moved to report");
-                        }
-                      }}
-                    >
-                      ADD TO REPORT
-                    </button>
-                    <button className="close-btn" onClick={() => setShowQueueModal(false)}>✕</button>
-                  </div>
+                  <button className="close-btn" onClick={() => setShowQueueModal(false)}>✕</button>
                 </div>
                 <div style={{ borderBottom: '3px solid #112c4e', width: '100%', marginBottom: '8px' }}></div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '8px' }}>
@@ -2715,16 +2702,29 @@ function Dashboard() {
               </div>
 
               {/* Counter Section */}
-              <div style={{ padding: '24px 20px 20px 20px', backgroundColor: 'transparent', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 3 }}>
-                <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginBottom: '0px' }}>
+              <div style={{ padding: '24px 20px 16px 20px', backgroundColor: 'transparent', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 3 }}>
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
                   <input type="number" value={1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
                   <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }}>of</div>
                   <input type="number" value={1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
                 </div>
 
-                {/* Save and Remove Buttons */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px', marginTop: '16px' }}>
-                  <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', position: 'relative', zIndex: 3 }}>Save</button>
+                {/* Add to Report Button */}
+                <button
+                  className="btn-add-to-queue-modal"
+                  onClick={() => {
+                    const item = selectedLogRow || queuedItems[0];
+                    if (item) {
+                      addToQueue(item, "Moved to report");
+                    }
+                  }}
+                  style={{ marginBottom: '16px', marginTop: '0px' }}
+                >
+                  ADD TO REPORT
+                </button>
+
+                {/* Remove Button */}
+                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px', marginTop: '8px' }}>
                   <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', position: 'relative', zIndex: 3 }}>Remove</button>
                 </div>
 
@@ -2898,16 +2898,6 @@ function Dashboard() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>Publisher Render Verification Details</h2>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <button
-                      className="btn-add-to-queue-modal"
-                      onClick={() => {
-                        if (selectedLogRow) {
-                          addToQueue(selectedLogRow, "Moved to report");
-                        }
-                      }}
-                    >
-                      ADD TO REPORT
-                    </button>
                     <button className="close-btn" onClick={() => setShowVerifiedModal(false)}>✕</button>
                   </div>
                 </div>
@@ -3068,9 +3058,21 @@ function Dashboard() {
                   <input type="number" value={1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
                 </div>
 
-                {/* Save and Remove Buttons */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px', marginTop: '16px' }}>
-                  <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', position: 'relative', zIndex: 3 }}>Save</button>
+                {/* Add to Report Button */}
+                <button
+                  className="btn-add-to-queue-modal"
+                  onClick={() => {
+                    if (selectedLogRow) {
+                      addToQueue(selectedLogRow, "Moved to report");
+                    }
+                  }}
+                  style={{ marginBottom: '16px', marginTop: '16px' }}
+                >
+                  ADD TO REPORT
+                </button>
+
+                {/* Remove Button */}
+                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px', marginTop: '8px' }}>
                   <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', position: 'relative', zIndex: 3 }}>Remove</button>
                 </div>
 
@@ -3125,71 +3127,62 @@ function Dashboard() {
                             <span class="badge-text">${selectedLogRow?.publisher || 'N/A'} - Verified</span>
                           </div>
 
-                          <div class="section-title">Column 1</div>
                           <div class="detail-grid">
                             <div class="detail-item">
                               <div class="detail-label">Date</div>
                               <div class="detail-value">${selectedLogRow?.date || 'N/A'}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">Time</div>
-                              <div class="detail-value">${selectedLogRow?.time || 'N/A'}</div>
-                            </div>
-                            <div class="detail-item">
-                              <div class="detail-label">Device</div>
-                              <div class="detail-value">${deviceInfo.deviceType}</div>
-                            </div>
-                            <div class="detail-item">
-                              <div class="detail-label">Operating System</div>
-                              <div class="detail-value">${deviceInfo.os}</div>
-                            </div>
-                            <div class="detail-item">
-                              <div class="detail-label">Browser</div>
-                              <div class="detail-value">${deviceInfo.browser}</div>
-                            </div>
-                          </div>
-
-                          <div class="section-title">Column 2</div>
-                          <div class="detail-grid">
-                            <div class="detail-item">
                               <div class="detail-label">Timestamp</div>
                               <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : 'N/A'}</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">Quality Control</div>
+                              <div class="detail-value">This Event</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">Time</div>
+                              <div class="detail-value">${selectedLogRow?.time || 'N/A'}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">IP Region</div>
                               <div class="detail-value">${selectedLogRow?.city || 'N/A'}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">Program</div>
-                              <div class="detail-value">${selectedLogRow?.program || 'N/A'}</div>
-                            </div>
-                            <div class="detail-item">
-                              <div class="detail-label">Episode</div>
-                              <div class="detail-value">Season 1 Episode 1</div>
-                            </div>
-                            <div class="detail-item">
-                              <div class="detail-label">QR Code ID</div>
-                              <div class="detail-value">${selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || 'N/A'}</div>
-                            </div>
-                          </div>
-
-                          <div class="section-title">Column 3</div>
-                          <div class="detail-grid">
-                            <div class="detail-item">
-                              <div class="detail-label">Quality Control</div>
-                              <div class="detail-value">This Event</div>
-                            </div>
-                            <div class="detail-item">
                               <div class="detail-label">Unique Conversion ID</div>
                               <div class="detail-value">✓ Verified</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">Device</div>
+                              <div class="detail-value">${deviceInfo.deviceType}</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">Program</div>
+                              <div class="detail-value">${selectedLogRow?.program || 'N/A'}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Non-Duplicated</div>
                               <div class="detail-value">✓ Verified</div>
                             </div>
                             <div class="detail-item">
+                              <div class="detail-label">Operating System</div>
+                              <div class="detail-value">${deviceInfo.os}</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">Episode</div>
+                              <div class="detail-value">Season 1 Episode 1</div>
+                            </div>
+                            <div class="detail-item">
                               <div class="detail-label">No Invalid Traffic</div>
                               <div class="detail-value">✓ Verified</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">Browser</div>
+                              <div class="detail-value">${deviceInfo.browser}</div>
+                            </div>
+                            <div class="detail-item">
+                              <div class="detail-label">QR Code ID</div>
+                              <div class="detail-value">${selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || 'N/A'}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">CPVC</div>
