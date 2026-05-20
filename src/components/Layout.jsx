@@ -543,7 +543,7 @@ const Layout = ({ children }) => {
                         <td style="padding: 0 0 20px 0; vertical-align: top;">
                           <div style="border-left: 4px solid #3b82f6; padding-left: 10px;">
                             <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">DEVICE</div>
-                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.device || 'N/A'}</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.device ? (item.device.split('/')[0].toLowerCase() === 'mobile' ? item.device.split('/')[1] : item.device.split('/')[0]) : 'N/A'}</div>
                           </div>
                         </td>
                       </tr>
@@ -571,7 +571,7 @@ const Layout = ({ children }) => {
                         <td style="padding: 0; vertical-align: top;">
                           <div style="border-left: 4px solid #3b82f6; padding-left: 10px;">
                             <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">BROWSER</div>
-                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.browser || 'N/A'}</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${(item.browser || 'N/A').replace(/^Mobile\s+/, '')}</div>
                           </div>
                         </td>
                       </tr>
@@ -963,7 +963,7 @@ const Layout = ({ children }) => {
                             </div>
                             <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
                               <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>DEVICE</div>
-                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.device || 'N/A'}</div>
+                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.device ? (queuedItems[currentQueueIndex].device.split('/')[0].toLowerCase() === 'mobile' ? queuedItems[currentQueueIndex].device.split('/')[1] : queuedItems[currentQueueIndex].device.split('/')[0]) : 'N/A'}</div>
                             </div>
                             <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
                               <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PUBLISHER</div>
@@ -971,7 +971,7 @@ const Layout = ({ children }) => {
                             </div>
                             <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
                               <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>BROWSER</div>
-                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.browser || 'N/A'}</div>
+                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{(queuedItems[currentQueueIndex]?.browser || 'N/A').replace(/^Mobile\s+/, '')}</div>
                             </div>
                           </div>
                         </div>

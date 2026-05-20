@@ -128,24 +128,40 @@ function Dashboard() {
   const parseDeviceInfo = (deviceString) => {
     if (!deviceString) return { deviceType: 'N/A', os: 'N/A', browser: 'N/A' };
     
-    // deviceString format: "Android / Chrome" or "iOS / Safari" etc.
-    // Split by "/" to get OS and browser
+    // deviceString format: "Mobile / Android 10 / Mobile Chrome 143.0.0.0 / K" or "Android / Chrome" etc.
+    // Split by "/" to get parts
     const parts = deviceString.split('/').map(p => p.trim());
     
-    // Determine device type based on OS
+    // Determine if first part is "Mobile" (device type indicator)
+    let os = 'N/A';
+    let browser = 'N/A';
     let deviceType = 'N/A';
-    const os = parts[0] || 'N/A';
     
-    if (os.toLowerCase().includes('android') || os.toLowerCase().includes('ios')) {
+    if (parts[0].toLowerCase() === 'mobile') {
+      // Format: "Mobile / Android 10 / Mobile Chrome 143.0.0.0 / K"
+      os = parts[1] || 'N/A';
+      browser = parts[2] || 'N/A';
       deviceType = 'Mobile';
-    } else if (os.toLowerCase().includes('windows') || os.toLowerCase().includes('mac') || os.toLowerCase().includes('linux')) {
-      deviceType = 'Desktop';
+    } else {
+      // Format: "Android / Chrome" or "iOS / Safari"
+      os = parts[0] || 'N/A';
+      browser = parts[1] || 'N/A';
+      
+      if (os.toLowerCase().includes('android') || os.toLowerCase().includes('ios')) {
+        deviceType = 'Mobile';
+      } else if (os.toLowerCase().includes('windows') || os.toLowerCase().includes('mac') || os.toLowerCase().includes('linux')) {
+        deviceType = 'Desktop';
+      }
     }
+    
+    // Extract browser and remove "Mobile " prefix if present
+    const browserRaw = browser;
+    const browserClean = browserRaw.replace(/^Mobile\s+/, '');
     
     return {
       deviceType: deviceType,           // Mobile, Desktop, Tablet, etc.
       os: os,                           // Android, iOS, Windows, Mac, etc.
-      browser: parts[1] || 'N/A'        // Chrome, Safari, Firefox, etc.
+      browser: browserClean             // Chrome, Safari, Firefox, etc. (without "Mobile" prefix)
     };
   };
   const [summary, setSummary] = useState({
@@ -1794,7 +1810,7 @@ function Dashboard() {
         ["Campaign / Creative", scan.campaign || scan.campaignId || scan.creativeId || "N/A"],
         ["Device", scan.device || "N/A"],
         ["City", scan.city || "N/A"],
-        ["Browser", scan.browser || "N/A"],
+        ["Browser", (scan.browser || "N/A").replace(/^Mobile\s+/, '')],
         ["IP Address", scan.ip || scan.ip_address || "N/A"],
         ["Status", status],
       ];
@@ -1889,9 +1905,9 @@ function Dashboard() {
         { label: "QR Code", value: item.qrCode || "N/A" },
         { label: "Status", value: item.status || "N/A" },
         { label: "City", value: item.city || "N/A" },
-        { label: "Device", value: item.device || "N/A" },
+        { label: "Device", value: item.device ? (item.device.split('/')[0].toLowerCase() === 'mobile' ? item.device.split('/')[1] : item.device.split('/')[0]) : "N/A" },
         { label: "Publisher", value: item.publisher || "N/A" },
-        { label: "Browser", value: item.browser || "N/A" },
+        { label: "Browser", value: (item.browser || "N/A").replace(/^Mobile\s+/, '') },
       ];
 
       details.forEach((detail) => {
@@ -2566,7 +2582,7 @@ function Dashboard() {
                     <div>
                       <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', marginBottom: '8px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Device/OS</div>
                       <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-                        {selectedLogRow.device || 'N/A'}
+                        {parseDeviceInfo(selectedLogRow.device).os || 'N/A'}
                       </div>
                     </div>
                     <div>
@@ -2582,7 +2598,7 @@ function Dashboard() {
                     <div>
                       <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', marginBottom: '8px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Browser</div>
                       <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-                        {selectedLogRow.browser || 'N/A'}
+                        {(selectedLogRow.browser || 'N/A').replace(/^Mobile\s+/, '')}
                       </div>
                     </div>
                     <div>
@@ -2802,7 +2818,7 @@ function Dashboard() {
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">Device/OS</div>
-                                <div class="detail-value">${logRowToPrint?.device || 'N/A'}</div>
+                                <div class="detail-value">${logRowToPrint?.device ? logRowToPrint.device.split('/')[0].trim() : 'N/A'}</div>
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">QR Code ID</div>
@@ -2810,7 +2826,7 @@ function Dashboard() {
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">Browser</div>
-                                <div class="detail-value">${logRowToPrint?.browser || 'N/A'}</div>
+                                <div class="detail-value">${(logRowToPrint?.browser || 'N/A').replace(/^Mobile\s+/, '')}</div>
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">Conversion Status</div>
