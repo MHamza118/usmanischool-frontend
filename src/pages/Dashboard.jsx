@@ -9,6 +9,7 @@ import scansApi from "../services/scansApi";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import qrCodeIdVideo from "../assets/qrcodeid.mp4";
+import stbks001SVideo from "../assets/stbsk-001(S).mp4";
 import "./SpotlightDashboard.css";
 import {
   Archive,
@@ -913,6 +914,7 @@ function Dashboard() {
   const [showLogsModal, setShowLogsModal] = useState(false);
   const [selectedLogRow, setSelectedLogRow] = useState(null);
   const [showQRCodeVideoModal, setShowQRCodeVideoModal] = useState(false);
+  const [selectedQRCodeId, setSelectedQRCodeId] = useState(null);
 
   // Use context for queuedItems
   const { queuedItems, setQueuedItems, setShowQueueModal: openQueueModal } = useContext(QueueContext);
@@ -2214,7 +2216,10 @@ function Dashboard() {
                         <button
                           className="qr-id-link"
                           style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block', width: '100%' }}
-                          onClick={() => setShowQRCodeVideoModal(true)}
+                          onClick={() => {
+                            setSelectedQRCodeId(scan.qrCode || scan.qrCodeId);
+                            setShowQRCodeVideoModal(true);
+                          }}
                         >
                           {scan.qrCode || scan.qrCodeId}
                         </button>
@@ -2590,7 +2595,10 @@ function Dashboard() {
                       <button
                         className="qr-id-link"
                         style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer', fontSize: '14px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}
-                        onClick={() => setShowQRCodeVideoModal(true)}
+                        onClick={() => {
+                          setSelectedQRCodeId(selectedLogRow.qrCode || selectedLogRow.qrCodeId);
+                          setShowQRCodeVideoModal(true);
+                        }}
                       >
                         {selectedLogRow.qrCode || selectedLogRow.qrCodeId}
                       </button>
@@ -2643,7 +2651,10 @@ function Dashboard() {
                           <button
                             className="qr-id-link"
                             style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer', fontSize: '14px' }}
-                            onClick={() => setShowQRCodeVideoModal(true)}
+                            onClick={() => {
+                              setSelectedQRCodeId(item.qrCode || item.qrCodeId);
+                              setShowQRCodeVideoModal(true);
+                            }}
                           >
                             {item.qrCode || item.qrCodeId}
                           </button>
@@ -2896,7 +2907,7 @@ function Dashboard() {
             </header>
             <div className="modal-body" style={{ padding: 0, backgroundColor: 'black', display: 'flex', justifyContent: 'center' }}>
               <video controls autoPlay style={{ maxWidth: '100%', maxHeight: '70vh' }}>
-                <source src={qrCodeIdVideo} type="video/mp4" />
+                <source src={selectedQRCodeId === 'stbks-001(S)' ? stbks001SVideo : qrCodeIdVideo} type="video/mp4" />
                 Your browser does not support the video tag.
               </video>
             </div>
