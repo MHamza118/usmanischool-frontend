@@ -51,7 +51,7 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab,
     const tabMap = {
       'pause': 'Pause Opportunities',
       'queue': 'Report Builder',
-      'conversions': 'Verified QR conversions',
+      'conversions': 'Verified QR Conversions',
       'spotlight': 'Attention Spotlight',
       'wallet': 'Your Wallet',
       'guide': 'Guide & Insights',
@@ -87,8 +87,8 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab,
             <Bell size={20} />
             <span className="bell-badge">1</span>
           </div>
-          <button 
-            onClick={handleLogout} 
+          <button
+            onClick={handleLogout}
             className="logout-link"
             style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
           >

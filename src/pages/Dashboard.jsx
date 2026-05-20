@@ -2215,7 +2215,21 @@ function Dashboard() {
                       <td style={{ maxWidth: '100px' }}>
                         <button
                           className="qr-id-link"
-                          style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block', width: '100%' }}
+                          style={{ 
+                            background: 'none', 
+                            border: 'none', 
+                            padding: 0, 
+                            font: 'inherit', 
+                            cursor: 'pointer', 
+                            overflow: 'hidden', 
+                            textOverflow: 'ellipsis', 
+                            whiteSpace: 'nowrap', 
+                            display: 'block', 
+                            width: '100%',
+                            color: (scan.qrCode || scan.qrCodeId) === 'stbks-001(S)' ? '#1b5e20' : '#2563eb',
+                            textDecoration: 'underline',
+                            fontWeight: '600'
+                          }}
                           onClick={() => {
                             setSelectedQRCodeId(scan.qrCode || scan.qrCodeId);
                             setShowQRCodeVideoModal(true);
@@ -2224,7 +2238,19 @@ function Dashboard() {
                           {scan.qrCode || scan.qrCodeId}
                         </button>
                       </td>
-                      <td style={{ fontSize: '9px', maxWidth: '100px' }}>{scan.device || 'N/A'}</td>
+                      <td style={{ fontSize: '9px', maxWidth: '100px' }}>{scan.device ? (() => {
+                        const parts = scan.device.split('/').map(p => p.trim());
+                        let os = parts[0];
+                        let browser = parts[1];
+                        
+                        if (os.toLowerCase() === 'mobile') {
+                          os = parts[1];
+                          browser = parts[2];
+                        }
+                        
+                        const browserClean = browser ? browser.replace(/^Mobile\s+/, '') : '';
+                        return `${os}/${browserClean}`;
+                      })() : 'N/A'}</td>
                       <td>
                         <button
                           className="btn-view-logs"
@@ -2594,7 +2620,18 @@ function Dashboard() {
                       <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#1e293b', marginBottom: '8px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>QR Code ID</div>
                       <button
                         className="qr-id-link"
-                        style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer', fontSize: '14px', fontWeight: '600', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}
+                        style={{ 
+                          background: 'none', 
+                          border: 'none', 
+                          padding: 0, 
+                          font: 'inherit', 
+                          cursor: 'pointer', 
+                          fontSize: '14px', 
+                          fontWeight: '600', 
+                          color: (selectedLogRow.qrCode || selectedLogRow.qrCodeId) === 'stbks-001(S)' ? '#1b5e20' : '#2563eb',
+                          textDecoration: 'underline',
+                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" 
+                        }}
                         onClick={() => {
                           setSelectedQRCodeId(selectedLogRow.qrCode || selectedLogRow.qrCodeId);
                           setShowQRCodeVideoModal(true);
@@ -2650,7 +2687,17 @@ function Dashboard() {
                           <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>QR CODE ID</div>
                           <button
                             className="qr-id-link"
-                            style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer', fontSize: '14px' }}
+                            style={{ 
+                              background: 'none', 
+                              border: 'none', 
+                              padding: 0, 
+                              font: 'inherit', 
+                              cursor: 'pointer', 
+                              fontSize: '14px',
+                              fontWeight: '600',
+                              color: (item.qrCode || item.qrCodeId) === 'stbks-001(S)' ? '#1b5e20' : '#2563eb',
+                              textDecoration: 'underline'
+                            }}
                             onClick={() => {
                               setSelectedQRCodeId(item.qrCode || item.qrCodeId);
                               setShowQRCodeVideoModal(true);
