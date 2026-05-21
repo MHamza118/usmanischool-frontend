@@ -13,9 +13,11 @@ export const QueueProvider = ({ children }) => {
   const [walletReportData, setWalletReportData] = useState(null);
   const [onBackCallback, setOnBackCallback] = useState(null);
   const [selectedMetric, setSelectedMetric] = useState(null);
+  const [showQRCodeVideoModal, setShowQRCodeVideoModal] = useState(false);
+  const [selectedQRCodeId, setSelectedQRCodeId] = useState(null);
 
   return (
-    <QueueContext.Provider value={{ queueCount, setQueueCount, queuedItems, setQueuedItems, showLedger, setShowLedger, showQueueModal, setShowQueueModal, activeTab, setActiveTab, pauseReportData, setPauseReportData, spotlightReportData, setSpotlightReportData, walletReportData, setWalletReportData, onBackCallback, setOnBackCallback, selectedMetric, setSelectedMetric }}>
+    <QueueContext.Provider value={{ queueCount, setQueueCount, queuedItems, setQueuedItems, showLedger, setShowLedger, showQueueModal, setShowQueueModal, activeTab, setActiveTab, pauseReportData, setPauseReportData, spotlightReportData, setSpotlightReportData, walletReportData, setWalletReportData, onBackCallback, setOnBackCallback, selectedMetric, setSelectedMetric, showQRCodeVideoModal, setShowQRCodeVideoModal, selectedQRCodeId, setSelectedQRCodeId }}>
       {children}
     </QueueContext.Provider>
   );

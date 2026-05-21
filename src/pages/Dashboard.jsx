@@ -913,11 +913,9 @@ function Dashboard() {
   const [showInvalidTrafficModal, setShowInvalidTrafficModal] = useState(false);
   const [showLogsModal, setShowLogsModal] = useState(false);
   const [selectedLogRow, setSelectedLogRow] = useState(null);
-  const [showQRCodeVideoModal, setShowQRCodeVideoModal] = useState(false);
-  const [selectedQRCodeId, setSelectedQRCodeId] = useState(null);
 
-  // Use context for queuedItems
-  const { queuedItems, setQueuedItems, setShowQueueModal: openQueueModal } = useContext(QueueContext);
+  // Use context for queuedItems and video modal
+  const { queuedItems, setQueuedItems, setShowQueueModal: openQueueModal, showQRCodeVideoModal, setShowQRCodeVideoModal, selectedQRCodeId, setSelectedQRCodeId } = useContext(QueueContext);
 
   // Initialize queuedItems from localStorage on mount
   useEffect(() => {
@@ -2946,7 +2944,7 @@ function Dashboard() {
       )}
 
       {showQRCodeVideoModal && (
-        <div className="modal-overlay" onClick={() => setShowQRCodeVideoModal(false)}>
+        <div className="modal-overlay" onClick={() => setShowQRCodeVideoModal(false)} style={{ zIndex: 3000 }}>
           <div className="modal-medium" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '800px', width: '90%' }}>
             <header className="modal-header">
               <h2>QR Code Engagement Video</h2>
@@ -3034,7 +3032,26 @@ function Dashboard() {
                     </div>
                     <div style={{ marginBottom: '28px' }}>
                       <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>QR Code ID</div>
-                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>{selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || 'N/A'}</div>
+                      <button
+                        style={{ 
+                          background: 'none', 
+                          border: 'none', 
+                          padding: 0, 
+                          font: 'inherit', 
+                          cursor: 'pointer', 
+                          color: (selectedLogRow?.qrCode || selectedLogRow?.qrCodeId) === 'stbks-001(S)' ? '#1b5e20' : '#2563eb',
+                          textDecoration: 'underline',
+                          fontWeight: '600',
+                          fontSize: '14px',
+                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+                        }}
+                        onClick={() => {
+                          setSelectedQRCodeId(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId);
+                          setShowQRCodeVideoModal(true);
+                        }}
+                      >
+                        {selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || 'N/A'}
+                      </button>
                     </div>
                   </div>
                   {/* Column 3 */}

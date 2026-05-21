@@ -5,6 +5,8 @@ import "../styles/Layout.css";
 import { QueueContext } from "../context/QueueContext";
 import { useLocation } from "react-router-dom";
 import { CheckCircle, Printer } from "lucide-react";
+import qrCodeIdVideo from "../assets/qrcodeid.mp4";
+import stbks001SVideo from "../assets/stbsk-001(S).mp4";
 
 const Layout = ({ children }) => {
   // Detect iPad Air (820x1180 resolution)
@@ -35,6 +37,10 @@ const Layout = ({ children }) => {
   const walletReportData = queueContext?.walletReportData || null;
   const onBackCallback = queueContext?.onBackCallback || null;
   const selectedMetric = queueContext?.selectedMetric || null;
+  const showQRCodeVideoModal = queueContext?.showQRCodeVideoModal || false;
+  const setShowQRCodeVideoModal = queueContext?.setShowQRCodeVideoModal || (() => {});
+  const selectedQRCodeId = queueContext?.selectedQRCodeId || null;
+  const setSelectedQRCodeId = queueContext?.setSelectedQRCodeId || (() => {});
   const pageContainerRef = useRef(null);
   const location = useLocation();
 
@@ -946,7 +952,25 @@ const Layout = ({ children }) => {
                             </div>
                             <div style={{ marginBottom: '20px', borderLeft: '4px solid #10b981', paddingLeft: '12px' }}>
                               <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>QR CODE ID</div>
-                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.qrCode || 'N/A'}</div>
+                              <button
+                                style={{ 
+                                  background: 'none', 
+                                  border: 'none', 
+                                  padding: 0, 
+                                  font: 'inherit', 
+                                  cursor: 'pointer', 
+                                  fontSize: '16px', 
+                                  fontWeight: '600', 
+                                  color: (queuedItems[currentQueueIndex]?.qrCode || queuedItems[currentQueueIndex]?.qrCodeId) === 'stbks-001(S)' ? '#1b5e20' : '#2563eb',
+                                  textDecoration: 'underline'
+                                }}
+                                onClick={() => {
+                                  setSelectedQRCodeId(queuedItems[currentQueueIndex]?.qrCode || queuedItems[currentQueueIndex]?.qrCodeId);
+                                  setShowQRCodeVideoModal(true);
+                                }}
+                              >
+                                {queuedItems[currentQueueIndex]?.qrCode || 'N/A'}
+                              </button>
                             </div>
                             <div style={{ marginBottom: '20px', borderLeft: '4px solid #22c55e', paddingLeft: '12px' }}>
                               <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>ENGAGEMENTS STATUS</div>
@@ -1029,16 +1053,33 @@ const Layout = ({ children }) => {
                 </div>
 
                 {/* Counter Section */}
-                <div style={{ padding: '24px 20px 20px 20px', backgroundColor: 'transparent', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 3 }}>
-                  <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginBottom: '0px' }}>
+                <div style={{ padding: '24px 20px 16px 20px', backgroundColor: 'transparent', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 3 }}>
+                  <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
                     <input type="number" value={currentQueueIndex + 1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
                     <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }}>of</div>
                     <input type="number" value={queuedItems.length} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
                   </div>
 
-                  {/* Save and Remove Buttons */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px', marginTop: '16px' }}>
-                    <button onClick={handleSave} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', position: 'relative', zIndex: 3 }}>Save</button>
+                  {/* Add to Report Button */}
+                  <button
+                    className="btn-add-to-queue-modal"
+                    onClick={() => {
+                      if (activeTab === 'pause' || activeTab === 'spotlight' || activeTab === 'wallet') {
+                        handlePrint();
+                      } else {
+                        const item = queuedItems[currentQueueIndex];
+                        if (item) {
+                          // Add to queue logic here if needed
+                        }
+                      }
+                    }}
+                    style={{ marginBottom: '16px', marginTop: '0px' }}
+                  >
+                    ADD TO REPORT
+                  </button>
+
+                  {/* Remove Button */}
+                  <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px', marginTop: '8px' }}>
                     <button onClick={handleRemove} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', position: 'relative', zIndex: 3 }}>Remove</button>
                   </div>
 
@@ -1062,6 +1103,24 @@ const Layout = ({ children }) => {
             </div>
           </div>
         )}
+
+      {/* QR Code Video Modal */}
+      {showQRCodeVideoModal && (
+        <div className="modal-overlay" onClick={() => setShowQRCodeVideoModal(false)} style={{ zIndex: 3000 }}>
+          <div className="modal-medium" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '800px', width: '90%' }}>
+            <header className="modal-header">
+              <h2>QR Code Engagement Video</h2>
+              <button className="close-btn" onClick={() => setShowQRCodeVideoModal(false)}>✕</button>
+            </header>
+            <div className="modal-body" style={{ padding: 0, backgroundColor: 'black', display: 'flex', justifyContent: 'center' }}>
+              <video controls autoPlay style={{ maxWidth: '100%', maxHeight: '70vh' }}>
+                <source src={selectedQRCodeId === 'stbks-001(S)' ? stbks001SVideo : qrCodeIdVideo} type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+            </div>
+          </div>
+        </div>
+      )}
       </div>
     </div>
   );
