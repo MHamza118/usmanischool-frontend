@@ -92,7 +92,7 @@ export default function WalletActivity() {
         <div className="transparency-title">
           <img src="/scope.png" alt="scope" className="scope-icon" />
           <span>Transparency</span>
-          <img src="/scope.png" alt="scope" className="scope-icon" />
+          <img src="/scope2.png" alt="scope" className="scope-icon" />
         </div>
         <div className="transparency-options">
           <label className="radio-label">
