@@ -187,6 +187,16 @@
   font-size: 14px;
   color: #64748b;
   font-weight: 500;
+  letter-spacing: 0.6em;
+  text-align: center;
+}
+
+.bracket-left,
+.bracket-right {
+  font-size: 14px;
+  color: #64748b;
+  font-weight: 500;
+  line-height: 1;
 }
 
 /* Secured Access */
@@ -224,7 +234,7 @@
 
 .secured-label {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 800;
   color: #64748b;
   margin-bottom: 4px;
 }
@@ -299,6 +309,10 @@
   width: 12.5%;
 }
 
+.publisher-table td:not(:first-child) {
+  letter-spacing: 0.5em;
+}
+
 .publisher-table td:first-child {
   text-align: left;
   font-weight: 500;
@@ -311,6 +325,7 @@
   align-items: center;
   gap: 8px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .publisher-icon-placeholder {
