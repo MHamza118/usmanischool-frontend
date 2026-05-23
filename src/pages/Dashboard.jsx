@@ -1233,7 +1233,31 @@ function Dashboard() {
         });
 
         // Format scans data for display
-        const formatScan = (scan) => ({
+        // isDuplicate: true if another scan shares the same IP+qrId within the same minute
+        const buildDuplicateSet = (rows) => {
+          const minuteMap = new Map();
+          rows.forEach((row) => {
+            const minute = row.timestamp ? new Date(row.timestamp).toISOString().slice(0, 16) : 'unknown';
+            const key = `${row.hashedIp || row.ip || 'unknown'}|${row.qrId || 'unknown'}|${minute}`;
+            minuteMap.set(key, (minuteMap.get(key) || 0) + 1);
+          });
+          const dupSet = new Set();
+          rows.forEach((row) => {
+            const minute = row.timestamp ? new Date(row.timestamp).toISOString().slice(0, 16) : 'unknown';
+            const key = `${row.hashedIp || row.ip || 'unknown'}|${row.qrId || 'unknown'}|${minute}`;
+            if (minuteMap.get(key) > 1) dupSet.add(key);
+          });
+          return (row) => {
+            const minute = row.timestamp ? new Date(row.timestamp).toISOString().slice(0, 16) : 'unknown';
+            const key = `${row.hashedIp || row.ip || 'unknown'}|${row.qrId || 'unknown'}|${minute}`;
+            return dupSet.has(key);
+          };
+        };
+
+        const isDuplicatePast7 = buildDuplicateSet(scansPast7);
+        const isDuplicatePast30 = buildDuplicateSet(scansPast30);
+
+        const formatScan = (scan, isDuplicateFn) => ({
           date: new Date(scan.timestamp).toLocaleDateString(),
           time: new Date(scan.timestamp).toLocaleTimeString(),
           qrCode: scan.qrId || 'Unknown',
@@ -1245,10 +1269,11 @@ function Dashboard() {
           publisher: scan.publisher || 'Unknown',
           status: scan.conversion ? 'Converted' : 'Not Converted',
           browser: scan.deviceInfo?.browser || 'Unknown',
+          isDuplicate: isDuplicateFn ? isDuplicateFn(scan) : false,
         });
 
-        const formattedScansPast7 = scansPast7.map(formatScan);
-        const formattedScansPast30 = scansPast30.map(formatScan);
+        const formattedScansPast7 = scansPast7.map((s) => formatScan(s, isDuplicatePast7));
+        const formattedScansPast30 = scansPast30.map((s) => formatScan(s, isDuplicatePast30));
 
         // Compute quality control stats from scan data
         const countUnique = (rows) => new Set(rows.map((s) => s.hashedIp || s.ip || s.qrId)).size;
@@ -2897,7 +2922,7 @@ function Dashboard() {
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">Duplicate Scan</div>
-                                <div class="detail-value">None</div>
+                                <div class="detail-value">${logRowToPrint?.isDuplicate ? 'Repeat Scan Detected' : 'None'}</div>
                               </div>
                               <div class="detail-item" style="text-align: center;">
                                 <div class="detail-label">&nbsp;</div>
@@ -3115,7 +3140,7 @@ function Dashboard() {
                     </div>
                     <div style={{ marginBottom: '28px' }}>
                       <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Duplicate Scan</div>
-                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>None</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: selectedLogRow?.isDuplicate ? '#7f1d1d' : '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: selectedLogRow?.isDuplicate ? '600' : 'normal' }}>{selectedLogRow?.isDuplicate ? 'Repeat Scan Detected' : 'None'}</div>
                     </div>
                     <div style={{ marginBottom: '28px' }}>
                       <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Invalid Traffic</div>
@@ -3143,7 +3168,7 @@ function Dashboard() {
                     <div style={{ marginBottom: '28px' }}>
                       <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>&nbsp;</div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <CheckCircle size={20} style={{ color: '#1e293b' }} />
+                        <CheckCircle size={20} style={{ color: selectedLogRow?.isDuplicate ? '#7f1d1d' : '#1e293b' }} />
                       </div>
                     </div>
                     <div style={{ marginBottom: '28px' }}>
@@ -3340,7 +3365,7 @@ function Dashboard() {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Duplicate Scan</div>
-                              <div class="detail-value">None</div>
+                              <div class="detail-value">${selectedLogRow?.isDuplicate ? 'Repeat Scan Detected' : 'None'}</div>
                             </div>
                             <div class="detail-item verified-col">
                               <div class="detail-label">&nbsp;</div>
