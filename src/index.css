@@ -2995,7 +2995,6 @@ body {
   max-height: 75vh;
   overflow-y: auto;
   background: #ffffff;
-  overflow-x: hidden;
   width: 100%;
   box-sizing: border-box;
 }

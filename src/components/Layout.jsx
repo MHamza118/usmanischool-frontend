@@ -883,56 +883,102 @@ const Layout = ({ children }) => {
                     ) : activeTab === 'wallet' ? (
                       /* WALLET CONTENT */
                       <div>
-                        {/* Wallet Info Cards */}
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '24px' }}>
-                          {[
-                            { label: 'Balance', value: `$${Number(walletReportData?.wallet?.balance || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}` },
-                            { label: 'Daily Cap', value: `$${Number(walletReportData?.wallet?.dailyCap || 0).toLocaleString()}` },
-                            { label: 'Cost per Conversion', value: `$${Number(walletReportData?.wallet?.costPerConversion || 5).toFixed(2)}` },
-                            { label: 'Total Transactions', value: walletReportData?.transactions?.length || 0 },
-                          ].map((stat) => (
-                            <div key={stat.label} style={{ background: 'white', padding: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
-                              <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginBottom: '8px' }}>{stat.label}</div>
-                              <div style={{ fontSize: '20px', fontWeight: '700', color: '#1e293b' }}>{stat.value}</div>
-                            </div>
-                          ))}
+                        {/* Transparency Section with Radio Buttons */}
+                        <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '24px', justifyContent: 'space-between' }}>
+                          <div style={{ fontSize: '18px', fontWeight: '700', color: '#0284c7', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            🔭 Transparency
+                          </div>
+                          <div style={{ display: 'flex', gap: '24px' }}>
+                            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                              <input type="radio" name="walletPeriod" defaultChecked style={{ cursor: 'pointer' }} />
+                              <span style={{ fontSize: '14px', color: '#1e293b', fontWeight: '500' }}>Past 7 Days</span>
+                            </label>
+                            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                              <input type="radio" name="walletPeriod" style={{ cursor: 'pointer' }} />
+                              <span style={{ fontSize: '14px', color: '#1e293b', fontWeight: '500' }}>Past 30 Days</span>
+                            </label>
+                          </div>
+                          <div style={{ backgroundColor: '#f0f4f8', padding: '8px 16px', borderRadius: '4px', fontSize: '12px', color: '#64748b' }}>
+                            Placeholder
+                          </div>
                         </div>
-                        {/* Transaction Ledger */}
-                        <div style={{ fontWeight: '700', fontSize: '16px', marginBottom: '12px', color: '#1e293b' }}>Transaction Ledger</div>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-                          <thead>
-                            <tr style={{ backgroundColor: '#f1f5f9' }}>
-                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Timestamp</th>
-                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Event</th>
-                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Campaign</th>
-                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Amount</th>
-                              <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '600', color: '#64748b', fontSize: '11px', textTransform: 'uppercase' }}>Status</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {(walletReportData?.transactions || []).length === 0 ? (
-                              <tr><td colSpan="5" style={{ padding: '20px', textAlign: 'center', color: '#64748b' }}>No transactions yet</td></tr>
-                            ) : (
-                              walletReportData.transactions.map((tx, idx) => (
-                                <tr key={idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                                  <td style={{ padding: '10px 12px', color: '#1e293b' }}>{new Date(tx.createdAt).toLocaleString()}</td>
-                                  <td style={{ padding: '10px 12px', color: '#1e293b' }}>{tx.type === 'deposit' ? 'Deposit' : tx.type === 'conversion_fee' ? 'Verified Conversion' : tx.type === 'refund' ? 'Refund' : tx.type}</td>
-                                  <td style={{ padding: '10px 12px', color: '#1e293b' }}>{tx.referenceType || 'N/A'}</td>
-                                  <td style={{ padding: '10px 12px', color: tx.amount >= 0 ? '#22c55e' : '#ef4444', fontWeight: '600' }}>
-                                    {tx.amount >= 0 ? '+' : '-'}${Math.abs(Number(tx.amount)).toFixed(2)}
-                                  </td>
-                                  <td style={{ padding: '10px 12px' }}>
-                                    <span style={{ padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '600', backgroundColor: tx.type === 'deposit' || tx.type === 'refund' ? '#dcfce7' : tx.type === 'conversion_fee' ? '#dbeafe' : '#fee2e2', color: tx.type === 'deposit' || tx.type === 'refund' ? '#16a34a' : tx.type === 'conversion_fee' ? '#2563eb' : '#dc2626' }}>
-                                      {tx.type === 'deposit' || tx.type === 'refund' ? 'Success' : tx.type === 'conversion_fee' ? 'Settled' : 'Blocked'}
-                                    </span>
-                                  </td>
-                                </tr>
-                              ))
-                            )}
-                          </tbody>
-                        </table>
-                      </div>
 
+                        {/* Yellow Divider */}
+                        <div style={{ borderTop: '4px solid #fbbf24', marginBottom: '20px' }}></div>
+
+                        {/* 7 Day Wallet Summary and Secured Wallet Access */}
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '40px', marginBottom: '24px', alignItems: 'flex-start' }}>
+                          {/* 7 Day Wallet Summary */}
+                          <div>
+                            <div style={{ fontSize: '16px', fontWeight: '700', color: '#0284c7', marginBottom: '12px' }}>7 Day Wallet Summary</div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '16px' }}>
+                              {[
+                                { label: 'Pause Opportunities', value: '[ ]' },
+                                { label: 'Verified QR Conversions', value: '[ ]' },
+                                { label: 'Conversion Rate', value: '[ ]' },
+                                { label: 'Range Spend', value: '[ ]' },
+                                { label: 'CPVC', value: '[ ]' },
+                              ].map((item) => (
+                                <div key={item.label} style={{ textAlign: 'center' }}>
+                                  <div style={{ fontSize: '11px', fontWeight: '600', color: '#0284c7', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{item.label}</div>
+                                  <div style={{ fontSize: '16px', color: '#64748b', fontWeight: '500' }}>{item.value}</div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Secured Wallet Access */}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <div style={{ fontSize: '32px' }}>🔒</div>
+                            <div>
+                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '4px' }}>Secured Wallet Access</div>
+                              <div style={{ backgroundColor: '#1e3a5f', color: '#ffffff', padding: '8px 12px', borderRadius: '4px', fontSize: '12px', fontWeight: '600', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                                Verified Access Required
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Publisher Table */}
+                        <div style={{ marginTop: '20px' }}>
+                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+                            <thead>
+                              <tr style={{ backgroundColor: '#e8e8e8' }}>
+                                <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: '#000000', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Publisher</th>
+                                <th style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Pause Opportunities</th>
+                                <th style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Verified QR Conversions</th>
+                                <th style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Conversion Rate</th>
+                                <th style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Range Spend</th>
+                                <th style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>CPVC</th>
+                                <th style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Pending</th>
+                                <th style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Last Reconciled</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {[
+                                { name: 'Tubi', icon: '📺' },
+                                { name: 'Netflix', icon: '🎬' },
+                                { name: 'YouTube TV', icon: '▶️' },
+                                { name: 'Hulu', icon: '📺' },
+                                { name: 'Peacock', icon: '🦚' },
+                              ].map((pub, idx) => (
+                                <tr key={idx} style={{ backgroundColor: '#e8e8e8', borderBottom: '1px solid #d1d5db' }}>
+                                  <td style={{ padding: '10px 12px', color: '#1e293b', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <span style={{ fontSize: '16px' }}>{pub.icon}</span> {pub.name}
+                                  </td>
+                                  <td style={{ padding: '10px 12px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>[ ]</td>
+                                  <td style={{ padding: '10px 12px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>[ ]</td>
+                                  <td style={{ padding: '10px 12px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>[ ]</td>
+                                  <td style={{ padding: '10px 12px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>[ ]</td>
+                                  <td style={{ padding: '10px 12px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>[ ]</td>
+                                  <td style={{ padding: '10px 12px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>[ ]</td>
+                                  <td style={{ padding: '10px 12px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>[ ]</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
                     ) : (
                       /* CONVERSION LOGS CONTENT */
                       queuedItems.length === 0 ? (

@@ -2832,10 +2832,11 @@ function Dashboard() {
                               .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
                               .header p { font-size: 12px; color: #64748b; }
                               .section-title { font-size: 14px; font-weight: 700; color: #1e293b; text-transform: uppercase; margin-top: 20px; margin-bottom: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
-                              .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 24px; }
+                              .detail-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 32px; margin-bottom: 24px; }
                               .detail-item { }
                               .detail-label { font-size: 12px; font-weight: 700; color: #1e293b; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.05em; }
                               .detail-value { font-size: 14px; font-weight: normal; color: #1e293b; }
+                              .detail-item[style*="text-align: center"] .detail-value { font-size: 18px; font-weight: 700; }
                               .publisher-badge { display: inline-flex; align-items: center; gap: 8px; background: #e8e8e8; padding: 6px 10px; border-radius: 4px; width: fit-content; }
                               .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
                             </style>
@@ -2846,51 +2847,99 @@ function Dashboard() {
                               <p>Generated on ${new Date().toLocaleString()}</p>
                             </div>
 
-                            <div class="section-title">Program & Timestamp</div>
+                            <div class="section-title">Conversion Details</div>
                             <div class="detail-grid">
                               <div class="detail-item">
-                                <div class="detail-label">Program</div>
-                                <div class="detail-value">${logRowToPrint?.program || 'N/A'}</div>
+                                <div class="detail-label">Date</div>
+                                <div class="detail-value">${logRowToPrint?.date || 'N/A'}</div>
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">Timestamp</div>
                                 <div class="detail-value">${logRowToPrint?.timestamp ? new Date(logRowToPrint.timestamp).toLocaleString() : 'N/A'}</div>
                               </div>
+                              <div class="detail-item">
+                                <div class="detail-label">Quality Control</div>
+                                <div class="detail-value">This Event</div>
+                              </div>
+                              <div class="detail-item" style="text-align: center;">
+                                <div class="detail-label">Verified</div>
+                                <div class="detail-value">✓</div>
+                              </div>
                             </div>
 
-                            <div class="section-title">Conversion Details</div>
                             <div class="detail-grid">
                               <div class="detail-item">
-                                <div class="detail-label">Publisher</div>
-                                <div class="detail-value">${logRowToPrint?.publisher || 'N/A'}</div>
+                                <div class="detail-label">Time</div>
+                                <div class="detail-value">${logRowToPrint?.time || 'N/A'}</div>
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">IP Region</div>
                                 <div class="detail-value">${logRowToPrint?.city || 'N/A'}</div>
                               </div>
                               <div class="detail-item">
-                                <div class="detail-label">Program ID</div>
+                                <div class="detail-label">Unique Conversion ID</div>
+                                <div class="detail-value">One</div>
+                              </div>
+                              <div class="detail-item" style="text-align: center;">
+                                <div class="detail-label">&nbsp;</div>
+                                <div class="detail-value">✓</div>
+                              </div>
+                            </div>
+
+                            <div class="detail-grid">
+                              <div class="detail-item">
+                                <div class="detail-label">Device</div>
+                                <div class="detail-value">${logRowToPrint?.device ? logRowToPrint.device.split('/')[0].trim() : 'N/A'}</div>
+                              </div>
+                              <div class="detail-item">
+                                <div class="detail-label">Program</div>
                                 <div class="detail-value">${logRowToPrint?.program || 'N/A'}</div>
                               </div>
                               <div class="detail-item">
-                                <div class="detail-label">Device/OS</div>
-                                <div class="detail-value">${logRowToPrint?.device ? logRowToPrint.device.split('/')[0].trim() : 'N/A'}</div>
+                                <div class="detail-label">Duplicate Scan</div>
+                                <div class="detail-value">None</div>
+                              </div>
+                              <div class="detail-item" style="text-align: center;">
+                                <div class="detail-label">&nbsp;</div>
+                                <div class="detail-value">✓</div>
+                              </div>
+                            </div>
+
+                            <div class="detail-grid">
+                              <div class="detail-item">
+                                <div class="detail-label">Operating System</div>
+                                <div class="detail-value">${deviceInfo?.os || 'N/A'}</div>
+                              </div>
+                              <div class="detail-item">
+                                <div class="detail-label">Episode</div>
+                                <div class="detail-value">Season 1 Episode 1</div>
+                              </div>
+                              <div class="detail-item">
+                                <div class="detail-label">Invalid Traffic</div>
+                                <div class="detail-value">None</div>
+                              </div>
+                              <div class="detail-item" style="text-align: center;">
+                                <div class="detail-label">&nbsp;</div>
+                                <div class="detail-value">✓</div>
+                              </div>
+                            </div>
+
+                            <div class="detail-grid">
+                              <div class="detail-item">
+                                <div class="detail-label">Browser</div>
+                                <div class="detail-value">${(logRowToPrint?.browser || 'N/A').replace(/^Mobile\s+/, '')}</div>
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">QR Code ID</div>
                                 <div class="detail-value">${logRowToPrint?.qrCode || logRowToPrint?.qrCodeId || 'N/A'}</div>
                               </div>
                               <div class="detail-item">
-                                <div class="detail-label">Browser</div>
-                                <div class="detail-value">${(logRowToPrint?.browser || 'N/A').replace(/^Mobile\s+/, '')}</div>
-                              </div>
-                              <div class="detail-item">
-                                <div class="detail-label">Conversion Status</div>
-                                <div class="detail-value">✓ Verified</div>
-                              </div>
-                              <div class="detail-item">
                                 <div class="detail-label">CPVC</div>
                                 <div class="detail-value">\$5.00</div>
+                              </div>
+                              <div class="detail-item" style="text-align: center;">
+                                <div class="detail-label">&nbsp;</div>
+                                <div class="detail-value">✓</div>
                               </div>
                             </div>
 
@@ -2962,7 +3011,7 @@ function Dashboard() {
 
       {showVerifiedModal && (
         <div className="modal-overlay" onClick={() => setShowVerifiedModal(false)} style={{ padding: '10px' }}>
-          <div className="modal-large" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '900px', width: '90vw', display: 'flex', height: 'auto', maxHeight: '70vh' }}>
+          <div className="modal-large" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '1200px', width: '95vw', display: 'flex', height: 'auto', maxHeight: '80vh' }}>
             {/* Main Content */}
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
             <header className="modal-header-simple">
@@ -2986,9 +3035,9 @@ function Dashboard() {
                 </div>
               </div>
             </header>
-            <div className="modal-body" style={{ flex: 1, overflowY: 'auto', padding: '0px' }}>
+            <div className="modal-body" style={{ flex: 1, overflowY: 'auto', padding: '0px', maxHeight: 'calc(80vh - 120px)' }}>
               <div style={{ padding: '8px 16px 16px 16px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '40px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto', gap: '40px' }}>
                   {/* Column 1 */}
                   <div>
                     <div style={{ marginBottom: '28px' }}>
@@ -3062,30 +3111,51 @@ function Dashboard() {
                     </div>
                     <div style={{ marginBottom: '28px' }}>
                       <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Unique Conversion ID</div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <CheckCircle size={16} style={{ color: '#1e293b' }} />
-                        <span style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Verified</span>
-                      </div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>One</div>
                     </div>
                     <div style={{ marginBottom: '28px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Non-Duplicated</div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <CheckCircle size={16} style={{ color: '#1e293b' }} />
-                        <span style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Verified</span>
-                      </div>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Duplicate Scan</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>None</div>
                     </div>
                     <div style={{ marginBottom: '28px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>No Invalid Traffic</div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <CheckCircle size={16} style={{ color: '#1e293b' }} />
-                        <span style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Verified</span>
-                      </div>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Invalid Traffic</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>None</div>
                     </div>
                     <div style={{ marginBottom: '28px' }}>
                       <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>CPVC</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>$5.00</div>
+                    </div>
+                  </div>
+                  {/* Column 4 - Verified */}
+                  <div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Verified</div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <CheckCircle size={16} style={{ color: '#1e293b' }} />
-                        <span style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Verified $5.00</span>
+                        <CheckCircle size={20} style={{ color: '#1e293b' }} />
+                      </div>
+                    </div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>&nbsp;</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <CheckCircle size={20} style={{ color: '#1e293b' }} />
+                      </div>
+                    </div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>&nbsp;</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <CheckCircle size={20} style={{ color: '#1e293b' }} />
+                      </div>
+                    </div>
+                    <div style={{ marginBottom: '28px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>&nbsp;</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <CheckCircle size={20} style={{ color: '#1e293b' }} />
+                      </div>
+                    </div>
+                    <div style={{ marginBottom: '0px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>&nbsp;</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <CheckCircle size={20} style={{ color: '#1e293b' }} />
                       </div>
                     </div>
                   </div>
@@ -3200,10 +3270,13 @@ function Dashboard() {
                             .badge-icon { color: #1e293b; font-size: 20px; }
                             .badge-text { font-size: 16px; font-weight: bold; color: #1e293b; }
                             .section-title { font-size: 14px; font-weight: 700; color: #1e293b; text-transform: uppercase; margin-top: 20px; margin-bottom: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
-                            .detail-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; margin-bottom: 24px; }
+                            .detail-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 60px; margin-bottom: 24px; }
                             .detail-item { }
                             .detail-label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
                             .detail-value { font-size: 14px; font-weight: 600; color: #1e293b; }
+                            .detail-item.verified-col { text-align: center; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; }
+                            .detail-item.verified-col .detail-label { text-align: center; width: 100%; }
+                            .check-circle { width: 24px; height: 24px; border: 2px solid #1e293b; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; color: #1e293b; margin-top: 0px; }
                             .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
                           </style>
                         </head>
@@ -3231,6 +3304,13 @@ function Dashboard() {
                               <div class="detail-label">Quality Control</div>
                               <div class="detail-value">This Event</div>
                             </div>
+                            <div class="detail-item verified-col">
+                              <div class="detail-label">Verified</div>
+                              <div class="check-circle">✓</div>
+                            </div>
+                          </div>
+
+                          <div class="detail-grid">
                             <div class="detail-item">
                               <div class="detail-label">Time</div>
                               <div class="detail-value">${selectedLogRow?.time || 'N/A'}</div>
@@ -3241,8 +3321,15 @@ function Dashboard() {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Unique Conversion ID</div>
-                              <div class="detail-value">✓ Verified</div>
+                              <div class="detail-value">One</div>
                             </div>
+                            <div class="detail-item verified-col">
+                              <div class="detail-label">&nbsp;</div>
+                              <div class="check-circle">✓</div>
+                            </div>
+                          </div>
+
+                          <div class="detail-grid">
                             <div class="detail-item">
                               <div class="detail-label">Device</div>
                               <div class="detail-value">${deviceInfo.deviceType}</div>
@@ -3252,9 +3339,16 @@ function Dashboard() {
                               <div class="detail-value">${selectedLogRow?.program || 'N/A'}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">Non-Duplicated</div>
-                              <div class="detail-value">✓ Verified</div>
+                              <div class="detail-label">Duplicate Scan</div>
+                              <div class="detail-value">None</div>
                             </div>
+                            <div class="detail-item verified-col">
+                              <div class="detail-label">&nbsp;</div>
+                              <div class="check-circle">✓</div>
+                            </div>
+                          </div>
+
+                          <div class="detail-grid">
                             <div class="detail-item">
                               <div class="detail-label">Operating System</div>
                               <div class="detail-value">${deviceInfo.os}</div>
@@ -3264,12 +3358,19 @@ function Dashboard() {
                               <div class="detail-value">Season 1 Episode 1</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">No Invalid Traffic</div>
-                              <div class="detail-value">✓ Verified</div>
+                              <div class="detail-label">Invalid Traffic</div>
+                              <div class="detail-value">None</div>
                             </div>
+                            <div class="detail-item verified-col">
+                              <div class="detail-label">&nbsp;</div>
+                              <div class="check-circle">✓</div>
+                            </div>
+                          </div>
+
+                          <div class="detail-grid">
                             <div class="detail-item">
                               <div class="detail-label">Browser</div>
-                              <div class="detail-value">${deviceInfo.browser}</div>
+                              <div class="detail-value">${(selectedLogRow?.browser || 'N/A').replace(/^Mobile\s+/, '')}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">QR Code ID</div>
@@ -3277,7 +3378,11 @@ function Dashboard() {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">CPVC</div>
-                              <div class="detail-value">✓ Verified \$5.00</div>
+                              <div class="detail-value">\$5.00</div>
+                            </div>
+                            <div class="detail-item verified-col">
+                              <div class="detail-label">&nbsp;</div>
+                              <div class="check-circle">✓</div>
                             </div>
                           </div>
 
