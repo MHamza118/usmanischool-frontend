@@ -886,7 +886,7 @@ const Layout = ({ children }) => {
                         {/* Transparency Section with Radio Buttons */}
                         <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '24px', justifyContent: 'space-between' }}>
                           <div style={{ fontSize: '18px', fontWeight: '700', color: '#0284c7', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            🔭 Transparency
+                            <img src="/scope2.png" alt="scope" style={{ width: '28px', height: '28px', objectFit: 'contain' }} /> Transparency
                           </div>
                           <div style={{ display: 'flex', gap: '24px' }}>
                             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
@@ -929,7 +929,7 @@ const Layout = ({ children }) => {
 
                           {/* Secured Wallet Access */}
                           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                            <div style={{ fontSize: '32px' }}>🔒</div>
+                            <img src="/wallet.png" alt="wallet" style={{ width: '48px', height: '48px', objectFit: 'contain', flexShrink: 0 }} />
                             <div>
                               <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '4px' }}>Secured Wallet Access</div>
                               <div style={{ backgroundColor: '#1e3a5f', color: '#ffffff', padding: '8px 12px', borderRadius: '4px', fontSize: '12px', fontWeight: '600', textAlign: 'center', whiteSpace: 'nowrap' }}>
@@ -956,15 +956,15 @@ const Layout = ({ children }) => {
                             </thead>
                             <tbody>
                               {[
-                                { name: 'Tubi', icon: '📺' },
-                                { name: 'Netflix', icon: '🎬' },
-                                { name: 'YouTube TV', icon: '▶️' },
-                                { name: 'Hulu', icon: '📺' },
-                                { name: 'Peacock', icon: '🦚' },
+                                { name: 'Tubi', img: '/tubi.jpg' },
+                                { name: 'Netflix', img: '/netflix-logo-icon.svg' },
+                                { name: 'YouTube TV', img: '/youtube.png' },
+                                { name: 'Hulu', img: '/hulu.png' },
+                                { name: 'Peacock', img: '/peacock-logo.svg' },
                               ].map((pub, idx) => (
                                 <tr key={idx} style={{ backgroundColor: '#e8e8e8', borderBottom: '1px solid #d1d5db' }}>
-                                  <td style={{ padding: '10px 12px', color: '#1e293b', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <span style={{ fontSize: '16px' }}>{pub.icon}</span> {pub.name}
+                                  <td style={{ padding: '10px 12px', color: '#1e293b', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>
+                                    <img src={pub.img} alt={pub.name} style={{ width: '24px', height: '24px', objectFit: 'contain', borderRadius: '4px', flexShrink: 0 }} /> {pub.name}
                                   </td>
                                   <td style={{ padding: '10px 12px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>[ ]</td>
                                   <td style={{ padding: '10px 12px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>[ ]</td>
