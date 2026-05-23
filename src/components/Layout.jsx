@@ -719,7 +719,7 @@ const Layout = ({ children }) => {
           {children}
         </main>
         <div className="status-bar">
-          <div className="status-bar-content">
+          <div className="status-bar-content" style={{ paddingLeft: '220px' }}>
             <span className="status-label">Last Update</span>
             <span className="status-time">{currentTime} EST</span>
           </div>
