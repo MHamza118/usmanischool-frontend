@@ -276,8 +276,12 @@ export default function WalletActivity() {
             <div className="rd-modal-left">
               {/* Header */}
               <div className="rd-modal-header">
-                <h2 className="rd-modal-title">Revenue Distribution Details</h2>
-                <button className="rd-close-btn" onClick={() => setShowRevenueModal(false)}>X</button>
+                <div className="rd-modal-header-line" style={{ marginTop: '12px' }}></div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0' }}>
+                  <h2 className="rd-modal-title">Revenue Distribution Details</h2>
+                  <button className="rd-close-btn" onClick={() => setShowRevenueModal(false)}>X</button>
+                </div>
+                <div className="rd-modal-header-line"></div>
               </div>
               <div className="rd-header-divider"></div>
 
@@ -318,27 +322,55 @@ export default function WalletActivity() {
             </div>
 
             {/* Right panel - Report Builder */}
-            <div className="rd-modal-right">
-              <div className="rd-rb-logo">
-                <img src="/logo.png" alt="iPause Ads" style={{ height: '36px', width: 'auto' }} />
-              </div>
-              <div className="rd-rb-title-bar">
-                <span className="rd-rb-title">Report Builder</span>
-              </div>
-              <div className="rd-rb-body">
-                <div className="rd-rb-counter-row">
-                  <div className="rd-rb-counter-box">1</div>
-                  <span className="rd-rb-of">of</span>
-                  <div className="rd-rb-counter-box">1</div>
+            <div style={{ width: '280px', backgroundColor: '#112c4e', color: '#ffffff', display: 'flex', flexDirection: 'column', alignItems: 'stretch', position: 'relative', overflow: 'hidden', flexShrink: 0 }}>
+              {/* Background video */}
+              <video style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0 }} autoPlay loop muted playsInline>
+                <source src="/background.mp4" type="video/mp4" />
+              </video>
+              <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(17,44,78,0.15)', zIndex: 1, pointerEvents: 'none' }}></div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 2 }}>
+                {/* Logo */}
+                <div style={{ backgroundColor: 'transparent', padding: '12px 20px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', position: 'relative', zIndex: 3 }}>
+                  <img src="/logo.png" alt="iPause Ads" style={{ height: '40px', width: 'auto' }} />
                 </div>
-                <button className="rd-rb-add-btn">ADD TO REPORT</button>
-                <div className="rd-rb-remove">Remove</div>
-                <div className="rd-rb-nav">
-                  <span>Next →</span>
-                  <span>← Back</span>
+
+                {/* Report Builder Title */}
+                <div style={{ backgroundColor: 'transparent', padding: '12px 20px', textAlign: 'center', borderBottom: '3px solid #fbbf24', position: 'relative', zIndex: 3 }}>
+                  <div style={{ fontSize: '16px', fontWeight: '700', color: '#ffffff' }}>Report Builder</div>
                 </div>
-                <div className="rd-rb-print">
-                  <Printer size={22} color="#ffffff" />
+
+                {/* Body */}
+                <div style={{ padding: '24px 20px 16px 20px', backgroundColor: 'transparent', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 3 }}>
+                  {/* Counter */}
+                  <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
+                    <input type="number" value={1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17,44,78,0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff' }} />
+                    <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff' }}>of</div>
+                    <input type="number" value={1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17,44,78,0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff' }} />
+                  </div>
+
+                  {/* ADD TO REPORT */}
+                  <button className="btn-add-to-queue-modal" style={{ marginBottom: '16px', background: 'transparent', color: '#ffffff', border: '2px solid #ffffff', width: '100%' }}>ADD TO REPORT</button>
+
+                  {/* Remove */}
+                  <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px', marginTop: '8px' }}>
+                    <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}>Remove</button>
+                  </div>
+
+                  {/* Next / Back */}
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', justifyContent: 'center' }}>
+                    <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      Next <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>→</span>
+                    </button>
+                    <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>←</span> Back
+                    </button>
+                  </div>
+
+                  {/* Print */}
+                  <button style={{ padding: '12px', backgroundColor: 'transparent', color: '#ffffff', border: 'none', cursor: 'pointer', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Printer size={28} />
+                  </button>
                 </div>
               </div>
             </div>
