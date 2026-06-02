@@ -148,6 +148,151 @@ export default function WalletActivity() {
     }
   };
 
+  const handleRevenuePrint = () => {
+    // Generate pie chart SVG paths matching the React PieChart component exactly
+    const pieData = [
+      { label: 'Publisher', value: 40, color: '#ffffff' },
+      { label: 'iPause Platform', value: 35, color: '#c8d8e8' },
+      { label: 'iVPP Creative', value: 15, color: '#a0b8cc' },
+      { label: 'Ad Agency', value: 10, color: '#d8e4ec' },
+    ];
+    const cx = 130, cy = 130, r = 110;
+    let cumulative = 0;
+    const slices = pieData.map((d) => {
+      const startAngle = (cumulative / 100) * 2 * Math.PI - Math.PI / 2;
+      cumulative += d.value;
+      const endAngle = (cumulative / 100) * 2 * Math.PI - Math.PI / 2;
+      const x1 = cx + r * Math.cos(startAngle);
+      const y1 = cy + r * Math.sin(startAngle);
+      const x2 = cx + r * Math.cos(endAngle);
+      const y2 = cy + r * Math.sin(endAngle);
+      const largeArc = d.value > 50 ? 1 : 0;
+      const midAngle = startAngle + (endAngle - startAngle) / 2;
+      const lx = cx + (r * 0.62) * Math.cos(midAngle);
+      const ly = cy + (r * 0.62) * Math.sin(midAngle);
+      return {
+        ...d,
+        path: `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`,
+        lx: lx.toFixed(2),
+        ly: ly.toFixed(2),
+      };
+    });
+
+    const pieSVG = `
+      <svg width="280" height="270" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+        ${slices.map(s => `
+          <path d="${s.path}" fill="${s.color}" stroke="#888" stroke-width="1.5" />
+          <text x="${s.lx}" y="${(parseFloat(s.ly) - 5).toFixed(2)}" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b" font-family="Aptos, sans-serif">${s.label}</text>
+          <text x="${s.lx}" y="${(parseFloat(s.ly) + 8).toFixed(2)}" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b" font-family="Aptos, sans-serif">${s.value}%</text>
+        `).join('')}
+      </svg>
+    `;
+
+    const printHTML = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Revenue Distribution Details</title>
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+            @media print {
+              @page { margin: 10mm; size: A4 landscape; }
+              body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            }
+            .header { margin-bottom: 12px; }
+            .header h1 { font-size: 22px; font-weight: 700; color: #0f172a; margin: 10px 0; }
+            .header-line { height: 3px; background-color: #112c4e; width: 100%; }
+            .header-yellow-line { height: 3px; background-color: #fbbf24; width: 100%; }
+            .header p { font-size: 11px; color: #64748b; }
+            .content { display: flex; gap: 30px; margin-top: 16px; }
+            .fees-section { flex: 1.1; }
+            .fees-title { font-size: 16px; font-weight: 700; color: #112c4e; margin-bottom: 14px; text-align: center; font-family: 'Aptos', sans-serif; }
+            .fees-grid { display: flex; gap: 24px; }
+            .fees-col { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+            .fee-label { font-size: 10px; font-weight: 800; color: #0f172a; text-transform: uppercase; margin-bottom: 3px; }
+            .fee-value { font-size: 11px; color: #374151; }
+            .chart-section { flex: 0.85; text-align: center; }
+            .chart-title { font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 4px; font-family: 'Aptos', sans-serif; }
+            .chart-subtitle { font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 12px; font-family: 'Aptos', sans-serif; }
+            .footer { margin-top: 24px; padding-top: 12px; border-top: 3px solid #fbbf24; font-size: 10px; color: #94a3b8; text-align: center; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div class="header-line"></div>
+            <h1>Revenue Distribution Details</h1>
+            <div class="header-line"></div>
+            <div style="height:8px;"></div>
+            <div class="header-yellow-line"></div>
+            <p style="margin-top:8px;">Generated on ${new Date().toLocaleString()}</p>
+          </div>
+
+          <div class="content">
+            <div class="fees-section">
+              <div class="fees-title">Media &amp; Tax Fees</div>
+              <div class="fees-grid">
+                <div class="fees-col">
+                  ${leftFees.map(fee => `
+                    <div>
+                      <div class="fee-label">${fee.label}</div>
+                      <div class="fee-value">${fee.value}</div>
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="fees-col">
+                  ${rightFees.map(fee => `
+                    <div>
+                      <div class="fee-label">${fee.label}</div>
+                      <div class="fee-value">${fee.value}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-section">
+              <div class="chart-title">CPVC Transparent Distribution</div>
+              <div class="chart-subtitle">$5.00 – $8.00</div>
+              ${pieSVG}
+            </div>
+          </div>
+
+          <div class="footer">
+            <p>iPause Ads — Revenue Distribution Details</p>
+            <p>Generated ${new Date().toLocaleString()}</p>
+          </div>
+        </body>
+      </html>
+    `;
+
+    const existingIframe = document.getElementById('print-iframe');
+    if (existingIframe) existingIframe.remove();
+
+    const iframe = document.createElement('iframe');
+    iframe.id = 'print-iframe';
+    iframe.style.position = 'fixed';
+    iframe.style.top = '-9999px';
+    iframe.style.left = '-9999px';
+    iframe.style.width = '1px';
+    iframe.style.height = '1px';
+    iframe.style.border = 'none';
+    iframe.style.opacity = '0';
+    document.body.appendChild(iframe);
+
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(printHTML);
+    iframe.contentDocument.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => {
+        iframe.remove();
+      }, 1000);
+    }, 500);
+  };
+
   if (loading) {
     return <div className="loading">Loading wallet activity...</div>;
   }
@@ -368,7 +513,7 @@ export default function WalletActivity() {
                   </div>
 
                   {/* Print */}
-                  <button style={{ padding: '12px', backgroundColor: 'transparent', color: '#ffffff', border: 'none', cursor: 'pointer', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <button onClick={handleRevenuePrint} style={{ padding: '12px', backgroundColor: 'transparent', color: '#ffffff', border: 'none', cursor: 'pointer', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Printer size={28} />
                   </button>
                 </div>
