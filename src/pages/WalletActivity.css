@@ -98,6 +98,17 @@
   display: inline-block;
 }
 
+.transparency-text {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  -webkit-text-stroke: 2.5px #000000;
+  text-stroke: 2.5px #000000;
+  paint-order: stroke fill;
+  letter-spacing: 0.5px;
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
 .transparency-options {
   display: flex;
   gap: 24px;
@@ -640,6 +651,17 @@
 /* Fees section */
 .rd-fees-section {
   flex: 1.1;
+  display: flex;
+  flex-direction: column;
+}
+
+.rd-principal-media {
+  margin-top: 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
 }
 
 .rd-fees-title {
@@ -647,7 +669,7 @@
   font-weight: 700;
   color: #112c4e;
   margin: 0 0 18px 0;
-  text-align: center;
+  text-align: left;
 }
 
 .rd-fees-grid {

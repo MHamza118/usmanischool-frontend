@@ -255,6 +255,10 @@ export default function WalletActivity() {
                   `).join('')}
                 </div>
               </div>
+              <div style="margin-top: 18px; text-align: center;">
+                <div class="fee-label">PRINCIPAL MEDIA</div>
+                <div class="fee-value">No Principal Media Markup Applied</div>
+              </div>
             </div>
 
             <div class="chart-section">
@@ -350,9 +354,7 @@ export default function WalletActivity() {
       {/* Transparency Section */}
       <div className="transparency-section">
         <div className="transparency-title">
-          <img src="/scope.png" alt="scope" className="scope-icon" />
-          <span>Transparency</span>
-          <img src="/scope2.png" alt="scope" className="scope-icon" />
+          <span className="transparency-text">White - Box Transparency</span>
         </div>
         <div className="transparency-options">
           <label className="radio-label">
@@ -583,6 +585,11 @@ export default function WalletActivity() {
                         </div>
                       ))}
                     </div>
+                  </div>
+                  {/* Principal Media - centered at bottom */}
+                  <div className="rd-principal-media">
+                    <div className="rd-fee-label">PRINCIPAL MEDIA</div>
+                    <div className="rd-fee-value">No Principal Media Markup Applied</div>
                   </div>
                 </div>
 
