@@ -714,15 +714,11 @@ const Layout = ({ children }) => {
     <div className={`layout-container ${!isSidebarOpen ? "sidebar-collapsed" : ""}`}>
       <Sidebar isOpen={isSidebarOpen} onNavClick={closeSidebarOnMobile} />
       <div className="main-content">
-        <TopBar onToggleSidebar={toggleSidebar} user={user} onQueueClick={() => setShowQueueModal(true)} isSidebarOpen={isSidebarOpen} activeTab={activeTab} onBack={onBackCallback} selectedMetric={selectedMetric} />
+        <TopBar onToggleSidebar={toggleSidebar} user={user} onQueueClick={() => setShowQueueModal(true)} isSidebarOpen={isSidebarOpen} activeTab={activeTab} onBack={onBackCallback} selectedMetric={selectedMetric} currentTime={currentTime} />
         <main className="page-container" ref={pageContainerRef}>
           {children}
         </main>
         <div className="status-bar">
-          <div className="status-bar-content" style={{ paddingLeft: '220px' }}>
-            <span className="status-label">Last Update</span>
-            <span className="status-time">{currentTime} EST</span>
-          </div>
         </div>
 
         {showQueueModal && (

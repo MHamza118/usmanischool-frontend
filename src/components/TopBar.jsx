@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Menu, Bell } from "lucide-react";
 import api from "../services/api";
 
-const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab, onBack, selectedMetric }) => {
+const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab, onBack, selectedMetric, currentTime }) => {
   const navigate = useNavigate();
   const [currentDate, setCurrentDate] = useState("");
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
@@ -75,7 +75,12 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab,
         <div className="topbar-center" style={{ paddingLeft: '220px' }}>
           <div className="topbar-title-wrapper">
             <h1 className="topbar-title">Performance Ledger</h1>
-            <span className="topbar-date">{currentDate}</span>
+            {currentTime && (
+              <div className="topbar-last-updated">
+                <span className="topbar-last-updated-label">LAST UPDATED</span>
+                <span className="topbar-last-updated-time">{currentTime} EST</span>
+              </div>
+            )}
           </div>
         </div>
 

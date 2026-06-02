@@ -244,7 +244,8 @@
 }
 
 .topbar-title {
-  font-size: 24px;
+  font-family: 'Aptos', 'Calibri', sans-serif;
+  font-size: 16px;
   font-weight: 700;
   margin: 0;
   letter-spacing: 0.5px;
@@ -254,6 +255,31 @@
   font-size: 12px;
   opacity: 0.8;
   margin-top: 2px;
+}
+
+.topbar-last-updated {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.topbar-last-updated-label {
+  font-family: 'Aptos', 'Calibri', sans-serif;
+  font-size: 12px;
+  font-weight: normal;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+  line-height: 1.4;
+}
+
+.topbar-last-updated-time {
+  font-family: 'Aptos', 'Calibri', sans-serif;
+  font-size: 12px;
+  font-weight: normal;
+  color: #ffffff;
+  letter-spacing: 0.3px;
+  line-height: 1.4;
 }
 
 .topbar-right {
@@ -518,7 +544,8 @@
 .status-bar {
   background-color: #f1f5f9;
   border-top: 3px solid var(--yellow);
-  padding: 12px 24px;
+  height: 60px;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -532,24 +559,21 @@
 
 .status-bar-content {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
 }
 
 .status-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #64748b;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  display: none;
 }
 
 .status-time {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: #1e293b;
   font-family: 'Courier New', monospace;
+  letter-spacing: 0.5px;
 }
 
 /* Chevron Number Indicator Styles */
@@ -760,21 +784,17 @@
   }
 
   .status-bar {
-    height: auto;
-    padding: 8px 12px;
+    height: 60px;
+    padding: 0 16px;
     bottom: 0;
   }
 
   .status-bar-content {
-    gap: 2px;
-  }
-
-  .status-label {
-    font-size: 10px;
+    gap: 6px;
   }
 
   .status-time {
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .nav-item {
@@ -890,7 +910,7 @@
   }
 
   .topbar-title {
-    font-size: 18px;
+    font-size: 16px;
   }
 
   .topbar-date {
@@ -953,16 +973,12 @@
   }
 
   .status-bar {
-    height: auto;
-    padding: 10px 16px;
-  }
-
-  .status-label {
-    font-size: 11px;
+    height: 60px;
+    padding: 0 16px;
   }
 
   .status-time {
-    font-size: 13px;
+    font-size: 12px;
   }
 
   .nav-item {
@@ -1061,7 +1077,7 @@
   }
 
   .topbar-title {
-    font-size: 20px;
+    font-size: 16px;
   }
 
   .page-container {
@@ -1121,7 +1137,7 @@
   }
 
   .topbar-title {
-    font-size: 24px;
+    font-size: 16px;
   }
 
   .page-container {
