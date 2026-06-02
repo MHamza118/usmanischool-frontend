@@ -2883,8 +2883,8 @@ function Dashboard() {
                                 <div class="detail-value">${logRowToPrint?.timestamp ? new Date(logRowToPrint.timestamp).toLocaleString() : 'N/A'}</div>
                               </div>
                               <div class="detail-item">
-                                <div class="detail-label">Quality Control</div>
-                                <div class="detail-value">This Event</div>
+                                <div class="detail-label">Billing Integrity</div>
+                                <div class="detail-value">Zero Hidden Markups</div>
                               </div>
                               <div class="detail-item" style="text-align: center;">
                                 <div class="detail-label">Verified</div>
@@ -3131,8 +3131,8 @@ function Dashboard() {
                   {/* Column 3 */}
                   <div>
                     <div style={{ marginBottom: '28px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Quality Control</div>
-                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>This Event</div>
+                      <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Billing Integrity</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Zero Hidden Markups</div>
                     </div>
                     <div style={{ marginBottom: '28px' }}>
                       <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Unique Conversion ID</div>
@@ -3326,8 +3326,8 @@ function Dashboard() {
                               <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : 'N/A'}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">Quality Control</div>
-                              <div class="detail-value">This Event</div>
+                              <div class="detail-label">Billing Integrity</div>
+                              <div class="detail-value">Zero Hidden Markups</div>
                             </div>
                             <div class="detail-item verified-col">
                               <div class="detail-label">Verified</div>

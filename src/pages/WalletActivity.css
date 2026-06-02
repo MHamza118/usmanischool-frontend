@@ -1,6 +1,8 @@
 .wallet-activity-page {
   padding: 0;
   background: #ffffff;
+  overflow-x: hidden;
+  width: 100%;
 }
 
 /* Header */
@@ -253,6 +255,8 @@
 /* Publisher Table Section */
 .publisher-table-section {
   margin-top: 24px;
+  overflow-x: hidden;
+  width: 100%;
 }
 
 .publisher-table {
@@ -271,13 +275,13 @@
 }
 
 .publisher-table th {
-  padding: 6px 4px;
+  padding: 6px 2px;
   text-align: center;
   font-weight: 700;
   color: #000000;
-  font-size: 7px;
+  font-size: 6.5px;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   background-color: #e8e8e8;
   font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   white-space: normal;
@@ -288,11 +292,19 @@
 
 .publisher-table th:first-child {
   text-align: left;
-  width: 12.5%;
+  width: 13%;
+  padding-left: 6px;
 }
 
-.publisher-table th:not(:first-child) {
-  width: 12.5%;
+.publisher-table th:nth-child(2),
+.publisher-table th:nth-child(3),
+.publisher-table th:nth-child(4),
+.publisher-table th:nth-child(5),
+.publisher-table th:nth-child(6),
+.publisher-table th:nth-child(7),
+.publisher-table th:nth-child(8),
+.publisher-table th:nth-child(9) {
+  width: 10.875%;
 }
 
 .publisher-table tbody tr {
@@ -300,16 +312,16 @@
 }
 
 .publisher-table td {
-  padding: 6px 4px;
+  padding: 6px 2px;
   color: #1e293b;
   font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background-color: #e8e8e8;
   font-size: 9px;
   text-align: center;
-  width: 12.5%;
+  white-space: nowrap;
 }
 
-.publisher-table td:not(:first-child) {
+.publisher-table td:not(:first-child):not(.revenue-distribution-cell) {
   letter-spacing: 0.5em;
 }
 
@@ -317,7 +329,36 @@
   text-align: left;
   font-weight: 500;
   font-size: 9px;
-  width: 12.5%;
+  width: 13%;
+  padding-left: 6px;
+}
+
+.revenue-distribution-cell {
+  letter-spacing: 0 !important;
+  padding: 4px 2px !important;
+}
+
+.btn-view-details {
+  background-color: #ffffff;
+  color: #1e293b;
+  border: 1.5px solid #1e293b;
+  border-radius: 3px;
+  padding: 4px 8px;
+  font-size: 7.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  transition: background-color 0.2s, color 0.2s;
+  letter-spacing: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.btn-view-details:hover {
+  background-color: #1e293b;
+  color: #ffffff;
 }
 
 .publisher-cell {
@@ -512,4 +553,262 @@
   .publisher-table th {
     font-size: 9px;
   }
+}
+
+/* ===== Revenue Distribution Modal ===== */
+.rd-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.rd-modal {
+  display: flex;
+  flex-direction: row;
+  width: 92%;
+  max-width: 1050px;
+  height: fit-content;
+  max-height: 90vh;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* Left panel */
+.rd-modal-left {
+  flex: 1;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.rd-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 10px 24px;
+}
+
+.rd-modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.rd-close-btn {
+  background: none;
+  border: none;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e293b;
+  cursor: pointer;
+  padding: 4px 8px;
+  line-height: 1;
+}
+
+.rd-close-btn:hover {
+  color: #ef4444;
+}
+
+.rd-header-divider {
+  border-top: 3px solid #fbbf24;
+  margin: 0 0 16px 0;
+}
+
+.rd-modal-body {
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+  padding: 0 24px 24px 24px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Fees section */
+.rd-fees-section {
+  flex: 1.1;
+}
+
+.rd-fees-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e40af;
+  margin: 0 0 18px 0;
+  text-align: center;
+}
+
+.rd-fees-grid {
+  display: flex;
+  gap: 28px;
+}
+
+.rd-fees-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 0;
+}
+
+.rd-fee-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 4px 0;
+}
+
+.rd-fee-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #0f172a;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+}
+
+.rd-fee-value {
+  font-size: 12px;
+  color: #374151;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* Chart section */
+.rd-chart-section {
+  flex: 0.85;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4px;
+}
+
+.rd-chart-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 6px 0;
+  text-align: center;
+}
+
+.rd-chart-subtitle {
+  font-size: 13px;
+  color: #374151;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.rd-chart-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Right panel - Report Builder */
+.rd-modal-right {
+  width: 200px;
+  background-color: #112c4e;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-shrink: 0;
+  height: auto;
+}
+
+.rd-rb-logo {
+  padding: 16px 16px 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rd-rb-title-bar {
+  background: transparent;
+  border-bottom: 3px solid #fbbf24;
+  padding: 8px 16px 10px 16px;
+  text-align: center;
+}
+
+.rd-rb-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.rd-rb-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 16px;
+  gap: 14px;
+  flex: 1;
+}
+
+.rd-rb-counter-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rd-rb-counter-box {
+  width: 48px;
+  height: 40px;
+  border: 2px solid #ffffff;
+  border-radius: 4px;
+  background: rgba(17,44,78,0.6);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rd-rb-of {
+  font-size: 13px;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.rd-rb-add-btn {
+  background: #ffffff;
+  color: #112c4e;
+  border: none;
+  border-radius: 4px;
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  width: 100%;
+  letter-spacing: 0.5px;
+  transition: background 0.2s;
+}
+
+.rd-rb-add-btn:hover {
+  background: #e2e8f0;
+}
+
+.rd-rb-remove {
+  font-size: 13px;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.rd-rb-nav {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 12px;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.rd-rb-print {
+  margin-top: auto;
+  cursor: pointer;
 }

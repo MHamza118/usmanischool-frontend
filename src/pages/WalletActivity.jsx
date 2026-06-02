@@ -1,8 +1,73 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
+import { Eye, X, Printer } from 'lucide-react';
 import api from '../services/api';
 import './WalletActivity.css';
 import { QueueContext } from '../context/QueueContext';
+
+// Pie Chart using SVG
+const PieChart = () => {
+  const data = [
+    { label: 'Publisher', value: 40, color: '#ffffff', textColor: '#1e293b' },
+    { label: 'iPause Platform', value: 35, color: '#c8d8e8', textColor: '#1e293b' },
+    { label: 'iVPP Creative', value: 15, color: '#a0b8cc', textColor: '#1e293b' },
+    { label: 'Ad Agency', value: 10, color: '#d8e4ec', textColor: '#1e293b' },
+  ];
+
+  const total = 100;
+  const cx = 130, cy = 130, r = 110;
+  let cumulative = 0;
+
+  const slices = data.map((d) => {
+    const startAngle = (cumulative / total) * 2 * Math.PI - Math.PI / 2;
+    cumulative += d.value;
+    const endAngle = (cumulative / total) * 2 * Math.PI - Math.PI / 2;
+    const x1 = cx + r * Math.cos(startAngle);
+    const y1 = cy + r * Math.sin(startAngle);
+    const x2 = cx + r * Math.cos(endAngle);
+    const y2 = cy + r * Math.sin(endAngle);
+    const largeArc = d.value > 50 ? 1 : 0;
+    const midAngle = startAngle + (endAngle - startAngle) / 2;
+    const lx = cx + (r * 0.62) * Math.cos(midAngle);
+    const ly = cy + (r * 0.62) * Math.sin(midAngle);
+    return { ...d, path: `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z`, lx, ly, startAngle, endAngle };
+  });
+
+  return (
+    <svg width="280" height="270" viewBox="0 0 260 260">
+      <defs>
+        <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="2" dy="4" stdDeviation="3" floodColor="#00000033" />
+        </filter>
+      </defs>
+      {slices.map((s, i) => (
+        <g key={i}>
+          <path d={s.path} fill={s.color} stroke="#888" strokeWidth="1.5" filter="url(#shadow)" />
+          <text x={s.lx} y={s.ly - 5} textAnchor="middle" fontSize="8" fontWeight="600" fill={s.textColor}>{s.label}</text>
+          <text x={s.lx} y={s.ly + 8} textAnchor="middle" fontSize="11" fontWeight="800" fill={s.textColor}>{s.value}%</text>
+        </g>
+      ))}
+    </svg>
+  );
+};
+
+const leftFees = [
+  { label: 'DSP FEES', value: 'No DSP Fees Applied' },
+  { label: 'SSP FEES', value: 'No SSP Fees Applied' },
+  { label: 'AD EXCHANGE FEES', value: 'No Ad Exchange Fees Applied' },
+  { label: 'AD SERVER FEES', value: 'No Ad Server Fees Applied' },
+  { label: 'AUDIENCE TARGETING FEES', value: 'No Audience Targeting Fees Applied' },
+  { label: 'DATA ONBOARDING FEES', value: 'No Onboarding Fees Applied' },
+];
+
+const rightFees = [
+  { label: 'MEASUREMENT FEES', value: 'No Measurement Fees Applied' },
+  { label: 'ATTRIBUTION FEES', value: 'No Attribution Fees Applied' },
+  { label: 'VIEWABILITY FEES', value: 'No Viewability Fees Applied' },
+  { label: 'PROGRAMMATIC FEES', value: 'No Programmatic Fees Applied' },
+  { label: 'AI OPTIMIZATION FEES', value: 'No AI Optimization Fees Applied' },
+  { label: 'VENDOR VERIFICATION FEES', value: 'No Vendor Verification Fees Applied' },
+];
 
 const PublisherIcon = ({ name }) => {
   const [broken, setBroken] = useState(false);
@@ -47,6 +112,8 @@ export default function WalletActivity() {
   const [wallet, setWallet] = useState({ balance: 0, brand: '', dailyCap: 0, costPerConversion: 0 });
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showRevenueModal, setShowRevenueModal] = useState(false);
+  const [selectedPublisher, setSelectedPublisher] = useState(null);
 
   useEffect(() => {
     setActiveTab('wallet');
@@ -162,6 +229,7 @@ export default function WalletActivity() {
                 <th>Conversion Rate</th>
                 <th>Range Spend</th>
                 <th>CPVC</th>
+                <th>Revenue Distribution</th>
                 <th>Pending</th>
                 <th>Last Reconciled</th>
               </tr>
@@ -184,6 +252,12 @@ export default function WalletActivity() {
                   <td>[ ]</td>
                   <td>[ ]</td>
                   <td>[ ]</td>
+                  <td className="revenue-distribution-cell">
+                    <button className="btn-view-details" onClick={() => { setSelectedPublisher(pub.name); setShowRevenueModal(true); }}>
+                      <Eye size={9} strokeWidth={2} />
+                      View Details
+                    </button>
+                  </td>
                   <td>[ ]</td>
                   <td>[ ]</td>
                 </tr>
@@ -192,6 +266,86 @@ export default function WalletActivity() {
           </table>
         </div>
       </div>
+
+      {/* Revenue Distribution Modal */}
+      {showRevenueModal && (
+        <div className="rd-modal-overlay" onClick={() => setShowRevenueModal(false)}>
+          <div className="rd-modal" onClick={(e) => e.stopPropagation()}>
+
+            {/* Left panel */}
+            <div className="rd-modal-left">
+              {/* Header */}
+              <div className="rd-modal-header">
+                <h2 className="rd-modal-title">Revenue Distribution Details</h2>
+                <button className="rd-close-btn" onClick={() => setShowRevenueModal(false)}>X</button>
+              </div>
+              <div className="rd-header-divider"></div>
+
+              {/* Body */}
+              <div className="rd-modal-body">
+                {/* Fees section */}
+                <div className="rd-fees-section">
+                  <h3 className="rd-fees-title">Media &amp; Tax Fees</h3>
+                  <div className="rd-fees-grid">
+                    <div className="rd-fees-col">
+                      {leftFees.map((fee) => (
+                        <div key={fee.label} className="rd-fee-item">
+                          <div className="rd-fee-label">{fee.label}</div>
+                          <div className="rd-fee-value">{fee.value}</div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="rd-fees-col">
+                      {rightFees.map((fee) => (
+                        <div key={fee.label} className="rd-fee-item">
+                          <div className="rd-fee-label">{fee.label}</div>
+                          <div className="rd-fee-value">{fee.value}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Chart section */}
+                <div className="rd-chart-section">
+                  <h3 className="rd-chart-title">CPVC Transparent Distribution</h3>
+                  <div className="rd-chart-subtitle">$5.00 – $8.00</div>
+                  <div className="rd-chart-wrapper">
+                    <PieChart />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right panel - Report Builder */}
+            <div className="rd-modal-right">
+              <div className="rd-rb-logo">
+                <img src="/logo.png" alt="iPause Ads" style={{ height: '36px', width: 'auto' }} />
+              </div>
+              <div className="rd-rb-title-bar">
+                <span className="rd-rb-title">Report Builder</span>
+              </div>
+              <div className="rd-rb-body">
+                <div className="rd-rb-counter-row">
+                  <div className="rd-rb-counter-box">1</div>
+                  <span className="rd-rb-of">of</span>
+                  <div className="rd-rb-counter-box">1</div>
+                </div>
+                <button className="rd-rb-add-btn">ADD TO REPORT</button>
+                <div className="rd-rb-remove">Remove</div>
+                <div className="rd-rb-nav">
+                  <span>Next →</span>
+                  <span>← Back</span>
+                </div>
+                <div className="rd-rb-print">
+                  <Printer size={22} color="#ffffff" />
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      )}
     </>
   );
 }
