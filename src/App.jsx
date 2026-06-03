@@ -15,6 +15,7 @@ import PublisherOnboarding from "./pages/PublisherOnboarding";
 import QRLanding from "./pages/QRLanding";
 import AccountProfile from "./pages/AccountProfile";
 import Messages from "./pages/Messages";
+import PauseOpportunities from "./pages/PauseOpportunities/PauseOpportunities";
 import Navbar from "./components/Navbar";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -37,111 +38,111 @@ function App() {
           style={{ zIndex: 999999 }}
         />
         <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
 
-        {/* QR Landing Page - Public, no auth required */}
-        <Route path="/qr/:qrId" element={<QRLanding />} />
+          {/* QR Landing Page - Public, no auth required */}
+          <Route path="/qr/:qrId" element={<QRLanding />} />
 
-        <Route path="/dashboard" element={
-          <ProtectedRoute>
-            <Layout>
-              <Dashboard />
-            </Layout>
-          </ProtectedRoute>
-        } />
+          <Route path="/dashboard" element={
+            <ProtectedRoute>
+              <Layout>
+                <Dashboard />
+              </Layout>
+            </ProtectedRoute>
+          } />
 
-        <Route path="/billing" element={
-          <ProtectedRoute>
-            <Layout>
-              <BillingCenter />
-            </Layout>
-          </ProtectedRoute>
-        } />
+          <Route path="/billing" element={
+            <ProtectedRoute>
+              <Layout>
+                <BillingCenter />
+              </Layout>
+            </ProtectedRoute>
+          } />
 
-        <Route path="/wallet-activity" element={
-          <ProtectedRoute>
-            <Layout>
-              <WalletActivity />
-            </Layout>
-          </ProtectedRoute>
-        } />
+          <Route path="/wallet-activity" element={
+            <ProtectedRoute>
+              <Layout>
+                <WalletActivity />
+              </Layout>
+            </ProtectedRoute>
+          } />
 
-        <Route path="/spotlight" element={
-          <ProtectedRoute>
-            <Layout>
-              <SpotlightDashboard />
-            </Layout>
-          </ProtectedRoute>
-        } />
+          <Route path="/spotlight" element={
+            <ProtectedRoute>
+              <Layout>
+                <SpotlightDashboard />
+              </Layout>
+            </ProtectedRoute>
+          } />
 
-        <Route path="/user-management" element={
-          <ProtectedRoute>
-            <Layout>
-              <UserManagement />
-            </Layout>
-          </ProtectedRoute>
-        } />
+          <Route path="/user-management" element={
+            <ProtectedRoute>
+              <Layout>
+                <UserManagement />
+              </Layout>
+            </ProtectedRoute>
+          } />
 
-        <Route path="/publisher-onboarding" element={
-          <ProtectedRoute>
-            <Layout>
-              <PublisherOnboarding />
-            </Layout>
-          </ProtectedRoute>
-        } />
+          <Route path="/publisher-onboarding" element={
+            <ProtectedRoute>
+              <Layout>
+                <PublisherOnboarding />
+              </Layout>
+            </ProtectedRoute>
+          } />
 
-        <Route path="/pause-opportunities" element={
-          <ProtectedRoute>
-            <Layout>
-              <Dashboard />
-            </Layout>
-          </ProtectedRoute>
-        } />
+          <Route path="/pause-opportunities" element={
+            <ProtectedRoute>
+              <Layout>
+                <PauseOpportunities />
+              </Layout>
+            </ProtectedRoute>
+          } />
 
-        <Route path="/verified-engagements" element={
-          <ProtectedRoute>
-            <Layout>
-              <Dashboard />
-            </Layout>
-          </ProtectedRoute>
-        } />
+          <Route path="/verified-engagements" element={
+            <ProtectedRoute>
+              <Layout>
+                <Dashboard />
+              </Layout>
+            </ProtectedRoute>
+          } />
 
-        <Route path="/queue" element={
-          <ProtectedRoute>
-            <Layout>
-              <Dashboard />
-            </Layout>
-          </ProtectedRoute>
-        } />
+          <Route path="/queue" element={
+            <ProtectedRoute>
+              <Layout>
+                <Dashboard />
+              </Layout>
+            </ProtectedRoute>
+          } />
 
-        <Route path="/guide" element={
-          <ProtectedRoute>
-            <Layout>
-              <Dashboard />
-            </Layout>
-          </ProtectedRoute>
-        } />
+          <Route path="/guide" element={
+            <ProtectedRoute>
+              <Layout>
+                <Dashboard />
+              </Layout>
+            </ProtectedRoute>
+          } />
 
-        <Route path="/account-profile" element={
-          <ProtectedRoute>
-            <Layout>
-              <AccountProfile />
-            </Layout>
-          </ProtectedRoute>
-        } />
+          <Route path="/account-profile" element={
+            <ProtectedRoute>
+              <Layout>
+                <AccountProfile />
+              </Layout>
+            </ProtectedRoute>
+          } />
 
-        <Route path="/messages" element={
-          <ProtectedRoute>
-            <Layout>
-              <Messages />
-            </Layout>
-          </ProtectedRoute>
-        } />
+          <Route path="/messages" element={
+            <ProtectedRoute>
+              <Layout>
+                <Messages />
+              </Layout>
+            </ProtectedRoute>
+          } />
 
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
       </QueueProvider>
     </BrowserRouter>
   );

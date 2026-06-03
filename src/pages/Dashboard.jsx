@@ -3140,7 +3140,7 @@ function Dashboard() {
                     </div>
                     <div style={{ marginBottom: '28px' }}>
                       <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Duplicate Scan</div>
-                      <div style={{ fontSize: '14px', fontWeight: 'normal', color: selectedLogRow?.isDuplicate ? '#7f1d1d' : '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: selectedLogRow?.isDuplicate ? '600' : 'normal' }}>{selectedLogRow?.isDuplicate ? 'Repeat Scan Detected' : 'None'}</div>
+                      <div style={{ fontSize: '14px', color: selectedLogRow?.isDuplicate ? '#7f1d1d' : '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: selectedLogRow?.isDuplicate ? '600' : 'normal' }}>{selectedLogRow?.isDuplicate ? 'Repeat Scan Detected' : 'None'}</div>
                     </div>
                     <div style={{ marginBottom: '28px' }}>
                       <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#1e293b', textTransform: 'uppercase', marginBottom: '6px' }}>Invalid Traffic</div>
