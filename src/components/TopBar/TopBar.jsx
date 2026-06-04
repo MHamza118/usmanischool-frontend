@@ -71,7 +71,7 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab,
           </div>
         </div>
 
-        <div className="topbar-center" style={{ paddingLeft: '220px' }}>
+        <div className="topbar-center" style={{ paddingLeft: isSidebarOpen ? '265px' : '0px' }}>
           <div className="topbar-title-wrapper">
             <h1 className="topbar-title">Performance Ledger</h1>
             {currentTime && (

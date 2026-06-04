@@ -53,8 +53,7 @@
 
 .topbar-center {
   flex: 1;
-  text-align: right;
-  padding-right: 260px;
+  text-align: center;
 }
 
 .topbar-title-wrapper {
