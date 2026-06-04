@@ -87,19 +87,35 @@
   position: relative;
   display: flex;
   align-items: center;
-  margin-left: 8px;
-  margin-right: -16px;
+  margin-left: auto;
+  margin-right: -8px;
   z-index: 10;
-  pointer-events: none;
+  pointer-events: auto;
+  text-decoration: none;
+  color: #1e293b;
+}
+
+.nav-number-chevron.active {
+  color: #fcc100;
+}
+
+.nav-number-chevron.active svg {
+  fill: #1e293b;
 }
 
 .chevron-number {
   position: absolute;
-  left: 4px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #0369a1;
+  left: 8px;
+  font-size: 10px;
+  font-weight: 900;
+  color: #1e293b;
   pointer-events: auto;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.5);
+}
+
+.nav-number-chevron.active .chevron-number {
+  color: #ffffff;
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
 }
 
 .sidebar-divider {
@@ -109,8 +125,8 @@
 }
 
 .sidebar-ledger-section {
-  position: fixed;
-  left: 260px;
+  position: absolute;
+  right: -40px;
   top: 250px;
   display: flex;
   align-items: center;

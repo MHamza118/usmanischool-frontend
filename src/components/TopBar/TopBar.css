@@ -53,7 +53,8 @@
 
 .topbar-center {
   flex: 1;
-  text-align: center;
+  text-align: right;
+  padding-right: 260px;
 }
 
 .topbar-title-wrapper {
@@ -175,7 +176,7 @@
 
 .breadcrumb-actions {
   display: flex;
-  gap: 3px;
+  gap: 12px;
   align-items: center;
   margin-left: auto;
 }
@@ -314,14 +315,16 @@
     height: 70px;
     padding: 0 16px;
     gap: 12px;
+    justify-content: space-between;
   }
 
   .topbar-left {
     gap: 12px;
+    flex: 0 0 auto;
   }
 
   .topbar-logo-text {
-    font-size: 14px;
+    display: none;
   }
 
   .topbar-logo-text img {
@@ -329,7 +332,7 @@
   }
 
   .topbar-center {
-    flex: 1;
+    display: none;
   }
 
   .topbar-title-wrapper {
@@ -342,12 +345,17 @@
 
   .topbar-right {
     gap: 16px;
+    flex: 0 0 auto;
   }
 
   .breadcrumb-bar {
     height: 50px;
-    padding: 0;
+    padding: 0 12px;
     left: 0;
+  }
+
+  .breadcrumb-bar > div {
+    gap: 12px;
   }
 
   .breadcrumb-text {
@@ -355,12 +363,19 @@
   }
 
   .breadcrumb-actions {
-    gap: 2px;
+    gap: 12px;
+    flex: 1;
   }
 
   .breadcrumb-btn {
-    padding: 4px 8px;
-    font-size: 10px;
+    padding: 8px 16px;
+    font-size: 12px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .help-btn {
+    flex: 0 0 auto;
   }
 }
 

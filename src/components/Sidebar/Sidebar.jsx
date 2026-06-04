@@ -85,10 +85,13 @@ const Sidebar = ({ isOpen, onNavClick }) => {
                   {item.badge && <span className="nav-badge">{item.badge}</span>}
                 </NavLink>
                 {item.number !== null && item.number !== undefined && (
-                  <div className="nav-number-chevron">
+                  <NavLink
+                    to={item.path}
+                    className={({ isActive }) => `nav-number-chevron ${isActive ? "active" : ""}`}
+                  >
                     <ArrowBigLeft size={32} strokeWidth={1.5} />
                     <span className="chevron-number">{item.number}</span>
-                  </div>
+                  </NavLink>
                 )}
               </div>
             );
