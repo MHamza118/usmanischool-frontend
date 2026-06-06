@@ -146,7 +146,7 @@
 .yellow-divider {
   border-top: 4px solid #fbbf24;
   margin-bottom: 20px;
-  margin-top: -26px;
+  margin-top: -7px;
   width: 100vw;
   position: relative;
   left: 50%;
@@ -154,6 +154,7 @@
   margin-left: -50vw;
   margin-right: -50vw;
 }
+
 
 /* Wallet Summary Section */
 .wallet-summary-section {
@@ -177,21 +178,88 @@
 
 .summary-grid {
   display: flex;
-  justify-content: space-between;
-  gap: 2px;
+  flex-direction: row;
   width: 100%;
+  gap: 80px;
+}
+
+.summary-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.summary-section-header {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.summary-items-container {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.summary-category-headers {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0 24px;
+}
+
+.summary-category-header {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0;
+  flex: 1;
+  text-align: center;
+}
+
+.summary-category {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1;
+}
+
+.summary-category.total {
+  flex: 0.4;
+  gap: 6px;
+  justify-content: center;
+}
+
+.summary-category.average {
+  flex: 0.6;
+  gap: 2px;
+  justify-content: space-around;
 }
 
 .summary-item {
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
   flex: 1;
 }
 
 .summary-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  color: #0284c7;
-  margin-bottom: 4px;
+  color: #000000;
+  margin-bottom: 0;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -200,7 +268,7 @@
   font-size: 14px;
   color: #64748b;
   font-weight: 500;
-  letter-spacing: 0.6em;
+  letter-spacing: 0.3em;
   text-align: center;
 }
 

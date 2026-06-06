@@ -377,25 +377,35 @@ export default function WalletActivity() {
         <div className="summary-left">
           <h3 className="summary-title">7 Day Wallet Summary</h3>
           <div className="summary-grid">
-            <div className="summary-item">
-              <div className="summary-label">Pause Opportunities</div>
-              <div className="summary-value">[ ]</div>
+            <div className="summary-section total-section">
+              <div className="summary-section-header">TOTAL</div>
+              <div className="summary-items-container">
+                <div className="summary-item">
+                  <div className="summary-label">Pause Opportunities</div>
+                  <div className="summary-value">[ ]</div>
+                </div>
+                <div className="summary-item">
+                  <div className="summary-label">Verified QR Conversions</div>
+                  <div className="summary-value">[ ]</div>
+                </div>
+              </div>
             </div>
-            <div className="summary-item">
-              <div className="summary-label">Verified QR Conversions</div>
-              <div className="summary-value">[ ]</div>
-            </div>
-            <div className="summary-item">
-              <div className="summary-label">Conversion Rate</div>
-              <div className="summary-value">[ ]</div>
-            </div>
-            <div className="summary-item">
-              <div className="summary-label">Range Spend</div>
-              <div className="summary-value">[ ]</div>
-            </div>
-            <div className="summary-item">
-              <div className="summary-label">CPVC</div>
-              <div className="summary-value">[ ]</div>
+            <div className="summary-section average-section">
+              <div className="summary-section-header">AVERAGE</div>
+              <div className="summary-items-container">
+                <div className="summary-item">
+                  <div className="summary-label">Conversion Rate</div>
+                  <div className="summary-value">[ ]</div>
+                </div>
+                <div className="summary-item">
+                  <div className="summary-label">Range Spend</div>
+                  <div className="summary-value">[ ]</div>
+                </div>
+                <div className="summary-item">
+                  <div className="summary-label">CPVC</div>
+                  <div className="summary-value">[ ]</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
