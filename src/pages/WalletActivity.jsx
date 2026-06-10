@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, X, Printer, Lock, Smartphone, CheckCircle } from 'lucide-react';
+import PhoneInput from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
 import api from '../services/api';
 import './WalletActivity.css';
 import { QueueContext } from '../context/QueueContext';
@@ -494,16 +496,16 @@ export default function WalletActivity() {
                     Enter your phone number to receive a one-time verification code via SMS.
                   </p>
                   <label className="otp-label">Phone Number</label>
-                  <input
-                    className="otp-input"
-                    type="tel"
-                    placeholder="+12125551234"
+                  <PhoneInput
+                    international
+                    countryCallingCodeEditable={false}
+                    defaultCountry="US"
                     value={otpPhone}
-                    onChange={(e) => setOtpPhone(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSendOtp()}
+                    onChange={setOtpPhone}
                     disabled={otpLoading}
+                    className="otp-input"
                   />
-                  <p className="otp-hint">Use E.164 format — include country code (e.g. +1 for US)</p>
+                  <p className="otp-hint">Select your country and enter your phone number</p>
                   {otpError && <div className="otp-error">{otpError}</div>}
                   <button className="otp-submit-btn" onClick={handleSendOtp} disabled={otpLoading}>
                     {otpLoading ? 'Sending...' : 'Send Verification Code'}
