@@ -41,6 +41,8 @@ const Layout = ({ children }) => {
   const setShowQRCodeVideoModal = queueContext?.setShowQRCodeVideoModal || (() => {});
   const selectedQRCodeId = queueContext?.selectedQRCodeId || null;
   const setSelectedQRCodeId = queueContext?.setSelectedQRCodeId || (() => {});
+  const spotlightMetricInModal = queueContext?.spotlightMetricInModal || null;
+  const setSpotlightMetricInModal = queueContext?.setSpotlightMetricInModal || (() => {});
   const pageContainerRef = useRef(null);
   const location = useLocation();
 
@@ -714,7 +716,26 @@ const Layout = ({ children }) => {
     <div className={`layout-container ${!isSidebarOpen ? "sidebar-collapsed" : ""}`}>
       <Sidebar isOpen={isSidebarOpen} onNavClick={closeSidebarOnMobile} />
       <div className="main-content">
-        <TopBar onToggleSidebar={toggleSidebar} user={user} onQueueClick={() => setShowQueueModal(true)} isSidebarOpen={isSidebarOpen} activeTab={activeTab} onBack={onBackCallback} selectedMetric={selectedMetric} currentTime={currentTime} />
+        <TopBar 
+          onToggleSidebar={toggleSidebar} 
+          user={user} 
+          onQueueClick={() => {
+            setShowQueueModal(true);
+            // If on spotlight page but no specific metric selected, show overview
+            if (activeTab === 'spotlight' && !selectedMetric) {
+              setSpotlightMetricInModal(null);
+            }
+            // If viewing a specific metric detail, show that metric's detailed table
+            else if (selectedMetric && activeTab === 'spotlight') {
+              setSpotlightMetricInModal(selectedMetric);
+            }
+          }} 
+          isSidebarOpen={isSidebarOpen} 
+          activeTab={activeTab} 
+          onBack={onBackCallback} 
+          selectedMetric={selectedMetric} 
+          currentTime={currentTime} 
+        />
         <main className="page-container" ref={pageContainerRef}>
           {children}
         </main>
@@ -821,59 +842,170 @@ const Layout = ({ children }) => {
                     ) : activeTab === 'spotlight' ? (
                       /* ATTENTION SPOTLIGHT CONTENT */
                       <div>
-                        {/* Metrics Table */}
-                        <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 8px', fontSize: '14px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-                          <thead>
-                            <tr style={{ backgroundColor: '#e8e8e8' }}>
-                              <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Metric</th>
-                              <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Description of Metric</th>
-                              <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Total Converted QR</th>
-                              <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Performance Results</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            <tr style={{ backgroundColor: '#ffffff' }}>
-                              <td style={{ padding: '8px 16px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>A2AR</td>
-                              <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>Attention to Action Rate</td>
-                              <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', whiteSpace: 'nowrap' }}>
-                                10 Past 7 Days
-                              </td>
-                              <td style={{ padding: '8px 16px', textAlign: 'left', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>
-                                <span style={{ display: 'inline-block', padding: '0', background: 'transparent', color: '#1f2937', fontWeight: '600', fontSize: '12px', borderRadius: '0' }}>
-                                  Exceptional
-                                </span>
-                              </td>
-                            </tr>
-                            <tr style={{ backgroundColor: '#ffffff' }}>
-                              <td style={{ padding: '8px 16px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>ARV</td>
-                              <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>Attention Response Velocity</td>
-                              <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', whiteSpace: 'nowrap' }}>
-                                10 Past 7 Days
-                              </td>
-                              <td style={{ padding: '8px 16px', textAlign: 'left', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>
-                                <span style={{ display: 'inline-block', padding: '0', background: 'transparent', color: '#1f2937', fontWeight: '600', fontSize: '12px', borderRadius: '0' }}>
-                                  Fast
-                                </span>
-                              </td>
-                            </tr>
-                            <tr style={{ backgroundColor: '#ffffff' }}>
-                              <td style={{ padding: '8px 16px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>ACI</td>
-                              <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>Attention Composite Index</td>
-                              <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', whiteSpace: 'nowrap' }}>
-                                10 Past 7 Days
-                              </td>
-                              <td style={{ padding: '8px 16px', textAlign: 'left', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>
-                                <span style={{ display: 'inline-block', padding: '0', background: 'transparent', color: '#1f2937', fontWeight: '600', fontSize: '12px', borderRadius: '0' }}>
-                                  Above Benchmark
-                                </span>
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
-                        <div style={{ backgroundColor: '#f9fafb', padding: '16px 14px', border: '1px solid #e5e7eb', borderTop: 'none', marginBottom: '0' }}>
-                          <h3 style={{ margin: '0 0 6px 0', fontSize: '14px', fontWeight: '700', color: '#1f2937' }}>Attention Spotlight</h3>
-                          <p style={{ margin: '0', fontSize: '12px', color: '#6b7280' }}>Provides three metrics on attention performance in relation to QR code conversions</p>
-                        </div>
+                        {spotlightMetricInModal ? (
+                          // Show detailed metric table for the selected metric
+                          <div>
+                            {spotlightMetricInModal === 'a2ar' && (
+                              <>
+                                <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 8px', fontSize: '12px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                                  <thead>
+                                    <tr style={{ backgroundColor: '#e8e8e8' }}>
+                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Range</th>
+                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Performance</th>
+                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Interpretation</th>
+                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Your Result</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {[
+                                      { range: '2.51 - 3.50%', performance: 'Exceptional', interpretation: 'Top Tier Performance with viewer engagement', result: '5.34%' },
+                                      { range: '1.51 - 2.50%', performance: 'Above Benchmark', interpretation: 'Strong, above norm viewer engagement', result: '—' },
+                                      { range: '0.76 - 1.50%', performance: 'At Benchmark', interpretation: 'Expected Performance of viewer engagement', result: '—' },
+                                      { range: '0.25 - 0.75%', performance: 'Below Benchmark', interpretation: 'Limited Engagement, hesitation before action', result: '—' },
+                                      { range: '0.01 - 0.24%', performance: 'Weak', interpretation: 'Needs optimization', result: '—' }
+                                    ].map((row, idx) => (
+                                      <tr key={idx} style={{ backgroundColor: '#ffffff' }}>
+                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.range}</td>
+                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.performance}</td>
+                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.interpretation}</td>
+                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.result}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                                <div style={{ backgroundColor: '#f9fafb', padding: '12px 12px', border: '1px solid #e5e7eb', borderTop: 'none', marginBottom: '0' }}>
+                                  <h3 style={{ margin: '0 0 4px 0', fontSize: '12px', fontWeight: '700', color: '#1f2937' }}>Attention-to-Action Rate (A2AR)</h3>
+                                  <p style={{ margin: '0', fontSize: '11px', color: '#6b7280' }}>Measures the percentage of a QR opportunities a viewer converts following exposure to the QR code.</p>
+                                </div>
+                              </>
+                            )}
+                            {spotlightMetricInModal === 'arv' && (
+                              <>
+                                <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 8px', fontSize: '12px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                                  <thead>
+                                    <tr style={{ backgroundColor: '#e8e8e8' }}>
+                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Range</th>
+                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Performance</th>
+                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Interpretation</th>
+                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Your Result</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {[
+                                      { range: '1-2 sec', performance: 'Exceptional', interpretation: 'Immediate Reaction – very strong attention & curiosity', result: '—' },
+                                      { range: '2.1-2.5 sec', performance: 'Fast', interpretation: 'Highly Engaged Viewer – strong intent', result: '2.3 sec' },
+                                      { range: '4.6-6 sec', performance: 'At Benchmark', interpretation: 'Average Response Velocity, needed moment to act', result: '—' },
+                                      { range: '6.1-8 sec', performance: 'Delayed', interpretation: 'Limited Engagement - hesitation before action', result: '—' },
+                                      { range: '8.1 - 10 sec', performance: 'Slow', interpretation: 'Last Second Engagement – as interest was fading', result: '—' }
+                                    ].map((row, idx) => (
+                                      <tr key={idx} style={{ backgroundColor: '#ffffff' }}>
+                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.range}</td>
+                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.performance}</td>
+                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.interpretation}</td>
+                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.result}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                                <div style={{ backgroundColor: '#f9fafb', padding: '12px 12px', border: '1px solid #e5e7eb', borderTop: 'none', marginBottom: '0' }}>
+                                  <h3 style={{ margin: '0 0 4px 0', fontSize: '12px', fontWeight: '700', color: '#1f2937' }}>Attention Response Velocity (ARV)</h3>
+                                  <p style={{ margin: '0', fontSize: '11px', color: '#6b7280' }}>Measures the immediacy of viewer response speed at which attention becomes action</p>
+                                </div>
+                              </>
+                            )}
+                            {spotlightMetricInModal === 'aci' && (
+                              <>
+                                <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 8px', fontSize: '12px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                                  <thead>
+                                    <tr style={{ backgroundColor: '#e8e8e8' }}>
+                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Range</th>
+                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Performance</th>
+                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Interpretation</th>
+                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Your Result</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {[
+                                      { range: '9-10', performance: 'Exceptional', interpretation: 'Top Tier – composite attention assessment', result: '—' },
+                                      { range: '7-8', performance: 'Above Benchmark', interpretation: 'Strong – composite attention assessment', result: '4.5' },
+                                      { range: '5-6', performance: 'At Benchmark', interpretation: 'Expected – composite attention assessment', result: '—' },
+                                      { range: '3-4', performance: 'Below Benchmark', interpretation: 'Slightly Below – composite attention assessment', result: '—' },
+                                      { range: '1-2', performance: 'Low Performance', interpretation: 'Needs Optimization – to ensure quality of attention', result: '—' }
+                                    ].map((row, idx) => (
+                                      <tr key={idx} style={{ backgroundColor: '#ffffff' }}>
+                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.range}</td>
+                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.performance}</td>
+                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.interpretation}</td>
+                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.result}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                                <div style={{ backgroundColor: '#f9fafb', padding: '12px 12px', border: '1px solid #e5e7eb', borderTop: 'none', marginBottom: '0' }}>
+                                  <h3 style={{ margin: '0 0 4px 0', fontSize: '12px', fontWeight: '700', color: '#1f2937' }}>Attention Composite Index (ACI)</h3>
+                                  <p style={{ margin: '0', fontSize: '11px', color: '#6b7280' }}>Combines the results from both the A2AR and ARV that provides a composite assessment of the quality of the attention.</p>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        ) : (
+                          // Show overview table
+                          <div>
+                            {/* Metrics Table */}
+                            <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 8px', fontSize: '14px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                              <thead>
+                                <tr style={{ backgroundColor: '#e8e8e8' }}>
+                                  <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Metric</th>
+                                  <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Description of Metric</th>
+                                  <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Total Converted QR</th>
+                                  <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Performance Results</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr style={{ backgroundColor: '#ffffff' }}>
+                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>A2AR</td>
+                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>Attention to Action Rate</td>
+                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', whiteSpace: 'nowrap' }}>
+                                    10 Past 7 Days
+                                  </td>
+                                  <td style={{ padding: '8px 16px', textAlign: 'left', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>
+                                    <span style={{ display: 'inline-block', padding: '0', background: 'transparent', color: '#1f2937', fontWeight: '600', fontSize: '12px', borderRadius: '0' }}>
+                                      Exceptional
+                                    </span>
+                                  </td>
+                                </tr>
+                                <tr style={{ backgroundColor: '#ffffff' }}>
+                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>ARV</td>
+                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>Attention Response Velocity</td>
+                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', whiteSpace: 'nowrap' }}>
+                                    10 Past 7 Days
+                                  </td>
+                                  <td style={{ padding: '8px 16px', textAlign: 'left', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>
+                                    <span style={{ display: 'inline-block', padding: '0', background: 'transparent', color: '#1f2937', fontWeight: '600', fontSize: '12px', borderRadius: '0' }}>
+                                      Fast
+                                    </span>
+                                  </td>
+                                </tr>
+                                <tr style={{ backgroundColor: '#ffffff' }}>
+                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>ACI</td>
+                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>Attention Composite Index</td>
+                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', whiteSpace: 'nowrap' }}>
+                                    10 Past 7 Days
+                                  </td>
+                                  <td style={{ padding: '8px 16px', textAlign: 'left', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>
+                                    <span style={{ display: 'inline-block', padding: '0', background: 'transparent', color: '#1f2937', fontWeight: '600', fontSize: '12px', borderRadius: '0' }}>
+                                      Above Benchmark
+                                    </span>
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                            <div style={{ backgroundColor: '#f9fafb', padding: '16px 14px', border: '1px solid #e5e7eb', borderTop: 'none', marginBottom: '0' }}>
+                              <h3 style={{ margin: '0 0 6px 0', fontSize: '14px', fontWeight: '700', color: '#1f2937' }}>Attention Spotlight</h3>
+                              <p style={{ margin: '0', fontSize: '12px', color: '#6b7280' }}>Provides three metrics on attention performance in relation to QR code conversions</p>
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                     ) : activeTab === 'wallet' ? (
