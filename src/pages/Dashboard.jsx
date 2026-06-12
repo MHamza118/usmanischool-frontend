@@ -2840,7 +2840,6 @@ function Dashboard() {
                   onClick={() => {
                     const logRowToPrint = selectedLogRow || queuedItems[0];
                     if (logRowToPrint) {
-                      const deviceInfo = parseDeviceInfo(logRowToPrint?.device);
                       const printHTML = `
                         <!DOCTYPE html>
                         <html>
@@ -2848,22 +2847,23 @@ function Dashboard() {
                             <title>Conversion Log Details</title>
                             <style>
                               * { box-sizing: border-box; margin: 0; padding: 0; }
-                              body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+                              body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 40px; }
                               @media print {
                                 @page { margin: 10mm; size: A4; }
-                                body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                                body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 20px; }
                               }
-                              .header { margin-bottom: 24px; }
-                              .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
-                              .header p { font-size: 12px; color: #64748b; }
-                              .section-title { font-size: 14px; font-weight: 700; color: #1e293b; text-transform: uppercase; margin-top: 20px; margin-bottom: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
-                              .detail-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 32px; margin-bottom: 24px; }
+                              .header { margin-bottom: 24px; border-bottom: 2px solid #112c4e; padding-bottom: 16px; }
+                              .header h1 { font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+                              .header p { font-size: 11px; color: #64748b; margin: 0; }
+                              .header-divider { border-bottom: 2px solid #112c4e; margin-bottom: 16px; }
+                              .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 16px; }
                               .detail-item { }
-                              .detail-label { font-size: 12px; font-weight: 700; color: #1e293b; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.05em; }
-                              .detail-value { font-size: 14px; font-weight: normal; color: #1e293b; }
-                              .detail-item[style*="text-align: center"] .detail-value { font-size: 18px; font-weight: 700; }
-                              .publisher-badge { display: inline-flex; align-items: center; gap: 8px; background: #e8e8e8; padding: 6px 10px; border-radius: 4px; width: fit-content; }
-                              .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
+                              .detail-label { font-size: 11px; font-weight: 700; color: #1e293b; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.05em; }
+                              .detail-value { font-size: 13px; font-weight: 500; color: #1e293b; }
+                              .publisher-badge { display: inline-flex; align-items: center; gap: 8px; background: #e8e8e8; padding: 4px 8px; border-radius: 3px; width: fit-content; font-size: 13px; }
+                              .verified-badge { display: inline-flex; align-items: center; gap: 4px; }
+                              .checkmark { color: #10b981; font-weight: bold; }
+                              .footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 9px; color: #94a3b8; text-align: center; }
                             </style>
                           </head>
                           <body>
@@ -2871,100 +2871,65 @@ function Dashboard() {
                               <h1>Conversion Log Details</h1>
                               <p>Generated on ${new Date().toLocaleString()}</p>
                             </div>
+                            <div class="header-divider"></div>
 
-                            <div class="section-title">Conversion Details</div>
                             <div class="detail-grid">
                               <div class="detail-item">
-                                <div class="detail-label">Date</div>
-                                <div class="detail-value">${logRowToPrint?.date || 'N/A'}</div>
+                                <div class="detail-label">PROGRAM</div>
+                                <div class="detail-value">${logRowToPrint?.program || 'N/A'}</div>
                               </div>
                               <div class="detail-item">
-                                <div class="detail-label">Timestamp</div>
+                                <div class="detail-label">TIMESTAMP</div>
                                 <div class="detail-value">${logRowToPrint?.timestamp ? new Date(logRowToPrint.timestamp).toLocaleString() : 'N/A'}</div>
-                              </div>
-                              <div class="detail-item">
-                                <div class="detail-label">Billing Integrity</div>
-                                <div class="detail-value">Zero Hidden Markups</div>
-                              </div>
-                              <div class="detail-item" style="text-align: center;">
-                                <div class="detail-label">Verified</div>
-                                <div class="detail-value">✓</div>
                               </div>
                             </div>
 
+                            <div class="header-divider"></div>
+
                             <div class="detail-grid">
                               <div class="detail-item">
-                                <div class="detail-label">Time</div>
-                                <div class="detail-value">${logRowToPrint?.time || 'N/A'}</div>
+                                <div class="detail-label">Publisher</div>
+                                <div class="detail-value publisher-badge">${logRowToPrint?.publisher || 'N/A'}</div>
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">IP Region</div>
                                 <div class="detail-value">${logRowToPrint?.city || 'N/A'}</div>
                               </div>
-                              <div class="detail-item">
-                                <div class="detail-label">Unique Conversion ID</div>
-                                <div class="detail-value">One</div>
-                              </div>
-                              <div class="detail-item" style="text-align: center;">
-                                <div class="detail-label">&nbsp;</div>
-                                <div class="detail-value">✓</div>
-                              </div>
                             </div>
 
                             <div class="detail-grid">
                               <div class="detail-item">
-                                <div class="detail-label">Device</div>
-                                <div class="detail-value">${logRowToPrint?.device ? logRowToPrint.device.split('/')[0].trim() : 'N/A'}</div>
-                              </div>
-                              <div class="detail-item">
-                                <div class="detail-label">Program</div>
+                                <div class="detail-label">Program ID</div>
                                 <div class="detail-value">${logRowToPrint?.program || 'N/A'}</div>
                               </div>
                               <div class="detail-item">
-                                <div class="detail-label">Duplicate Scan</div>
-                                <div class="detail-value">${logRowToPrint?.isDuplicate ? 'Repeat Scan Detected' : 'None'}</div>
-                              </div>
-                              <div class="detail-item" style="text-align: center;">
-                                <div class="detail-label">&nbsp;</div>
-                                <div class="detail-value">✓</div>
+                                <div class="detail-label">Device/OS</div>
+                                <div class="detail-value">${logRowToPrint?.device ? parseDeviceInfo ? parseDeviceInfo(logRowToPrint.device).os : logRowToPrint.device : 'N/A'}</div>
                               </div>
                             </div>
 
                             <div class="detail-grid">
-                              <div class="detail-item">
-                                <div class="detail-label">Operating System</div>
-                                <div class="detail-value">${deviceInfo?.os || 'N/A'}</div>
-                              </div>
-                              <div class="detail-item">
-                                <div class="detail-label">Episode</div>
-                                <div class="detail-value">Season 1 Episode 1</div>
-                              </div>
-                              <div class="detail-item">
-                                <div class="detail-label">Invalid Traffic</div>
-                                <div class="detail-value">None</div>
-                              </div>
-                              <div class="detail-item" style="text-align: center;">
-                                <div class="detail-label">&nbsp;</div>
-                                <div class="detail-value">✓</div>
-                              </div>
-                            </div>
-
-                            <div class="detail-grid">
-                              <div class="detail-item">
-                                <div class="detail-label">Browser</div>
-                                <div class="detail-value">${(logRowToPrint?.browser || 'N/A').replace(/^Mobile\s+/, '')}</div>
-                              </div>
                               <div class="detail-item">
                                 <div class="detail-label">QR Code ID</div>
                                 <div class="detail-value">${logRowToPrint?.qrCode || logRowToPrint?.qrCodeId || 'N/A'}</div>
                               </div>
                               <div class="detail-item">
-                                <div class="detail-label">CPVC</div>
-                                <div class="detail-value">\$5.00</div>
+                                <div class="detail-label">Browser</div>
+                                <div class="detail-value">${(logRowToPrint?.browser || 'N/A').replace(/^Mobile\s+/, '')}</div>
                               </div>
-                              <div class="detail-item" style="text-align: center;">
-                                <div class="detail-label">&nbsp;</div>
-                                <div class="detail-value">✓</div>
+                            </div>
+
+                            <div class="detail-grid">
+                              <div class="detail-item">
+                                <div class="detail-label">Conversion Status</div>
+                                <div class="detail-value verified-badge">
+                                  <span class="checkmark">✓</span>
+                                  <span>Verified</span>
+                                </div>
+                              </div>
+                              <div class="detail-item">
+                                <div class="detail-label">CPVC</div>
+                                <div class="detail-value">$5.00</div>
                               </div>
                             </div>
 
