@@ -110,7 +110,7 @@ const PublisherIcon = ({ name }) => {
 };
 
 export default function WalletActivity() {
-  const { setActiveTab, setWalletReportData } = useContext(QueueContext);
+  const { setActiveTab, setWalletReportData, setWalletSummaryData, setShowQueueModal } = useContext(QueueContext);
   const [wallet, setWallet] = useState({ balance: 0, brand: '', dailyCap: 0, costPerConversion: 0 });
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -154,6 +154,27 @@ export default function WalletActivity() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleAddToReport = () => {
+    // Prepare wallet summary data - match the WalletActivity display structure
+    const summaryData = {
+      totalPauseOpportunities: '[ ]',
+      totalVerifiedConversions: '[ ]',
+      averageConversionRate: '[ ]',
+      averageRangeSpend: '[ ]',
+      averageCPVC: '[ ]',
+      publishers: [
+        { name: 'Tubi' },
+        { name: 'Netflix' },
+        { name: 'YouTube TV' },
+        { name: 'Hulu' },
+        { name: 'Peacock' },
+      ],
+    };
+    
+    setWalletSummaryData(summaryData);
+    setShowQueueModal(true);
   };
 
   const handleRevenuePrint = () => {

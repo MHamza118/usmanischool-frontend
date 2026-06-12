@@ -35,6 +35,7 @@ const Layout = ({ children }) => {
   const pauseReportData = queueContext?.pauseReportData || null;
   const spotlightReportData = queueContext?.spotlightReportData || null;
   const walletReportData = queueContext?.walletReportData || null;
+  const walletSummaryData = queueContext?.walletSummaryData || null;
   const onBackCallback = queueContext?.onBackCallback || null;
   const selectedMetric = queueContext?.selectedMetric || null;
   const showQRCodeVideoModal = queueContext?.showQRCodeVideoModal || false;
@@ -384,7 +385,7 @@ const Layout = ({ children }) => {
                 <td>7-8</td>
                 <td>Above Benchmark</td>
                 <td>Strong – composite attention assessment</td>
-                <td>9.5</td>
+                <td>4.5</td>
               </tr>
               <tr>
                 <td>5-6</td>
@@ -538,21 +539,21 @@ const Layout = ({ children }) => {
               .header { margin-bottom: 24px; }
               .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
               .header p { font-size: 12px; color: #64748b; }
-              .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
-              .stat-card { background: white; padding: 16px; border-radius: 6px; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
-              .stat-label { font-size: 11px; color: #64748b; font-weight: 500; margin-bottom: 8px; }
-              .stat-value { font-size: 20px; font-weight: 700; color: #1e293b; }
+              .summary-section { display: flex; gap: 80px; margin-bottom: 24px; }
+              .summary-category { flex: 1; }
+              .category-header { font-size: 14px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; text-align: center; }
+              .items-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+              .summary-category:nth-child(2) .items-grid { grid-template-columns: repeat(3, 1fr); }
+              .item { text-align: center; }
+              .item-label { font-size: 11px; font-weight: 600; color: #000000; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+              .item-value { font-size: 14px; color: #64748b; font-weight: 500; }
               .section-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 12px; margin-top: 24px; }
-              table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
-              th { background: #f1f5f9; padding: 10px 12px; text-align: left; font-weight: 600; color: #64748b; font-size: 11px; text-transform: uppercase; }
-              td { padding: 10px 12px; color: #1e293b; border-bottom: 1px solid #e2e8f0; }
-              tr:last-child td { border-bottom: none; }
-              .status-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
-              .status-success { background: #dcfce7; color: #16a34a; }
-              .status-settled { background: #dbeafe; color: #2563eb; }
-              .status-blocked { background: #fee2e2; color: #dc2626; }
-              .amount-positive { color: #22c55e; font-weight: 600; }
-              .amount-negative { color: #ef4444; font-weight: 600; }
+              table { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin-bottom: 24px; font-size: 11px; }
+              th { background: #e8e8e8; padding: 6px 2px; text-align: center; font-weight: 700; color: #000000; font-size: 6.5px; text-transform: uppercase; letter-spacing: 0.01em; }
+              th:first-child { text-align: left; width: 13%; }
+              td { padding: 6px 2px; color: #1e293b; background: #e8e8e8; text-align: center; font-size: 9px; }
+              td:first-child { text-align: left; width: 13%; }
+              tr td:not(:first-child) { letter-spacing: 0.5em; }
               .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
             </style>
           </head>
@@ -562,52 +563,70 @@ const Layout = ({ children }) => {
               <p>Generated on ${new Date().toLocaleString()}</p>
             </div>
 
-            <div class="stats-grid">
-              <div class="stat-card">
-                <div class="stat-label">Balance</div>
-                <div class="stat-value">$${Number(walletReportData?.wallet?.balance || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+            <div class="summary-section">
+              <div class="summary-category">
+                <div class="category-header">TOTAL</div>
+                <div class="items-grid">
+                  <div class="item">
+                    <div class="item-label">Pause Opportunities</div>
+                    <div class="item-value">[ ]</div>
+                  </div>
+                  <div class="item">
+                    <div class="item-label">Verified QR Conversions</div>
+                    <div class="item-value">[ ]</div>
+                  </div>
+                </div>
               </div>
-              <div class="stat-card">
-                <div class="stat-label">Daily Cap</div>
-                <div class="stat-value">$${Number(walletReportData?.wallet?.dailyCap || 0).toLocaleString()}</div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-label">Cost per Conversion</div>
-                <div class="stat-value">$${Number(walletReportData?.wallet?.costPerConversion || 5).toFixed(2)}</div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-label">Total Transactions</div>
-                <div class="stat-value">${walletReportData?.transactions?.length || 0}</div>
+              <div class="summary-category">
+                <div class="category-header">AVERAGE</div>
+                <div class="items-grid">
+                  <div class="item">
+                    <div class="item-label">Conversion Rate</div>
+                    <div class="item-value">[ ]</div>
+                  </div>
+                  <div class="item">
+                    <div class="item-label">Range Spend</div>
+                    <div class="item-value">[ ]</div>
+                  </div>
+                  <div class="item">
+                    <div class="item-label">CPVC</div>
+                    <div class="item-value">[ ]</div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div class="section-title">Transaction Ledger</div>
+            <div class="section-title">Publishers</div>
             <table>
               <thead>
                 <tr>
-                  <th>Timestamp</th>
-                  <th>Event</th>
-                  <th>Campaign</th>
-                  <th>Amount</th>
-                  <th>Status</th>
+                  <th style="width: 13%; padding-left: 6px;">Publisher</th>
+                  <th style="width: 10.875%;">Pause Opportunities</th>
+                  <th style="width: 10.875%;">Verified QR Conversions</th>
+                  <th style="width: 10.875%;">Conversion Rate</th>
+                  <th style="width: 10.875%;">Range Spend</th>
+                  <th style="width: 10.875%;">CPVC</th>
+                  <th style="width: 10.875%;">Pending</th>
+                  <th style="width: 10.875%;">Last Reconciled</th>
                 </tr>
               </thead>
               <tbody>
-                ${(walletReportData?.transactions || []).length === 0 ? `
-                  <tr><td colspan="5" style="text-align: center; color: #64748b;">No transactions yet</td></tr>
-                ` : (walletReportData?.transactions || []).map(tx => `
+                ${(walletSummaryData?.publishers || [
+                  { name: 'Tubi', img: '/tubi.jpg' },
+                  { name: 'Netflix', img: '/netflix-logo-icon.svg' },
+                  { name: 'YouTube TV', img: '/youtube.png' },
+                  { name: 'Hulu', img: '/hulu.png' },
+                  { name: 'Peacock', img: '/peacock-logo.svg' },
+                ]).map(pub => `
                   <tr>
-                    <td>${new Date(tx.createdAt).toLocaleString()}</td>
-                    <td>${tx.type === 'deposit' ? 'Deposit' : tx.type === 'conversion_fee' ? 'Verified Conversion' : tx.type === 'refund' ? 'Refund' : tx.type}</td>
-                    <td>${tx.referenceType || 'N/A'}</td>
-                    <td class="${tx.amount >= 0 ? 'amount-positive' : 'amount-negative'}">
-                      ${tx.amount >= 0 ? '+' : '-'}$${Math.abs(Number(tx.amount)).toFixed(2)}
-                    </td>
-                    <td>
-                      <span class="status-badge ${tx.type === 'deposit' || tx.type === 'refund' ? 'status-success' : tx.type === 'conversion_fee' ? 'status-settled' : 'status-blocked'}">
-                        ${tx.type === 'deposit' || tx.type === 'refund' ? 'Success' : tx.type === 'conversion_fee' ? 'Settled' : 'Blocked'}
-                      </span>
-                    </td>
+                    <td style="width: 13%; text-align: left; padding-left: 6px;">${pub.name}</td>
+                    <td style="width: 10.875%;">[ ]</td>
+                    <td style="width: 10.875%;">[ ]</td>
+                    <td style="width: 10.875%;">[ ]</td>
+                    <td style="width: 10.875%;">[ ]</td>
+                    <td style="width: 10.875%;">[ ]</td>
+                    <td style="width: 10.875%;">[ ]</td>
+                    <td style="width: 10.875%;">[ ]</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -926,12 +945,11 @@ const Layout = ({ children }) => {
                       ) : activeTab === 'spotlight' ? (
                         <span style={{ fontSize: '13px', color: '#64748b' }}>Learnings are AGGREGATED from VERIFIED TIMESTAMP EVENTS and UPDATED in REAL TIME</span>
                       ) : activeTab === 'wallet' ? (
-                        <span style={{ fontSize: '13px', color: '#64748b' }}>Manage your balance and view transaction history</span>
+                        <span style={{ fontSize: '13px', color: '#64748b' }}></span>
                       ) : (
                         <span style={{ fontSize: '13px', color: '#64748b' }}>Details for {queuedItems.length > 0 ? new Date(queuedItems[0]?.timestamp).toLocaleString() : 'N/A'}</span>
                       )}
                     </div>
-                    <div style={{ borderBottom: '1px solid #e2e8f0', width: '100%' }}></div>
                   </div>
                 </header>
                 <div className="modal-body" style={{ flex: 1, overflowY: 'auto' }}>
@@ -1084,7 +1102,7 @@ const Layout = ({ children }) => {
                                   <tbody>
                                     {[
                                       { range: '9-10', performance: 'Exceptional', interpretation: 'Top Tier – composite attention assessment', result: '' },
-                                      { range: '7-8', performance: 'Above Benchmark', interpretation: 'Strong – composite attention assessment', result: '9.5' },
+                                      { range: '7-8', performance: 'Above Benchmark', interpretation: 'Strong – composite attention assessment', result: '4.5' },
                                       { range: '5-6', performance: 'At Benchmark', interpretation: 'Expected – composite attention assessment', result: '' },
                                       { range: '3-4', performance: 'Below Benchmark', interpretation: 'Slightly Below – composite attention assessment', result: '' },
                                       { range: '1-2', performance: 'Low Performance', interpretation: 'Needs Optimization – to ensure quality of attention', result: '' }
@@ -1168,47 +1186,43 @@ const Layout = ({ children }) => {
                     ) : activeTab === 'wallet' ? (
                       /* WALLET CONTENT */
                       <div>
-                        {/* Transparency Section with Radio Buttons */}
-                        <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '24px', justifyContent: 'space-between' }}>
-                          <div style={{ fontSize: '18px', fontWeight: '700', color: '#0284c7', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <img src="/scope2.png" alt="scope" style={{ width: '28px', height: '28px', objectFit: 'contain' }} /> Transparency
-                          </div>
-                          <div style={{ display: 'flex', gap: '24px' }}>
-                            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-                              <input type="radio" name="walletPeriod" defaultChecked style={{ cursor: 'pointer' }} />
-                              <span style={{ fontSize: '14px', color: '#1e293b', fontWeight: '500' }}>Past 7 Days</span>
-                            </label>
-                            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-                              <input type="radio" name="walletPeriod" style={{ cursor: 'pointer' }} />
-                              <span style={{ fontSize: '14px', color: '#1e293b', fontWeight: '500' }}>Past 30 Days</span>
-                            </label>
-                          </div>
-                          <div style={{ backgroundColor: '#f0f4f8', padding: '8px 16px', borderRadius: '4px', fontSize: '12px', color: '#64748b' }}>
-                            Placeholder
-                          </div>
-                        </div>
-
-                        {/* Yellow Divider */}
-                        <div style={{ borderTop: '4px solid #fbbf24', marginBottom: '20px' }}></div>
-
                         {/* 7 Day Wallet Summary and Secured Wallet Access */}
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '40px', marginBottom: '24px', alignItems: 'flex-start' }}>
                           {/* 7 Day Wallet Summary */}
                           <div>
-                            <div style={{ fontSize: '16px', fontWeight: '700', color: '#0284c7', marginBottom: '12px' }}>7 Day Wallet Summary</div>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '16px' }}>
-                              {[
-                                { label: 'Pause Opportunities', value: '[ ]' },
-                                { label: 'Verified QR Conversions', value: '[ ]' },
-                                { label: 'Conversion Rate', value: '[ ]' },
-                                { label: 'Range Spend', value: '[ ]' },
-                                { label: 'CPVC', value: '[ ]' },
-                              ].map((item) => (
-                                <div key={item.label} style={{ textAlign: 'center' }}>
-                                  <div style={{ fontSize: '11px', fontWeight: '600', color: '#0284c7', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{item.label}</div>
-                                  <div style={{ fontSize: '16px', color: '#64748b', fontWeight: '500' }}>{item.value}</div>
+                            <div style={{ display: 'flex', flexDirection: 'row', width: '100%', gap: '80px' }}>
+                              {/* TOTAL SECTION */}
+                              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                                <div style={{ fontSize: '14px', fontWeight: '700', color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>TOTAL</div>
+                                <div style={{ display: 'flex', flexDirection: 'row', gap: '16px', width: '100%', justifyContent: 'space-between' }}>
+                                  {[
+                                    { label: 'Pause Opportunities', value: walletSummaryData?.totalPauseOpportunities || '[ ]' },
+                                    { label: 'Verified QR Conversions', value: walletSummaryData?.totalVerifiedConversions || '[ ]' },
+                                  ].map((item) => (
+                                    <div key={item.label} style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', flex: 1 }}>
+                                      <div style={{ fontSize: '11px', fontWeight: '600', color: '#000000', marginBottom: '0px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{item.label}</div>
+                                      <div style={{ fontSize: '14px', color: '#64748b', fontWeight: '500' }}>{item.value}</div>
+                                    </div>
+                                  ))}
                                 </div>
-                              ))}
+                              </div>
+
+                              {/* AVERAGE SECTION */}
+                              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                                <div style={{ fontSize: '14px', fontWeight: '700', color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>AVERAGE</div>
+                                <div style={{ display: 'flex', flexDirection: 'row', gap: '16px', width: '100%', justifyContent: 'space-between' }}>
+                                  {[
+                                    { label: 'Conversion Rate', value: walletSummaryData?.averageConversionRate || '[ ]' },
+                                    { label: 'Range Spend', value: walletSummaryData?.averageRangeSpend || '[ ]' },
+                                    { label: 'CPVC', value: walletSummaryData?.averageCPVC || '[ ]' },
+                                  ].map((item) => (
+                                    <div key={item.label} style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', flex: 1 }}>
+                                      <div style={{ fontSize: '11px', fontWeight: '600', color: '#000000', marginBottom: '0px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{item.label}</div>
+                                      <div style={{ fontSize: '14px', color: '#64748b', fontWeight: '500' }}>{item.value}</div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
                             </div>
                           </div>
 
@@ -1216,48 +1230,48 @@ const Layout = ({ children }) => {
                           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                             <img src="/wallet.png" alt="wallet" style={{ width: '48px', height: '48px', objectFit: 'contain', flexShrink: 0 }} />
                             <div>
-                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', marginBottom: '4px' }}>Secured Wallet Access</div>
-                              <div style={{ backgroundColor: '#1e3a5f', color: '#ffffff', padding: '8px 12px', borderRadius: '4px', fontSize: '12px', fontWeight: '600', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                              <div style={{ fontSize: '12px', fontWeight: '800', color: '#64748b', marginBottom: '4px' }}>Secured Wallet Access</div>
+                              <button style={{ backgroundColor: '#1e3a5f', color: '#ffffff', padding: '8px 12px', borderRadius: '4px', fontSize: '12px', fontWeight: '600', textAlign: 'center', whiteSpace: 'nowrap', border: 'none', cursor: 'pointer' }}>
                                 Verified Access Required
-                              </div>
+                              </button>
                             </div>
                           </div>
                         </div>
 
                         {/* Publisher Table */}
                         <div style={{ marginTop: '20px' }}>
-                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+                          <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 4px', fontSize: '11px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", tableLayout: 'fixed' }}>
                             <thead>
                               <tr style={{ backgroundColor: '#e8e8e8' }}>
-                                <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: '#000000', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Publisher</th>
-                                <th style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Pause Opportunities</th>
-                                <th style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Verified QR Conversions</th>
-                                <th style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Conversion Rate</th>
-                                <th style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Range Spend</th>
-                                <th style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>CPVC</th>
-                                <th style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Pending</th>
-                                <th style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Last Reconciled</th>
+                                <th style={{ padding: '6px 2px', textAlign: 'left', fontWeight: '700', color: '#000000', fontSize: '6.5px', textTransform: 'uppercase', letterSpacing: '0.01em', width: '13%', paddingLeft: '6px' }}>Publisher</th>
+                                <th style={{ padding: '6px 2px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '6.5px', textTransform: 'uppercase', letterSpacing: '0.01em', width: '10.875%' }}>Pause Opportunities</th>
+                                <th style={{ padding: '6px 2px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '6.5px', textTransform: 'uppercase', letterSpacing: '0.01em', width: '10.875%' }}>Verified QR Conversions</th>
+                                <th style={{ padding: '6px 2px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '6.5px', textTransform: 'uppercase', letterSpacing: '0.01em', width: '10.875%' }}>Conversion Rate</th>
+                                <th style={{ padding: '6px 2px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '6.5px', textTransform: 'uppercase', letterSpacing: '0.01em', width: '10.875%' }}>Range Spend</th>
+                                <th style={{ padding: '6px 2px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '6.5px', textTransform: 'uppercase', letterSpacing: '0.01em', width: '10.875%' }}>CPVC</th>
+                                <th style={{ padding: '6px 2px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '6.5px', textTransform: 'uppercase', letterSpacing: '0.01em', width: '10.875%' }}>Pending</th>
+                                <th style={{ padding: '6px 2px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '6.5px', textTransform: 'uppercase', letterSpacing: '0.01em', width: '10.875%' }}>Last Reconciled</th>
                               </tr>
                             </thead>
                             <tbody>
-                              {[
+                              {(walletSummaryData?.publishers || [
                                 { name: 'Tubi', img: '/tubi.jpg' },
                                 { name: 'Netflix', img: '/netflix-logo-icon.svg' },
                                 { name: 'YouTube TV', img: '/youtube.png' },
                                 { name: 'Hulu', img: '/hulu.png' },
                                 { name: 'Peacock', img: '/peacock-logo.svg' },
-                              ].map((pub, idx) => (
-                                <tr key={idx} style={{ backgroundColor: '#e8e8e8', borderBottom: '1px solid #d1d5db' }}>
-                                  <td style={{ padding: '10px 12px', color: '#1e293b', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>
-                                    <img src={pub.img} alt={pub.name} style={{ width: '24px', height: '24px', objectFit: 'contain', borderRadius: '4px', flexShrink: 0 }} /> {pub.name}
+                              ]).map((pub, idx) => (
+                                <tr key={idx} style={{ backgroundColor: '#e8e8e8' }}>
+                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '13%', paddingLeft: '6px', textAlign: 'left', fontSize: '9px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <img src={pub.img || '/logo.png'} alt={pub.name} style={{ width: '28px', height: '28px', objectFit: 'contain', borderRadius: '4px', flexShrink: 0 }} /> {pub.name}
                                   </td>
-                                  <td style={{ padding: '10px 12px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>[ ]</td>
-                                  <td style={{ padding: '10px 12px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>[ ]</td>
-                                  <td style={{ padding: '10px 12px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>[ ]</td>
-                                  <td style={{ padding: '10px 12px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>[ ]</td>
-                                  <td style={{ padding: '10px 12px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>[ ]</td>
-                                  <td style={{ padding: '10px 12px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>[ ]</td>
-                                  <td style={{ padding: '10px 12px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>[ ]</td>
+                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>[ ]</td>
+                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>[ ]</td>
+                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>[ ]</td>
+                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>[ ]</td>
+                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>[ ]</td>
+                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>[ ]</td>
+                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>[ ]</td>
                                 </tr>
                               ))}
                             </tbody>

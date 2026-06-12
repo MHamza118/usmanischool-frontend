@@ -11,6 +11,7 @@ export const QueueProvider = ({ children }) => {
   const [pauseReportData, setPauseReportData] = useState(null);
   const [spotlightReportData, setSpotlightReportData] = useState(null);
   const [walletReportData, setWalletReportData] = useState(null);
+  const [walletSummaryData, setWalletSummaryData] = useState(null);
   const [onBackCallback, setOnBackCallback] = useState(null);
   const [selectedMetric, setSelectedMetric] = useState(null);
   const [showQRCodeVideoModal, setShowQRCodeVideoModal] = useState(false);
@@ -18,7 +19,7 @@ export const QueueProvider = ({ children }) => {
   const [spotlightMetricInModal, setSpotlightMetricInModal] = useState(null);
 
   return (
-    <QueueContext.Provider value={{ queueCount, setQueueCount, queuedItems, setQueuedItems, showLedger, setShowLedger, showQueueModal, setShowQueueModal, activeTab, setActiveTab, pauseReportData, setPauseReportData, spotlightReportData, setSpotlightReportData, walletReportData, setWalletReportData, onBackCallback, setOnBackCallback, selectedMetric, setSelectedMetric, showQRCodeVideoModal, setShowQRCodeVideoModal, selectedQRCodeId, setSelectedQRCodeId, spotlightMetricInModal, setSpotlightMetricInModal }}>
+    <QueueContext.Provider value={{ queueCount, setQueueCount, queuedItems, setQueuedItems, showLedger, setShowLedger, showQueueModal, setShowQueueModal, activeTab, setActiveTab, pauseReportData, setPauseReportData, spotlightReportData, setSpotlightReportData, walletReportData, setWalletReportData, walletSummaryData, setWalletSummaryData, onBackCallback, setOnBackCallback, selectedMetric, setSelectedMetric, showQRCodeVideoModal, setShowQRCodeVideoModal, selectedQRCodeId, setSelectedQRCodeId, spotlightMetricInModal, setSpotlightMetricInModal }}>
       {children}
     </QueueContext.Provider>
   );
