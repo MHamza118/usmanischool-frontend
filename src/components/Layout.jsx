@@ -258,6 +258,161 @@ const Layout = ({ children }) => {
 
     if (activeTab === 'spotlight') {
       // Print Attention Spotlight
+      let metricTableHTML = '';
+      
+      // Add detailed metric table if a specific metric is selected
+      if (spotlightMetricInModal === 'a2ar') {
+        metricTableHTML = `
+          <div class="section-title">A2AR Attention to Action Rate</div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 20%;">Range</th>
+                <th style="width: 20%;">Performance</th>
+                <th style="width: 40%;">Interpretation</th>
+                <th style="width: 20%;">Your Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>2.51 - 3.50%</td>
+                <td>Exceptional</td>
+                <td>Top Tier Performance with viewer engagement</td>
+                <td>5.34%</td>
+              </tr>
+              <tr>
+                <td>1.51 - 2.50%</td>
+                <td>Above Benchmark</td>
+                <td>Strong, above norm viewer engagement</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>0.76 - 1.50%</td>
+                <td>At Benchmark</td>
+                <td>Expected Performance of viewer engagement</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>0.25 - 0.75%</td>
+                <td>Below Benchmark</td>
+                <td>Limited Engagement, hesitation before action</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>0.01 - 0.24%</td>
+                <td>Weak</td>
+                <td>Needs optimization</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="info-box">
+            <h3>Attention-to-Action Rate (A2AR)</h3>
+            <p>Measures the percentage of a QR opportunities a viewer converts following exposure to the QR code.</p>
+          </div>
+        `;
+      } else if (spotlightMetricInModal === 'arv') {
+        metricTableHTML = `
+          <div class="section-title">ARV Attention Response Velocity</div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 20%;">Range</th>
+                <th style="width: 20%;">Performance</th>
+                <th style="width: 40%;">Interpretation</th>
+                <th style="width: 20%;">Your Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1-2 sec</td>
+                <td>Exceptional</td>
+                <td>Immediate Reaction – very strong attention & curiosity</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>2.1-2.5 sec</td>
+                <td>Fast</td>
+                <td>Highly Engaged Viewer – strong intent</td>
+                <td>2.3 sec</td>
+              </tr>
+              <tr>
+                <td>4.6-6 sec</td>
+                <td>At Benchmark</td>
+                <td>Average Response Velocity, needed moment to act</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>6.1-8 sec</td>
+                <td>Delayed</td>
+                <td>Limited Engagement - hesitation before action</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>8.1 - 10 sec</td>
+                <td>Slow</td>
+                <td>Last Second Engagement – as interest was fading</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="info-box">
+            <h3>Attention Response Velocity (ARV)</h3>
+            <p>Measures the immediacy of viewer response speed at which attention becomes action</p>
+          </div>
+        `;
+      } else if (spotlightMetricInModal === 'aci') {
+        metricTableHTML = `
+          <div class="section-title">ACI Attention Composite Index</div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 20%;">Range</th>
+                <th style="width: 20%;">Performance</th>
+                <th style="width: 40%;">Interpretation</th>
+                <th style="width: 20%;">Your Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>9-10</td>
+                <td>Exceptional</td>
+                <td>Top Tier – composite attention assessment</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>7-8</td>
+                <td>Above Benchmark</td>
+                <td>Strong – composite attention assessment</td>
+                <td>9.5</td>
+              </tr>
+              <tr>
+                <td>5-6</td>
+                <td>At Benchmark</td>
+                <td>Expected – composite attention assessment</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>3-4</td>
+                <td>Below Benchmark</td>
+                <td>Slightly Below – composite attention assessment</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>1-2</td>
+                <td>Low Performance</td>
+                <td>Needs Optimization – to ensure quality of attention</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="info-box">
+            <h3>Attention Composite Index (ACI)</h3>
+            <p>Combines the results from both the A2AR and ARV that provides a composite assessment of the quality of the attention.</p>
+          </div>
+        `;
+      }
+
       const spotlightHTML = `
         <!DOCTYPE html>
         <html>
@@ -290,43 +445,45 @@ const Layout = ({ children }) => {
               <p>Generated on ${new Date().toLocaleString()}</p>
             </div>
 
-            <div class="section-title">Metrics</div>
-            
-            <table>
-              <thead>
-                <tr>
-                  <th style="width: 15%;">Metric</th>
-                  <th style="width: 35%;">Description of Metric</th>
-                  <th style="width: 25%;">Total Converted QR</th>
-                  <th style="width: 25%;">Performance Results</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>A2AR</td>
-                  <td>Attention to Action Rate</td>
-                  <td>10 Past 7 Days</td>
-                  <td><span class="performance-badge">Exceptional</span></td>
-                </tr>
-                <tr>
-                  <td>ARV</td>
-                  <td>Attention Response Velocity</td>
-                  <td>10 Past 7 Days</td>
-                  <td><span class="performance-badge">Fast</span></td>
-                </tr>
-                <tr>
-                  <td>ACI</td>
-                  <td>Attention Composite Index</td>
-                  <td>10 Past 7 Days</td>
-                  <td><span class="performance-badge">Above Benchmark</span></td>
-                </tr>
-              </tbody>
-            </table>
+            ${spotlightMetricInModal ? metricTableHTML : `
+              <div class="section-title">Metrics</div>
+              
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 15%;">Metric</th>
+                    <th style="width: 35%;">Description of Metric</th>
+                    <th style="width: 25%;">Total Converted QR</th>
+                    <th style="width: 25%;">Performance Results</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>A2AR</td>
+                    <td>Attention to Action Rate</td>
+                    <td>10 Past 7 Days</td>
+                    <td><span class="performance-badge">Exceptional</span></td>
+                  </tr>
+                  <tr>
+                    <td>ARV</td>
+                    <td>Attention Response Velocity</td>
+                    <td>10 Past 7 Days</td>
+                    <td><span class="performance-badge">Fast</span></td>
+                  </tr>
+                  <tr>
+                    <td>ACI</td>
+                    <td>Attention Composite Index</td>
+                    <td>10 Past 7 Days</td>
+                    <td><span class="performance-badge">Above Benchmark</span></td>
+                  </tr>
+                </tbody>
+              </table>
 
-            <div class="info-box">
-              <h3>Attention Spotlight</h3>
-              <p>Provides three metrics on attention performance in relation to QR code conversions</p>
-            </div>
+              <div class="info-box">
+                <h3>Attention Spotlight</h3>
+                <p>Provides three metrics on attention performance in relation to QR code conversions</p>
+              </div>
+            `}
 
             <div class="footer">
               <p>iPause Ads — Attention Spotlight Report</p>
@@ -859,10 +1016,10 @@ const Layout = ({ children }) => {
                                   <tbody>
                                     {[
                                       { range: '2.51 - 3.50%', performance: 'Exceptional', interpretation: 'Top Tier Performance with viewer engagement', result: '5.34%' },
-                                      { range: '1.51 - 2.50%', performance: 'Above Benchmark', interpretation: 'Strong, above norm viewer engagement', result: '—' },
-                                      { range: '0.76 - 1.50%', performance: 'At Benchmark', interpretation: 'Expected Performance of viewer engagement', result: '—' },
-                                      { range: '0.25 - 0.75%', performance: 'Below Benchmark', interpretation: 'Limited Engagement, hesitation before action', result: '—' },
-                                      { range: '0.01 - 0.24%', performance: 'Weak', interpretation: 'Needs optimization', result: '—' }
+                                      { range: '1.51 - 2.50%', performance: 'Above Benchmark', interpretation: 'Strong, above norm viewer engagement', result: '' },
+                                      { range: '0.76 - 1.50%', performance: 'At Benchmark', interpretation: 'Expected Performance of viewer engagement', result: '' },
+                                      { range: '0.25 - 0.75%', performance: 'Below Benchmark', interpretation: 'Limited Engagement, hesitation before action', result: '' },
+                                      { range: '0.01 - 0.24%', performance: 'Weak', interpretation: 'Needs optimization', result: '' }
                                     ].map((row, idx) => (
                                       <tr key={idx} style={{ backgroundColor: '#ffffff' }}>
                                         <td style={{ padding: '6px 12px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.range}</td>
@@ -892,11 +1049,11 @@ const Layout = ({ children }) => {
                                   </thead>
                                   <tbody>
                                     {[
-                                      { range: '1-2 sec', performance: 'Exceptional', interpretation: 'Immediate Reaction – very strong attention & curiosity', result: '—' },
+                                      { range: '1-2 sec', performance: 'Exceptional', interpretation: 'Immediate Reaction – very strong attention & curiosity', result: '' },
                                       { range: '2.1-2.5 sec', performance: 'Fast', interpretation: 'Highly Engaged Viewer – strong intent', result: '2.3 sec' },
-                                      { range: '4.6-6 sec', performance: 'At Benchmark', interpretation: 'Average Response Velocity, needed moment to act', result: '—' },
-                                      { range: '6.1-8 sec', performance: 'Delayed', interpretation: 'Limited Engagement - hesitation before action', result: '—' },
-                                      { range: '8.1 - 10 sec', performance: 'Slow', interpretation: 'Last Second Engagement – as interest was fading', result: '—' }
+                                      { range: '4.6-6 sec', performance: 'At Benchmark', interpretation: 'Average Response Velocity, needed moment to act', result: '' },
+                                      { range: '6.1-8 sec', performance: 'Delayed', interpretation: 'Limited Engagement - hesitation before action', result: '' },
+                                      { range: '8.1 - 10 sec', performance: 'Slow', interpretation: 'Last Second Engagement – as interest was fading', result: '' }
                                     ].map((row, idx) => (
                                       <tr key={idx} style={{ backgroundColor: '#ffffff' }}>
                                         <td style={{ padding: '6px 12px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.range}</td>
@@ -926,11 +1083,11 @@ const Layout = ({ children }) => {
                                   </thead>
                                   <tbody>
                                     {[
-                                      { range: '9-10', performance: 'Exceptional', interpretation: 'Top Tier – composite attention assessment', result: '—' },
-                                      { range: '7-8', performance: 'Above Benchmark', interpretation: 'Strong – composite attention assessment', result: '4.5' },
-                                      { range: '5-6', performance: 'At Benchmark', interpretation: 'Expected – composite attention assessment', result: '—' },
-                                      { range: '3-4', performance: 'Below Benchmark', interpretation: 'Slightly Below – composite attention assessment', result: '—' },
-                                      { range: '1-2', performance: 'Low Performance', interpretation: 'Needs Optimization – to ensure quality of attention', result: '—' }
+                                      { range: '9-10', performance: 'Exceptional', interpretation: 'Top Tier – composite attention assessment', result: '' },
+                                      { range: '7-8', performance: 'Above Benchmark', interpretation: 'Strong – composite attention assessment', result: '9.5' },
+                                      { range: '5-6', performance: 'At Benchmark', interpretation: 'Expected – composite attention assessment', result: '' },
+                                      { range: '3-4', performance: 'Below Benchmark', interpretation: 'Slightly Below – composite attention assessment', result: '' },
+                                      { range: '1-2', performance: 'Low Performance', interpretation: 'Needs Optimization – to ensure quality of attention', result: '' }
                                     ].map((row, idx) => (
                                       <tr key={idx} style={{ backgroundColor: '#ffffff' }}>
                                         <td style={{ padding: '6px 12px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.range}</td>
