@@ -8,6 +8,14 @@ import { CheckCircle, Printer } from "lucide-react";
 import qrCodeIdVideo from "../assets/qrcodeid.mp4";
 import stbks001SVideo from "../assets/stbsk-001(S).mp4";
 
+const DEFAULT_WALLET_PUBLISHERS = [
+  { name: 'Tubi', img: '/tubi.jpg' },
+  { name: 'Roku Channel', img: '/roku.png' },
+  { name: '' },
+  { name: '' },
+  { name: '' },
+];
+
 const Layout = ({ children }) => {
   // Detect iPad Air (820x1180 resolution)
   const isIpadAir = () => {
@@ -523,6 +531,8 @@ const Layout = ({ children }) => {
     }
 
     if (activeTab === 'wallet') {
+      const walletPublishers = walletSummaryData?.publishers || DEFAULT_WALLET_PUBLISHERS;
+
       // Print Your Wallet
       const walletHTML = `
         <!DOCTYPE html>
@@ -541,7 +551,7 @@ const Layout = ({ children }) => {
               .header p { font-size: 12px; color: #64748b; }
               .summary-section { display: flex; gap: 80px; margin-bottom: 24px; }
               .summary-category { flex: 1; }
-              .category-header { font-size: 14px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; text-align: center; }
+              .category-header { font-size: 14px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; text-align: center; display: flex; justify-content: center; }
               .items-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
               .summary-category:nth-child(2) .items-grid { grid-template-columns: repeat(3, 1fr); }
               .item { text-align: center; }
@@ -569,11 +579,11 @@ const Layout = ({ children }) => {
                 <div class="items-grid">
                   <div class="item">
                     <div class="item-label">Pause Opportunities</div>
-                    <div class="item-value">[ ]</div>
+                    <div class="item-value">${walletSummaryData?.totalPauseOpportunities || '[ ]'}</div>
                   </div>
                   <div class="item">
                     <div class="item-label">Verified QR Conversions</div>
-                    <div class="item-value">[ ]</div>
+                    <div class="item-value">${walletSummaryData?.totalVerifiedConversions || '[ ]'}</div>
                   </div>
                 </div>
               </div>
@@ -582,15 +592,15 @@ const Layout = ({ children }) => {
                 <div class="items-grid">
                   <div class="item">
                     <div class="item-label">Conversion Rate</div>
-                    <div class="item-value">[ ]</div>
+                    <div class="item-value">${walletSummaryData?.averageConversionRate || '[ ]'}</div>
                   </div>
                   <div class="item">
                     <div class="item-label">Range Spend</div>
-                    <div class="item-value">[ ]</div>
+                    <div class="item-value">${walletSummaryData?.averageRangeSpend || '[ ]'}</div>
                   </div>
                   <div class="item">
                     <div class="item-label">CPVC</div>
-                    <div class="item-value">[ ]</div>
+                    <div class="item-value">${walletSummaryData?.averageCPVC || '[ ]'}</div>
                   </div>
                 </div>
               </div>
@@ -611,22 +621,16 @@ const Layout = ({ children }) => {
                 </tr>
               </thead>
               <tbody>
-                ${(walletSummaryData?.publishers || [
-          { name: 'Tubi', img: '/tubi.jpg' },
-          { name: 'Netflix', img: '/netflix-logo-icon.svg' },
-          { name: 'YouTube TV', img: '/youtube.png' },
-          { name: 'Hulu', img: '/hulu.png' },
-          { name: 'Peacock', img: '/peacock-logo.svg' },
-        ]).map(pub => `
+                ${walletPublishers.map(pub => `
                   <tr>
-                    <td style="width: 13%; text-align: left; padding-left: 6px;">${pub.name}</td>
-                    <td style="width: 10.875%;">[ ]</td>
-                    <td style="width: 10.875%;">[ ]</td>
-                    <td style="width: 10.875%;">[ ]</td>
-                    <td style="width: 10.875%;">[ ]</td>
-                    <td style="width: 10.875%;">[ ]</td>
-                    <td style="width: 10.875%;">[ ]</td>
-                    <td style="width: 10.875%;">[ ]</td>
+                    <td style="width: 13%; text-align: left; padding-left: 6px;">${pub.name || ''}</td>
+                    <td style="width: 10.875%;">${pub.name ? '[ ]' : ''}</td>
+                    <td style="width: 10.875%;">${pub.name ? '[ ]' : ''}</td>
+                    <td style="width: 10.875%;">${pub.name ? '[ ]' : ''}</td>
+                    <td style="width: 10.875%;">${pub.name ? '[ ]' : ''}</td>
+                    <td style="width: 10.875%;">${pub.name ? '[ ]' : ''}</td>
+                    <td style="width: 10.875%;">${pub.name ? '[ ]' : ''}</td>
+                    <td style="width: 10.875%;">${pub.name ? '[ ]' : ''}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -1254,13 +1258,7 @@ const Layout = ({ children }) => {
                               </tr>
                             </thead>
                             <tbody>
-                              {(walletSummaryData?.publishers || [
-                                { name: 'Tubi', img: '/tubi.jpg' },
-                                { name: 'Roku Channel', img: '/roku.png' },
-                                { name: '' },
-                                { name: '' },
-                                { name: '' },
-                              ]).map((pub, idx) => (
+                              {(walletSummaryData?.publishers || DEFAULT_WALLET_PUBLISHERS).map((pub, idx) => (
                                 <tr key={idx} style={{ backgroundColor: '#e8e8e8' }}>
                                   <td style={{ padding: '6px 2px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '13%', paddingLeft: '6px', textAlign: 'left', fontSize: '9px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     {pub.name ? (

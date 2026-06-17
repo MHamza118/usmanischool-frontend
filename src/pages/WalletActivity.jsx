@@ -71,6 +71,16 @@ const rightFees = [
   { label: 'VENDOR VERIFICATION FEES', value: 'No Vendor Verification Fees Applied' },
 ];
 
+const WALLET_SUMMARY_VALUES = {
+  totalPauseOpportunities: '[ 1250 ]',
+  totalVerifiedConversions: '[ 72 ]',
+  averageConversionRate: '[ 5.8% ]',
+  averageRangeSpend: '[ 453.12 ]',
+  averageCPVC: '[ 6.25 ]',
+};
+
+const EMPTY_SUMMARY_VALUE = '[ ]';
+
 const PublisherIcon = ({ name }) => {
   const [broken, setBroken] = useState(false);
 
@@ -123,6 +133,7 @@ export default function WalletActivity() {
   const [otpStep, setOtpStep] = useState('phone'); // 'phone' | 'code' | 'verified'
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpError, setOtpError] = useState('');
+  const [walletAccessVerified, setWalletAccessVerified] = useState(false);
 
   useEffect(() => {
     setActiveTab('wallet');
@@ -158,16 +169,18 @@ export default function WalletActivity() {
   };
 
   const handleAddToReport = () => {
-    // Prepare wallet summary data - match the WalletActivity display structure
     const summaryData = {
-      totalPauseOpportunities: '[ ]',
-      totalVerifiedConversions: '[ ]',
-      averageConversionRate: '[ ]',
-      averageRangeSpend: '[ ]',
-      averageCPVC: '[ ]',
+      totalPauseOpportunities: walletAccessVerified ? WALLET_SUMMARY_VALUES.totalPauseOpportunities : EMPTY_SUMMARY_VALUE,
+      totalVerifiedConversions: walletAccessVerified ? WALLET_SUMMARY_VALUES.totalVerifiedConversions : EMPTY_SUMMARY_VALUE,
+      averageConversionRate: walletAccessVerified ? WALLET_SUMMARY_VALUES.averageConversionRate : EMPTY_SUMMARY_VALUE,
+      averageRangeSpend: walletAccessVerified ? WALLET_SUMMARY_VALUES.averageRangeSpend : EMPTY_SUMMARY_VALUE,
+      averageCPVC: walletAccessVerified ? WALLET_SUMMARY_VALUES.averageCPVC : EMPTY_SUMMARY_VALUE,
       publishers: [
-        { name: 'Tubi' },
-        { name: 'Roku Channel' },
+        { name: 'Tubi', img: '/tubi.jpg' },
+        { name: 'Roku Channel', img: '/roku.png' },
+        { name: '' },
+        { name: '' },
+        { name: '' },
       ],
     };
 
@@ -356,6 +369,7 @@ export default function WalletActivity() {
       const res = await api.post('/api/otp/verify', { phoneNumber: otpPhone.trim(), code: otpCode.trim() });
       if (res.data.success) {
         setOtpStep('verified');
+        setWalletAccessVerified(true);
       } else {
         setOtpError(res.data.message || 'Invalid code.');
       }
@@ -380,11 +394,11 @@ export default function WalletActivity() {
         <div className="transparency-options">
           <label className="radio-label">
             <input type="radio" name="walletPeriod" defaultChecked />
-            <span>Past 7 Days</span>
+            <span>24 Hours</span>
           </label>
           <label className="radio-label">
             <input type="radio" name="walletPeriod" />
-            <span>Past 30 Days</span>
+            <span>Past 7 Days</span>
           </label>
         </div>
         <div className="placeholder-box"></div>
@@ -403,29 +417,39 @@ export default function WalletActivity() {
               <div className="summary-items-container">
                 <div className="summary-item">
                   <div className="summary-label">Pause Opportunities</div>
-                  <div className="summary-value">[1250 ]</div>
+                  <div className="summary-value">
+                    {walletAccessVerified ? WALLET_SUMMARY_VALUES.totalPauseOpportunities : EMPTY_SUMMARY_VALUE}
+                  </div>
                 </div>
                 <div className="summary-item">
                   <div className="summary-label">Verified QR Conversions</div>
-                  <div className="summary-value">[ 72 ]</div>
+                  <div className="summary-value">
+                    {walletAccessVerified ? WALLET_SUMMARY_VALUES.totalVerifiedConversions : EMPTY_SUMMARY_VALUE}
+                  </div>
                 </div>
               </div>
             </div>
-            <div style={{ width: '5px', backgroundColor: '#fcc100', alignSelf: 'stretch', marginTop: '-24px', marginBottom: '-12px' }}></div>
+            <div style={{ width: '5px', backgroundColor: '#fcc100', alignSelf: 'stretch', marginTop: '-38px', marginBottom: '-40px' }}></div>
             <div className="summary-section average-section">
               <div className="summary-section-header">AVERAGE</div>
               <div className="summary-items-container">
                 <div className="summary-item">
                   <div className="summary-label">Conversion Rate</div>
-                  <div className="summary-value">[ 5.8% ]</div>
+                  <div className="summary-value">
+                    {walletAccessVerified ? WALLET_SUMMARY_VALUES.averageConversionRate : EMPTY_SUMMARY_VALUE}
+                  </div>
                 </div>
                 <div className="summary-item">
                   <div className="summary-label">Range Spend</div>
-                  <div className="summary-value">[ 453.12 ]</div>
+                  <div className="summary-value">
+                    {walletAccessVerified ? WALLET_SUMMARY_VALUES.averageRangeSpend : EMPTY_SUMMARY_VALUE}
+                  </div>
                 </div>
                 <div className="summary-item">
                   <div className="summary-label">CPVC</div>
-                  <div className="summary-value">[ 6.25 ]</div>
+                  <div className="summary-value">
+                    {walletAccessVerified ? WALLET_SUMMARY_VALUES.averageCPVC : EMPTY_SUMMARY_VALUE}
+                  </div>
                 </div>
               </div>
             </div>
@@ -434,7 +458,10 @@ export default function WalletActivity() {
 
         <div className="summary-right">
           <div className="secured-access">
-            <img src="/wallet.png" alt="wallet" className="wallet-icon" />
+            <div className="wallet-icons">
+              <img src="/wallet.png" alt="wallet" className="wallet-icon" />
+              <img src="/wallet1.png" alt="wallet access badge" className="wallet-icon wallet-icon-secondary" />
+            </div>
             <div className="secured-content">
               <div className="secured-label">Secured Wallet Access</div>
               <button className="secured-badge" onClick={() => { setOtpStep('phone'); setOtpPhone(''); setOtpCode(''); setOtpError(''); setShowOtpModal(true); }}>

@@ -103,7 +103,6 @@
   font-weight: 700;
   color: #ffffff;
   -webkit-text-stroke: 2.5px #000000;
-  text-stroke: 2.5px #000000;
   paint-order: stroke fill;
   letter-spacing: 0.5px;
   font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -296,6 +295,15 @@
   text-align: center;
 }
 
+.wallet-icons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
 .lock-icon {
   font-size: 32px;
 }
@@ -305,6 +313,11 @@
   height: 48px;
   object-fit: contain;
   flex-shrink: 0;
+}
+
+.wallet-icon-secondary {
+  width: 40px;
+  height: 40px;
 }
 
 .secured-content {
@@ -333,7 +346,6 @@
 
 /* Publisher Table Section */
 .publisher-table-section {
-  margin-top: 24px;
   overflow-x: hidden;
   width: 100%;
 }
@@ -342,7 +354,7 @@
   width: 100%;
   border-collapse: separate;
   border-spacing: 0 4px;
-  font-size: 11px;
+  font-size: 14px;
   font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   table-layout: fixed;
   margin: 0;
@@ -356,7 +368,7 @@
 .publisher-table th {
   padding: 6px 2px;
   text-align: center;
-  font-weight: 700;
+  font-weight: bold;
   color: #000000;
   font-size: 6.5px;
   text-transform: uppercase;
@@ -367,6 +379,7 @@
   word-break: break-word;
   line-height: 1.1;
   overflow-wrap: break-word;
+  height: 40px;
 }
 
 .publisher-table th:first-child {
