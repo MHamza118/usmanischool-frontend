@@ -82,6 +82,7 @@ const PublisherIcon = ({ name }) => {
 
   const iconMap = {
     Tubi: "/tubi.jpg",
+    "Roku Channel": "/roku.png",
     Hulu: "/hulu.png",
     "YouTube": "/youtube.png",
     "YouTube TV": "/youtube.png",
@@ -166,13 +167,10 @@ export default function WalletActivity() {
       averageCPVC: '[ ]',
       publishers: [
         { name: 'Tubi' },
-        { name: 'Netflix' },
-        { name: 'YouTube TV' },
-        { name: 'Hulu' },
-        { name: 'Peacock' },
+        { name: 'Roku Channel' },
       ],
     };
-    
+
     setWalletSummaryData(summaryData);
     setShowQueueModal(true);
   };
@@ -405,28 +403,29 @@ export default function WalletActivity() {
               <div className="summary-items-container">
                 <div className="summary-item">
                   <div className="summary-label">Pause Opportunities</div>
-                  <div className="summary-value">[ ]</div>
+                  <div className="summary-value">[1250 ]</div>
                 </div>
                 <div className="summary-item">
                   <div className="summary-label">Verified QR Conversions</div>
-                  <div className="summary-value">[ ]</div>
+                  <div className="summary-value">[ 72 ]</div>
                 </div>
               </div>
             </div>
+            <div style={{ width: '5px', backgroundColor: '#fcc100', alignSelf: 'stretch', marginTop: '-24px', marginBottom: '-12px' }}></div>
             <div className="summary-section average-section">
               <div className="summary-section-header">AVERAGE</div>
               <div className="summary-items-container">
                 <div className="summary-item">
                   <div className="summary-label">Conversion Rate</div>
-                  <div className="summary-value">[ ]</div>
+                  <div className="summary-value">[ 5.8% ]</div>
                 </div>
                 <div className="summary-item">
                   <div className="summary-label">Range Spend</div>
-                  <div className="summary-value">[ ]</div>
+                  <div className="summary-value">[ 453.12 ]</div>
                 </div>
                 <div className="summary-item">
                   <div className="summary-label">CPVC</div>
-                  <div className="summary-value">[ ]</div>
+                  <div className="summary-value">[ 6.25 ]</div>
                 </div>
               </div>
             </div>
@@ -467,29 +466,35 @@ export default function WalletActivity() {
             <tbody>
               {[
                 { name: 'Tubi' },
-                { name: 'Netflix' },
-                { name: 'YouTube TV' },
-                { name: 'Hulu' },
-                { name: 'Peacock' },
+                { name: 'Roku Channel' },
+                { name: '' },
+                { name: '' },
+                { name: '' },
               ].map((pub, idx) => (
                 <tr key={idx}>
                   <td className="publisher-cell">
-                    <PublisherIcon name={pub.name} />
-                    {pub.name}
+                    {pub.name && (
+                      <>
+                        <PublisherIcon name={pub.name} />
+                        {pub.name}
+                      </>
+                    )}
                   </td>
-                  <td>[ ]</td>
-                  <td>[ ]</td>
-                  <td>[ ]</td>
-                  <td>[ ]</td>
-                  <td>[ ]</td>
+                  <td>{pub.name ? '[ ]' : ''}</td>
+                  <td>{pub.name ? '[ ]' : ''}</td>
+                  <td>{pub.name ? '[ ]' : ''}</td>
+                  <td>{pub.name ? '[ ]' : ''}</td>
+                  <td>{pub.name ? '[ ]' : ''}</td>
                   <td className="revenue-distribution-cell">
-                    <button className="btn-view-details" onClick={() => { setSelectedPublisher(pub.name); setShowRevenueModal(true); }}>
-                      <Eye size={9} strokeWidth={2} />
-                      View Details
-                    </button>
+                    {pub.name && (
+                      <button className="btn-view-details" onClick={() => { setSelectedPublisher(pub.name); setShowRevenueModal(true); }}>
+                        <Eye size={9} strokeWidth={2} />
+                        View Details
+                      </button>
+                    )}
                   </td>
-                  <td>[ ]</td>
-                  <td>[ ]</td>
+                  <td>{pub.name ? '[ ]' : ''}</td>
+                  <td>{pub.name ? '[ ]' : ''}</td>
                 </tr>
               ))}
             </tbody>

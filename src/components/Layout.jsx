@@ -15,7 +15,7 @@ const Layout = ({ children }) => {
     const height = window.innerHeight;
     const userAgent = navigator.userAgent;
     return (
-      (width === 820 && height === 1180) || 
+      (width === 820 && height === 1180) ||
       (width === 1180 && height === 820) ||
       (userAgent.includes('iPad') && (width === 820 || width === 1180))
     );
@@ -30,7 +30,7 @@ const Layout = ({ children }) => {
   const queueContext = useContext(QueueContext);
   const queuedItems = queueContext?.queuedItems || [];
   const showQueueModal = queueContext?.showQueueModal || false;
-  const setShowQueueModal = queueContext?.setShowQueueModal || (() => {});
+  const setShowQueueModal = queueContext?.setShowQueueModal || (() => { });
   const activeTab = queueContext?.activeTab || null;
   const pauseReportData = queueContext?.pauseReportData || null;
   const spotlightReportData = queueContext?.spotlightReportData || null;
@@ -39,11 +39,11 @@ const Layout = ({ children }) => {
   const onBackCallback = queueContext?.onBackCallback || null;
   const selectedMetric = queueContext?.selectedMetric || null;
   const showQRCodeVideoModal = queueContext?.showQRCodeVideoModal || false;
-  const setShowQRCodeVideoModal = queueContext?.setShowQRCodeVideoModal || (() => {});
+  const setShowQRCodeVideoModal = queueContext?.setShowQRCodeVideoModal || (() => { });
   const selectedQRCodeId = queueContext?.selectedQRCodeId || null;
-  const setSelectedQRCodeId = queueContext?.setSelectedQRCodeId || (() => {});
+  const setSelectedQRCodeId = queueContext?.setSelectedQRCodeId || (() => { });
   const spotlightMetricInModal = queueContext?.spotlightMetricInModal || null;
-  const setSpotlightMetricInModal = queueContext?.setSpotlightMetricInModal || (() => {});
+  const setSpotlightMetricInModal = queueContext?.setSpotlightMetricInModal || (() => { });
   const pageContainerRef = useRef(null);
   const location = useLocation();
 
@@ -82,7 +82,7 @@ const Layout = ({ children }) => {
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
-      const estFormatter = new Intl.DateTimeFormat('en-US', { 
+      const estFormatter = new Intl.DateTimeFormat('en-US', {
         timeZone: 'America/New_York',
         year: 'numeric',
         month: '2-digit',
@@ -92,7 +92,7 @@ const Layout = ({ children }) => {
         second: '2-digit',
         hour12: false
       });
-      
+
       const parts = estFormatter.formatToParts(now);
       const year = parts.find(p => p.type === 'year')?.value || '';
       const month = parts.find(p => p.type === 'month')?.value || '';
@@ -100,11 +100,11 @@ const Layout = ({ children }) => {
       const hour = parts.find(p => p.type === 'hour')?.value || '';
       const minute = parts.find(p => p.type === 'minute')?.value || '';
       const second = parts.find(p => p.type === 'second')?.value || '';
-      
+
       const formattedTime = `${year}-${month}-${day} ${hour}:${minute}:${second}`;
       setCurrentTime(formattedTime);
     };
-    
+
     updateTime();
     const interval = setInterval(updateTime, 1000);
     return () => clearInterval(interval);
@@ -260,7 +260,7 @@ const Layout = ({ children }) => {
     if (activeTab === 'spotlight') {
       // Print Attention Spotlight
       let metricTableHTML = '';
-      
+
       // Add detailed metric table if a specific metric is selected
       if (spotlightMetricInModal === 'a2ar') {
         metricTableHTML = `
@@ -612,12 +612,12 @@ const Layout = ({ children }) => {
               </thead>
               <tbody>
                 ${(walletSummaryData?.publishers || [
-                  { name: 'Tubi', img: '/tubi.jpg' },
-                  { name: 'Netflix', img: '/netflix-logo-icon.svg' },
-                  { name: 'YouTube TV', img: '/youtube.png' },
-                  { name: 'Hulu', img: '/hulu.png' },
-                  { name: 'Peacock', img: '/peacock-logo.svg' },
-                ]).map(pub => `
+          { name: 'Tubi', img: '/tubi.jpg' },
+          { name: 'Netflix', img: '/netflix-logo-icon.svg' },
+          { name: 'YouTube TV', img: '/youtube.png' },
+          { name: 'Hulu', img: '/hulu.png' },
+          { name: 'Peacock', img: '/peacock-logo.svg' },
+        ]).map(pub => `
                   <tr>
                     <td style="width: 13%; text-align: left; padding-left: 6px;">${pub.name}</td>
                     <td style="width: 10.875%;">[ ]</td>
@@ -892,9 +892,9 @@ const Layout = ({ children }) => {
     <div className={`layout-container ${!isSidebarOpen ? "sidebar-collapsed" : ""}`}>
       <Sidebar isOpen={isSidebarOpen} onNavClick={closeSidebarOnMobile} />
       <div className="main-content">
-        <TopBar 
-          onToggleSidebar={toggleSidebar} 
-          user={user} 
+        <TopBar
+          onToggleSidebar={toggleSidebar}
+          user={user}
           onQueueClick={() => {
             setShowQueueModal(true);
             // If on spotlight page but no specific metric selected, show overview
@@ -905,12 +905,12 @@ const Layout = ({ children }) => {
             else if (selectedMetric && activeTab === 'spotlight') {
               setSpotlightMetricInModal(selectedMetric);
             }
-          }} 
-          isSidebarOpen={isSidebarOpen} 
-          activeTab={activeTab} 
-          onBack={onBackCallback} 
-          selectedMetric={selectedMetric} 
-          currentTime={currentTime} 
+          }}
+          isSidebarOpen={isSidebarOpen}
+          activeTab={activeTab}
+          onBack={onBackCallback}
+          selectedMetric={selectedMetric}
+          currentTime={currentTime}
         />
         <main className="page-container" ref={pageContainerRef}>
           {children}
@@ -1256,22 +1256,26 @@ const Layout = ({ children }) => {
                             <tbody>
                               {(walletSummaryData?.publishers || [
                                 { name: 'Tubi', img: '/tubi.jpg' },
-                                { name: 'Netflix', img: '/netflix-logo-icon.svg' },
-                                { name: 'YouTube TV', img: '/youtube.png' },
-                                { name: 'Hulu', img: '/hulu.png' },
-                                { name: 'Peacock', img: '/peacock-logo.svg' },
+                                { name: 'Roku Channel', img: '/roku.png' },
+                                { name: '' },
+                                { name: '' },
+                                { name: '' },
                               ]).map((pub, idx) => (
                                 <tr key={idx} style={{ backgroundColor: '#e8e8e8' }}>
                                   <td style={{ padding: '6px 2px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '13%', paddingLeft: '6px', textAlign: 'left', fontSize: '9px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <img src={pub.img || '/logo.png'} alt={pub.name} style={{ width: '28px', height: '28px', objectFit: 'contain', borderRadius: '4px', flexShrink: 0 }} /> {pub.name}
+                                    {pub.name ? (
+                                      <>
+                                        <img src={pub.img || '/logo.png'} alt={pub.name} style={{ width: '28px', height: '28px', objectFit: 'contain', borderRadius: '4px', flexShrink: 0 }} /> {pub.name}
+                                      </>
+                                    ) : null}
                                   </td>
-                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>[ ]</td>
-                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>[ ]</td>
-                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>[ ]</td>
-                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>[ ]</td>
-                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>[ ]</td>
-                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>[ ]</td>
-                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>[ ]</td>
+                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>{pub.name ? '[ ]' : ''}</td>
+                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>{pub.name ? '[ ]' : ''}</td>
+                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>{pub.name ? '[ ]' : ''}</td>
+                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>{pub.name ? '[ ]' : ''}</td>
+                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>{pub.name ? '[ ]' : ''}</td>
+                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>{pub.name ? '[ ]' : ''}</td>
+                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em', height: '35px' }}>{pub.name ? '[ ]' : ''}</td>
                                 </tr>
                               ))}
                             </tbody>
@@ -1298,14 +1302,14 @@ const Layout = ({ children }) => {
                             <div style={{ marginBottom: '20px', borderLeft: '4px solid #10b981', paddingLeft: '12px' }}>
                               <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>QR CODE ID</div>
                               <button
-                                style={{ 
-                                  background: 'none', 
-                                  border: 'none', 
-                                  padding: 0, 
-                                  font: 'inherit', 
-                                  cursor: 'pointer', 
-                                  fontSize: '16px', 
-                                  fontWeight: '600', 
+                                style={{
+                                  background: 'none',
+                                  border: 'none',
+                                  padding: 0,
+                                  font: 'inherit',
+                                  cursor: 'pointer',
+                                  fontSize: '16px',
+                                  fontWeight: '600',
                                   color: (queuedItems[currentQueueIndex]?.qrCode || queuedItems[currentQueueIndex]?.qrCodeId) === 'stbks-001(S)' ? '#1b5e20' : '#2563eb',
                                   textDecoration: 'underline'
                                 }}
@@ -1371,101 +1375,101 @@ const Layout = ({ children }) => {
                 </video>
                 <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(17, 44, 78, 0.15)', zIndex: 1, pointerEvents: 'none' }}></div>
                 <div style={{ display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 2 }}>
-                {/* Header with iPause Ads */}
-                <div style={{ 
-                  backgroundColor: 'transparent',
-                  padding: '12px 20px', 
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '12px',
-                  position: 'relative',
-                  zIndex: 3
-                }}>
-                  <img src="/logo.png" alt="iPause Ads" style={{ height: '40px', width: 'auto' }} />
-                </div>
-
-                {/* Report Builder Title */}
-                <div style={{ 
-                  backgroundColor: 'transparent', 
-                  padding: '12px 20px',
-                  textAlign: 'center',
-                  borderBottom: '3px solid #fbbf24',
-                  position: 'relative',
-                  zIndex: 3
-                }}>
-                  <div style={{ fontSize: '16px', fontWeight: '700', color: '#ffffff' }}>Report Builder</div>
-                </div>
-
-                {/* Counter Section */}
-                <div style={{ padding: '24px 20px 16px 20px', backgroundColor: 'transparent', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 3 }}>
-                  <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-                    <input type="number" value={currentQueueIndex + 1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
-                    <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }}>of</div>
-                    <input type="number" value={queuedItems.length} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
+                  {/* Header with iPause Ads */}
+                  <div style={{
+                    backgroundColor: 'transparent',
+                    padding: '12px 20px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '12px',
+                    position: 'relative',
+                    zIndex: 3
+                  }}>
+                    <img src="/logo.png" alt="iPause Ads" style={{ height: '40px', width: 'auto' }} />
                   </div>
 
-                  {/* Add to Report Button */}
-                  <button
-                    className="btn-add-to-queue-modal"
-                    onClick={() => {
-                      if (activeTab === 'pause' || activeTab === 'spotlight' || activeTab === 'wallet') {
-                        handlePrint();
-                      } else {
-                        const item = queuedItems[currentQueueIndex];
-                        if (item) {
-                          // Add to queue logic here if needed
+                  {/* Report Builder Title */}
+                  <div style={{
+                    backgroundColor: 'transparent',
+                    padding: '12px 20px',
+                    textAlign: 'center',
+                    borderBottom: '3px solid #fbbf24',
+                    position: 'relative',
+                    zIndex: 3
+                  }}>
+                    <div style={{ fontSize: '16px', fontWeight: '700', color: '#ffffff' }}>Report Builder</div>
+                  </div>
+
+                  {/* Counter Section */}
+                  <div style={{ padding: '24px 20px 16px 20px', backgroundColor: 'transparent', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 3 }}>
+                    <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
+                      <input type="number" value={currentQueueIndex + 1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
+                      <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }}>of</div>
+                      <input type="number" value={queuedItems.length} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
+                    </div>
+
+                    {/* Add to Report Button */}
+                    <button
+                      className="btn-add-to-queue-modal"
+                      onClick={() => {
+                        if (activeTab === 'pause' || activeTab === 'spotlight' || activeTab === 'wallet') {
+                          handlePrint();
+                        } else {
+                          const item = queuedItems[currentQueueIndex];
+                          if (item) {
+                            // Add to queue logic here if needed
+                          }
                         }
-                      }
-                    }}
-                    style={{ marginBottom: '16px', marginTop: '0px' }}
-                  >
-                    ADD TO REPORT
-                  </button>
-
-                  {/* Remove Button */}
-                  <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px', marginTop: '8px' }}>
-                    <button onClick={handleRemove} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', position: 'relative', zIndex: 3 }}>Remove</button>
-                  </div>
-
-                  {/* Next and Back Buttons */}
-                  <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', justifyContent: 'center', position: 'relative', zIndex: 3 }}>
-                    <button onClick={handleNext} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      Next <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>→</span>
+                      }}
+                      style={{ marginBottom: '16px', marginTop: '0px' }}
+                    >
+                      ADD TO REPORT
                     </button>
-                    <button onClick={handleBack} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>←</span> Back
+
+                    {/* Remove Button */}
+                    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px', marginTop: '8px' }}>
+                      <button onClick={handleRemove} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', position: 'relative', zIndex: 3 }}>Remove</button>
+                    </div>
+
+                    {/* Next and Back Buttons */}
+                    <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', justifyContent: 'center', position: 'relative', zIndex: 3 }}>
+                      <button onClick={handleNext} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        Next <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>→</span>
+                      </button>
+                      <button onClick={handleBack} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>←</span> Back
+                      </button>
+                    </div>
+
+                    {/* Print Button */}
+                    <button onClick={handlePrint} style={{ padding: '12px', backgroundColor: 'transparent', color: '#ffffff', border: 'none', borderRadius: '4px', cursor: 'pointer', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 3 }}>
+                      <Printer size={28} />
                     </button>
                   </div>
-
-                  {/* Print Button */}
-                  <button onClick={handlePrint} style={{ padding: '12px', backgroundColor: 'transparent', color: '#ffffff', border: 'none', borderRadius: '4px', cursor: 'pointer', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 3 }}>
-                    <Printer size={28} />
-                  </button>
-                </div>
                 </div>
               </div>
             </div>
           </div>
         )}
 
-      {/* QR Code Video Modal */}
-      {showQRCodeVideoModal && (
-        <div className="modal-overlay" onClick={() => setShowQRCodeVideoModal(false)} style={{ zIndex: 3000 }}>
-          <div className="modal-medium" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '800px', width: '90%' }}>
-            <header className="modal-header">
-              <h2>QR Code Engagement Video</h2>
-              <button className="close-btn" onClick={() => setShowQRCodeVideoModal(false)}>✕</button>
-            </header>
-            <div className="modal-body" style={{ padding: 0, backgroundColor: 'black', display: 'flex', justifyContent: 'center' }}>
-              <video controls autoPlay style={{ maxWidth: '100%', maxHeight: '70vh' }}>
-                <source src={selectedQRCodeId === 'stbks-001(S)' ? stbks001SVideo : qrCodeIdVideo} type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
+        {/* QR Code Video Modal */}
+        {showQRCodeVideoModal && (
+          <div className="modal-overlay" onClick={() => setShowQRCodeVideoModal(false)} style={{ zIndex: 3000 }}>
+            <div className="modal-medium" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '800px', width: '90%' }}>
+              <header className="modal-header">
+                <h2>QR Code Engagement Video</h2>
+                <button className="close-btn" onClick={() => setShowQRCodeVideoModal(false)}>✕</button>
+              </header>
+              <div className="modal-body" style={{ padding: 0, backgroundColor: 'black', display: 'flex', justifyContent: 'center' }}>
+                <video controls autoPlay style={{ maxWidth: '100%', maxHeight: '70vh' }}>
+                  <source src={selectedQRCodeId === 'stbks-001(S)' ? stbks001SVideo : qrCodeIdVideo} type="video/mp4" />
+                  Your browser does not support the video tag.
+                </video>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
       </div>
     </div>
   );
