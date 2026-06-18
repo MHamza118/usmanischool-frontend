@@ -4,13 +4,20 @@
 .layout-container {
     display: flex;
     background-color: #f1f5f9;
-    margin-left: 260px;
+    margin-left: 0;
     margin-top: 72px;
     transition: margin-left 0.3s ease;
 }
 
 .layout-container.sidebar-collapsed {
     margin-left: 0;
+}
+
+/* Desktop only - sidebar takes up space */
+@media (min-width: 1025px) {
+    .layout-container {
+        margin-left: 260px;
+    }
 }
 
 /* Main Content Area */

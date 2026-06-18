@@ -9,11 +9,11 @@ import qrCodeIdVideo from "../assets/qrcodeid.mp4";
 import stbks001SVideo from "../assets/stbsk-001(S).mp4";
 
 const DEFAULT_WALLET_PUBLISHERS = [
-  { name: 'Tubi', img: '/tubi.jpg' },
-  { name: 'Roku Channel', img: '/roku.png' },
-  { name: '' },
-  { name: '' },
-  { name: '' },
+  { name: "Tubi", img: "/tubi.jpg" },
+  { name: "Roku Channel", img: "/roku.png" },
+  { name: "" },
+  { name: "" },
+  { name: "" },
 ];
 
 const Layout = ({ children }) => {
@@ -25,11 +25,13 @@ const Layout = ({ children }) => {
     return (
       (width === 820 && height === 1180) ||
       (width === 1180 && height === 820) ||
-      (userAgent.includes('iPad') && (width === 820 || width === 1180))
+      (userAgent.includes("iPad") && (width === 820 || width === 1180))
     );
   };
 
-  const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth > 768 && !isIpadAir());
+  const [isSidebarOpen, setIsSidebarOpen] = useState(
+    window.innerWidth > 768 && !isIpadAir(),
+  );
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [user, setUser] = useState(null);
   const [currentTime, setCurrentTime] = useState("");
@@ -38,7 +40,7 @@ const Layout = ({ children }) => {
   const queueContext = useContext(QueueContext);
   const queuedItems = queueContext?.queuedItems || [];
   const showQueueModal = queueContext?.showQueueModal || false;
-  const setShowQueueModal = queueContext?.setShowQueueModal || (() => { });
+  const setShowQueueModal = queueContext?.setShowQueueModal || (() => {});
   const activeTab = queueContext?.activeTab || null;
   const pauseReportData = queueContext?.pauseReportData || null;
   const spotlightReportData = queueContext?.spotlightReportData || null;
@@ -47,11 +49,13 @@ const Layout = ({ children }) => {
   const onBackCallback = queueContext?.onBackCallback || null;
   const selectedMetric = queueContext?.selectedMetric || null;
   const showQRCodeVideoModal = queueContext?.showQRCodeVideoModal || false;
-  const setShowQRCodeVideoModal = queueContext?.setShowQRCodeVideoModal || (() => { });
+  const setShowQRCodeVideoModal =
+    queueContext?.setShowQRCodeVideoModal || (() => {});
   const selectedQRCodeId = queueContext?.selectedQRCodeId || null;
-  const setSelectedQRCodeId = queueContext?.setSelectedQRCodeId || (() => { });
+  const setSelectedQRCodeId = queueContext?.setSelectedQRCodeId || (() => {});
   const spotlightMetricInModal = queueContext?.spotlightMetricInModal || null;
-  const setSpotlightMetricInModal = queueContext?.setSpotlightMetricInModal || (() => { });
+  const setSpotlightMetricInModal =
+    queueContext?.setSpotlightMetricInModal || (() => {});
   const pageContainerRef = useRef(null);
   const location = useLocation();
 
@@ -64,8 +68,8 @@ const Layout = ({ children }) => {
       setIsSidebarOpen(!isNowMobile && !isIpadAir());
     };
 
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   // Reset scroll to top on every route change
@@ -90,24 +94,24 @@ const Layout = ({ children }) => {
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
-      const estFormatter = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/New_York',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
+      const estFormatter = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
       });
 
       const parts = estFormatter.formatToParts(now);
-      const year = parts.find(p => p.type === 'year')?.value || '';
-      const month = parts.find(p => p.type === 'month')?.value || '';
-      const day = parts.find(p => p.type === 'day')?.value || '';
-      const hour = parts.find(p => p.type === 'hour')?.value || '';
-      const minute = parts.find(p => p.type === 'minute')?.value || '';
-      const second = parts.find(p => p.type === 'second')?.value || '';
+      const year = parts.find((p) => p.type === "year")?.value || "";
+      const month = parts.find((p) => p.type === "month")?.value || "";
+      const day = parts.find((p) => p.type === "day")?.value || "";
+      const hour = parts.find((p) => p.type === "hour")?.value || "";
+      const minute = parts.find((p) => p.type === "minute")?.value || "";
+      const second = parts.find((p) => p.type === "second")?.value || "";
 
       const formattedTime = `${year}-${month}-${day} ${hour}:${minute}:${second}`;
       setCurrentTime(formattedTime);
@@ -130,7 +134,9 @@ const Layout = ({ children }) => {
 
   const handleRemove = () => {
     if (queuedItems[currentQueueIndex]) {
-      const newItems = queuedItems.filter((_, index) => index !== currentQueueIndex);
+      const newItems = queuedItems.filter(
+        (_, index) => index !== currentQueueIndex,
+      );
       queueContext.setQueuedItems(newItems);
       if (currentQueueIndex > 0) {
         setCurrentQueueIndex(currentQueueIndex - 1);
@@ -152,7 +158,7 @@ const Layout = ({ children }) => {
 
   const handlePrint = () => {
     // Check if we're printing pause opportunities or conversion logs
-    if (activeTab === 'pause') {
+    if (activeTab === "pause") {
       // Print Pause Opportunities
       const pauseHTML = `
         <!DOCTYPE html>
@@ -217,7 +223,9 @@ const Layout = ({ children }) => {
                 </tr>
               </thead>
               <tbody>
-                ${(pauseReportData?.publishers || []).map(pub => `
+                ${(pauseReportData?.publishers || [])
+                  .map(
+                    (pub) => `
                   <tr>
                     <td style="width: 30%; text-align: left;">${pub.name}</td>
                     <td style="width: 17.5%; text-align: center;">(—)</td>
@@ -225,7 +233,9 @@ const Layout = ({ children }) => {
                     <td style="width: 17.5%; text-align: center;">(—)</td>
                     <td style="width: 17.5%; text-align: center;">(—)</td>
                   </tr>
-                `).join('')}
+                `,
+                  )
+                  .join("")}
               </tbody>
             </table>
 
@@ -237,18 +247,18 @@ const Layout = ({ children }) => {
         </html>
       `;
 
-      const existingIframe = document.getElementById('print-iframe');
+      const existingIframe = document.getElementById("print-iframe");
       if (existingIframe) existingIframe.remove();
 
-      const iframe = document.createElement('iframe');
-      iframe.id = 'print-iframe';
-      iframe.style.position = 'fixed';
-      iframe.style.top = '-9999px';
-      iframe.style.left = '-9999px';
-      iframe.style.width = '1px';
-      iframe.style.height = '1px';
-      iframe.style.border = 'none';
-      iframe.style.opacity = '0';
+      const iframe = document.createElement("iframe");
+      iframe.id = "print-iframe";
+      iframe.style.position = "fixed";
+      iframe.style.top = "-9999px";
+      iframe.style.left = "-9999px";
+      iframe.style.width = "1px";
+      iframe.style.height = "1px";
+      iframe.style.border = "none";
+      iframe.style.opacity = "0";
       document.body.appendChild(iframe);
 
       iframe.contentDocument.open();
@@ -265,12 +275,12 @@ const Layout = ({ children }) => {
       return;
     }
 
-    if (activeTab === 'spotlight') {
+    if (activeTab === "spotlight") {
       // Print Attention Spotlight
-      let metricTableHTML = '';
+      let metricTableHTML = "";
 
       // Add detailed metric table if a specific metric is selected
-      if (spotlightMetricInModal === 'a2ar') {
+      if (spotlightMetricInModal === "a2ar") {
         metricTableHTML = `
           <div class="section-title">A2AR Attention to Action Rate</div>
           <table>
@@ -320,7 +330,7 @@ const Layout = ({ children }) => {
             <p>Measures the percentage of a QR opportunities a viewer converts following exposure to the QR code.</p>
           </div>
         `;
-      } else if (spotlightMetricInModal === 'arv') {
+      } else if (spotlightMetricInModal === "arv") {
         metricTableHTML = `
           <div class="section-title">ARV Attention Response Velocity</div>
           <table>
@@ -370,7 +380,7 @@ const Layout = ({ children }) => {
             <p>Measures the immediacy of viewer response speed at which attention becomes action</p>
           </div>
         `;
-      } else if (spotlightMetricInModal === 'aci') {
+      } else if (spotlightMetricInModal === "aci") {
         metricTableHTML = `
           <div class="section-title">ACI Attention Composite Index</div>
           <table>
@@ -454,9 +464,12 @@ const Layout = ({ children }) => {
               <p>Generated on ${new Date().toLocaleString()}</p>
             </div>
 
-            ${spotlightMetricInModal ? metricTableHTML : `
+            ${
+              spotlightMetricInModal
+                ? metricTableHTML
+                : `
               <div class="section-title">Metrics</div>
-              
+
               <table>
                 <thead>
                   <tr>
@@ -492,7 +505,8 @@ const Layout = ({ children }) => {
                 <h3>Attention Spotlight</h3>
                 <p>Provides three metrics on attention performance in relation to QR code conversions</p>
               </div>
-            `}
+            `
+            }
 
             <div class="footer">
               <p>iPause Ads — Attention Spotlight Report</p>
@@ -502,18 +516,18 @@ const Layout = ({ children }) => {
         </html>
       `;
 
-      const existingIframe = document.getElementById('print-iframe');
+      const existingIframe = document.getElementById("print-iframe");
       if (existingIframe) existingIframe.remove();
 
-      const iframe = document.createElement('iframe');
-      iframe.id = 'print-iframe';
-      iframe.style.position = 'fixed';
-      iframe.style.top = '-9999px';
-      iframe.style.left = '-9999px';
-      iframe.style.width = '1px';
-      iframe.style.height = '1px';
-      iframe.style.border = 'none';
-      iframe.style.opacity = '0';
+      const iframe = document.createElement("iframe");
+      iframe.id = "print-iframe";
+      iframe.style.position = "fixed";
+      iframe.style.top = "-9999px";
+      iframe.style.left = "-9999px";
+      iframe.style.width = "1px";
+      iframe.style.height = "1px";
+      iframe.style.border = "none";
+      iframe.style.opacity = "0";
       document.body.appendChild(iframe);
 
       iframe.contentDocument.open();
@@ -530,8 +544,9 @@ const Layout = ({ children }) => {
       return;
     }
 
-    if (activeTab === 'wallet') {
-      const walletPublishers = walletSummaryData?.publishers || DEFAULT_WALLET_PUBLISHERS;
+    if (activeTab === "wallet") {
+      const walletPublishers =
+        walletSummaryData?.publishers || DEFAULT_WALLET_PUBLISHERS;
 
       // Print Your Wallet
       const walletHTML = `
@@ -579,11 +594,11 @@ const Layout = ({ children }) => {
                 <div class="items-grid">
                   <div class="item">
                     <div class="item-label">Pause Opportunities</div>
-                    <div class="item-value">${walletSummaryData?.totalPauseOpportunities || '[ ]'}</div>
+                    <div class="item-value">${walletSummaryData?.totalPauseOpportunities || "[ ]"}</div>
                   </div>
                   <div class="item">
                     <div class="item-label">Verified QR Conversions</div>
-                    <div class="item-value">${walletSummaryData?.totalVerifiedConversions || '[ ]'}</div>
+                    <div class="item-value">${walletSummaryData?.totalVerifiedConversions || "[ ]"}</div>
                   </div>
                 </div>
               </div>
@@ -592,15 +607,15 @@ const Layout = ({ children }) => {
                 <div class="items-grid">
                   <div class="item">
                     <div class="item-label">Conversion Rate</div>
-                    <div class="item-value">${walletSummaryData?.averageConversionRate || '[ ]'}</div>
+                    <div class="item-value">${walletSummaryData?.averageConversionRate || "[ ]"}</div>
                   </div>
                   <div class="item">
                     <div class="item-label">Range Spend</div>
-                    <div class="item-value">${walletSummaryData?.averageRangeSpend || '[ ]'}</div>
+                    <div class="item-value">${walletSummaryData?.averageRangeSpend || "[ ]"}</div>
                   </div>
                   <div class="item">
                     <div class="item-label">CPVC</div>
-                    <div class="item-value">${walletSummaryData?.averageCPVC || '[ ]'}</div>
+                    <div class="item-value">${walletSummaryData?.averageCPVC || "[ ]"}</div>
                   </div>
                 </div>
               </div>
@@ -621,18 +636,22 @@ const Layout = ({ children }) => {
                 </tr>
               </thead>
               <tbody>
-                ${walletPublishers.map(pub => `
+                ${walletPublishers
+                  .map(
+                    (pub) => `
                   <tr>
-                    <td style="width: 13%; text-align: left; padding-left: 6px;">${pub.name || ''}</td>
-                    <td style="width: 10.875%;">${pub.name ? '[ ]' : ''}</td>
-                    <td style="width: 10.875%;">${pub.name ? '[ ]' : ''}</td>
-                    <td style="width: 10.875%;">${pub.name ? '[ ]' : ''}</td>
-                    <td style="width: 10.875%;">${pub.name ? '[ ]' : ''}</td>
-                    <td style="width: 10.875%;">${pub.name ? '[ ]' : ''}</td>
-                    <td style="width: 10.875%;">${pub.name ? '[ ]' : ''}</td>
-                    <td style="width: 10.875%;">${pub.name ? '[ ]' : ''}</td>
+                    <td style="width: 13%; text-align: left; padding-left: 6px;">${pub.name || ""}</td>
+                    <td style="width: 10.875%;">${pub.name ? "[ ]" : ""}</td>
+                    <td style="width: 10.875%;">${pub.name ? "[ ]" : ""}</td>
+                    <td style="width: 10.875%;">${pub.name ? "[ ]" : ""}</td>
+                    <td style="width: 10.875%;">${pub.name ? "[ ]" : ""}</td>
+                    <td style="width: 10.875%;">${pub.name ? "[ ]" : ""}</td>
+                    <td style="width: 10.875%;">${pub.name ? "[ ]" : ""}</td>
+                    <td style="width: 10.875%;">${pub.name ? "[ ]" : ""}</td>
                   </tr>
-                `).join('')}
+                `,
+                  )
+                  .join("")}
               </tbody>
             </table>
 
@@ -644,18 +663,18 @@ const Layout = ({ children }) => {
         </html>
       `;
 
-      const existingIframe = document.getElementById('print-iframe');
+      const existingIframe = document.getElementById("print-iframe");
       if (existingIframe) existingIframe.remove();
 
-      const iframe = document.createElement('iframe');
-      iframe.id = 'print-iframe';
-      iframe.style.position = 'fixed';
-      iframe.style.top = '-9999px';
-      iframe.style.left = '-9999px';
-      iframe.style.width = '1px';
-      iframe.style.height = '1px';
-      iframe.style.border = 'none';
-      iframe.style.opacity = '0';
+      const iframe = document.createElement("iframe");
+      iframe.id = "print-iframe";
+      iframe.style.position = "fixed";
+      iframe.style.top = "-9999px";
+      iframe.style.left = "-9999px";
+      iframe.style.width = "1px";
+      iframe.style.height = "1px";
+      iframe.style.border = "none";
+      iframe.style.opacity = "0";
       document.body.appendChild(iframe);
 
       iframe.contentDocument.open();
@@ -675,8 +694,10 @@ const Layout = ({ children }) => {
     // Original conversion logs print
     const items = queuedItems;
 
-    const itemsHTML = items.map((item, idx) => `
-      <div style="page-break-after: ${idx < items.length - 1 ? 'always' : 'auto'}; padding: 32px; font-family: 'Segoe UI', Arial, sans-serif; width: 100%; box-sizing: border-box;">
+    const itemsHTML = items
+      .map(
+        (item, idx) => `
+      <div style="page-break-after: ${idx < items.length - 1 ? "always" : "auto"}; padding: 32px; font-family: 'Segoe UI', Arial, sans-serif; width: 100%; box-sizing: border-box;">
 
         <!-- Page header -->
         <div style="font-size: 10px; color: #94a3b8; margin-bottom: 6px;">${new Date().toLocaleString()}</div>
@@ -699,7 +720,7 @@ const Layout = ({ children }) => {
                   <div style="margin-bottom: 8px;">
                     <div style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">Conversion Logs</div>
                     <div style="border-bottom: 3px solid #3b82f6; margin-bottom: 8px;"></div>
-                    <div style="font-size: 12px; color: #64748b; margin-bottom: 8px;">Details for ${item.timestamp ? new Date(item.timestamp).toLocaleString() : 'N/A'}</div>
+                    <div style="font-size: 12px; color: #64748b; margin-bottom: 8px;">Details for ${item.timestamp ? new Date(item.timestamp).toLocaleString() : "N/A"}</div>
                     <div style="border-bottom: 1px solid #e2e8f0; margin-bottom: 16px;"></div>
                   </div>
 
@@ -711,13 +732,13 @@ const Layout = ({ children }) => {
                         <td style="padding: 0 20px 20px 0; vertical-align: top;">
                           <div style="border-left: 4px solid #3b82f6; padding-left: 10px;">
                             <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">TIMESTAMP</div>
-                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.timestamp ? new Date(item.timestamp).toLocaleString() : 'N/A'}</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.timestamp ? new Date(item.timestamp).toLocaleString() : "N/A"}</div>
                           </div>
                         </td>
                         <td style="padding: 0 0 20px 0; vertical-align: top;">
                           <div style="border-left: 4px solid #3b82f6; padding-left: 10px;">
                             <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">IP REGION</div>
-                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.city || 'N/A'}</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.city || "N/A"}</div>
                           </div>
                         </td>
                       </tr>
@@ -725,13 +746,13 @@ const Layout = ({ children }) => {
                         <td style="padding: 0 20px 20px 0; vertical-align: top;">
                           <div style="border-left: 4px solid #ef4444; padding-left: 10px;">
                             <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">PROGRAM ID</div>
-                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.program || 'N/A'}</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.program || "N/A"}</div>
                           </div>
                         </td>
                         <td style="padding: 0 0 20px 0; vertical-align: top;">
                           <div style="border-left: 4px solid #3b82f6; padding-left: 10px;">
                             <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">DEVICE</div>
-                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.device ? (item.device.split('/')[0].toLowerCase() === 'mobile' ? item.device.split('/')[1] : item.device.split('/')[0]) : 'N/A'}</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.device ? (item.device.split("/")[0].toLowerCase() === "mobile" ? item.device.split("/")[1] : item.device.split("/")[0]) : "N/A"}</div>
                           </div>
                         </td>
                       </tr>
@@ -739,13 +760,13 @@ const Layout = ({ children }) => {
                         <td style="padding: 0 20px 20px 0; vertical-align: top;">
                           <div style="border-left: 4px solid #10b981; padding-left: 10px;">
                             <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">QR CODE ID</div>
-                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.qrCode || item.qrCodeId || 'N/A'}</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.qrCode || item.qrCodeId || "N/A"}</div>
                           </div>
                         </td>
                         <td style="padding: 0 0 20px 0; vertical-align: top;">
                           <div style="border-left: 4px solid #3b82f6; padding-left: 10px;">
                             <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">PUBLISHER</div>
-                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.publisher || 'N/A'}</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${item.publisher || "N/A"}</div>
                           </div>
                         </td>
                       </tr>
@@ -759,7 +780,7 @@ const Layout = ({ children }) => {
                         <td style="padding: 0; vertical-align: top;">
                           <div style="border-left: 4px solid #3b82f6; padding-left: 10px;">
                             <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">BROWSER</div>
-                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${(item.browser || 'N/A').replace(/^Mobile\s+/, '')}</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">${(item.browser || "N/A").replace(/^Mobile\s+/, "")}</div>
                           </div>
                         </td>
                       </tr>
@@ -829,7 +850,9 @@ const Layout = ({ children }) => {
           iPause Ads — Verified QR conversions Report — Generated ${new Date().toLocaleString()}
         </div>
       </div>
-    `).join('');
+    `,
+      )
+      .join("");
 
     const fullHTML = `
       <!DOCTYPE html>
@@ -850,18 +873,18 @@ const Layout = ({ children }) => {
     `;
 
     // Use a hidden iframe instead of a new window
-    const existingIframe = document.getElementById('print-iframe');
+    const existingIframe = document.getElementById("print-iframe");
     if (existingIframe) existingIframe.remove();
 
-    const iframe = document.createElement('iframe');
-    iframe.id = 'print-iframe';
-    iframe.style.position = 'fixed';
-    iframe.style.top = '-9999px';
-    iframe.style.left = '-9999px';
-    iframe.style.width = '1px';
-    iframe.style.height = '1px';
-    iframe.style.border = 'none';
-    iframe.style.opacity = '0';
+    const iframe = document.createElement("iframe");
+    iframe.id = "print-iframe";
+    iframe.style.position = "fixed";
+    iframe.style.top = "-9999px";
+    iframe.style.left = "-9999px";
+    iframe.style.width = "1px";
+    iframe.style.height = "1px";
+    iframe.style.border = "none";
+    iframe.style.opacity = "0";
     document.body.appendChild(iframe);
 
     iframe.contentDocument.open();
@@ -879,7 +902,7 @@ const Layout = ({ children }) => {
 
   const handleExportAllSaved = () => {
     if (savedItems.length === 0) {
-      alert('No saved items to export');
+      alert("No saved items to export");
       return;
     }
     // Export logic here - for now just alert
@@ -893,8 +916,23 @@ const Layout = ({ children }) => {
   };
 
   return (
-    <div className={`layout-container ${!isSidebarOpen ? "sidebar-collapsed" : ""}`}>
+    <div
+      className={`layout-container ${!isSidebarOpen ? "sidebar-collapsed" : ""}`}
+    >
       <Sidebar isOpen={isSidebarOpen} onNavClick={closeSidebarOnMobile} />
+      {isSidebarOpen && isMobile && (
+        <div
+          className="sidebar-backdrop"
+          onClick={closeSidebarOnMobile}
+          style={{
+            position: "fixed",
+            inset: 0,
+            backgroundColor: "rgba(0, 0, 0, 0.5)",
+            zIndex: 1999,
+            top: "72px",
+          }}
+        />
+      )}
       <div className="main-content">
         <TopBar
           onToggleSidebar={toggleSidebar}
@@ -902,11 +940,11 @@ const Layout = ({ children }) => {
           onQueueClick={() => {
             setShowQueueModal(true);
             // If on spotlight page but no specific metric selected, show overview
-            if (activeTab === 'spotlight' && !selectedMetric) {
+            if (activeTab === "spotlight" && !selectedMetric) {
               setSpotlightMetricInModal(null);
             }
             // If viewing a specific metric detail, show that metric's detailed table
-            else if (selectedMetric && activeTab === 'spotlight') {
+            else if (selectedMetric && activeTab === "spotlight") {
               setSpotlightMetricInModal(selectedMetric);
             }
           }}
@@ -919,210 +957,999 @@ const Layout = ({ children }) => {
         <main className="page-container" ref={pageContainerRef}>
           {children}
         </main>
-        <div className="status-bar">
-        </div>
+        <div className="status-bar"></div>
 
         {showQueueModal && (
-          <div className="modal-overlay" onClick={() => setShowQueueModal(false)}>
-            <div className="modal-large" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '1000px', display: 'flex', height: 'auto', maxHeight: '70vh' }}>
+          <div
+            className="modal-overlay"
+            onClick={() => setShowQueueModal(false)}
+          >
+            <div
+              className="modal-large"
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                maxWidth: "1000px",
+                display: "flex",
+                height: "auto",
+                maxHeight: "70vh",
+              }}
+            >
               {/* Main Content */}
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              <div
+                style={{ flex: 1, display: "flex", flexDirection: "column" }}
+              >
                 <header className="modal-header-simple">
-                  <div style={{ width: '100%' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>
-                        {activeTab === 'pause' ? 'Pause Opportunities' : activeTab === 'spotlight' ? 'Attention Spotlight' : activeTab === 'wallet' ? 'Your Wallet' : 'Conversion Logs'}
+                  <div style={{ width: "100%" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        marginBottom: "8px",
+                      }}
+                    >
+                      <h2
+                        style={{
+                          margin: 0,
+                          fontSize: "20px",
+                          fontWeight: "700",
+                          color: "#0f172a",
+                        }}
+                      >
+                        {activeTab === "pause"
+                          ? "Pause Opportunities"
+                          : activeTab === "spotlight"
+                            ? "Attention Spotlight"
+                            : activeTab === "wallet"
+                              ? "Your Wallet"
+                              : "Conversion Logs"}
                       </h2>
-                      <button className="close-btn" onClick={() => setShowQueueModal(false)}>✕</button>
+                      <button
+                        className="close-btn"
+                        onClick={() => setShowQueueModal(false)}
+                      >
+                        ✕
+                      </button>
                     </div>
-                    <div style={{ borderBottom: '3px solid #3b82f6', width: '100%', marginBottom: '8px' }}></div>
-                    <div style={{ marginBottom: '8px' }}>
-                      {activeTab === 'pause' ? (
-                        <div style={{ display: 'flex', gap: '16px' }}>
-                          <label style={{ fontSize: '13px', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
-                            <input type="radio" readOnly checked={pauseReportData?.timePeriod === 'past7'} /> Past 7 Days
+                    <div
+                      style={{
+                        borderBottom: "3px solid #3b82f6",
+                        width: "100%",
+                        marginBottom: "8px",
+                      }}
+                    ></div>
+                    <div style={{ marginBottom: "8px" }}>
+                      {activeTab === "pause" ? (
+                        <div style={{ display: "flex", gap: "16px" }}>
+                          <label
+                            style={{
+                              fontSize: "13px",
+                              color: "#1e293b",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "6px",
+                              cursor: "pointer",
+                            }}
+                          >
+                            <input
+                              type="radio"
+                              readOnly
+                              checked={pauseReportData?.timePeriod === "past7"}
+                            />{" "}
+                            Past 7 Days
                           </label>
-                          <label style={{ fontSize: '13px', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
-                            <input type="radio" readOnly checked={pauseReportData?.timePeriod === 'past30'} /> Past 30 Days
+                          <label
+                            style={{
+                              fontSize: "13px",
+                              color: "#1e293b",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "6px",
+                              cursor: "pointer",
+                            }}
+                          >
+                            <input
+                              type="radio"
+                              readOnly
+                              checked={pauseReportData?.timePeriod === "past30"}
+                            />{" "}
+                            Past 30 Days
                           </label>
                         </div>
-                      ) : activeTab === 'spotlight' ? (
-                        <span style={{ fontSize: '13px', color: '#64748b' }}>Learnings are AGGREGATED from VERIFIED TIMESTAMP EVENTS and UPDATED in REAL TIME</span>
-                      ) : activeTab === 'wallet' ? (
-                        <span style={{ fontSize: '13px', color: '#64748b' }}></span>
+                      ) : activeTab === "spotlight" ? (
+                        <span style={{ fontSize: "13px", color: "#64748b" }}>
+                          Learnings are AGGREGATED from VERIFIED TIMESTAMP
+                          EVENTS and UPDATED in REAL TIME
+                        </span>
+                      ) : activeTab === "wallet" ? (
+                        <span
+                          style={{ fontSize: "13px", color: "#64748b" }}
+                        ></span>
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#64748b' }}>Details for {queuedItems.length > 0 ? new Date(queuedItems[0]?.timestamp).toLocaleString() : 'N/A'}</span>
+                        <span style={{ fontSize: "13px", color: "#64748b" }}>
+                          Details for{" "}
+                          {queuedItems.length > 0
+                            ? new Date(
+                                queuedItems[0]?.timestamp,
+                              ).toLocaleString()
+                            : "N/A"}
+                        </span>
                       )}
                     </div>
                   </div>
                 </header>
-                <div className="modal-body" style={{ flex: 1, overflowY: 'auto' }}>
-                  <div style={{ padding: '12px' }}>
-
+                <div
+                  className="modal-body"
+                  style={{ flex: 1, overflowY: "auto" }}
+                >
+                  <div style={{ padding: "12px" }}>
                     {/* PAUSE OPPORTUNITIES CONTENT */}
-                    {activeTab === 'pause' ? (
+                    {activeTab === "pause" ? (
                       <div>
                         {/* Stats Cards */}
-                        <div style={{ backgroundColor: '#e8e8e8', padding: '16px', borderRadius: '6px', marginBottom: '8px', marginLeft: '-16px', marginRight: '-16px', paddingLeft: '16px', paddingRight: '16px' }}>
-                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '12px' }}>
+                        <div
+                          style={{
+                            backgroundColor: "#e8e8e8",
+                            padding: "16px",
+                            borderRadius: "6px",
+                            marginBottom: "8px",
+                            marginLeft: "-16px",
+                            marginRight: "-16px",
+                            paddingLeft: "16px",
+                            paddingRight: "16px",
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns: "repeat(4, 1fr)",
+                              gap: "12px",
+                              marginBottom: "12px",
+                            }}
+                          >
                             {[
-                              { label: 'Total Opportunities' },
-                              { label: 'Average Duration' },
-                              { label: 'Total Conversions' },
-                              { label: 'Average Conversion Rate' },
+                              { label: "Total Opportunities" },
+                              { label: "Average Duration" },
+                              { label: "Total Conversions" },
+                              { label: "Average Conversion Rate" },
                             ].map((stat) => (
-                              <div key={stat.label} style={{ textAlign: 'center' }}>
-                                <div style={{ fontSize: '14px', color: '#000000', fontWeight: 'bold' }}>{stat.label}</div>
+                              <div
+                                key={stat.label}
+                                style={{ textAlign: "center" }}
+                              >
+                                <div
+                                  style={{
+                                    fontSize: "14px",
+                                    color: "#000000",
+                                    fontWeight: "bold",
+                                  }}
+                                >
+                                  {stat.label}
+                                </div>
                               </div>
                             ))}
                           </div>
-                          <div style={{ borderTop: '3px solid #1e293b', marginBottom: '12px', marginLeft: '-16px', marginRight: '-16px' }}></div>
-                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
+                          <div
+                            style={{
+                              borderTop: "3px solid #1e293b",
+                              marginBottom: "12px",
+                              marginLeft: "-16px",
+                              marginRight: "-16px",
+                            }}
+                          ></div>
+                          <div
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns: "repeat(4, 1fr)",
+                              gap: "12px",
+                            }}
+                          >
                             {[
-                              { label: 'Total Opportunities' },
-                              { label: 'Average Duration' },
-                              { label: 'Total Conversions' },
-                              { label: 'Average Conversion Rate' },
+                              { label: "Total Opportunities" },
+                              { label: "Average Duration" },
+                              { label: "Total Conversions" },
+                              { label: "Average Conversion Rate" },
                             ].map((stat) => (
-                              <div key={stat.label} style={{ textAlign: 'center' }}>
-                                <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#000000' }}>(----)</div>
+                              <div
+                                key={stat.label}
+                                style={{ textAlign: "center" }}
+                              >
+                                <div
+                                  style={{
+                                    fontSize: "14px",
+                                    fontWeight: "bold",
+                                    color: "#000000",
+                                  }}
+                                >
+                                  (----)
+                                </div>
                               </div>
                             ))}
                           </div>
                         </div>
                         {/* Publishers Table */}
-                        <div style={{ fontWeight: '700', fontSize: '16px', marginBottom: '12px', color: '#1e293b' }}>Publishers</div>
-                        <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 8px', fontSize: '14px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", tableLayout: 'fixed' }}>
+                        <div
+                          style={{
+                            fontWeight: "700",
+                            fontSize: "16px",
+                            marginBottom: "12px",
+                            color: "#1e293b",
+                          }}
+                        >
+                          Publishers
+                        </div>
+                        <table
+                          style={{
+                            width: "100%",
+                            borderCollapse: "separate",
+                            borderSpacing: "0 8px",
+                            fontSize: "14px",
+                            fontFamily:
+                              "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            tableLayout: "fixed",
+                          }}
+                        >
                           <thead>
-                            <tr style={{ backgroundColor: '#e8e8e8' }}>
-                              <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '30%' }}>Publisher</th>
-                              <th style={{ padding: '12px 16px', textAlign: 'center', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17.5%' }}>Opportunities</th>
-                              <th style={{ padding: '12px 16px', textAlign: 'center', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17.5%' }}>Duration</th>
-                              <th style={{ padding: '12px 16px', textAlign: 'center', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17.5%' }}>Conversions</th>
-                              <th style={{ padding: '12px 16px', textAlign: 'center', fontWeight: 'bold', color: '#000000', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17.5%' }}>CTR</th>
+                            <tr style={{ backgroundColor: "#e8e8e8" }}>
+                              <th
+                                style={{
+                                  padding: "12px 16px",
+                                  textAlign: "left",
+                                  fontWeight: "bold",
+                                  color: "#000000",
+                                  fontSize: "14px",
+                                  textTransform: "uppercase",
+                                  letterSpacing: "0.05em",
+                                  width: "30%",
+                                }}
+                              >
+                                Publisher
+                              </th>
+                              <th
+                                style={{
+                                  padding: "12px 16px",
+                                  textAlign: "center",
+                                  fontWeight: "bold",
+                                  color: "#000000",
+                                  fontSize: "14px",
+                                  textTransform: "uppercase",
+                                  letterSpacing: "0.05em",
+                                  width: "17.5%",
+                                }}
+                              >
+                                Opportunities
+                              </th>
+                              <th
+                                style={{
+                                  padding: "12px 16px",
+                                  textAlign: "center",
+                                  fontWeight: "bold",
+                                  color: "#000000",
+                                  fontSize: "14px",
+                                  textTransform: "uppercase",
+                                  letterSpacing: "0.05em",
+                                  width: "17.5%",
+                                }}
+                              >
+                                Duration
+                              </th>
+                              <th
+                                style={{
+                                  padding: "12px 16px",
+                                  textAlign: "center",
+                                  fontWeight: "bold",
+                                  color: "#000000",
+                                  fontSize: "14px",
+                                  textTransform: "uppercase",
+                                  letterSpacing: "0.05em",
+                                  width: "17.5%",
+                                }}
+                              >
+                                Conversions
+                              </th>
+                              <th
+                                style={{
+                                  padding: "12px 16px",
+                                  textAlign: "center",
+                                  fontWeight: "bold",
+                                  color: "#000000",
+                                  fontSize: "14px",
+                                  textTransform: "uppercase",
+                                  letterSpacing: "0.05em",
+                                  width: "17.5%",
+                                }}
+                              >
+                                CTR
+                              </th>
                             </tr>
                           </thead>
                           <tbody>
-                            {(pauseReportData?.publishers || []).length > 0 ? pauseReportData.publishers.map((pub, idx) => (
-                              <tr key={idx} style={{ backgroundColor: '#e8e8e8' }}>
-                                <td style={{ padding: '12px 16px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '30%', textAlign: 'left', fontSize: '16px' }}>{pub.name}</td>
-                                <td style={{ padding: '12px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '17.5%', fontSize: '20px', textAlign: 'center' }}>(—)</td>
-                                <td style={{ padding: '12px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '17.5%', fontSize: '20px', textAlign: 'center' }}>(—)</td>
-                                <td style={{ padding: '12px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '17.5%', fontSize: '20px', textAlign: 'center' }}>(—)</td>
-                                <td style={{ padding: '12px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '17.5%', fontSize: '20px', textAlign: 'center' }}>(—)</td>
+                            {(pauseReportData?.publishers || []).length > 0 ? (
+                              pauseReportData.publishers.map((pub, idx) => (
+                                <tr
+                                  key={idx}
+                                  style={{ backgroundColor: "#e8e8e8" }}
+                                >
+                                  <td
+                                    style={{
+                                      padding: "12px 16px",
+                                      color: "#1e293b",
+                                      fontWeight: "500",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                      width: "30%",
+                                      textAlign: "left",
+                                      fontSize: "16px",
+                                    }}
+                                  >
+                                    {pub.name}
+                                  </td>
+                                  <td
+                                    style={{
+                                      padding: "12px 16px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                      width: "17.5%",
+                                      fontSize: "20px",
+                                      textAlign: "center",
+                                    }}
+                                  >
+                                    (—)
+                                  </td>
+                                  <td
+                                    style={{
+                                      padding: "12px 16px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                      width: "17.5%",
+                                      fontSize: "20px",
+                                      textAlign: "center",
+                                    }}
+                                  >
+                                    (—)
+                                  </td>
+                                  <td
+                                    style={{
+                                      padding: "12px 16px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                      width: "17.5%",
+                                      fontSize: "20px",
+                                      textAlign: "center",
+                                    }}
+                                  >
+                                    (—)
+                                  </td>
+                                  <td
+                                    style={{
+                                      padding: "12px 16px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                      width: "17.5%",
+                                      fontSize: "20px",
+                                      textAlign: "center",
+                                    }}
+                                  >
+                                    (—)
+                                  </td>
+                                </tr>
+                              ))
+                            ) : (
+                              <tr>
+                                <td
+                                  colSpan="5"
+                                  style={{
+                                    padding: "20px",
+                                    textAlign: "center",
+                                    color: "#64748b",
+                                    backgroundColor: "#e8e8e8",
+                                  }}
+                                >
+                                  No publisher data available
+                                </td>
                               </tr>
-                            )) : (
-                              <tr><td colSpan="5" style={{ padding: '20px', textAlign: 'center', color: '#64748b', backgroundColor: '#e8e8e8' }}>No publisher data available</td></tr>
                             )}
                           </tbody>
                         </table>
                       </div>
-
-                    ) : activeTab === 'spotlight' ? (
+                    ) : activeTab === "spotlight" ? (
                       /* ATTENTION SPOTLIGHT CONTENT */
                       <div>
                         {spotlightMetricInModal ? (
                           // Show detailed metric table for the selected metric
                           <div>
-                            {spotlightMetricInModal === 'a2ar' && (
+                            {spotlightMetricInModal === "a2ar" && (
                               <>
-                                <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 8px', fontSize: '12px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                                <table
+                                  style={{
+                                    width: "100%",
+                                    borderCollapse: "separate",
+                                    borderSpacing: "0 8px",
+                                    fontSize: "12px",
+                                    fontFamily:
+                                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  }}
+                                >
                                   <thead>
-                                    <tr style={{ backgroundColor: '#e8e8e8' }}>
-                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Range</th>
-                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Performance</th>
-                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Interpretation</th>
-                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Your Result</th>
+                                    <tr style={{ backgroundColor: "#e8e8e8" }}>
+                                      <th
+                                        style={{
+                                          padding: "6px 12px",
+                                          textAlign: "left",
+                                          fontWeight: "bold",
+                                          color: "#000000",
+                                          fontSize: "10px",
+                                          textTransform: "uppercase",
+                                          letterSpacing: "0.05em",
+                                        }}
+                                      >
+                                        Range
+                                      </th>
+                                      <th
+                                        style={{
+                                          padding: "6px 12px",
+                                          textAlign: "left",
+                                          fontWeight: "bold",
+                                          color: "#000000",
+                                          fontSize: "10px",
+                                          textTransform: "uppercase",
+                                          letterSpacing: "0.05em",
+                                        }}
+                                      >
+                                        Performance
+                                      </th>
+                                      <th
+                                        style={{
+                                          padding: "6px 12px",
+                                          textAlign: "left",
+                                          fontWeight: "bold",
+                                          color: "#000000",
+                                          fontSize: "10px",
+                                          textTransform: "uppercase",
+                                          letterSpacing: "0.05em",
+                                        }}
+                                      >
+                                        Interpretation
+                                      </th>
+                                      <th
+                                        style={{
+                                          padding: "6px 12px",
+                                          textAlign: "left",
+                                          fontWeight: "bold",
+                                          color: "#000000",
+                                          fontSize: "10px",
+                                          textTransform: "uppercase",
+                                          letterSpacing: "0.05em",
+                                        }}
+                                      >
+                                        Your Result
+                                      </th>
                                     </tr>
                                   </thead>
                                   <tbody>
                                     {[
-                                      { range: '2.51 - 3.50%', performance: 'Exceptional', interpretation: 'Top Tier Performance with viewer engagement', result: '5.34%' },
-                                      { range: '1.51 - 2.50%', performance: 'Above Benchmark', interpretation: 'Strong, above norm viewer engagement', result: '' },
-                                      { range: '0.76 - 1.50%', performance: 'At Benchmark', interpretation: 'Expected Performance of viewer engagement', result: '' },
-                                      { range: '0.25 - 0.75%', performance: 'Below Benchmark', interpretation: 'Limited Engagement, hesitation before action', result: '' },
-                                      { range: '0.01 - 0.24%', performance: 'Weak', interpretation: 'Needs optimization', result: '' }
+                                      {
+                                        range: "2.51 - 3.50%",
+                                        performance: "Exceptional",
+                                        interpretation:
+                                          "Top Tier Performance with viewer engagement",
+                                        result: "5.34%",
+                                      },
+                                      {
+                                        range: "1.51 - 2.50%",
+                                        performance: "Above Benchmark",
+                                        interpretation:
+                                          "Strong, above norm viewer engagement",
+                                        result: "",
+                                      },
+                                      {
+                                        range: "0.76 - 1.50%",
+                                        performance: "At Benchmark",
+                                        interpretation:
+                                          "Expected Performance of viewer engagement",
+                                        result: "",
+                                      },
+                                      {
+                                        range: "0.25 - 0.75%",
+                                        performance: "Below Benchmark",
+                                        interpretation:
+                                          "Limited Engagement, hesitation before action",
+                                        result: "",
+                                      },
+                                      {
+                                        range: "0.01 - 0.24%",
+                                        performance: "Weak",
+                                        interpretation: "Needs optimization",
+                                        result: "",
+                                      },
                                     ].map((row, idx) => (
-                                      <tr key={idx} style={{ backgroundColor: '#ffffff' }}>
-                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.range}</td>
-                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.performance}</td>
-                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.interpretation}</td>
-                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.result}</td>
+                                      <tr
+                                        key={idx}
+                                        style={{ backgroundColor: "#ffffff" }}
+                                      >
+                                        <td
+                                          style={{
+                                            padding: "6px 12px",
+                                            color: "#1e293b",
+                                            fontWeight: "500",
+                                            fontFamily:
+                                              "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                            backgroundColor: "#e8e8e8",
+                                            fontSize: "11px",
+                                          }}
+                                        >
+                                          {row.range}
+                                        </td>
+                                        <td
+                                          style={{
+                                            padding: "6px 12px",
+                                            color: "#1e293b",
+                                            fontFamily:
+                                              "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                            backgroundColor: "#e8e8e8",
+                                            fontSize: "11px",
+                                          }}
+                                        >
+                                          {row.performance}
+                                        </td>
+                                        <td
+                                          style={{
+                                            padding: "6px 12px",
+                                            color: "#1e293b",
+                                            fontFamily:
+                                              "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                            backgroundColor: "#e8e8e8",
+                                            fontSize: "11px",
+                                          }}
+                                        >
+                                          {row.interpretation}
+                                        </td>
+                                        <td
+                                          style={{
+                                            padding: "6px 12px",
+                                            color: "#1e293b",
+                                            fontFamily:
+                                              "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                            backgroundColor: "#e8e8e8",
+                                            fontSize: "11px",
+                                          }}
+                                        >
+                                          {row.result}
+                                        </td>
                                       </tr>
                                     ))}
                                   </tbody>
                                 </table>
-                                <div style={{ backgroundColor: '#f9fafb', padding: '12px 12px', border: '1px solid #e5e7eb', borderTop: 'none', marginBottom: '0' }}>
-                                  <h3 style={{ margin: '0 0 4px 0', fontSize: '12px', fontWeight: '700', color: '#1f2937' }}>Attention-to-Action Rate (A2AR)</h3>
-                                  <p style={{ margin: '0', fontSize: '11px', color: '#6b7280' }}>Measures the percentage of a QR opportunities a viewer converts following exposure to the QR code.</p>
+                                <div
+                                  style={{
+                                    backgroundColor: "#f9fafb",
+                                    padding: "12px 12px",
+                                    border: "1px solid #e5e7eb",
+                                    borderTop: "none",
+                                    marginBottom: "0",
+                                  }}
+                                >
+                                  <h3
+                                    style={{
+                                      margin: "0 0 4px 0",
+                                      fontSize: "12px",
+                                      fontWeight: "700",
+                                      color: "#1f2937",
+                                    }}
+                                  >
+                                    Attention-to-Action Rate (A2AR)
+                                  </h3>
+                                  <p
+                                    style={{
+                                      margin: "0",
+                                      fontSize: "11px",
+                                      color: "#6b7280",
+                                    }}
+                                  >
+                                    Measures the percentage of a QR
+                                    opportunities a viewer converts following
+                                    exposure to the QR code.
+                                  </p>
                                 </div>
                               </>
                             )}
-                            {spotlightMetricInModal === 'arv' && (
+                            {spotlightMetricInModal === "arv" && (
                               <>
-                                <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 8px', fontSize: '12px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                                <table
+                                  style={{
+                                    width: "100%",
+                                    borderCollapse: "separate",
+                                    borderSpacing: "0 8px",
+                                    fontSize: "12px",
+                                    fontFamily:
+                                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  }}
+                                >
                                   <thead>
-                                    <tr style={{ backgroundColor: '#e8e8e8' }}>
-                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Range</th>
-                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Performance</th>
-                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Interpretation</th>
-                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Your Result</th>
+                                    <tr style={{ backgroundColor: "#e8e8e8" }}>
+                                      <th
+                                        style={{
+                                          padding: "6px 12px",
+                                          textAlign: "left",
+                                          fontWeight: "bold",
+                                          color: "#000000",
+                                          fontSize: "10px",
+                                          textTransform: "uppercase",
+                                          letterSpacing: "0.05em",
+                                        }}
+                                      >
+                                        Range
+                                      </th>
+                                      <th
+                                        style={{
+                                          padding: "6px 12px",
+                                          textAlign: "left",
+                                          fontWeight: "bold",
+                                          color: "#000000",
+                                          fontSize: "10px",
+                                          textTransform: "uppercase",
+                                          letterSpacing: "0.05em",
+                                        }}
+                                      >
+                                        Performance
+                                      </th>
+                                      <th
+                                        style={{
+                                          padding: "6px 12px",
+                                          textAlign: "left",
+                                          fontWeight: "bold",
+                                          color: "#000000",
+                                          fontSize: "10px",
+                                          textTransform: "uppercase",
+                                          letterSpacing: "0.05em",
+                                        }}
+                                      >
+                                        Interpretation
+                                      </th>
+                                      <th
+                                        style={{
+                                          padding: "6px 12px",
+                                          textAlign: "left",
+                                          fontWeight: "bold",
+                                          color: "#000000",
+                                          fontSize: "10px",
+                                          textTransform: "uppercase",
+                                          letterSpacing: "0.05em",
+                                        }}
+                                      >
+                                        Your Result
+                                      </th>
                                     </tr>
                                   </thead>
                                   <tbody>
                                     {[
-                                      { range: '1-2 sec', performance: 'Exceptional', interpretation: 'Immediate Reaction – very strong attention & curiosity', result: '' },
-                                      { range: '2.1-2.5 sec', performance: 'Fast', interpretation: 'Highly Engaged Viewer – strong intent', result: '2.3 sec' },
-                                      { range: '4.6-6 sec', performance: 'At Benchmark', interpretation: 'Average Response Velocity, needed moment to act', result: '' },
-                                      { range: '6.1-8 sec', performance: 'Delayed', interpretation: 'Limited Engagement - hesitation before action', result: '' },
-                                      { range: '8.1 - 10 sec', performance: 'Slow', interpretation: 'Last Second Engagement – as interest was fading', result: '' }
+                                      {
+                                        range: "1-2 sec",
+                                        performance: "Exceptional",
+                                        interpretation:
+                                          "Immediate Reaction – very strong attention & curiosity",
+                                        result: "",
+                                      },
+                                      {
+                                        range: "2.1-2.5 sec",
+                                        performance: "Fast",
+                                        interpretation:
+                                          "Highly Engaged Viewer – strong intent",
+                                        result: "2.3 sec",
+                                      },
+                                      {
+                                        range: "4.6-6 sec",
+                                        performance: "At Benchmark",
+                                        interpretation:
+                                          "Average Response Velocity, needed moment to act",
+                                        result: "",
+                                      },
+                                      {
+                                        range: "6.1-8 sec",
+                                        performance: "Delayed",
+                                        interpretation:
+                                          "Limited Engagement - hesitation before action",
+                                        result: "",
+                                      },
+                                      {
+                                        range: "8.1 - 10 sec",
+                                        performance: "Slow",
+                                        interpretation:
+                                          "Last Second Engagement – as interest was fading",
+                                        result: "",
+                                      },
                                     ].map((row, idx) => (
-                                      <tr key={idx} style={{ backgroundColor: '#ffffff' }}>
-                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.range}</td>
-                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.performance}</td>
-                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.interpretation}</td>
-                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.result}</td>
+                                      <tr
+                                        key={idx}
+                                        style={{ backgroundColor: "#ffffff" }}
+                                      >
+                                        <td
+                                          style={{
+                                            padding: "6px 12px",
+                                            color: "#1e293b",
+                                            fontWeight: "500",
+                                            fontFamily:
+                                              "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                            backgroundColor: "#e8e8e8",
+                                            fontSize: "11px",
+                                          }}
+                                        >
+                                          {row.range}
+                                        </td>
+                                        <td
+                                          style={{
+                                            padding: "6px 12px",
+                                            color: "#1e293b",
+                                            fontFamily:
+                                              "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                            backgroundColor: "#e8e8e8",
+                                            fontSize: "11px",
+                                          }}
+                                        >
+                                          {row.performance}
+                                        </td>
+                                        <td
+                                          style={{
+                                            padding: "6px 12px",
+                                            color: "#1e293b",
+                                            fontFamily:
+                                              "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                            backgroundColor: "#e8e8e8",
+                                            fontSize: "11px",
+                                          }}
+                                        >
+                                          {row.interpretation}
+                                        </td>
+                                        <td
+                                          style={{
+                                            padding: "6px 12px",
+                                            color: "#1e293b",
+                                            fontFamily:
+                                              "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                            backgroundColor: "#e8e8e8",
+                                            fontSize: "11px",
+                                          }}
+                                        >
+                                          {row.result}
+                                        </td>
                                       </tr>
                                     ))}
                                   </tbody>
                                 </table>
-                                <div style={{ backgroundColor: '#f9fafb', padding: '12px 12px', border: '1px solid #e5e7eb', borderTop: 'none', marginBottom: '0' }}>
-                                  <h3 style={{ margin: '0 0 4px 0', fontSize: '12px', fontWeight: '700', color: '#1f2937' }}>Attention Response Velocity (ARV)</h3>
-                                  <p style={{ margin: '0', fontSize: '11px', color: '#6b7280' }}>Measures the immediacy of viewer response speed at which attention becomes action</p>
+                                <div
+                                  style={{
+                                    backgroundColor: "#f9fafb",
+                                    padding: "12px 12px",
+                                    border: "1px solid #e5e7eb",
+                                    borderTop: "none",
+                                    marginBottom: "0",
+                                  }}
+                                >
+                                  <h3
+                                    style={{
+                                      margin: "0 0 4px 0",
+                                      fontSize: "12px",
+                                      fontWeight: "700",
+                                      color: "#1f2937",
+                                    }}
+                                  >
+                                    Attention Response Velocity (ARV)
+                                  </h3>
+                                  <p
+                                    style={{
+                                      margin: "0",
+                                      fontSize: "11px",
+                                      color: "#6b7280",
+                                    }}
+                                  >
+                                    Measures the immediacy of viewer response
+                                    speed at which attention becomes action
+                                  </p>
                                 </div>
                               </>
                             )}
-                            {spotlightMetricInModal === 'aci' && (
+                            {spotlightMetricInModal === "aci" && (
                               <>
-                                <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 8px', fontSize: '12px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                                <table
+                                  style={{
+                                    width: "100%",
+                                    borderCollapse: "separate",
+                                    borderSpacing: "0 8px",
+                                    fontSize: "12px",
+                                    fontFamily:
+                                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  }}
+                                >
                                   <thead>
-                                    <tr style={{ backgroundColor: '#e8e8e8' }}>
-                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Range</th>
-                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Performance</th>
-                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Interpretation</th>
-                                      <th style={{ padding: '6px 12px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Your Result</th>
+                                    <tr style={{ backgroundColor: "#e8e8e8" }}>
+                                      <th
+                                        style={{
+                                          padding: "6px 12px",
+                                          textAlign: "left",
+                                          fontWeight: "bold",
+                                          color: "#000000",
+                                          fontSize: "10px",
+                                          textTransform: "uppercase",
+                                          letterSpacing: "0.05em",
+                                        }}
+                                      >
+                                        Range
+                                      </th>
+                                      <th
+                                        style={{
+                                          padding: "6px 12px",
+                                          textAlign: "left",
+                                          fontWeight: "bold",
+                                          color: "#000000",
+                                          fontSize: "10px",
+                                          textTransform: "uppercase",
+                                          letterSpacing: "0.05em",
+                                        }}
+                                      >
+                                        Performance
+                                      </th>
+                                      <th
+                                        style={{
+                                          padding: "6px 12px",
+                                          textAlign: "left",
+                                          fontWeight: "bold",
+                                          color: "#000000",
+                                          fontSize: "10px",
+                                          textTransform: "uppercase",
+                                          letterSpacing: "0.05em",
+                                        }}
+                                      >
+                                        Interpretation
+                                      </th>
+                                      <th
+                                        style={{
+                                          padding: "6px 12px",
+                                          textAlign: "left",
+                                          fontWeight: "bold",
+                                          color: "#000000",
+                                          fontSize: "10px",
+                                          textTransform: "uppercase",
+                                          letterSpacing: "0.05em",
+                                        }}
+                                      >
+                                        Your Result
+                                      </th>
                                     </tr>
                                   </thead>
                                   <tbody>
                                     {[
-                                      { range: '9-10', performance: 'Exceptional', interpretation: 'Top Tier – composite attention assessment', result: '' },
-                                      { range: '7-8', performance: 'Above Benchmark', interpretation: 'Strong – composite attention assessment', result: '4.5' },
-                                      { range: '5-6', performance: 'At Benchmark', interpretation: 'Expected – composite attention assessment', result: '' },
-                                      { range: '3-4', performance: 'Below Benchmark', interpretation: 'Slightly Below – composite attention assessment', result: '' },
-                                      { range: '1-2', performance: 'Low Performance', interpretation: 'Needs Optimization – to ensure quality of attention', result: '' }
+                                      {
+                                        range: "9-10",
+                                        performance: "Exceptional",
+                                        interpretation:
+                                          "Top Tier – composite attention assessment",
+                                        result: "",
+                                      },
+                                      {
+                                        range: "7-8",
+                                        performance: "Above Benchmark",
+                                        interpretation:
+                                          "Strong – composite attention assessment",
+                                        result: "4.5",
+                                      },
+                                      {
+                                        range: "5-6",
+                                        performance: "At Benchmark",
+                                        interpretation:
+                                          "Expected – composite attention assessment",
+                                        result: "",
+                                      },
+                                      {
+                                        range: "3-4",
+                                        performance: "Below Benchmark",
+                                        interpretation:
+                                          "Slightly Below – composite attention assessment",
+                                        result: "",
+                                      },
+                                      {
+                                        range: "1-2",
+                                        performance: "Low Performance",
+                                        interpretation:
+                                          "Needs Optimization – to ensure quality of attention",
+                                        result: "",
+                                      },
                                     ].map((row, idx) => (
-                                      <tr key={idx} style={{ backgroundColor: '#ffffff' }}>
-                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.range}</td>
-                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.performance}</td>
-                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.interpretation}</td>
-                                        <td style={{ padding: '6px 12px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', fontSize: '11px' }}>{row.result}</td>
+                                      <tr
+                                        key={idx}
+                                        style={{ backgroundColor: "#ffffff" }}
+                                      >
+                                        <td
+                                          style={{
+                                            padding: "6px 12px",
+                                            color: "#1e293b",
+                                            fontWeight: "500",
+                                            fontFamily:
+                                              "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                            backgroundColor: "#e8e8e8",
+                                            fontSize: "11px",
+                                          }}
+                                        >
+                                          {row.range}
+                                        </td>
+                                        <td
+                                          style={{
+                                            padding: "6px 12px",
+                                            color: "#1e293b",
+                                            fontFamily:
+                                              "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                            backgroundColor: "#e8e8e8",
+                                            fontSize: "11px",
+                                          }}
+                                        >
+                                          {row.performance}
+                                        </td>
+                                        <td
+                                          style={{
+                                            padding: "6px 12px",
+                                            color: "#1e293b",
+                                            fontFamily:
+                                              "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                            backgroundColor: "#e8e8e8",
+                                            fontSize: "11px",
+                                          }}
+                                        >
+                                          {row.interpretation}
+                                        </td>
+                                        <td
+                                          style={{
+                                            padding: "6px 12px",
+                                            color: "#1e293b",
+                                            fontFamily:
+                                              "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                            backgroundColor: "#e8e8e8",
+                                            fontSize: "11px",
+                                          }}
+                                        >
+                                          {row.result}
+                                        </td>
                                       </tr>
                                     ))}
                                   </tbody>
                                 </table>
-                                <div style={{ backgroundColor: '#f9fafb', padding: '12px 12px', border: '1px solid #e5e7eb', borderTop: 'none', marginBottom: '0' }}>
-                                  <h3 style={{ margin: '0 0 4px 0', fontSize: '12px', fontWeight: '700', color: '#1f2937' }}>Attention Composite Index (ACI)</h3>
-                                  <p style={{ margin: '0', fontSize: '11px', color: '#6b7280' }}>Combines the results from both the A2AR and ARV that provides a composite assessment of the quality of the attention.</p>
+                                <div
+                                  style={{
+                                    backgroundColor: "#f9fafb",
+                                    padding: "12px 12px",
+                                    border: "1px solid #e5e7eb",
+                                    borderTop: "none",
+                                    marginBottom: "0",
+                                  }}
+                                >
+                                  <h3
+                                    style={{
+                                      margin: "0 0 4px 0",
+                                      fontSize: "12px",
+                                      fontWeight: "700",
+                                      color: "#1f2937",
+                                    }}
+                                  >
+                                    Attention Composite Index (ACI)
+                                  </h3>
+                                  <p
+                                    style={{
+                                      margin: "0",
+                                      fontSize: "11px",
+                                      color: "#6b7280",
+                                    }}
+                                  >
+                                    Combines the results from both the A2AR and
+                                    ARV that provides a composite assessment of
+                                    the quality of the attention.
+                                  </p>
                                 </div>
                               </>
                             )}
@@ -1131,98 +1958,481 @@ const Layout = ({ children }) => {
                           // Show overview table
                           <div>
                             {/* Metrics Table */}
-                            <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 8px', fontSize: '14px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                            <table
+                              style={{
+                                width: "100%",
+                                borderCollapse: "separate",
+                                borderSpacing: "0 8px",
+                                fontSize: "14px",
+                                fontFamily:
+                                  "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              }}
+                            >
                               <thead>
-                                <tr style={{ backgroundColor: '#e8e8e8' }}>
-                                  <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Metric</th>
-                                  <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Description of Metric</th>
-                                  <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Total Converted QR</th>
-                                  <th style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 'bold', color: '#000000', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>Performance Results</th>
+                                <tr style={{ backgroundColor: "#e8e8e8" }}>
+                                  <th
+                                    style={{
+                                      padding: "8px 16px",
+                                      textAlign: "left",
+                                      fontWeight: "bold",
+                                      color: "#000000",
+                                      fontSize: "12px",
+                                      textTransform: "uppercase",
+                                      letterSpacing: "0.05em",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    }}
+                                  >
+                                    Metric
+                                  </th>
+                                  <th
+                                    style={{
+                                      padding: "8px 16px",
+                                      textAlign: "left",
+                                      fontWeight: "bold",
+                                      color: "#000000",
+                                      fontSize: "12px",
+                                      textTransform: "uppercase",
+                                      letterSpacing: "0.05em",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    }}
+                                  >
+                                    Description of Metric
+                                  </th>
+                                  <th
+                                    style={{
+                                      padding: "8px 16px",
+                                      textAlign: "left",
+                                      fontWeight: "bold",
+                                      color: "#000000",
+                                      fontSize: "10px",
+                                      textTransform: "uppercase",
+                                      letterSpacing: "0.05em",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    }}
+                                  >
+                                    Total Converted QR
+                                  </th>
+                                  <th
+                                    style={{
+                                      padding: "8px 16px",
+                                      textAlign: "left",
+                                      fontWeight: "bold",
+                                      color: "#000000",
+                                      fontSize: "12px",
+                                      textTransform: "uppercase",
+                                      letterSpacing: "0.05em",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    }}
+                                  >
+                                    Performance Results
+                                  </th>
                                 </tr>
                               </thead>
                               <tbody>
-                                <tr style={{ backgroundColor: '#ffffff' }}>
-                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>A2AR</td>
-                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>Attention to Action Rate</td>
-                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', whiteSpace: 'nowrap' }}>
+                                <tr style={{ backgroundColor: "#ffffff" }}>
+                                  <td
+                                    style={{
+                                      padding: "8px 16px",
+                                      color: "#1e293b",
+                                      fontWeight: "500",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                    }}
+                                  >
+                                    A2AR
+                                  </td>
+                                  <td
+                                    style={{
+                                      padding: "8px 16px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                    }}
+                                  >
+                                    Attention to Action Rate
+                                  </td>
+                                  <td
+                                    style={{
+                                      padding: "8px 16px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                      whiteSpace: "nowrap",
+                                    }}
+                                  >
                                     10 Past 7 Days
                                   </td>
-                                  <td style={{ padding: '8px 16px', textAlign: 'left', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>
-                                    <span style={{ display: 'inline-block', padding: '0', background: 'transparent', color: '#1f2937', fontWeight: '600', fontSize: '12px', borderRadius: '0' }}>
+                                  <td
+                                    style={{
+                                      padding: "8px 16px",
+                                      textAlign: "left",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                    }}
+                                  >
+                                    <span
+                                      style={{
+                                        display: "inline-block",
+                                        padding: "0",
+                                        background: "transparent",
+                                        color: "#1f2937",
+                                        fontWeight: "600",
+                                        fontSize: "12px",
+                                        borderRadius: "0",
+                                      }}
+                                    >
                                       Exceptional
                                     </span>
                                   </td>
                                 </tr>
-                                <tr style={{ backgroundColor: '#ffffff' }}>
-                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>ARV</td>
-                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>Attention Response Velocity</td>
-                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', whiteSpace: 'nowrap' }}>
+                                <tr style={{ backgroundColor: "#ffffff" }}>
+                                  <td
+                                    style={{
+                                      padding: "8px 16px",
+                                      color: "#1e293b",
+                                      fontWeight: "500",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                    }}
+                                  >
+                                    ARV
+                                  </td>
+                                  <td
+                                    style={{
+                                      padding: "8px 16px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                    }}
+                                  >
+                                    Attention Response Velocity
+                                  </td>
+                                  <td
+                                    style={{
+                                      padding: "8px 16px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                      whiteSpace: "nowrap",
+                                    }}
+                                  >
                                     10 Past 7 Days
                                   </td>
-                                  <td style={{ padding: '8px 16px', textAlign: 'left', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>
-                                    <span style={{ display: 'inline-block', padding: '0', background: 'transparent', color: '#1f2937', fontWeight: '600', fontSize: '12px', borderRadius: '0' }}>
+                                  <td
+                                    style={{
+                                      padding: "8px 16px",
+                                      textAlign: "left",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                    }}
+                                  >
+                                    <span
+                                      style={{
+                                        display: "inline-block",
+                                        padding: "0",
+                                        background: "transparent",
+                                        color: "#1f2937",
+                                        fontWeight: "600",
+                                        fontSize: "12px",
+                                        borderRadius: "0",
+                                      }}
+                                    >
                                       Fast
                                     </span>
                                   </td>
                                 </tr>
-                                <tr style={{ backgroundColor: '#ffffff' }}>
-                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>ACI</td>
-                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>Attention Composite Index</td>
-                                  <td style={{ padding: '8px 16px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', whiteSpace: 'nowrap' }}>
+                                <tr style={{ backgroundColor: "#ffffff" }}>
+                                  <td
+                                    style={{
+                                      padding: "8px 16px",
+                                      color: "#1e293b",
+                                      fontWeight: "500",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                    }}
+                                  >
+                                    ACI
+                                  </td>
+                                  <td
+                                    style={{
+                                      padding: "8px 16px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                    }}
+                                  >
+                                    Attention Composite Index
+                                  </td>
+                                  <td
+                                    style={{
+                                      padding: "8px 16px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                      whiteSpace: "nowrap",
+                                    }}
+                                  >
                                     10 Past 7 Days
                                   </td>
-                                  <td style={{ padding: '8px 16px', textAlign: 'left', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8' }}>
-                                    <span style={{ display: 'inline-block', padding: '0', background: 'transparent', color: '#1f2937', fontWeight: '600', fontSize: '12px', borderRadius: '0' }}>
+                                  <td
+                                    style={{
+                                      padding: "8px 16px",
+                                      textAlign: "left",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                    }}
+                                  >
+                                    <span
+                                      style={{
+                                        display: "inline-block",
+                                        padding: "0",
+                                        background: "transparent",
+                                        color: "#1f2937",
+                                        fontWeight: "600",
+                                        fontSize: "12px",
+                                        borderRadius: "0",
+                                      }}
+                                    >
                                       Above Benchmark
                                     </span>
                                   </td>
                                 </tr>
                               </tbody>
                             </table>
-                            <div style={{ backgroundColor: '#f9fafb', padding: '16px 14px', border: '1px solid #e5e7eb', borderTop: 'none', marginBottom: '0' }}>
-                              <h3 style={{ margin: '0 0 6px 0', fontSize: '14px', fontWeight: '700', color: '#1f2937' }}>Attention Spotlight</h3>
-                              <p style={{ margin: '0', fontSize: '12px', color: '#6b7280' }}>Provides three metrics on attention performance in relation to QR code conversions</p>
+                            <div
+                              style={{
+                                backgroundColor: "#f9fafb",
+                                padding: "16px 14px",
+                                border: "1px solid #e5e7eb",
+                                borderTop: "none",
+                                marginBottom: "0",
+                              }}
+                            >
+                              <h3
+                                style={{
+                                  margin: "0 0 6px 0",
+                                  fontSize: "14px",
+                                  fontWeight: "700",
+                                  color: "#1f2937",
+                                }}
+                              >
+                                Attention Spotlight
+                              </h3>
+                              <p
+                                style={{
+                                  margin: "0",
+                                  fontSize: "12px",
+                                  color: "#6b7280",
+                                }}
+                              >
+                                Provides three metrics on attention performance
+                                in relation to QR code conversions
+                              </p>
                             </div>
                           </div>
                         )}
                       </div>
-
-                    ) : activeTab === 'wallet' ? (
+                    ) : activeTab === "wallet" ? (
                       /* WALLET CONTENT */
                       <div>
                         {/* 7 Day Wallet Summary and Secured Wallet Access */}
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '40px', marginBottom: '24px', alignItems: 'flex-start' }}>
+                        <div
+                          style={{
+                            display: "grid",
+                            gridTemplateColumns: "1fr auto",
+                            gap: "40px",
+                            marginBottom: "24px",
+                            alignItems: "flex-start",
+                          }}
+                        >
                           {/* 7 Day Wallet Summary */}
                           <div>
-                            <div style={{ display: 'flex', flexDirection: 'row', width: '100%', gap: '80px' }}>
+                            <div
+                              style={{
+                                display: "flex",
+                                flexDirection: "row",
+                                width: "100%",
+                                gap: "80px",
+                              }}
+                            >
                               {/* TOTAL SECTION */}
-                              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                                <div style={{ fontSize: '14px', fontWeight: '700', color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>TOTAL</div>
-                                <div style={{ display: 'flex', flexDirection: 'row', gap: '16px', width: '100%', justifyContent: 'space-between' }}>
+                              <div
+                                style={{
+                                  flex: 1,
+                                  display: "flex",
+                                  flexDirection: "column",
+                                  alignItems: "center",
+                                  gap: "8px",
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    fontSize: "14px",
+                                    fontWeight: "700",
+                                    color: "#0f172a",
+                                    textTransform: "uppercase",
+                                    letterSpacing: "0.05em",
+                                  }}
+                                >
+                                  TOTAL
+                                </div>
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    flexDirection: "row",
+                                    gap: "16px",
+                                    width: "100%",
+                                    justifyContent: "space-between",
+                                  }}
+                                >
                                   {[
-                                    { label: 'Pause Opportunities', value: walletSummaryData?.totalPauseOpportunities || '[ ]' },
-                                    { label: 'Verified QR Conversions', value: walletSummaryData?.totalVerifiedConversions || '[ ]' },
+                                    {
+                                      label: "Pause Opportunities",
+                                      value:
+                                        walletSummaryData?.totalPauseOpportunities ||
+                                        "[ ]",
+                                    },
+                                    {
+                                      label: "Verified QR Conversions",
+                                      value:
+                                        walletSummaryData?.totalVerifiedConversions ||
+                                        "[ ]",
+                                    },
                                   ].map((item) => (
-                                    <div key={item.label} style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', flex: 1 }}>
-                                      <div style={{ fontSize: '11px', fontWeight: '600', color: '#000000', marginBottom: '0px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{item.label}</div>
-                                      <div style={{ fontSize: '14px', color: '#64748b', fontWeight: '500' }}>{item.value}</div>
+                                    <div
+                                      key={item.label}
+                                      style={{
+                                        textAlign: "center",
+                                        display: "flex",
+                                        flexDirection: "column",
+                                        alignItems: "center",
+                                        gap: "2px",
+                                        flex: 1,
+                                      }}
+                                    >
+                                      <div
+                                        style={{
+                                          fontSize: "11px",
+                                          fontWeight: "600",
+                                          color: "#000000",
+                                          marginBottom: "0px",
+                                          textTransform: "uppercase",
+                                          letterSpacing: "0.05em",
+                                        }}
+                                      >
+                                        {item.label}
+                                      </div>
+                                      <div
+                                        style={{
+                                          fontSize: "14px",
+                                          color: "#64748b",
+                                          fontWeight: "500",
+                                        }}
+                                      >
+                                        {item.value}
+                                      </div>
                                     </div>
                                   ))}
                                 </div>
                               </div>
 
                               {/* AVERAGE SECTION */}
-                              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                                <div style={{ fontSize: '14px', fontWeight: '700', color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>AVERAGE</div>
-                                <div style={{ display: 'flex', flexDirection: 'row', gap: '16px', width: '100%', justifyContent: 'space-between' }}>
+                              <div
+                                style={{
+                                  flex: 1,
+                                  display: "flex",
+                                  flexDirection: "column",
+                                  alignItems: "center",
+                                  gap: "8px",
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    fontSize: "14px",
+                                    fontWeight: "700",
+                                    color: "#0f172a",
+                                    textTransform: "uppercase",
+                                    letterSpacing: "0.05em",
+                                  }}
+                                >
+                                  AVERAGE
+                                </div>
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    flexDirection: "row",
+                                    gap: "16px",
+                                    width: "100%",
+                                    justifyContent: "space-between",
+                                  }}
+                                >
                                   {[
-                                    { label: 'Conversion Rate', value: walletSummaryData?.averageConversionRate || '[ ]' },
-                                    { label: 'Range Spend', value: walletSummaryData?.averageRangeSpend || '[ ]' },
-                                    { label: 'CPVC', value: walletSummaryData?.averageCPVC || '[ ]' },
+                                    {
+                                      label: "Conversion Rate",
+                                      value:
+                                        walletSummaryData?.averageConversionRate ||
+                                        "[ ]",
+                                    },
+                                    {
+                                      label: "Range Spend",
+                                      value:
+                                        walletSummaryData?.averageRangeSpend ||
+                                        "[ ]",
+                                    },
+                                    {
+                                      label: "CPVC",
+                                      value:
+                                        walletSummaryData?.averageCPVC || "[ ]",
+                                    },
                                   ].map((item) => (
-                                    <div key={item.label} style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', flex: 1 }}>
-                                      <div style={{ fontSize: '11px', fontWeight: '600', color: '#000000', marginBottom: '0px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{item.label}</div>
-                                      <div style={{ fontSize: '14px', color: '#64748b', fontWeight: '500' }}>{item.value}</div>
+                                    <div
+                                      key={item.label}
+                                      style={{
+                                        textAlign: "center",
+                                        display: "flex",
+                                        flexDirection: "column",
+                                        alignItems: "center",
+                                        gap: "2px",
+                                        flex: 1,
+                                      }}
+                                    >
+                                      <div
+                                        style={{
+                                          fontSize: "11px",
+                                          fontWeight: "600",
+                                          color: "#000000",
+                                          marginBottom: "0px",
+                                          textTransform: "uppercase",
+                                          letterSpacing: "0.05em",
+                                        }}
+                                      >
+                                        {item.label}
+                                      </div>
+                                      <div
+                                        style={{
+                                          fontSize: "14px",
+                                          color: "#64748b",
+                                          fontWeight: "500",
+                                        }}
+                                      >
+                                        {item.value}
+                                      </div>
                                     </div>
                                   ))}
                                 </div>
@@ -1231,11 +2441,48 @@ const Layout = ({ children }) => {
                           </div>
 
                           {/* Secured Wallet Access */}
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                            <img src="/wallet.png" alt="wallet" style={{ width: '48px', height: '48px', objectFit: 'contain', flexShrink: 0 }} />
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "12px",
+                            }}
+                          >
+                            <img
+                              src="/wallet.png"
+                              alt="wallet"
+                              style={{
+                                width: "48px",
+                                height: "48px",
+                                objectFit: "contain",
+                                flexShrink: 0,
+                              }}
+                            />
                             <div>
-                              <div style={{ fontSize: '12px', fontWeight: '800', color: '#64748b', marginBottom: '4px' }}>Secured Wallet Access</div>
-                              <button style={{ backgroundColor: '#1e3a5f', color: '#ffffff', padding: '8px 12px', borderRadius: '4px', fontSize: '12px', fontWeight: '600', textAlign: 'center', whiteSpace: 'nowrap', border: 'none', cursor: 'pointer' }}>
+                              <div
+                                style={{
+                                  fontSize: "12px",
+                                  fontWeight: "800",
+                                  color: "#64748b",
+                                  marginBottom: "4px",
+                                }}
+                              >
+                                Secured Wallet Access
+                              </div>
+                              <button
+                                style={{
+                                  backgroundColor: "#1e3a5f",
+                                  color: "#ffffff",
+                                  padding: "8px 12px",
+                                  borderRadius: "4px",
+                                  fontSize: "12px",
+                                  fontWeight: "600",
+                                  textAlign: "center",
+                                  whiteSpace: "nowrap",
+                                  border: "none",
+                                  cursor: "pointer",
+                                }}
+                              >
                                 Verified Access Required
                               </button>
                             </div>
@@ -1243,126 +2490,618 @@ const Layout = ({ children }) => {
                         </div>
 
                         {/* Publisher Table */}
-                        <div style={{ marginTop: '20px' }}>
-                          <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 4px', fontSize: '11px', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", tableLayout: 'fixed' }}>
+                        <div style={{ marginTop: "20px" }}>
+                          <table
+                            style={{
+                              width: "100%",
+                              borderCollapse: "separate",
+                              borderSpacing: "0 4px",
+                              fontSize: "11px",
+                              fontFamily:
+                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              tableLayout: "fixed",
+                            }}
+                          >
                             <thead>
-                              <tr style={{ backgroundColor: '#e8e8e8' }}>
-                                <th style={{ padding: '6px 2px', textAlign: 'left', fontWeight: '700', color: '#000000', fontSize: '6.5px', textTransform: 'uppercase', letterSpacing: '0.01em', width: '13%', paddingLeft: '6px' }}>Publisher</th>
-                                <th style={{ padding: '6px 2px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '6.5px', textTransform: 'uppercase', letterSpacing: '0.01em', width: '10.875%' }}>Pause Opportunities</th>
-                                <th style={{ padding: '6px 2px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '6.5px', textTransform: 'uppercase', letterSpacing: '0.01em', width: '10.875%' }}>Verified QR Conversions</th>
-                                <th style={{ padding: '6px 2px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '6.5px', textTransform: 'uppercase', letterSpacing: '0.01em', width: '10.875%' }}>Conversion Rate</th>
-                                <th style={{ padding: '6px 2px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '6.5px', textTransform: 'uppercase', letterSpacing: '0.01em', width: '10.875%' }}>Range Spend</th>
-                                <th style={{ padding: '6px 2px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '6.5px', textTransform: 'uppercase', letterSpacing: '0.01em', width: '10.875%' }}>CPVC</th>
-                                <th style={{ padding: '6px 2px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '6.5px', textTransform: 'uppercase', letterSpacing: '0.01em', width: '10.875%' }}>Pending</th>
-                                <th style={{ padding: '6px 2px', textAlign: 'center', fontWeight: '700', color: '#000000', fontSize: '6.5px', textTransform: 'uppercase', letterSpacing: '0.01em', width: '10.875%' }}>Last Reconciled</th>
+                              <tr style={{ backgroundColor: "#e8e8e8" }}>
+                                <th
+                                  style={{
+                                    padding: "6px 2px",
+                                    textAlign: "left",
+                                    fontWeight: "700",
+                                    color: "#000000",
+                                    fontSize: "6.5px",
+                                    textTransform: "uppercase",
+                                    letterSpacing: "0.01em",
+                                    width: "13%",
+                                    paddingLeft: "6px",
+                                  }}
+                                >
+                                  Publisher
+                                </th>
+                                <th
+                                  style={{
+                                    padding: "6px 2px",
+                                    textAlign: "center",
+                                    fontWeight: "700",
+                                    color: "#000000",
+                                    fontSize: "6.5px",
+                                    textTransform: "uppercase",
+                                    letterSpacing: "0.01em",
+                                    width: "10.875%",
+                                  }}
+                                >
+                                  Pause Opportunities
+                                </th>
+                                <th
+                                  style={{
+                                    padding: "6px 2px",
+                                    textAlign: "center",
+                                    fontWeight: "700",
+                                    color: "#000000",
+                                    fontSize: "6.5px",
+                                    textTransform: "uppercase",
+                                    letterSpacing: "0.01em",
+                                    width: "10.875%",
+                                  }}
+                                >
+                                  Verified QR Conversions
+                                </th>
+                                <th
+                                  style={{
+                                    padding: "6px 2px",
+                                    textAlign: "center",
+                                    fontWeight: "700",
+                                    color: "#000000",
+                                    fontSize: "6.5px",
+                                    textTransform: "uppercase",
+                                    letterSpacing: "0.01em",
+                                    width: "10.875%",
+                                  }}
+                                >
+                                  Conversion Rate
+                                </th>
+                                <th
+                                  style={{
+                                    padding: "6px 2px",
+                                    textAlign: "center",
+                                    fontWeight: "700",
+                                    color: "#000000",
+                                    fontSize: "6.5px",
+                                    textTransform: "uppercase",
+                                    letterSpacing: "0.01em",
+                                    width: "10.875%",
+                                  }}
+                                >
+                                  Range Spend
+                                </th>
+                                <th
+                                  style={{
+                                    padding: "6px 2px",
+                                    textAlign: "center",
+                                    fontWeight: "700",
+                                    color: "#000000",
+                                    fontSize: "6.5px",
+                                    textTransform: "uppercase",
+                                    letterSpacing: "0.01em",
+                                    width: "10.875%",
+                                  }}
+                                >
+                                  CPVC
+                                </th>
+                                <th
+                                  style={{
+                                    padding: "6px 2px",
+                                    textAlign: "center",
+                                    fontWeight: "700",
+                                    color: "#000000",
+                                    fontSize: "6.5px",
+                                    textTransform: "uppercase",
+                                    letterSpacing: "0.01em",
+                                    width: "10.875%",
+                                  }}
+                                >
+                                  Pending
+                                </th>
+                                <th
+                                  style={{
+                                    padding: "6px 2px",
+                                    textAlign: "center",
+                                    fontWeight: "700",
+                                    color: "#000000",
+                                    fontSize: "6.5px",
+                                    textTransform: "uppercase",
+                                    letterSpacing: "0.01em",
+                                    width: "10.875%",
+                                  }}
+                                >
+                                  Last Reconciled
+                                </th>
                               </tr>
                             </thead>
                             <tbody>
-                              {(walletSummaryData?.publishers || DEFAULT_WALLET_PUBLISHERS).map((pub, idx) => (
-                                <tr key={idx} style={{ backgroundColor: '#e8e8e8' }}>
-                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontWeight: '500', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '13%', paddingLeft: '6px', textAlign: 'left', fontSize: '9px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              {(
+                                walletSummaryData?.publishers ||
+                                DEFAULT_WALLET_PUBLISHERS
+                              ).map((pub, idx) => (
+                                <tr
+                                  key={idx}
+                                  style={{ backgroundColor: "#e8e8e8" }}
+                                >
+                                  <td
+                                    style={{
+                                      padding: "6px 2px",
+                                      color: "#1e293b",
+                                      fontWeight: "500",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                      width: "13%",
+                                      paddingLeft: "6px",
+                                      textAlign: "left",
+                                      fontSize: "9px",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      gap: "8px",
+                                    }}
+                                  >
                                     {pub.name ? (
                                       <>
-                                        <img src={pub.img || '/logo.png'} alt={pub.name} style={{ width: '28px', height: '28px', objectFit: 'contain', borderRadius: '4px', flexShrink: 0 }} /> {pub.name}
+                                        <img
+                                          src={pub.img || "/logo.png"}
+                                          alt={pub.name}
+                                          style={{
+                                            width: "28px",
+                                            height: "28px",
+                                            objectFit: "contain",
+                                            borderRadius: "4px",
+                                            flexShrink: 0,
+                                          }}
+                                        />{" "}
+                                        {pub.name}
                                       </>
                                     ) : null}
                                   </td>
-                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>{pub.name ? '[ ]' : ''}</td>
-                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>{pub.name ? '[ ]' : ''}</td>
-                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>{pub.name ? '[ ]' : ''}</td>
-                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>{pub.name ? '[ ]' : ''}</td>
-                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>{pub.name ? '[ ]' : ''}</td>
-                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em' }}>{pub.name ? '[ ]' : ''}</td>
-                                  <td style={{ padding: '6px 2px', color: '#1e293b', fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", backgroundColor: '#e8e8e8', width: '10.875%', fontSize: '9px', textAlign: 'center', letterSpacing: '0.5em', height: '35px' }}>{pub.name ? '[ ]' : ''}</td>
+                                  <td
+                                    style={{
+                                      padding: "6px 2px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                      width: "10.875%",
+                                      fontSize: "9px",
+                                      textAlign: "center",
+                                      letterSpacing: "0.5em",
+                                    }}
+                                  >
+                                    {pub.name ? "[ ]" : ""}
+                                  </td>
+                                  <td
+                                    style={{
+                                      padding: "6px 2px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                      width: "10.875%",
+                                      fontSize: "9px",
+                                      textAlign: "center",
+                                      letterSpacing: "0.5em",
+                                    }}
+                                  >
+                                    {pub.name ? "[ ]" : ""}
+                                  </td>
+                                  <td
+                                    style={{
+                                      padding: "6px 2px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                      width: "10.875%",
+                                      fontSize: "9px",
+                                      textAlign: "center",
+                                      letterSpacing: "0.5em",
+                                    }}
+                                  >
+                                    {pub.name ? "[ ]" : ""}
+                                  </td>
+                                  <td
+                                    style={{
+                                      padding: "6px 2px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                      width: "10.875%",
+                                      fontSize: "9px",
+                                      textAlign: "center",
+                                      letterSpacing: "0.5em",
+                                    }}
+                                  >
+                                    {pub.name ? "[ ]" : ""}
+                                  </td>
+                                  <td
+                                    style={{
+                                      padding: "6px 2px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                      width: "10.875%",
+                                      fontSize: "9px",
+                                      textAlign: "center",
+                                      letterSpacing: "0.5em",
+                                    }}
+                                  >
+                                    {pub.name ? "[ ]" : ""}
+                                  </td>
+                                  <td
+                                    style={{
+                                      padding: "6px 2px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                      width: "10.875%",
+                                      fontSize: "9px",
+                                      textAlign: "center",
+                                      letterSpacing: "0.5em",
+                                    }}
+                                  >
+                                    {pub.name ? "[ ]" : ""}
+                                  </td>
+                                  <td
+                                    style={{
+                                      padding: "6px 2px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      backgroundColor: "#e8e8e8",
+                                      width: "10.875%",
+                                      fontSize: "9px",
+                                      textAlign: "center",
+                                      letterSpacing: "0.5em",
+                                      height: "35px",
+                                    }}
+                                  >
+                                    {pub.name ? "[ ]" : ""}
+                                  </td>
                                 </tr>
                               ))}
                             </tbody>
                           </table>
                         </div>
                       </div>
+                    ) : /* CONVERSION LOGS CONTENT */
+                    queuedItems.length === 0 ? (
+                      <div
+                        style={{
+                          textAlign: "center",
+                          padding: "40px 20px",
+                          color: "#64748b",
+                        }}
+                      >
+                        No items in queue
+                      </div>
                     ) : (
-                      /* CONVERSION LOGS CONTENT */
-                      queuedItems.length === 0 ? (
-                        <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748b' }}>
-                          No items in queue
-                        </div>
-                      ) : (
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', border: '1px solid #e2e8f0', padding: '20px', borderRadius: '8px' }}>
-                          <div>
-                            <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
-                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>TIMESTAMP</div>
-                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.timestamp ? new Date(queuedItems[currentQueueIndex].timestamp).toLocaleString() : 'N/A'}</div>
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "1fr 1fr",
+                          gap: "24px",
+                          border: "1px solid #e2e8f0",
+                          padding: "20px",
+                          borderRadius: "8px",
+                        }}
+                      >
+                        <div>
+                          <div
+                            style={{
+                              marginBottom: "20px",
+                              borderLeft: "4px solid #3b82f6",
+                              paddingLeft: "12px",
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                color: "#64748b",
+                                textTransform: "uppercase",
+                                marginBottom: "4px",
+                              }}
+                            >
+                              TIMESTAMP
                             </div>
-                            <div style={{ marginBottom: '20px', borderLeft: '4px solid #ef4444', paddingLeft: '12px' }}>
-                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PROGRAM ID</div>
-                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.program || 'N/A'}</div>
+                            <div
+                              style={{
+                                fontSize: "16px",
+                                fontWeight: "600",
+                                color: "#1e293b",
+                              }}
+                            >
+                              {queuedItems[currentQueueIndex]?.timestamp
+                                ? new Date(
+                                    queuedItems[currentQueueIndex].timestamp,
+                                  ).toLocaleString()
+                                : "N/A"}
                             </div>
-                            <div style={{ marginBottom: '20px', borderLeft: '4px solid #10b981', paddingLeft: '12px' }}>
-                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>QR CODE ID</div>
-                              <button
+                          </div>
+                          <div
+                            style={{
+                              marginBottom: "20px",
+                              borderLeft: "4px solid #ef4444",
+                              paddingLeft: "12px",
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                color: "#64748b",
+                                textTransform: "uppercase",
+                                marginBottom: "4px",
+                              }}
+                            >
+                              PROGRAM ID
+                            </div>
+                            <div
+                              style={{
+                                fontSize: "16px",
+                                fontWeight: "600",
+                                color: "#1e293b",
+                              }}
+                            >
+                              {queuedItems[currentQueueIndex]?.program || "N/A"}
+                            </div>
+                          </div>
+                          <div
+                            style={{
+                              marginBottom: "20px",
+                              borderLeft: "4px solid #10b981",
+                              paddingLeft: "12px",
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                color: "#64748b",
+                                textTransform: "uppercase",
+                                marginBottom: "4px",
+                              }}
+                            >
+                              QR CODE ID
+                            </div>
+                            <button
+                              style={{
+                                background: "none",
+                                border: "none",
+                                padding: 0,
+                                font: "inherit",
+                                cursor: "pointer",
+                                fontSize: "16px",
+                                fontWeight: "600",
+                                color:
+                                  (queuedItems[currentQueueIndex]?.qrCode ||
+                                    queuedItems[currentQueueIndex]
+                                      ?.qrCodeId) === "stbks-001(S)"
+                                    ? "#1b5e20"
+                                    : "#2563eb",
+                                textDecoration: "underline",
+                              }}
+                              onClick={() => {
+                                setSelectedQRCodeId(
+                                  queuedItems[currentQueueIndex]?.qrCode ||
+                                    queuedItems[currentQueueIndex]?.qrCodeId,
+                                );
+                                setShowQRCodeVideoModal(true);
+                              }}
+                            >
+                              {queuedItems[currentQueueIndex]?.qrCode || "N/A"}
+                            </button>
+                          </div>
+                          <div
+                            style={{
+                              marginBottom: "20px",
+                              borderLeft: "4px solid #22c55e",
+                              paddingLeft: "12px",
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                color: "#64748b",
+                                textTransform: "uppercase",
+                                marginBottom: "4px",
+                              }}
+                            >
+                              ENGAGEMENTS STATUS
+                            </div>
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "8px",
+                              }}
+                            >
+                              <CheckCircle
+                                size={20}
+                                style={{ color: "#000000" }}
+                              />
+                              <div
                                 style={{
-                                  background: 'none',
-                                  border: 'none',
-                                  padding: 0,
-                                  font: 'inherit',
-                                  cursor: 'pointer',
-                                  fontSize: '16px',
-                                  fontWeight: '600',
-                                  color: (queuedItems[currentQueueIndex]?.qrCode || queuedItems[currentQueueIndex]?.qrCodeId) === 'stbks-001(S)' ? '#1b5e20' : '#2563eb',
-                                  textDecoration: 'underline'
-                                }}
-                                onClick={() => {
-                                  setSelectedQRCodeId(queuedItems[currentQueueIndex]?.qrCode || queuedItems[currentQueueIndex]?.qrCodeId);
-                                  setShowQRCodeVideoModal(true);
+                                  fontSize: "16px",
+                                  fontWeight: "600",
+                                  color: "#000000",
                                 }}
                               >
-                                {queuedItems[currentQueueIndex]?.qrCode || 'N/A'}
-                              </button>
-                            </div>
-                            <div style={{ marginBottom: '20px', borderLeft: '4px solid #22c55e', paddingLeft: '12px' }}>
-                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>ENGAGEMENTS STATUS</div>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <CheckCircle size={20} style={{ color: '#000000' }} />
-                                <div style={{ fontSize: '16px', fontWeight: '600', color: '#000000' }}>Verified</div>
+                                Verified
                               </div>
                             </div>
                           </div>
-                          <div>
-                            <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
-                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>IP REGION</div>
-                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.city || 'N/A'}</div>
+                        </div>
+                        <div>
+                          <div
+                            style={{
+                              marginBottom: "20px",
+                              borderLeft: "4px solid #3b82f6",
+                              paddingLeft: "12px",
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                color: "#64748b",
+                                textTransform: "uppercase",
+                                marginBottom: "4px",
+                              }}
+                            >
+                              IP REGION
                             </div>
-                            <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
-                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>DEVICE</div>
-                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.device ? (queuedItems[currentQueueIndex].device.split('/')[0].toLowerCase() === 'mobile' ? queuedItems[currentQueueIndex].device.split('/')[1] : queuedItems[currentQueueIndex].device.split('/')[0]) : 'N/A'}</div>
+                            <div
+                              style={{
+                                fontSize: "16px",
+                                fontWeight: "600",
+                                color: "#1e293b",
+                              }}
+                            >
+                              {queuedItems[currentQueueIndex]?.city || "N/A"}
                             </div>
-                            <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
-                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>PUBLISHER</div>
-                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{queuedItems[currentQueueIndex]?.publisher || 'N/A'}</div>
+                          </div>
+                          <div
+                            style={{
+                              marginBottom: "20px",
+                              borderLeft: "4px solid #3b82f6",
+                              paddingLeft: "12px",
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                color: "#64748b",
+                                textTransform: "uppercase",
+                                marginBottom: "4px",
+                              }}
+                            >
+                              DEVICE
                             </div>
-                            <div style={{ marginBottom: '20px', borderLeft: '4px solid #3b82f6', paddingLeft: '12px' }}>
-                              <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>BROWSER</div>
-                              <div style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>{(queuedItems[currentQueueIndex]?.browser || 'N/A').replace(/^Mobile\s+/, '')}</div>
+                            <div
+                              style={{
+                                fontSize: "16px",
+                                fontWeight: "600",
+                                color: "#1e293b",
+                              }}
+                            >
+                              {queuedItems[currentQueueIndex]?.device
+                                ? queuedItems[currentQueueIndex].device
+                                    .split("/")[0]
+                                    .toLowerCase() === "mobile"
+                                  ? queuedItems[currentQueueIndex].device.split(
+                                      "/",
+                                    )[1]
+                                  : queuedItems[currentQueueIndex].device.split(
+                                      "/",
+                                    )[0]
+                                : "N/A"}
+                            </div>
+                          </div>
+                          <div
+                            style={{
+                              marginBottom: "20px",
+                              borderLeft: "4px solid #3b82f6",
+                              paddingLeft: "12px",
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                color: "#64748b",
+                                textTransform: "uppercase",
+                                marginBottom: "4px",
+                              }}
+                            >
+                              PUBLISHER
+                            </div>
+                            <div
+                              style={{
+                                fontSize: "16px",
+                                fontWeight: "600",
+                                color: "#1e293b",
+                              }}
+                            >
+                              {queuedItems[currentQueueIndex]?.publisher ||
+                                "N/A"}
+                            </div>
+                          </div>
+                          <div
+                            style={{
+                              marginBottom: "20px",
+                              borderLeft: "4px solid #3b82f6",
+                              paddingLeft: "12px",
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                color: "#64748b",
+                                textTransform: "uppercase",
+                                marginBottom: "4px",
+                              }}
+                            >
+                              BROWSER
+                            </div>
+                            <div
+                              style={{
+                                fontSize: "16px",
+                                fontWeight: "600",
+                                color: "#1e293b",
+                              }}
+                            >
+                              {(
+                                queuedItems[currentQueueIndex]?.browser || "N/A"
+                              ).replace(/^Mobile\s+/, "")}
                             </div>
                           </div>
                         </div>
-                      )
+                      </div>
                     )}
                   </div>
                 </div>
               </div>
 
               {/* Right Sidebar */}
-              <div style={{ width: '280px', backgroundColor: '#112c4e', color: '#1e3a5f', padding: '0px', display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'center', position: 'relative', minHeight: '100%', overflow: 'hidden' }}>
+              <div
+                style={{
+                  width: "280px",
+                  backgroundColor: "#112c4e",
+                  color: "#1e3a5f",
+                  padding: "0px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "stretch",
+                  justifyContent: "center",
+                  position: "relative",
+                  minHeight: "100%",
+                  overflow: "hidden",
+                }}
+              >
                 <video
                   style={{
-                    position: 'absolute',
+                    position: "absolute",
                     top: 0,
                     left: 0,
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    zIndex: 0
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    zIndex: 0,
                   }}
                   autoPlay
                   loop
@@ -1371,47 +3110,143 @@ const Layout = ({ children }) => {
                 >
                   <source src="/background.mp4" type="video/mp4" />
                 </video>
-                <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(17, 44, 78, 0.15)', zIndex: 1, pointerEvents: 'none' }}></div>
-                <div style={{ display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 2 }}>
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    backgroundColor: "rgba(17, 44, 78, 0.15)",
+                    zIndex: 1,
+                    pointerEvents: "none",
+                  }}
+                ></div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    position: "relative",
+                    zIndex: 2,
+                  }}
+                >
                   {/* Header with iPause Ads */}
-                  <div style={{
-                    backgroundColor: 'transparent',
-                    padding: '12px 20px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '12px',
-                    position: 'relative',
-                    zIndex: 3
-                  }}>
-                    <img src="/logo.png" alt="iPause Ads" style={{ height: '40px', width: 'auto' }} />
+                  <div
+                    style={{
+                      backgroundColor: "transparent",
+                      padding: "12px 20px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "12px",
+                      position: "relative",
+                      zIndex: 3,
+                    }}
+                  >
+                    <img
+                      src="/logo.png"
+                      alt="iPause Ads"
+                      style={{ height: "40px", width: "auto" }}
+                    />
                   </div>
 
                   {/* Report Builder Title */}
-                  <div style={{
-                    backgroundColor: 'transparent',
-                    padding: '12px 20px',
-                    textAlign: 'center',
-                    borderBottom: '3px solid #fbbf24',
-                    position: 'relative',
-                    zIndex: 3
-                  }}>
-                    <div style={{ fontSize: '16px', fontWeight: '700', color: '#ffffff' }}>Report Builder</div>
+                  <div
+                    style={{
+                      backgroundColor: "transparent",
+                      padding: "12px 20px",
+                      textAlign: "center",
+                      borderBottom: "3px solid #fbbf24",
+                      position: "relative",
+                      zIndex: 3,
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: "16px",
+                        fontWeight: "700",
+                        color: "#ffffff",
+                      }}
+                    >
+                      Report Builder
+                    </div>
                   </div>
 
                   {/* Counter Section */}
-                  <div style={{ padding: '24px 20px 16px 20px', backgroundColor: 'transparent', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 3 }}>
-                    <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-                      <input type="number" value={currentQueueIndex + 1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
-                      <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }}>of</div>
-                      <input type="number" value={queuedItems.length} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17, 44, 78, 0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff', position: 'relative', zIndex: 3 }} />
+                  <div
+                    style={{
+                      padding: "24px 20px 16px 20px",
+                      backgroundColor: "transparent",
+                      display: "flex",
+                      flexDirection: "column",
+                      position: "relative",
+                      zIndex: 3,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "12px",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginBottom: "16px",
+                      }}
+                    >
+                      <input
+                        type="number"
+                        value={currentQueueIndex + 1}
+                        readOnly
+                        style={{
+                          width: "60px",
+                          padding: "12px",
+                          textAlign: "center",
+                          border: "2px solid #ffffff",
+                          borderRadius: "4px",
+                          backgroundColor: "rgba(17, 44, 78, 0.6)",
+                          fontSize: "16px",
+                          fontWeight: "600",
+                          color: "#ffffff",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      />
+                      <div
+                        style={{
+                          fontSize: "14px",
+                          fontWeight: "600",
+                          color: "#ffffff",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      >
+                        of
+                      </div>
+                      <input
+                        type="number"
+                        value={queuedItems.length}
+                        readOnly
+                        style={{
+                          width: "60px",
+                          padding: "12px",
+                          textAlign: "center",
+                          border: "2px solid #ffffff",
+                          borderRadius: "4px",
+                          backgroundColor: "rgba(17, 44, 78, 0.6)",
+                          fontSize: "16px",
+                          fontWeight: "600",
+                          color: "#ffffff",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      />
                     </div>
 
                     {/* Add to Report Button */}
                     <button
                       className="btn-add-to-queue-modal"
                       onClick={() => {
-                        if (activeTab === 'pause' || activeTab === 'spotlight' || activeTab === 'wallet') {
+                        if (
+                          activeTab === "pause" ||
+                          activeTab === "spotlight" ||
+                          activeTab === "wallet"
+                        ) {
                           handlePrint();
                         } else {
                           const item = queuedItems[currentQueueIndex];
@@ -1420,28 +3255,128 @@ const Layout = ({ children }) => {
                           }
                         }
                       }}
-                      style={{ marginBottom: '16px', marginTop: '0px' }}
+                      style={{ marginBottom: "16px", marginTop: "0px" }}
                     >
                       ADD TO REPORT
                     </button>
 
                     {/* Remove Button */}
-                    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px', marginTop: '8px' }}>
-                      <button onClick={handleRemove} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', position: 'relative', zIndex: 3 }}>Remove</button>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "center",
+                        marginBottom: "16px",
+                        marginTop: "8px",
+                      }}
+                    >
+                      <button
+                        onClick={handleRemove}
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "13px",
+                          fontWeight: "600",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      >
+                        Remove
+                      </button>
                     </div>
 
                     {/* Next and Back Buttons */}
-                    <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', justifyContent: 'center', position: 'relative', zIndex: 3 }}>
-                      <button onClick={handleNext} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        Next <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>→</span>
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "8px",
+                        marginBottom: "16px",
+                        justifyContent: "center",
+                        position: "relative",
+                        zIndex: 3,
+                      }}
+                    >
+                      <button
+                        onClick={handleNext}
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "13px",
+                          fontWeight: "600",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                        }}
+                      >
+                        Next{" "}
+                        <span
+                          style={{
+                            backgroundColor: "#2d5a8c",
+                            padding: "2px 8px",
+                            borderRadius: "4px",
+                            fontWeight: "900",
+                            fontSize: "16px",
+                          }}
+                        >
+                          →
+                        </span>
                       </button>
-                      <button onClick={handleBack} style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>←</span> Back
+                      <button
+                        onClick={handleBack}
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "13px",
+                          fontWeight: "600",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                        }}
+                      >
+                        <span
+                          style={{
+                            backgroundColor: "#2d5a8c",
+                            padding: "2px 8px",
+                            borderRadius: "4px",
+                            fontWeight: "900",
+                            fontSize: "16px",
+                          }}
+                        >
+                          ←
+                        </span>{" "}
+                        Back
                       </button>
                     </div>
 
                     {/* Print Button */}
-                    <button onClick={handlePrint} style={{ padding: '12px', backgroundColor: 'transparent', color: '#ffffff', border: 'none', borderRadius: '4px', cursor: 'pointer', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 3 }}>
+                    <button
+                      onClick={handlePrint}
+                      style={{
+                        padding: "12px",
+                        backgroundColor: "transparent",
+                        color: "#ffffff",
+                        border: "none",
+                        borderRadius: "4px",
+                        cursor: "pointer",
+                        width: "100%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        position: "relative",
+                        zIndex: 3,
+                      }}
+                    >
                       <Printer size={28} />
                     </button>
                   </div>
@@ -1453,15 +3388,47 @@ const Layout = ({ children }) => {
 
         {/* QR Code Video Modal */}
         {showQRCodeVideoModal && (
-          <div className="modal-overlay" onClick={() => setShowQRCodeVideoModal(false)} style={{ zIndex: 3000 }}>
-            <div className="modal-medium" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '800px', width: '90%' }}>
+          <div
+            className="modal-overlay"
+            onClick={() => setShowQRCodeVideoModal(false)}
+            style={{ zIndex: 3000 }}
+          >
+            <div
+              className="modal-medium"
+              onClick={(e) => e.stopPropagation()}
+              style={{ maxWidth: "800px", width: "90%" }}
+            >
               <header className="modal-header">
                 <h2>QR Code Engagement Video</h2>
-                <button className="close-btn" onClick={() => setShowQRCodeVideoModal(false)}>✕</button>
+                <button
+                  className="close-btn"
+                  onClick={() => setShowQRCodeVideoModal(false)}
+                >
+                  ✕
+                </button>
               </header>
-              <div className="modal-body" style={{ padding: 0, backgroundColor: 'black', display: 'flex', justifyContent: 'center' }}>
-                <video controls autoPlay style={{ maxWidth: '100%', maxHeight: '70vh' }}>
-                  <source src={selectedQRCodeId === 'stbks-001(S)' ? stbks001SVideo : qrCodeIdVideo} type="video/mp4" />
+              <div
+                className="modal-body"
+                style={{
+                  padding: 0,
+                  backgroundColor: "black",
+                  display: "flex",
+                  justifyContent: "center",
+                }}
+              >
+                <video
+                  controls
+                  autoPlay
+                  style={{ maxWidth: "100%", maxHeight: "70vh" }}
+                >
+                  <source
+                    src={
+                      selectedQRCodeId === "stbks-001(S)"
+                        ? stbks001SVideo
+                        : qrCodeIdVideo
+                    }
+                    type="video/mp4"
+                  />
                   Your browser does not support the video tag.
                 </video>
               </div>
