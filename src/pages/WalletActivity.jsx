@@ -1,23 +1,35 @@
-import React, { useEffect, useState, useContext } from 'react';
-import { Link } from 'react-router-dom';
-import { Eye, X, Printer, Lock, Smartphone, CheckCircle } from 'lucide-react';
-import PhoneInput from 'react-phone-number-input';
-import 'react-phone-number-input/style.css';
-import api from '../services/api';
-import './WalletActivity.css';
-import { QueueContext } from '../context/QueueContext';
+import React, { useEffect, useState, useContext } from "react";
+import { Link } from "react-router-dom";
+import { Eye, X, Printer, Lock, Smartphone, CheckCircle } from "lucide-react";
+import PhoneInput from "react-phone-number-input";
+import "react-phone-number-input/style.css";
+import api from "../services/api";
+import "./WalletActivity.css";
+import { QueueContext } from "../context/QueueContext";
 
 // Pie Chart using SVG
 const PieChart = () => {
   const data = [
-    { label: 'Publisher', value: 40, color: '#ffffff', textColor: '#1e293b' },
-    { label: 'iPause Platform', value: 35, color: '#c8d8e8', textColor: '#1e293b' },
-    { label: 'iVPP Creative', value: 15, color: '#a0b8cc', textColor: '#1e293b' },
-    { label: 'Ad Agency', value: 10, color: '#d8e4ec', textColor: '#1e293b' },
+    { label: "Publisher", value: 40, color: "#ffffff", textColor: "#1e293b" },
+    {
+      label: "iPause Platform",
+      value: 35,
+      color: "#c8d8e8",
+      textColor: "#1e293b",
+    },
+    {
+      label: "iVPP Creative",
+      value: 15,
+      color: "#a0b8cc",
+      textColor: "#1e293b",
+    },
+    { label: "Ad Agency", value: 10, color: "#d8e4ec", textColor: "#1e293b" },
   ];
 
   const total = 100;
-  const cx = 130, cy = 130, r = 110;
+  const cx = 130,
+    cy = 130,
+    r = 110;
   let cumulative = 0;
 
   const slices = data.map((d) => {
@@ -30,9 +42,16 @@ const PieChart = () => {
     const y2 = cy + r * Math.sin(endAngle);
     const largeArc = d.value > 50 ? 1 : 0;
     const midAngle = startAngle + (endAngle - startAngle) / 2;
-    const lx = cx + (r * 0.62) * Math.cos(midAngle);
-    const ly = cy + (r * 0.62) * Math.sin(midAngle);
-    return { ...d, path: `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z`, lx, ly, startAngle, endAngle };
+    const lx = cx + r * 0.62 * Math.cos(midAngle);
+    const ly = cy + r * 0.62 * Math.sin(midAngle);
+    return {
+      ...d,
+      path: `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z`,
+      lx,
+      ly,
+      startAngle,
+      endAngle,
+    };
   });
 
   return (
@@ -44,9 +63,33 @@ const PieChart = () => {
       </defs>
       {slices.map((s, i) => (
         <g key={i}>
-          <path d={s.path} fill={s.color} stroke="#888" strokeWidth="1.5" filter="url(#shadow)" />
-          <text x={s.lx} y={s.ly - 5} textAnchor="middle" fontSize="8" fontWeight="600" fill={s.textColor}>{s.label}</text>
-          <text x={s.lx} y={s.ly + 8} textAnchor="middle" fontSize="11" fontWeight="800" fill={s.textColor}>{s.value}%</text>
+          <path
+            d={s.path}
+            fill={s.color}
+            stroke="#888"
+            strokeWidth="1.5"
+            filter="url(#shadow)"
+          />
+          <text
+            x={s.lx}
+            y={s.ly - 5}
+            textAnchor="middle"
+            fontSize="8"
+            fontWeight="600"
+            fill={s.textColor}
+          >
+            {s.label}
+          </text>
+          <text
+            x={s.lx}
+            y={s.ly + 8}
+            textAnchor="middle"
+            fontSize="11"
+            fontWeight="800"
+            fill={s.textColor}
+          >
+            {s.value}%
+          </text>
         </g>
       ))}
     </svg>
@@ -54,32 +97,63 @@ const PieChart = () => {
 };
 
 const leftFees = [
-  { label: 'DSP FEES', value: 'No DSP Fees Applied' },
-  { label: 'SSP FEES', value: 'No SSP Fees Applied' },
-  { label: 'AD EXCHANGE FEES', value: 'No Ad Exchange Fees Applied' },
-  { label: 'AD SERVER FEES', value: 'No Ad Server Fees Applied' },
-  { label: 'AUDIENCE TARGETING FEES', value: 'No Audience Targeting Fees Applied' },
-  { label: 'DATA ONBOARDING FEES', value: 'No Onboarding Fees Applied' },
+  { label: "DSP FEES", value: "No DSP Fees Applied" },
+  { label: "SSP FEES", value: "No SSP Fees Applied" },
+  { label: "AD EXCHANGE FEES", value: "No Ad Exchange Fees Applied" },
+  { label: "AD SERVER FEES", value: "No Ad Server Fees Applied" },
+  {
+    label: "AUDIENCE TARGETING FEES",
+    value: "No Audience Targeting Fees Applied",
+  },
+  { label: "DATA ONBOARDING FEES", value: "No Onboarding Fees Applied" },
 ];
 
 const rightFees = [
-  { label: 'MEASUREMENT FEES', value: 'No Measurement Fees Applied' },
-  { label: 'ATTRIBUTION FEES', value: 'No Attribution Fees Applied' },
-  { label: 'VIEWABILITY FEES', value: 'No Viewability Fees Applied' },
-  { label: 'PROGRAMMATIC FEES', value: 'No Programmatic Fees Applied' },
-  { label: 'AI OPTIMIZATION FEES', value: 'No AI Optimization Fees Applied' },
-  { label: 'VENDOR VERIFICATION FEES', value: 'No Vendor Verification Fees Applied' },
+  { label: "MEASUREMENT FEES", value: "No Measurement Fees Applied" },
+  { label: "ATTRIBUTION FEES", value: "No Attribution Fees Applied" },
+  { label: "VIEWABILITY FEES", value: "No Viewability Fees Applied" },
+  { label: "PROGRAMMATIC FEES", value: "No Programmatic Fees Applied" },
+  { label: "AI OPTIMIZATION FEES", value: "No AI Optimization Fees Applied" },
+  {
+    label: "VENDOR VERIFICATION FEES",
+    value: "No Vendor Verification Fees Applied",
+  },
 ];
 
 const WALLET_SUMMARY_VALUES = {
-  totalPauseOpportunities: '[ 1250 ]',
-  totalVerifiedConversions: '[ 72 ]',
-  averageConversionRate: '[ 5.8% ]',
-  averageRangeSpend: '[ 453.12 ]',
-  averageCPVC: '[ 6.25 ]',
+  totalPauseOpportunities: "[ 1250 ]",
+  totalVerifiedConversions: "[ 72 ]",
+  averageConversionRate: "[ 5.8% ]",
+  averageRangeSpend: "[ 453.12 ]",
+  averageCPVC: "[ 6.25 ]",
 };
 
-const EMPTY_SUMMARY_VALUE = '[ ]';
+const EMPTY_SUMMARY_VALUE = "[ ]";
+
+const PUBLISHER_TABLE_DATA = [
+  {
+    name: "Tubi",
+    img: "/tubi.jpg",
+    opportunities: "750",
+    conversions: "49",
+    conversionRate: "6.2",
+    spend: "432.68",
+    cpvc: "6.00",
+    pending: "23",
+    lastReconciled: "6/15 26",
+  },
+  {
+    name: "Roku Channel",
+    img: "/roku.png",
+    opportunities: "500",
+    conversions: "23",
+    conversionRate: "5.45",
+    spend: "472.80",
+    cpvc: "6.00",
+    pending: "17",
+    lastReconciled: "6/15 26",
+  },
+];
 
 const PublisherIcon = ({ name }) => {
   const [broken, setBroken] = useState(false);
@@ -94,7 +168,7 @@ const PublisherIcon = ({ name }) => {
     Tubi: "/tubi.jpg",
     "Roku Channel": "/roku.png",
     Hulu: "/hulu.png",
-    "YouTube": "/youtube.png",
+    YouTube: "/youtube.png",
     "YouTube TV": "/youtube.png",
     "Prime Video": "/primeVideo.png",
     Netflix: "/netflix-logo-icon.svg",
@@ -102,7 +176,10 @@ const PublisherIcon = ({ name }) => {
     Betflix: "/netflix-logo-icon.svg",
   };
 
-  const src = iconMap[normalizedName] || iconMap[normalizedName.toLowerCase()] || `/${normalizedPath}.png`;
+  const src =
+    iconMap[normalizedName] ||
+    iconMap[normalizedName.toLowerCase()] ||
+    `/${normalizedPath}.png`;
   const fallbackChar = normalizedName ? normalizedName[0].toUpperCase() : "?";
 
   if (!src || broken) {
@@ -121,29 +198,39 @@ const PublisherIcon = ({ name }) => {
 };
 
 export default function WalletActivity() {
-  const { setActiveTab, setWalletReportData, setWalletSummaryData, setShowQueueModal } = useContext(QueueContext);
-  const [wallet, setWallet] = useState({ balance: 0, brand: '', dailyCap: 0, costPerConversion: 0 });
+  const {
+    setActiveTab,
+    setWalletReportData,
+    setWalletSummaryData,
+    setShowQueueModal,
+  } = useContext(QueueContext);
+  const [wallet, setWallet] = useState({
+    balance: 0,
+    brand: "",
+    dailyCap: 0,
+    costPerConversion: 0,
+  });
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showRevenueModal, setShowRevenueModal] = useState(false);
   const [selectedPublisher, setSelectedPublisher] = useState(null);
   const [showOtpModal, setShowOtpModal] = useState(false);
-  const [otpPhone, setOtpPhone] = useState('');
-  const [otpCode, setOtpCode] = useState('');
-  const [otpStep, setOtpStep] = useState('phone'); // 'phone' | 'code' | 'verified'
+  const [otpPhone, setOtpPhone] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpStep, setOtpStep] = useState("phone"); // 'phone' | 'code' | 'verified'
   const [otpLoading, setOtpLoading] = useState(false);
-  const [otpError, setOtpError] = useState('');
+  const [otpError, setOtpError] = useState("");
   const [walletAccessVerified, setWalletAccessVerified] = useState(false);
 
   useEffect(() => {
-    setActiveTab('wallet');
+    setActiveTab("wallet");
     return () => setActiveTab(null);
   }, [setActiveTab]);
 
   useEffect(() => {
     setWalletReportData({
       wallet,
-      transactions
+      transactions,
     });
   }, [wallet, transactions, setWalletReportData]);
 
@@ -155,14 +242,21 @@ export default function WalletActivity() {
     try {
       setLoading(true);
       const [walletRes, transactionsRes] = await Promise.all([
-        api.get('/api/wallet'),
-        api.get('/api/wallet/transactions')
+        api.get("/api/wallet"),
+        api.get("/api/wallet/transactions"),
       ]);
 
-      setWallet(walletRes.data.wallet || { balance: 0, brand: '', dailyCap: 0, costPerConversion: 0 });
+      setWallet(
+        walletRes.data.wallet || {
+          balance: 0,
+          brand: "",
+          dailyCap: 0,
+          costPerConversion: 0,
+        },
+      );
       setTransactions(transactionsRes.data.transactions || []);
     } catch (error) {
-      console.error('Error fetching wallet data:', error);
+      console.error("Error fetching wallet data:", error);
     } finally {
       setLoading(false);
     }
@@ -170,17 +264,27 @@ export default function WalletActivity() {
 
   const handleAddToReport = () => {
     const summaryData = {
-      totalPauseOpportunities: walletAccessVerified ? WALLET_SUMMARY_VALUES.totalPauseOpportunities : EMPTY_SUMMARY_VALUE,
-      totalVerifiedConversions: walletAccessVerified ? WALLET_SUMMARY_VALUES.totalVerifiedConversions : EMPTY_SUMMARY_VALUE,
-      averageConversionRate: walletAccessVerified ? WALLET_SUMMARY_VALUES.averageConversionRate : EMPTY_SUMMARY_VALUE,
-      averageRangeSpend: walletAccessVerified ? WALLET_SUMMARY_VALUES.averageRangeSpend : EMPTY_SUMMARY_VALUE,
-      averageCPVC: walletAccessVerified ? WALLET_SUMMARY_VALUES.averageCPVC : EMPTY_SUMMARY_VALUE,
+      totalPauseOpportunities: walletAccessVerified
+        ? WALLET_SUMMARY_VALUES.totalPauseOpportunities
+        : EMPTY_SUMMARY_VALUE,
+      totalVerifiedConversions: walletAccessVerified
+        ? WALLET_SUMMARY_VALUES.totalVerifiedConversions
+        : EMPTY_SUMMARY_VALUE,
+      averageConversionRate: walletAccessVerified
+        ? WALLET_SUMMARY_VALUES.averageConversionRate
+        : EMPTY_SUMMARY_VALUE,
+      averageRangeSpend: walletAccessVerified
+        ? WALLET_SUMMARY_VALUES.averageRangeSpend
+        : EMPTY_SUMMARY_VALUE,
+      averageCPVC: walletAccessVerified
+        ? WALLET_SUMMARY_VALUES.averageCPVC
+        : EMPTY_SUMMARY_VALUE,
       publishers: [
-        { name: 'Tubi', img: '/tubi.jpg' },
-        { name: 'Roku Channel', img: '/roku.png' },
-        { name: '' },
-        { name: '' },
-        { name: '' },
+        { name: "Tubi", img: "/tubi.jpg" },
+        { name: "Roku Channel", img: "/roku.png" },
+        { name: "" },
+        { name: "" },
+        { name: "" },
       ],
     };
 
@@ -191,12 +295,14 @@ export default function WalletActivity() {
   const handleRevenuePrint = () => {
     // Generate pie chart SVG paths matching the React PieChart component exactly
     const pieData = [
-      { label: 'Publisher', value: 40, color: '#ffffff' },
-      { label: 'iPause Platform', value: 35, color: '#c8d8e8' },
-      { label: 'iVPP Creative', value: 15, color: '#a0b8cc' },
-      { label: 'Ad Agency', value: 10, color: '#d8e4ec' },
+      { label: "Publisher", value: 40, color: "#ffffff" },
+      { label: "iPause Platform", value: 35, color: "#c8d8e8" },
+      { label: "iVPP Creative", value: 15, color: "#a0b8cc" },
+      { label: "Ad Agency", value: 10, color: "#d8e4ec" },
     ];
-    const cx = 130, cy = 130, r = 110;
+    const cx = 130,
+      cy = 130,
+      r = 110;
     let cumulative = 0;
     const slices = pieData.map((d) => {
       const startAngle = (cumulative / 100) * 2 * Math.PI - Math.PI / 2;
@@ -208,8 +314,8 @@ export default function WalletActivity() {
       const y2 = cy + r * Math.sin(endAngle);
       const largeArc = d.value > 50 ? 1 : 0;
       const midAngle = startAngle + (endAngle - startAngle) / 2;
-      const lx = cx + (r * 0.62) * Math.cos(midAngle);
-      const ly = cy + (r * 0.62) * Math.sin(midAngle);
+      const lx = cx + r * 0.62 * Math.cos(midAngle);
+      const ly = cy + r * 0.62 * Math.sin(midAngle);
       return {
         ...d,
         path: `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`,
@@ -220,11 +326,15 @@ export default function WalletActivity() {
 
     const pieSVG = `
       <svg width="280" height="270" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
-        ${slices.map(s => `
+        ${slices
+          .map(
+            (s) => `
           <path d="${s.path}" fill="${s.color}" stroke="#888" stroke-width="1.5" />
           <text x="${s.lx}" y="${(parseFloat(s.ly) - 5).toFixed(2)}" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b" font-family="Aptos, sans-serif">${s.label}</text>
           <text x="${s.lx}" y="${(parseFloat(s.ly) + 8).toFixed(2)}" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b" font-family="Aptos, sans-serif">${s.value}%</text>
-        `).join('')}
+        `,
+          )
+          .join("")}
       </svg>
     `;
 
@@ -273,20 +383,28 @@ export default function WalletActivity() {
               <div class="fees-title">Media &amp; Tax Fees</div>
               <div class="fees-grid">
                 <div class="fees-col">
-                  ${leftFees.map(fee => `
+                  ${leftFees
+                    .map(
+                      (fee) => `
                     <div>
                       <div class="fee-label">${fee.label}</div>
                       <div class="fee-value">${fee.value}</div>
                     </div>
-                  `).join('')}
+                  `,
+                    )
+                    .join("")}
                 </div>
                 <div class="fees-col">
-                  ${rightFees.map(fee => `
+                  ${rightFees
+                    .map(
+                      (fee) => `
                     <div>
                       <div class="fee-label">${fee.label}</div>
                       <div class="fee-value">${fee.value}</div>
                     </div>
-                  `).join('')}
+                  `,
+                    )
+                    .join("")}
                 </div>
               </div>
               <div style="margin-top: 18px; text-align: center;">
@@ -310,18 +428,18 @@ export default function WalletActivity() {
       </html>
     `;
 
-    const existingIframe = document.getElementById('print-iframe');
+    const existingIframe = document.getElementById("print-iframe");
     if (existingIframe) existingIframe.remove();
 
-    const iframe = document.createElement('iframe');
-    iframe.id = 'print-iframe';
-    iframe.style.position = 'fixed';
-    iframe.style.top = '-9999px';
-    iframe.style.left = '-9999px';
-    iframe.style.width = '1px';
-    iframe.style.height = '1px';
-    iframe.style.border = 'none';
-    iframe.style.opacity = '0';
+    const iframe = document.createElement("iframe");
+    iframe.id = "print-iframe";
+    iframe.style.position = "fixed";
+    iframe.style.top = "-9999px";
+    iframe.style.left = "-9999px";
+    iframe.style.width = "1px";
+    iframe.style.height = "1px";
+    iframe.style.border = "none";
+    iframe.style.opacity = "0";
     document.body.appendChild(iframe);
 
     iframe.contentDocument.open();
@@ -338,43 +456,52 @@ export default function WalletActivity() {
   };
 
   const handleSendOtp = async () => {
-    setOtpError('');
+    setOtpError("");
     if (!otpPhone.trim()) {
-      setOtpError('Please enter a phone number.');
+      setOtpError("Please enter a phone number.");
       return;
     }
     setOtpLoading(true);
     try {
-      const res = await api.post('/api/otp/send', { phoneNumber: otpPhone.trim() });
+      const res = await api.post("/api/otp/send", {
+        phoneNumber: otpPhone.trim(),
+      });
       if (res.data.success) {
-        setOtpStep('code');
+        setOtpStep("code");
       } else {
-        setOtpError(res.data.message || 'Failed to send OTP.');
+        setOtpError(res.data.message || "Failed to send OTP.");
       }
     } catch (err) {
-      setOtpError(err.response?.data?.message || 'Failed to send OTP. Please try again.');
+      setOtpError(
+        err.response?.data?.message || "Failed to send OTP. Please try again.",
+      );
     } finally {
       setOtpLoading(false);
     }
   };
 
   const handleVerifyOtp = async () => {
-    setOtpError('');
+    setOtpError("");
     if (!otpCode.trim()) {
-      setOtpError('Please enter the verification code.');
+      setOtpError("Please enter the verification code.");
       return;
     }
     setOtpLoading(true);
     try {
-      const res = await api.post('/api/otp/verify', { phoneNumber: otpPhone.trim(), code: otpCode.trim() });
+      const res = await api.post("/api/otp/verify", {
+        phoneNumber: otpPhone.trim(),
+        code: otpCode.trim(),
+      });
       if (res.data.success) {
-        setOtpStep('verified');
+        setOtpStep("verified");
         setWalletAccessVerified(true);
       } else {
-        setOtpError(res.data.message || 'Invalid code.');
+        setOtpError(res.data.message || "Invalid code.");
       }
     } catch (err) {
-      setOtpError(err.response?.data?.message || 'Verification failed. Please try again.');
+      setOtpError(
+        err.response?.data?.message || "Verification failed. Please try again.",
+      );
     } finally {
       setOtpLoading(false);
     }
@@ -418,37 +545,55 @@ export default function WalletActivity() {
                 <div className="summary-item">
                   <div className="summary-label">Pause Opportunities</div>
                   <div className="summary-value">
-                    {walletAccessVerified ? WALLET_SUMMARY_VALUES.totalPauseOpportunities : EMPTY_SUMMARY_VALUE}
+                    {walletAccessVerified
+                      ? WALLET_SUMMARY_VALUES.totalPauseOpportunities
+                      : EMPTY_SUMMARY_VALUE}
                   </div>
                 </div>
                 <div className="summary-item">
                   <div className="summary-label">Verified QR Conversions</div>
                   <div className="summary-value">
-                    {walletAccessVerified ? WALLET_SUMMARY_VALUES.totalVerifiedConversions : EMPTY_SUMMARY_VALUE}
+                    {walletAccessVerified
+                      ? WALLET_SUMMARY_VALUES.totalVerifiedConversions
+                      : EMPTY_SUMMARY_VALUE}
                   </div>
                 </div>
               </div>
             </div>
-            <div style={{ width: '5px', backgroundColor: '#fcc100', alignSelf: 'stretch', marginTop: '-38px', marginBottom: '-40px' }}></div>
+            <div
+              style={{
+                width: "5px",
+                backgroundColor: "#fcc100",
+                alignSelf: "stretch",
+                marginTop: "-38px",
+                marginBottom: "-40px",
+              }}
+            ></div>
             <div className="summary-section average-section">
               <div className="summary-section-header">AVERAGE</div>
               <div className="summary-items-container">
                 <div className="summary-item">
                   <div className="summary-label">Conversion Rate</div>
                   <div className="summary-value">
-                    {walletAccessVerified ? WALLET_SUMMARY_VALUES.averageConversionRate : EMPTY_SUMMARY_VALUE}
+                    {walletAccessVerified
+                      ? WALLET_SUMMARY_VALUES.averageConversionRate
+                      : EMPTY_SUMMARY_VALUE}
                   </div>
                 </div>
                 <div className="summary-item">
                   <div className="summary-label">Range Spend</div>
                   <div className="summary-value">
-                    {walletAccessVerified ? WALLET_SUMMARY_VALUES.averageRangeSpend : EMPTY_SUMMARY_VALUE}
+                    {walletAccessVerified
+                      ? WALLET_SUMMARY_VALUES.averageRangeSpend
+                      : EMPTY_SUMMARY_VALUE}
                   </div>
                 </div>
                 <div className="summary-item">
                   <div className="summary-label">CPVC</div>
                   <div className="summary-value">
-                    {walletAccessVerified ? WALLET_SUMMARY_VALUES.averageCPVC : EMPTY_SUMMARY_VALUE}
+                    {walletAccessVerified
+                      ? WALLET_SUMMARY_VALUES.averageCPVC
+                      : EMPTY_SUMMARY_VALUE}
                   </div>
                 </div>
               </div>
@@ -460,11 +605,24 @@ export default function WalletActivity() {
           <div className="secured-access">
             <div className="wallet-icons">
               <img src="/wallet.png" alt="wallet" className="wallet-icon" />
-              <img src="/wallet1.png" alt="wallet access badge" className="wallet-icon wallet-icon-secondary" />
+              <img
+                src="/wallet1.png"
+                alt="wallet access badge"
+                className="wallet-icon wallet-icon-secondary"
+              />
             </div>
             <div className="secured-content">
               <div className="secured-label">Secured Wallet Access</div>
-              <button className="secured-badge" onClick={() => { setOtpStep('phone'); setOtpPhone(''); setOtpCode(''); setOtpError(''); setShowOtpModal(true); }}>
+              <button
+                className="secured-badge"
+                onClick={() => {
+                  setOtpStep("phone");
+                  setOtpPhone("");
+                  setOtpCode("");
+                  setOtpError("");
+                  setShowOtpModal(true);
+                }}
+              >
                 Verified Access Required
               </button>
             </div>
@@ -491,13 +649,16 @@ export default function WalletActivity() {
               </tr>
             </thead>
             <tbody>
-              {[
-                { name: 'Tubi' },
-                { name: 'Roku Channel' },
-                { name: '' },
-                { name: '' },
-                { name: '' },
-              ].map((pub, idx) => (
+              {(walletAccessVerified
+                ? PUBLISHER_TABLE_DATA
+                : [
+                    { name: "Tubi" },
+                    { name: "Roku Channel" },
+                    { name: "" },
+                    { name: "" },
+                    { name: "" },
+                  ]
+              ).map((pub, idx) => (
                 <tr key={idx}>
                   <td className="publisher-cell">
                     {pub.name && (
@@ -507,21 +668,69 @@ export default function WalletActivity() {
                       </>
                     )}
                   </td>
-                  <td>{pub.name ? '[ ]' : ''}</td>
-                  <td>{pub.name ? '[ ]' : ''}</td>
-                  <td>{pub.name ? '[ ]' : ''}</td>
-                  <td>{pub.name ? '[ ]' : ''}</td>
-                  <td>{pub.name ? '[ ]' : ''}</td>
+                  <td>
+                    {walletAccessVerified && pub.name
+                      ? pub.opportunities
+                      : pub.name
+                        ? "[ ]"
+                        : ""}
+                  </td>
+                  <td>
+                    {walletAccessVerified && pub.name
+                      ? pub.conversions
+                      : pub.name
+                        ? "[ ]"
+                        : ""}
+                  </td>
+                  <td>
+                    {walletAccessVerified && pub.name
+                      ? pub.conversionRate
+                      : pub.name
+                        ? "[ ]"
+                        : ""}
+                  </td>
+                  <td>
+                    {walletAccessVerified && pub.name
+                      ? pub.spend
+                      : pub.name
+                        ? "[ ]"
+                        : ""}
+                  </td>
+                  <td>
+                    {walletAccessVerified && pub.name
+                      ? pub.cpvc
+                      : pub.name
+                        ? "[ ]"
+                        : ""}
+                  </td>
                   <td className="revenue-distribution-cell">
                     {pub.name && (
-                      <button className="btn-view-details" onClick={() => { setSelectedPublisher(pub.name); setShowRevenueModal(true); }}>
+                      <button
+                        className="btn-view-details"
+                        onClick={() => {
+                          setSelectedPublisher(pub.name);
+                          setShowRevenueModal(true);
+                        }}
+                      >
                         <Eye size={9} strokeWidth={2} />
                         View Details
                       </button>
                     )}
                   </td>
-                  <td>{pub.name ? '[ ]' : ''}</td>
-                  <td>{pub.name ? '[ ]' : ''}</td>
+                  <td>
+                    {walletAccessVerified && pub.name
+                      ? pub.pending
+                      : pub.name
+                        ? "[ ]"
+                        : ""}
+                  </td>
+                  <td>
+                    {walletAccessVerified && pub.name
+                      ? pub.lastReconciled
+                      : pub.name
+                        ? "[ ]"
+                        : ""}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -531,22 +740,33 @@ export default function WalletActivity() {
 
       {/* OTP / Wallet Verification Modal */}
       {showOtpModal && (
-        <div className="otp-modal-overlay" onClick={() => setShowOtpModal(false)}>
+        <div
+          className="otp-modal-overlay"
+          onClick={() => setShowOtpModal(false)}
+        >
           <div className="otp-modal" onClick={(e) => e.stopPropagation()}>
             {/* Header */}
             <div className="otp-modal-header">
               <h2 className="otp-modal-title">Wallet Verification</h2>
-              <button className="otp-close-btn" onClick={() => setShowOtpModal(false)}>✕</button>
+              <button
+                className="otp-close-btn"
+                onClick={() => setShowOtpModal(false)}
+              >
+                ✕
+              </button>
             </div>
             <div className="otp-modal-divider"></div>
 
             {/* Body */}
             <div className="otp-modal-body">
-              {otpStep === 'phone' && (
+              {otpStep === "phone" && (
                 <>
-                  <div className="otp-modal-icon"><Lock size={40} color="#112c4e" strokeWidth={1.5} /></div>
+                  <div className="otp-modal-icon">
+                    <Lock size={40} color="#112c4e" strokeWidth={1.5} />
+                  </div>
                   <p className="otp-modal-desc">
-                    Enter your phone number to receive a one-time verification code via SMS.
+                    Enter your phone number to receive a one-time verification
+                    code via SMS.
                   </p>
                   <label className="otp-label">Phone Number</label>
                   <PhoneInput
@@ -558,19 +778,28 @@ export default function WalletActivity() {
                     disabled={otpLoading}
                     className="otp-input"
                   />
-                  <p className="otp-hint">Select your country and enter your phone number</p>
+                  <p className="otp-hint">
+                    Select your country and enter your phone number
+                  </p>
                   {otpError && <div className="otp-error">{otpError}</div>}
-                  <button className="otp-submit-btn" onClick={handleSendOtp} disabled={otpLoading}>
-                    {otpLoading ? 'Sending...' : 'Send Verification Code'}
+                  <button
+                    className="otp-submit-btn"
+                    onClick={handleSendOtp}
+                    disabled={otpLoading}
+                  >
+                    {otpLoading ? "Sending..." : "Send Verification Code"}
                   </button>
                 </>
               )}
 
-              {otpStep === 'code' && (
+              {otpStep === "code" && (
                 <>
-                  <div className="otp-modal-icon"><Smartphone size={40} color="#112c4e" strokeWidth={1.5} /></div>
+                  <div className="otp-modal-icon">
+                    <Smartphone size={40} color="#112c4e" strokeWidth={1.5} />
+                  </div>
                   <p className="otp-modal-desc">
-                    A 6-digit code was sent to <strong>{otpPhone}</strong>. Enter it below.
+                    A 6-digit code was sent to <strong>{otpPhone}</strong>.
+                    Enter it below.
                   </p>
                   <label className="otp-label">Verification Code</label>
                   <input
@@ -579,28 +808,46 @@ export default function WalletActivity() {
                     placeholder="123456"
                     maxLength={6}
                     value={otpCode}
-                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                    onKeyDown={(e) => e.key === 'Enter' && handleVerifyOtp()}
+                    onChange={(e) =>
+                      setOtpCode(e.target.value.replace(/\D/g, ""))
+                    }
+                    onKeyDown={(e) => e.key === "Enter" && handleVerifyOtp()}
                     disabled={otpLoading}
                     autoFocus
                   />
                   {otpError && <div className="otp-error">{otpError}</div>}
-                  <button className="otp-submit-btn" onClick={handleVerifyOtp} disabled={otpLoading}>
-                    {otpLoading ? 'Verifying...' : 'Verify Code'}
+                  <button
+                    className="otp-submit-btn"
+                    onClick={handleVerifyOtp}
+                    disabled={otpLoading}
+                  >
+                    {otpLoading ? "Verifying..." : "Verify Code"}
                   </button>
-                  <button className="otp-resend-btn" onClick={() => { setOtpStep('phone'); setOtpCode(''); setOtpError(''); }}>
+                  <button
+                    className="otp-resend-btn"
+                    onClick={() => {
+                      setOtpStep("phone");
+                      setOtpCode("");
+                      setOtpError("");
+                    }}
+                  >
                     ← Change number / Resend
                   </button>
                 </>
               )}
 
-              {otpStep === 'verified' && (
+              {otpStep === "verified" && (
                 <>
-                  <div className="otp-modal-icon otp-success-icon"><CheckCircle size={52} color="#15803d" strokeWidth={1.5} /></div>
+                  <div className="otp-modal-icon otp-success-icon">
+                    <CheckCircle size={52} color="#15803d" strokeWidth={1.5} />
+                  </div>
                   <p className="otp-modal-desc otp-success-text">
                     Wallet access verified successfully!
                   </p>
-                  <button className="otp-submit-btn" onClick={() => setShowOtpModal(false)}>
+                  <button
+                    className="otp-submit-btn"
+                    onClick={() => setShowOtpModal(false)}
+                  >
                     Continue to Wallet
                   </button>
                 </>
@@ -612,17 +859,36 @@ export default function WalletActivity() {
 
       {/* Revenue Distribution Modal */}
       {showRevenueModal && (
-        <div className="rd-modal-overlay" onClick={() => setShowRevenueModal(false)}>
+        <div
+          className="rd-modal-overlay"
+          onClick={() => setShowRevenueModal(false)}
+        >
           <div className="rd-modal" onClick={(e) => e.stopPropagation()}>
-
             {/* Left panel */}
             <div className="rd-modal-left">
               {/* Header */}
               <div className="rd-modal-header">
-                <div className="rd-modal-header-line" style={{ marginTop: '12px' }}></div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0' }}>
-                  <h2 className="rd-modal-title">Revenue Distribution Details</h2>
-                  <button className="rd-close-btn" onClick={() => setShowRevenueModal(false)}>X</button>
+                <div
+                  className="rd-modal-header-line"
+                  style={{ marginTop: "12px" }}
+                ></div>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: "12px 0",
+                  }}
+                >
+                  <h2 className="rd-modal-title">
+                    Revenue Distribution Details
+                  </h2>
+                  <button
+                    className="rd-close-btn"
+                    onClick={() => setShowRevenueModal(false)}
+                  >
+                    X
+                  </button>
                 </div>
                 <div className="rd-modal-header-line"></div>
               </div>
@@ -654,13 +920,17 @@ export default function WalletActivity() {
                   {/* Principal Media - centered at bottom */}
                   <div className="rd-principal-media">
                     <div className="rd-fee-label">PRINCIPAL MEDIA</div>
-                    <div className="rd-fee-value">No Principal Media Markup Applied</div>
+                    <div className="rd-fee-value">
+                      No Principal Media Markup Applied
+                    </div>
                   </div>
                 </div>
 
                 {/* Chart section */}
                 <div className="rd-chart-section">
-                  <h3 className="rd-chart-title">CPVC Transparent Distribution</h3>
+                  <h3 className="rd-chart-title">
+                    CPVC Transparent Distribution
+                  </h3>
                   <div className="rd-chart-subtitle">$5.00 – $8.00</div>
                   <div className="rd-chart-wrapper">
                     <PieChart />
@@ -670,59 +940,284 @@ export default function WalletActivity() {
             </div>
 
             {/* Right panel - Report Builder */}
-            <div style={{ width: '280px', backgroundColor: '#112c4e', color: '#ffffff', display: 'flex', flexDirection: 'column', alignItems: 'stretch', position: 'relative', overflow: 'hidden', flexShrink: 0 }}>
+            <div
+              style={{
+                width: "280px",
+                backgroundColor: "#112c4e",
+                color: "#ffffff",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "stretch",
+                position: "relative",
+                overflow: "hidden",
+                flexShrink: 0,
+              }}
+            >
               {/* Background video */}
-              <video style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0 }} autoPlay loop muted playsInline>
+              <video
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  zIndex: 0,
+                }}
+                autoPlay
+                loop
+                muted
+                playsInline
+              >
                 <source src="/background.mp4" type="video/mp4" />
               </video>
-              <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(17,44,78,0.15)', zIndex: 1, pointerEvents: 'none' }}></div>
+              <div
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  backgroundColor: "rgba(17,44,78,0.15)",
+                  zIndex: 1,
+                  pointerEvents: "none",
+                }}
+              ></div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 2 }}>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  position: "relative",
+                  zIndex: 2,
+                }}
+              >
                 {/* Logo */}
-                <div style={{ backgroundColor: 'transparent', padding: '12px 20px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', position: 'relative', zIndex: 3 }}>
-                  <img src="/logo.png" alt="iPause Ads" style={{ height: '40px', width: 'auto' }} />
+                <div
+                  style={{
+                    backgroundColor: "transparent",
+                    padding: "12px 20px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "12px",
+                    position: "relative",
+                    zIndex: 3,
+                  }}
+                >
+                  <img
+                    src="/logo.png"
+                    alt="iPause Ads"
+                    style={{ height: "40px", width: "auto" }}
+                  />
                 </div>
 
                 {/* Report Builder Title */}
-                <div style={{ backgroundColor: 'transparent', padding: '12px 20px', textAlign: 'center', borderBottom: '3px solid #fbbf24', position: 'relative', zIndex: 3 }}>
-                  <div style={{ fontSize: '16px', fontWeight: '700', color: '#ffffff' }}>Report Builder</div>
+                <div
+                  style={{
+                    backgroundColor: "transparent",
+                    padding: "12px 20px",
+                    textAlign: "center",
+                    borderBottom: "3px solid #fbbf24",
+                    position: "relative",
+                    zIndex: 3,
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: "16px",
+                      fontWeight: "700",
+                      color: "#ffffff",
+                    }}
+                  >
+                    Report Builder
+                  </div>
                 </div>
 
                 {/* Body */}
-                <div style={{ padding: '24px 20px 16px 20px', backgroundColor: 'transparent', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 3 }}>
+                <div
+                  style={{
+                    padding: "24px 20px 16px 20px",
+                    backgroundColor: "transparent",
+                    display: "flex",
+                    flexDirection: "column",
+                    position: "relative",
+                    zIndex: 3,
+                  }}
+                >
                   {/* Counter */}
-                  <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-                    <input type="number" value={1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17,44,78,0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff' }} />
-                    <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff' }}>of</div>
-                    <input type="number" value={1} readOnly style={{ width: '60px', padding: '12px', textAlign: 'center', border: '2px solid #ffffff', borderRadius: '4px', backgroundColor: 'rgba(17,44,78,0.6)', fontSize: '16px', fontWeight: '600', color: '#ffffff' }} />
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "12px",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      marginBottom: "16px",
+                    }}
+                  >
+                    <input
+                      type="number"
+                      value={1}
+                      readOnly
+                      style={{
+                        width: "60px",
+                        padding: "12px",
+                        textAlign: "center",
+                        border: "2px solid #ffffff",
+                        borderRadius: "4px",
+                        backgroundColor: "rgba(17,44,78,0.6)",
+                        fontSize: "16px",
+                        fontWeight: "600",
+                        color: "#ffffff",
+                      }}
+                    />
+                    <div
+                      style={{
+                        fontSize: "14px",
+                        fontWeight: "600",
+                        color: "#ffffff",
+                      }}
+                    >
+                      of
+                    </div>
+                    <input
+                      type="number"
+                      value={1}
+                      readOnly
+                      style={{
+                        width: "60px",
+                        padding: "12px",
+                        textAlign: "center",
+                        border: "2px solid #ffffff",
+                        borderRadius: "4px",
+                        backgroundColor: "rgba(17,44,78,0.6)",
+                        fontSize: "16px",
+                        fontWeight: "600",
+                        color: "#ffffff",
+                      }}
+                    />
                   </div>
 
                   {/* ADD TO REPORT */}
-                  <button className="btn-add-to-queue-modal" style={{ marginBottom: '16px', background: 'transparent', color: '#ffffff', border: '2px solid #ffffff', width: '100%' }}>ADD TO REPORT</button>
+                  <button
+                    className="btn-add-to-queue-modal"
+                    style={{
+                      marginBottom: "16px",
+                      background: "transparent",
+                      color: "#ffffff",
+                      border: "2px solid #ffffff",
+                      width: "100%",
+                    }}
+                  >
+                    ADD TO REPORT
+                  </button>
 
                   {/* Remove */}
-                  <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px', marginTop: '8px' }}>
-                    <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}>Remove</button>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      marginBottom: "16px",
+                      marginTop: "8px",
+                    }}
+                  >
+                    <button
+                      style={{
+                        padding: "12px",
+                        backgroundColor: "transparent",
+                        color: "white",
+                        border: "none",
+                        cursor: "pointer",
+                        fontSize: "13px",
+                        fontWeight: "600",
+                      }}
+                    >
+                      Remove
+                    </button>
                   </div>
 
                   {/* Next / Back */}
-                  <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', justifyContent: 'center' }}>
-                    <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      Next <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>→</span>
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "8px",
+                      marginBottom: "16px",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <button
+                      style={{
+                        padding: "12px",
+                        backgroundColor: "transparent",
+                        color: "white",
+                        border: "none",
+                        cursor: "pointer",
+                        fontSize: "13px",
+                        fontWeight: "600",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "6px",
+                      }}
+                    >
+                      Next{" "}
+                      <span
+                        style={{
+                          backgroundColor: "#2d5a8c",
+                          padding: "2px 8px",
+                          borderRadius: "4px",
+                          fontWeight: "900",
+                          fontSize: "16px",
+                        }}
+                      >
+                        →
+                      </span>
                     </button>
-                    <button style={{ padding: '12px', backgroundColor: 'transparent', color: 'white', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span style={{ backgroundColor: '#2d5a8c', padding: '2px 8px', borderRadius: '4px', fontWeight: '900', fontSize: '16px' }}>←</span> Back
+                    <button
+                      style={{
+                        padding: "12px",
+                        backgroundColor: "transparent",
+                        color: "white",
+                        border: "none",
+                        cursor: "pointer",
+                        fontSize: "13px",
+                        fontWeight: "600",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "6px",
+                      }}
+                    >
+                      <span
+                        style={{
+                          backgroundColor: "#2d5a8c",
+                          padding: "2px 8px",
+                          borderRadius: "4px",
+                          fontWeight: "900",
+                          fontSize: "16px",
+                        }}
+                      >
+                        ←
+                      </span>{" "}
+                      Back
                     </button>
                   </div>
 
                   {/* Print */}
-                  <button onClick={handleRevenuePrint} style={{ padding: '12px', backgroundColor: 'transparent', color: '#ffffff', border: 'none', cursor: 'pointer', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <button
+                    onClick={handleRevenuePrint}
+                    style={{
+                      padding: "12px",
+                      backgroundColor: "transparent",
+                      color: "#ffffff",
+                      border: "none",
+                      cursor: "pointer",
+                      width: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
                     <Printer size={28} />
                   </button>
                 </div>
               </div>
             </div>
-
           </div>
         </div>
       )}
