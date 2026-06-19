@@ -1162,9 +1162,9 @@ function Dashboard() {
             const avgDuration =
               stats.durations.length > 0
                 ? Math.round(
-                  stats.durations.reduce((a, b) => a + b, 0) /
-                  stats.durations.length,
-                )
+                    stats.durations.reduce((a, b) => a + b, 0) /
+                      stats.durations.length,
+                  )
                 : 0;
             const percentage =
               stats.opportunities > 0
@@ -1598,9 +1598,9 @@ function Dashboard() {
       const devices = (apiData.breakdowns && apiData.breakdowns.devices) || [];
       const visits = Array.isArray(apiData.timeSeries)
         ? apiData.timeSeries.map((v) => ({
-          _id: v.date,
-          count: v.scans,
-        }))
+            _id: v.date,
+            count: v.scans,
+          }))
         : [];
 
       setSummary({
@@ -1797,9 +1797,9 @@ function Dashboard() {
         scan.device || "N/A",
         scan.conversion || scan.status === "Converted" ? "Yes" : "No",
         scan.conversionAction ||
-        (scan.conversion || scan.status === "Converted"
-          ? "Converted"
-          : "No Conversion"),
+          (scan.conversion || scan.status === "Converted"
+            ? "Converted"
+            : "No Conversion"),
       ]
         .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
         .join(",");
@@ -2519,7 +2519,7 @@ function Dashboard() {
                                 width: "100%",
                                 color:
                                   (scan.qrCode || scan.qrCodeId) ===
-                                    "stbks-001(S)"
+                                  "stbks-001(S)"
                                     ? "#1b5e20"
                                     : "#2563eb",
                                 textDecoration: "underline",
@@ -2538,22 +2538,22 @@ function Dashboard() {
                           <td style={{ fontSize: "9px", maxWidth: "100px" }}>
                             {scan.device
                               ? (() => {
-                                const parts = scan.device
-                                  .split("/")
-                                  .map((p) => p.trim());
-                                let os = parts[0];
-                                let browser = parts[1];
+                                  const parts = scan.device
+                                    .split("/")
+                                    .map((p) => p.trim());
+                                  let os = parts[0];
+                                  let browser = parts[1];
 
-                                if (os.toLowerCase() === "mobile") {
-                                  os = parts[1];
-                                  browser = parts[2];
-                                }
+                                  if (os.toLowerCase() === "mobile") {
+                                    os = parts[1];
+                                    browser = parts[2];
+                                  }
 
-                                const browserClean = browser
-                                  ? browser.replace(/^Mobile\s+/, "")
-                                  : "";
-                                return `${os}/${browserClean}`;
-                              })()
+                                  const browserClean = browser
+                                    ? browser.replace(/^Mobile\s+/, "")
+                                    : "";
+                                  return `${os}/${browserClean}`;
+                                })()
                               : "N/A"}
                           </td>
                           <td>
@@ -2849,7 +2849,7 @@ function Dashboard() {
                   </thead>
                   <tbody>
                     {currentPauseData.publishers &&
-                      currentPauseData.publishers.length > 0 ? (
+                    currentPauseData.publishers.length > 0 ? (
                       currentPauseData.publishers.map((pub, idx) => (
                         <tr key={idx}>
                           <td>
@@ -3251,12 +3251,12 @@ function Dashboard() {
                         >
                           {selectedLogRow?.timestamp
                             ? new Date(
-                              selectedLogRow.timestamp,
-                            ).toLocaleString()
+                                selectedLogRow.timestamp,
+                              ).toLocaleString()
                             : queuedItems[0]?.timestamp
                               ? new Date(
-                                queuedItems[0].timestamp,
-                              ).toLocaleString()
+                                  queuedItems[0].timestamp,
+                                ).toLocaleString()
                               : "N/A"}
                         </div>
                       </div>
@@ -3544,7 +3544,7 @@ function Dashboard() {
                             onClick={() => {
                               setSelectedQRCodeId(
                                 selectedLogRow.qrCode ||
-                                selectedLogRow.qrCodeId,
+                                  selectedLogRow.qrCodeId,
                               );
                               setShowQRCodeVideoModal(true);
                             }}
@@ -3722,7 +3722,7 @@ function Dashboard() {
                                   fontWeight: "600",
                                   color:
                                     (item.qrCode || item.qrCodeId) ===
-                                      "stbks-001(S)"
+                                    "stbks-001(S)"
                                       ? "#1b5e20"
                                       : "#2563eb",
                                   textDecoration: "underline",
@@ -4589,8 +4589,8 @@ function Dashboard() {
                           >
                             {selectedLogRow?.timestamp
                               ? new Date(
-                                selectedLogRow.timestamp,
-                              ).toLocaleString()
+                                  selectedLogRow.timestamp,
+                                ).toLocaleString()
                               : "N/A"}
                           </div>
                         </div>
@@ -4699,7 +4699,7 @@ function Dashboard() {
                             onClick={() => {
                               setSelectedQRCodeId(
                                 selectedLogRow?.qrCode ||
-                                selectedLogRow?.qrCodeId,
+                                  selectedLogRow?.qrCodeId,
                               );
                               setShowQRCodeVideoModal(true);
                             }}
@@ -5285,7 +5285,7 @@ function Dashboard() {
                         <body>
                           <div class="header">
                             <h1>Publisher Render Verification Details</h1>
-                            <p>Generated on ${new Date().toLocaleString()}</p>
+                            <p>Generated on ${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : new Date().toLocaleString()}</p>
                           </div>
 
                           <div class="verification-badge">
@@ -5300,7 +5300,7 @@ function Dashboard() {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Timestamp</div>
-                              <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : "N/A"}</div>
+                              <div class="detail-value">${selectedLogRow?.timestamp || "N/A"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Billing Integrity</div>
@@ -5334,7 +5334,7 @@ function Dashboard() {
                           <div class="detail-grid">
                             <div class="detail-item">
                               <div class="detail-label">Device</div>
-                              <div class="detail-value">${deviceInfo.deviceType}</div>
+                              <div class="detail-value">${deviceInfo.deviceType || "N/A"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Program</div>
@@ -5353,7 +5353,7 @@ function Dashboard() {
                           <div class="detail-grid">
                             <div class="detail-item">
                               <div class="detail-label">Operating System</div>
-                              <div class="detail-value">${deviceInfo.os}</div>
+                              <div class="detail-value">${deviceInfo.os || "N/A"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Episode</div>
@@ -5372,7 +5372,7 @@ function Dashboard() {
                           <div class="detail-grid">
                             <div class="detail-item">
                               <div class="detail-label">Browser</div>
-                              <div class="detail-value">${(selectedLogRow?.browser || "N/A").replace(/^Mobile\s+/, "")}</div>
+                              <div class="detail-value">${deviceInfo.browser || (selectedLogRow?.browser ? selectedLogRow.browser.replace(/^Mobile\s+/, "") : "N/A")}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">QR Code ID</div>
@@ -5390,7 +5390,7 @@ function Dashboard() {
 
                           <div class="footer">
                             <p>iPause Ads — Publisher Render Verification Details</p>
-                            <p>Generated ${new Date().toLocaleString()}</p>
+                            <p>Generated ${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : new Date().toLocaleString()}</p>
                           </div>
                         </body>
                       </html>
