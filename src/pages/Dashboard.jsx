@@ -3140,27 +3140,60 @@ function Dashboard() {
                     <div
                       style={{
                         display: "flex",
-                        justifyContent: "space-between",
+                        justifyContent: "center",
                         alignItems: "center",
                         marginBottom: "8px",
+                        gap: "20px",
                       }}
                     >
-                      <h2
+                      <div style={{ flex: 1 }} />
+                      <div
                         style={{
-                          margin: 0,
-                          fontSize: "20px",
-                          fontWeight: "bold",
-                          color: "#0f172a",
+                          backgroundImage: "url('/picture2.png')",
+                          backgroundSize: "cover",
+                          backgroundPosition: "center",
+                          padding: "0px 10px",
+                          borderRadius: "4px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "fit-content",
+                          height: "50px",
                         }}
                       >
-                        Conversion Log Details
-                      </h2>
-                      <button
-                        className="close-btn"
-                        onClick={() => setShowQueueModal(false)}
+                        <img
+                          src="/logo.png"
+                          alt="iPause Ads Logo"
+                          style={{
+                            height: "50px",
+                            width: "auto",
+                            maxWidth: "200px",
+                            objectFit: "contain",
+                          }}
+                        />
+                      </div>
+                      <div style={{ flex: 1 }} />
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "12px",
+                        }}
                       >
-                        ✕
-                      </button>
+                        <button
+                          className="close-btn"
+                          onClick={() => setShowQueueModal(false)}
+                          style={{
+                            border: "2px solid #1e293b",
+                            padding: "4px 8px",
+                            borderRadius: "4px",
+                            backgroundColor: "transparent",
+                            cursor: "pointer",
+                          }}
+                        >
+                          ✕
+                        </button>
+                      </div>
                     </div>
                     <div
                       style={{
