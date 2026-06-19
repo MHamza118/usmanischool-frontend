@@ -200,7 +200,7 @@ function Dashboard() {
   const [showPauseOpportunitiesModal, setShowPauseOpportunitiesModal] =
     useState(false);
   const [showPauseDetails, setShowPauseDetails] = useState(false);
-  const [pauseTimePeriod, setPauseTimePeriod] = useState("past7"); // 'past7' or 'past30'
+  const [pauseTimePeriod, setPauseTimePeriod] = useState("past30"); // 'past30' or 'past30'
 
   useEffect(() => {
     const path = location.pathname;
@@ -228,7 +228,7 @@ function Dashboard() {
 
   // State for real pause opportunities data from API
   const [pauseOpportunitiesData, setPauseOpportunitiesData] = useState({
-    past7: {
+    past30: {
       totalOpportunities: "0",
       averageDuration: "0 sec",
       totalConversions: "0",
@@ -251,7 +251,7 @@ function Dashboard() {
   // DEPRECATED: Demo data for pause opportunities (COMMENTED OUT - using real DB data instead)
   /*
   const pauseDemoData = {
-    past7: {
+    past30: {
       totalOpportunities: "14,256",
       averageDuration: "45 sec",
       totalConversions: "8,934",
@@ -347,14 +347,14 @@ function Dashboard() {
 
   // State for real QR conversions data from API
   const [qrScansData, setQrScansData] = useState({
-    past7: [],
+    past30: [],
     past30: [],
   });
 
   // DEPRECATED: Demo QR scan data for verified conversions (COMMENTED OUT - using real DB data instead)
   /*
   const qrScanDemoData = {
-    past7: [
+    past30: [
       {
         date: "Feb 26, 2026",
         time: "20:50:13",
@@ -609,7 +609,7 @@ function Dashboard() {
 
   // State for real QR conversions summary data from API
   const [qrConversionsSummary, setQrConversionsSummary] = useState({
-    past7: {
+    past30: {
       totalConversions: "0",
       uniqueEngagements: "0",
       duplicates: "0",
@@ -626,7 +626,7 @@ function Dashboard() {
   // DEPRECATED: Demo data for QR conversions summary (COMMENTED OUT - using real DB data instead)
   /*
   const qrConversionsSummaryData = {
-    past7: {
+    past30: {
       totalConversions: "8,934",
       uniqueEngagements: "8,127",
       duplicates: "47",
@@ -647,15 +647,15 @@ function Dashboard() {
   // State for real quality control data from API
   const [qualityControlData, setQualityControlData] = useState({
     uniqueIds: {
-      past7: { total: 0, dateRange: "", ids: [] },
+      past30: { total: 0, dateRange: "", ids: [] },
       past30: { total: 0, dateRange: "", ids: [] },
     },
     duplicates: {
-      past7: { total: 0, dateRange: "", groups: [] },
+      past30: { total: 0, dateRange: "", groups: [] },
       past30: { total: 0, dateRange: "", groups: [] },
     },
     invalidTraffic: {
-      past7: { total: 0, dateRange: "", categories: {}, logs: [] },
+      past30: { total: 0, dateRange: "", categories: {}, logs: [] },
       past30: { total: 0, dateRange: "", categories: {}, logs: [] },
     },
   });
@@ -670,7 +670,7 @@ function Dashboard() {
   /*
   const qualityControlData = {
     uniqueIds: {
-      past7: {
+      past30: {
         total: 500,
         dateRange: "Feb 20-26, 2026 (Past 7 Days)",
         ids: [
@@ -704,7 +704,7 @@ function Dashboard() {
       },
     },
     duplicates: {
-      past7: {
+      past30: {
         total: 12,
         dateRange: "Feb 20-26, 2026 (Past 7 Days)",
         groups: [
@@ -802,7 +802,7 @@ function Dashboard() {
       },
     },
     invalidTraffic: {
-      past7: {
+      past30: {
         total: 8,
         dateRange: "Feb 20-26, 2026 (Past 7 Days)",
         categories: {
@@ -924,7 +924,7 @@ function Dashboard() {
   const [showAttentionDetails, setShowAttentionDetails] = useState(false);
   const [attentionMetrics, setAttentionMetrics] = useState(null);
   const [attentionLoading, setAttentionLoading] = useState(false);
-  const [attentionTimePeriod, setAttentionTimePeriod] = useState("past7"); // 'past7' or 'past30'
+  const [attentionTimePeriod, setAttentionTimePeriod] = useState("past30"); // 'past30' or 'past30'
 
   // Sync spotlight data to context so the report modal can access it
   useEffect(() => {
@@ -932,7 +932,7 @@ function Dashboard() {
   }, [attentionMetrics]);
   const [spotlightView, setSpotlightView] = useState("summary"); // 'summary', 'a2ar', 'arv', 'aci'
   const [showTimestampModal, setShowTimestampModal] = useState(false);
-  const [timestampPeriod, setTimestampPeriod] = useState(null); // 'past7' or 'past30'
+  const [timestampPeriod, setTimestampPeriod] = useState(null); // 'past30' or 'past30'
   const [showConversionIdsModal, setShowConversionIdsModal] = useState(false);
   const [showDuplicatesModal, setShowDuplicatesModal] = useState(false);
   const [showInvalidTrafficModal, setShowInvalidTrafficModal] = useState(false);
@@ -1198,7 +1198,7 @@ function Dashboard() {
 
         // Update state with real data
         setPauseOpportunitiesData({
-          past7: {
+          past30: {
             totalOpportunities: totalOpportunities.toLocaleString(),
             averageDuration: `${avgDuration} sec`,
             totalConversions: totalConversions.toLocaleString(),
@@ -1241,8 +1241,8 @@ function Dashboard() {
 
         const now = new Date();
         const past1Start = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-        const past30Start = startOfDay(
-          new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30),
+        const past7Start = startOfDay(
+          new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7),
         );
         const toDate = endOfDay(now);
 
@@ -1250,29 +1250,29 @@ function Dashboard() {
         const response7 = await api.get(
           `/analytics/scans?limit=1000&from=${past1Start.toISOString()}&to=${toDate.toISOString()}`,
         );
-        const scansPast7 = response7.data?.scans || [];
+        const scansPast1 = response7.data?.scans || [];
 
-        // Fetch data for past 30 days (inclusive)
+        // Fetch data for past 7 days (inclusive)
         const response30 = await api.get(
-          `/analytics/scans?limit=1000&from=${past30Start.toISOString()}&to=${toDate.toISOString()}`,
+          `/analytics/scans?limit=1000&from=${past7Start.toISOString()}&to=${toDate.toISOString()}`,
         );
-        const scansPast30 = response30.data?.scans || [];
+        const scansPast7 = response30.data?.scans || [];
 
         // Calculate statistics for past 24 hours
-        const conversions7 = scansPast7.filter((s) => s.conversion).length;
+        const conversions7 = scansPast1.filter((s) => s.conversion).length;
         const uniqueIps7 = new Set(
-          scansPast7.map((s) => s.hashedIp || s.ip || s.qrId),
+          scansPast1.map((s) => s.hashedIp || s.ip || s.qrId),
         ).size;
 
-        // Calculate statistics for past 30 days
-        const conversions30 = scansPast30.filter((s) => s.conversion).length;
+        // Calculate statistics for past 7 days
+        const conversions30 = scansPast7.filter((s) => s.conversion).length;
         const uniqueIps30 = new Set(
-          scansPast30.map((s) => s.hashedIp || s.ip || s.qrId),
+          scansPast7.map((s) => s.hashedIp || s.ip || s.qrId),
         ).size;
 
         // Update QR conversions summary
         setQrConversionsSummary({
-          past7: {
+          past30: {
             totalConversions: conversions7.toLocaleString(),
             uniqueEngagements: uniqueIps7.toLocaleString(),
             duplicates: "0",
@@ -1314,8 +1314,8 @@ function Dashboard() {
           };
         };
 
+        const isDuplicatePast1 = buildDuplicateSet(scansPast1);
         const isDuplicatePast7 = buildDuplicateSet(scansPast7);
-        const isDuplicatePast30 = buildDuplicateSet(scansPast30);
 
         const formatScan = (scan, isDuplicateFn) => ({
           date: new Date(scan.timestamp).toLocaleDateString(),
@@ -1332,11 +1332,11 @@ function Dashboard() {
           isDuplicate: isDuplicateFn ? isDuplicateFn(scan) : false,
         });
 
+        const formattedScansPast1 = scansPast1.map((s) =>
+          formatScan(s, isDuplicatePast1),
+        );
         const formattedScansPast7 = scansPast7.map((s) =>
           formatScan(s, isDuplicatePast7),
-        );
-        const formattedScansPast30 = scansPast30.map((s) =>
-          formatScan(s, isDuplicatePast30),
         );
 
         // Compute quality control stats from scan data
@@ -1432,27 +1432,27 @@ function Dashboard() {
           return { total: invalidRows.length, categories, logs };
         };
 
+        const duplicatesPast1 = computeDuplicateGroups(scansPast1);
         const duplicatesPast7 = computeDuplicateGroups(scansPast7);
-        const duplicatesPast30 = computeDuplicateGroups(scansPast30);
+        const invalidPast1 = computeInvalidTraffic(scansPast1);
         const invalidPast7 = computeInvalidTraffic(scansPast7);
-        const invalidPast30 = computeInvalidTraffic(scansPast30);
 
         setQualityControlData({
           uniqueIds: {
             past1: {
-              total: countUnique(scansPast7),
-              totalScans: scansPast7.length,
+              total: countUnique(scansPast1),
+              totalScans: scansPast1.length,
               dateRange: "Last 24 hours",
-              ids: [...new Set(scansPast7.map((s) => s.qrId || s._id))].slice(
+              ids: [...new Set(scansPast1.map((s) => s.qrId || s._id))].slice(
                 0,
                 20,
               ),
             },
             past30: {
-              total: countUnique(scansPast30),
-              totalScans: scansPast30.length,
-              dateRange: "Last 30 days",
-              ids: [...new Set(scansPast30.map((s) => s.qrId || s._id))].slice(
+              total: countUnique(scansPast7),
+              totalScans: scansPast7.length,
+              dateRange: "Last 7 days",
+              ids: [...new Set(scansPast7.map((s) => s.qrId || s._id))].slice(
                 0,
                 50,
               ),
@@ -1460,28 +1460,28 @@ function Dashboard() {
           },
           duplicates: {
             past1: {
-              total: duplicatesPast7.total,
+              total: duplicatesPast1.total,
               dateRange: "Last 24 hours",
-              groups: duplicatesPast7.groups,
+              groups: duplicatesPast1.groups,
             },
             past30: {
-              total: duplicatesPast30.total,
-              dateRange: "Last 30 days",
-              groups: duplicatesPast30.groups,
+              total: duplicatesPast7.total,
+              dateRange: "Last 7 days",
+              groups: duplicatesPast7.groups,
             },
           },
           invalidTraffic: {
             past1: {
-              total: invalidPast7.total,
+              total: invalidPast1.total,
               dateRange: "Last 24 hours",
-              categories: invalidPast7.categories,
-              logs: invalidPast7.logs,
+              categories: invalidPast1.categories,
+              logs: invalidPast1.logs,
             },
             past30: {
-              total: invalidPast30.total,
-              dateRange: "Last 30 days",
-              categories: invalidPast30.categories,
-              logs: invalidPast30.logs,
+              total: invalidPast7.total,
+              dateRange: "Last 7 days",
+              categories: invalidPast7.categories,
+              logs: invalidPast7.logs,
             },
           },
         });
@@ -1489,19 +1489,19 @@ function Dashboard() {
         // Archive stats based on older than 30 days (no archive data in current fetch since we filter from 30 days ago)
         setArchiveStats({
           total: 0,
-          dateRange: `${past30Start.toLocaleDateString()} and earlier`,
+          dateRange: `${past7Start.toLocaleDateString()} and earlier`,
           storageLocation: "Archive DB",
         });
 
         // Calculate summary values for console log
-        const duplicatesCount7 = duplicatesPast7.total;
-        const duplicatesCount30 = duplicatesPast30.total;
-        const invalidTrafficCount7 = invalidPast7.total;
-        const invalidTrafficCount30 = invalidPast30.total;
-        const uniqueEngagements7 = countUnique(scansPast7);
-        const uniqueEngagements30 = countUnique(scansPast30);
-        const totalConversions7 = scansPast7.length;
-        const totalConversions30 = scansPast30.length;
+        const duplicatesCount7 = duplicatesPast1.total;
+        const duplicatesCount30 = duplicatesPast7.total;
+        const invalidTrafficCount7 = invalidPast1.total;
+        const invalidTrafficCount30 = invalidPast7.total;
+        const uniqueEngagements7 = countUnique(scansPast1);
+        const uniqueEngagements30 = countUnique(scansPast7);
+        const totalConversions7 = scansPast1.length;
+        const totalConversions30 = scansPast7.length;
 
         setQrConversionsSummary({
           past1: {
@@ -1519,8 +1519,8 @@ function Dashboard() {
         });
 
         setQrScansData({
-          past1: formattedScansPast7.slice(0, 15),
-          past30: formattedScansPast30,
+          past1: formattedScansPast1.slice(0, 15),
+          past30: formattedScansPast7,
         });
       } catch (error) {
         console.error("Error fetching QR conversions:", error);
@@ -1648,7 +1648,7 @@ function Dashboard() {
   const fetchAttentionMetrics = async () => {
     try {
       setAttentionLoading(true);
-      const days = attentionTimePeriod === "past7" ? 7 : 30;
+      const days = attentionTimePeriod === "past30" ? 7 : 30;
       const res = await api.get(`/a2ar/summary?days=${days}`);
       console.log("Attention metrics response:", res.data);
       setAttentionMetrics(res.data);
@@ -2097,7 +2097,8 @@ function Dashboard() {
       unit: "mm",
       format: "a4",
     });
-    const period = pauseTimePeriod === "past7" ? "Past 7 Days" : "Past 30 Days";
+    const period =
+      pauseTimePeriod === "past30" ? "Past 7 Days" : "Past 30 Days";
 
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(16);
@@ -2172,7 +2173,7 @@ function Dashboard() {
       format: "a4",
     });
     const period =
-      attentionTimePeriod === "past7" ? "Past 7 Days" : "Past 30 Days";
+      attentionTimePeriod === "past30" ? "Past 7 Days" : "Past 30 Days";
 
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(16);
@@ -2389,7 +2390,17 @@ function Dashboard() {
         {activeTab === "conversions" && (
           <>
             {/* Radio Filters - Completely Outside */}
-            <div className="dashboard-table-filters">
+            <div
+              className="dashboard-table-filters"
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                alignItems: "center",
+                gap: "24px",
+                paddingRight: "20px",
+                width: "100%",
+              }}
+            >
               <label
                 style={{
                   display: "flex",
@@ -2456,7 +2467,7 @@ function Dashboard() {
                       "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                   }}
                 >
-                  Past 30 Days
+                  Past 7 Days
                 </span>
               </label>
             </div>
@@ -2651,8 +2662,8 @@ function Dashboard() {
                   <input
                     type="radio"
                     name="pausePeriod"
-                    value="past7"
-                    checked={pauseTimePeriod === "past7"}
+                    value="past30"
+                    checked={pauseTimePeriod === "past30"}
                     onChange={(e) => setPauseTimePeriod(e.target.value)}
                     style={{
                       cursor: "pointer",
@@ -2704,7 +2715,7 @@ function Dashboard() {
                       fontWeight: "normal",
                     }}
                   >
-                    Past 30 Days
+                    Past 7 Days
                   </span>
                 </label>
               </div>
