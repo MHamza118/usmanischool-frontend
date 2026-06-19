@@ -3142,7 +3142,7 @@ function Dashboard() {
                         display: "flex",
                         justifyContent: "center",
                         alignItems: "center",
-                        marginBottom: "8px",
+                        marginBottom: "12px",
                         gap: "20px",
                       }}
                     >
@@ -3197,54 +3197,52 @@ function Dashboard() {
                     </div>
                     <div
                       style={{
-                        borderBottom: "3px solid #112c4e",
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        marginBottom: "12px",
+                      }}
+                    >
+                      <h2
+                        style={{
+                          margin: 0,
+                          marginLeft: "-60px",
+                          fontSize: "14px",
+                          fontWeight: "700",
+                          color: "#0f172a",
+                          fontFamily:
+                            "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                        }}
+                      >
+                        Settlement Details
+                      </h2>
+                    </div>
+                    <div
+                      style={{
+                        borderBottom: "3px solid #fbbf24",
                         width: "100%",
-                        marginBottom: "8px",
+                        marginBottom: "16px",
                       }}
                     ></div>
                     <div
                       style={{
-                        display: "grid",
-                        gridTemplateColumns: "1fr 1fr",
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
                         gap: "24px",
                         marginBottom: "8px",
                       }}
                     >
-                      <div>
+                      <div
+                        style={{
+                          textAlign: "center",
+                        }}
+                      >
                         <div
                           style={{
-                            fontSize: "14px",
+                            fontSize: "11px",
                             fontWeight: "bold",
-                            color: "#1e293b",
-                            textTransform: "uppercase",
-                            marginBottom: "4px",
-                            letterSpacing: "0.05em",
-                            fontFamily:
-                              "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          }}
-                        >
-                          Program
-                        </div>
-                        <div
-                          style={{
-                            fontSize: "14px",
-                            fontWeight: "normal",
-                            color: "#1e293b",
-                            fontFamily:
-                              "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          }}
-                        >
-                          {selectedLogRow?.program ||
-                            queuedItems[0]?.program ||
-                            "N/A"}
-                        </div>
-                      </div>
-                      <div>
-                        <div
-                          style={{
-                            fontSize: "14px",
-                            fontWeight: "bold",
-                            color: "#1e293b",
+                            color: "#64748b",
                             textTransform: "uppercase",
                             marginBottom: "4px",
                             letterSpacing: "0.05em",
@@ -3257,7 +3255,7 @@ function Dashboard() {
                         <div
                           style={{
                             fontSize: "14px",
-                            fontWeight: "normal",
+                            fontWeight: "600",
                             color: "#1e293b",
                             fontFamily:
                               "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
@@ -3274,13 +3272,37 @@ function Dashboard() {
                               : "N/A"}
                         </div>
                       </div>
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          textAlign: "center",
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontSize: "11px",
+                            fontWeight: "bold",
+                            color: "#64748b",
+                            textTransform: "uppercase",
+                            letterSpacing: "0.05em",
+                            marginBottom: "4px",
+                            fontFamily:
+                              "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                          }}
+                        >
+                          Verified
+                        </div>
+                        <CheckCircle
+                          size={20}
+                          style={{
+                            color: "black",
+                            strokeWidth: 1.5,
+                          }}
+                        />
+                      </div>
                     </div>
-                    <div
-                      style={{
-                        borderBottom: "3px solid #112c4e",
-                        width: "100%",
-                      }}
-                    ></div>
                   </div>
                 </header>
                 <div
@@ -3292,52 +3314,21 @@ function Dashboard() {
                       <div
                         style={{
                           display: "grid",
-                          gridTemplateColumns: "repeat(2, 1fr)",
+                          gridTemplateColumns: "repeat(3, 1fr)",
                           gap: "32px",
                           marginBottom: "24px",
                         }}
                       >
+                        {/* Row 1: IP Region */}
                         <div>
                           <div
                             style={{
-                              fontSize: "14px",
+                              fontSize: "11px",
                               fontWeight: "bold",
                               color: "#1e293b",
-                              marginBottom: "8px",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            }}
-                          >
-                            Publisher
-                          </div>
-                          <div
-                            style={{
-                              fontSize: "14px",
-                              fontWeight: "normal",
-                              color: "#1e293b",
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "8px",
-                              backgroundColor: "#e8e8e8",
-                              padding: "6px 10px",
-                              borderRadius: "4px",
-                              width: "fit-content",
-                              height: "fit-content",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            }}
-                          >
-                            <PublisherIcon name={selectedLogRow.publisher} />
-                            {selectedLogRow.publisher}
-                          </div>
-                        </div>
-                        <div>
-                          <div
-                            style={{
-                              fontSize: "14px",
-                              fontWeight: "bold",
-                              color: "#1e293b",
-                              marginBottom: "8px",
+                              marginBottom: "6px",
+                              textTransform: "uppercase",
+                              letterSpacing: "0.05em",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
@@ -3356,18 +3347,49 @@ function Dashboard() {
                             {selectedLogRow.city || "N/A"}
                           </div>
                         </div>
+                        {/* Row 1: Program */}
                         <div>
                           <div
                             style={{
-                              fontSize: "14px",
+                              fontSize: "11px",
                               fontWeight: "bold",
                               color: "#1e293b",
-                              marginBottom: "8px",
+                              marginBottom: "6px",
+                              textTransform: "uppercase",
+                              letterSpacing: "0.05em",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            Program ID
+                            Program
+                          </div>
+                          <div
+                            style={{
+                              fontSize: "14px",
+                              fontWeight: "600",
+                              color: "#2563eb",
+                              fontFamily:
+                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            }}
+                          >
+                            {selectedLogRow.program || "N/A"}
+                          </div>
+                        </div>
+                        {/* Row 1: CPVC */}
+                        <div>
+                          <div
+                            style={{
+                              fontSize: "11px",
+                              fontWeight: "bold",
+                              color: "#1e293b",
+                              marginBottom: "6px",
+                              textTransform: "uppercase",
+                              letterSpacing: "0.05em",
+                              fontFamily:
+                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            }}
+                          >
+                            CPVC
                           </div>
                           <div
                             style={{
@@ -3378,16 +3400,19 @@ function Dashboard() {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            {selectedLogRow.program || "N/A"}
+                            $5.00
                           </div>
                         </div>
+                        {/* Row 2: Device/OS */}
                         <div>
                           <div
                             style={{
-                              fontSize: "14px",
+                              fontSize: "11px",
                               fontWeight: "bold",
                               color: "#1e293b",
-                              marginBottom: "8px",
+                              marginBottom: "6px",
+                              textTransform: "uppercase",
+                              letterSpacing: "0.05em",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
@@ -3406,13 +3431,103 @@ function Dashboard() {
                             {parseDeviceInfo(selectedLogRow.device).os || "N/A"}
                           </div>
                         </div>
+                        {/* Row 2: iVPP Micro-Com (placeholder) */}
                         <div>
                           <div
                             style={{
-                              fontSize: "14px",
+                              fontSize: "11px",
                               fontWeight: "bold",
                               color: "#1e293b",
-                              marginBottom: "8px",
+                              marginBottom: "6px",
+                              textTransform: "uppercase",
+                              letterSpacing: "0.05em",
+                              fontFamily:
+                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            }}
+                          >
+                            iVPP Micro-Com
+                          </div>
+                          <div
+                            style={{
+                              fontSize: "14px",
+                              fontWeight: "normal",
+                              color: "#1e293b",
+                              fontFamily:
+                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            }}
+                          >
+                            Included
+                          </div>
+                        </div>
+                        {/* Row 2: Status */}
+                        <div>
+                          <div
+                            style={{
+                              fontSize: "11px",
+                              fontWeight: "bold",
+                              color: "#1e293b",
+                              marginBottom: "6px",
+                              textTransform: "uppercase",
+                              letterSpacing: "0.05em",
+                              fontFamily:
+                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            }}
+                          >
+                            Status
+                          </div>
+                          <div
+                            style={{
+                              fontSize: "14px",
+                              fontWeight: "normal",
+                              color: "#1e293b",
+                              fontFamily:
+                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            }}
+                          >
+                            24 Hr. Hold
+                          </div>
+                        </div>
+                        {/* Row 3: Browser */}
+                        <div>
+                          <div
+                            style={{
+                              fontSize: "11px",
+                              fontWeight: "bold",
+                              color: "#1e293b",
+                              marginBottom: "6px",
+                              textTransform: "uppercase",
+                              letterSpacing: "0.05em",
+                              fontFamily:
+                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            }}
+                          >
+                            Browser
+                          </div>
+                          <div
+                            style={{
+                              fontSize: "14px",
+                              fontWeight: "normal",
+                              color: "#1e293b",
+                              fontFamily:
+                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            }}
+                          >
+                            {(selectedLogRow.browser || "N/A").replace(
+                              /^Mobile\s+/,
+                              "",
+                            )}
+                          </div>
+                        </div>
+                        {/* Row 3: QR Code ID */}
+                        <div>
+                          <div
+                            style={{
+                              fontSize: "11px",
+                              fontWeight: "bold",
+                              color: "#1e293b",
+                              marginBottom: "6px",
+                              textTransform: "uppercase",
+                              letterSpacing: "0.05em",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
@@ -3449,18 +3564,21 @@ function Dashboard() {
                             {selectedLogRow.qrCode || selectedLogRow.qrCodeId}
                           </button>
                         </div>
+                        {/* Row 3: Transfer Date */}
                         <div>
                           <div
                             style={{
-                              fontSize: "14px",
+                              fontSize: "11px",
                               fontWeight: "bold",
                               color: "#1e293b",
-                              marginBottom: "8px",
+                              marginBottom: "6px",
+                              textTransform: "uppercase",
+                              letterSpacing: "0.05em",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            Browser
+                            Transfer Date
                           </div>
                           <div
                             style={{
@@ -3471,67 +3589,7 @@ function Dashboard() {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            {(selectedLogRow.browser || "N/A").replace(
-                              /^Mobile\s+/,
-                              "",
-                            )}
-                          </div>
-                        </div>
-                        <div>
-                          <div
-                            style={{
-                              fontSize: "14px",
-                              fontWeight: "bold",
-                              color: "#1e293b",
-                              marginBottom: "8px",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            }}
-                          >
-                            Conversion Status
-                          </div>
-                          <div
-                            style={{
-                              fontSize: "14px",
-                              fontWeight: "normal",
-                              color: "#1e293b",
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "8px",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            }}
-                          >
-                            <CheckCircle
-                              size={20}
-                              style={{ color: "#10b981" }}
-                            />
-                            Verified
-                          </div>
-                        </div>
-                        <div>
-                          <div
-                            style={{
-                              fontSize: "14px",
-                              fontWeight: "bold",
-                              color: "#1e293b",
-                              marginBottom: "8px",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            }}
-                          >
-                            CPVC
-                          </div>
-                          <div
-                            style={{
-                              fontSize: "14px",
-                              fontWeight: "normal",
-                              color: "#1e293b",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            }}
-                          >
-                            $5.00
+                            6/18/26
                           </div>
                         </div>
                       </div>
@@ -3539,7 +3597,7 @@ function Dashboard() {
                       <div
                         style={{
                           display: "grid",
-                          gridTemplateColumns: "repeat(2, 1fr)",
+                          gridTemplateColumns: "repeat(3, 1fr)",
                           gap: "16px",
                         }}
                       >
