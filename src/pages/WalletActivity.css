@@ -196,7 +196,7 @@
 }
 
 .summary-section-header {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 700;
     color: #0f172a;
     text-transform: uppercase;
@@ -221,7 +221,7 @@
 }
 
 .summary-category-header {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     color: #0f172a;
     text-transform: uppercase;
@@ -261,7 +261,7 @@
 }
 
 .summary-label {
-    font-size: 6px;
+    font-size: 10px;
     font-weight: 600;
     color: #000000;
     margin-bottom: 0;
@@ -276,7 +276,7 @@
 }
 
 .summary-value {
-    font-size: 12px;
+    font-size: 16px;
     color: #000000;
     font-weight: 500;
     letter-spacing: 0;
@@ -368,7 +368,7 @@
     width: 100%;
     border-collapse: separate;
     border-spacing: 0 4px;
-    font-size: 14px;
+    font-size: 16px;
     font-family:
         "Aptos",
         -apple-system,
@@ -389,7 +389,7 @@
     text-align: center;
     font-weight: bold;
     color: #000000;
-    font-size: 6.5px;
+    font-size: 10.5px;
     text-transform: uppercase;
     letter-spacing: 0.01em;
     background-color: #e8e8e8;
@@ -437,7 +437,7 @@
         "Segoe UI",
         sans-serif;
     background-color: #e8e8e8;
-    font-size: 9px;
+    font-size: 13px;
     text-align: center;
     white-space: nowrap;
     min-height: 35px;
@@ -451,7 +451,7 @@
 .publisher-table td:first-child {
     text-align: left;
     font-weight: 500;
-    font-size: 9px;
+    font-size: 13px;
     width: 13%;
     padding-left: 6px;
 }
@@ -660,7 +660,7 @@
     }
 
     .publisher-table {
-        font-size: 11px;
+        font-size: 13px;
     }
 
     .publisher-table th,
@@ -677,11 +677,11 @@
     .publisher-table th,
     .publisher-table td {
         padding: 6px 8px;
-        font-size: 10px;
+        font-size: 12px;
     }
 
     .publisher-table th {
-        font-size: 9px;
+        font-size: 11px;
     }
 }
 

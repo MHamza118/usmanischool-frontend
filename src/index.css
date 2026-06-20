@@ -1722,7 +1722,7 @@ body {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0 6px;
-    font-size: 10px;
+    font-size: 14px;
     table-layout: fixed;
     min-width: 100%;
 }
@@ -1747,9 +1747,9 @@ body {
     color: #000000;
     font-weight: bold;
     text-align: center;
-    padding: 8px 6px;
+    padding: 10px 8px;
     text-transform: uppercase;
-    font-size: 10px;
+    font-size: 14px;
     letter-spacing: 0.02em;
     border-bottom: 2px solid var(--border-color);
     font-family:
@@ -1764,7 +1764,7 @@ body {
 }
 
 .dashboard-table td {
-    padding: 8px 6px;
+    padding: 10px 8px;
     color: #1e293b;
     font-family:
         "Aptos",
@@ -1772,7 +1772,7 @@ body {
         BlinkMacSystemFont,
         "Segoe UI",
         sans-serif;
-    font-size: 10px;
+    font-size: 14px;
     font-weight: normal;
     background-color: #e8e8e8;
     text-align: center;
@@ -1834,10 +1834,10 @@ body {
 /* Responsive Dashboard Table */
 @media (max-width: 1024px) {
     .dashboard-table th {
-        font-size: 9px;
+        font-size: 13px;
         font-weight: bold;
         background-color: #e8e8e8;
-        padding: 4px 3px;
+        padding: 8px 6px;
         font-family:
             "Aptos",
             -apple-system,
@@ -1847,10 +1847,10 @@ body {
     }
 
     .dashboard-table td {
-        font-size: 9px;
+        font-size: 13px;
         font-weight: normal;
         background-color: #e8e8e8;
-        padding: 4px 3px;
+        padding: 8px 6px;
         font-family:
             "Aptos",
             -apple-system,
@@ -1862,10 +1862,10 @@ body {
 
 @media (max-width: 768px) {
     .dashboard-table th {
-        font-size: 8px;
+        font-size: 12px;
         font-weight: bold;
         background-color: #e8e8e8;
-        padding: 3px 2px;
+        padding: 8px 5px;
         font-family:
             "Aptos",
             -apple-system,
@@ -1875,10 +1875,10 @@ body {
     }
 
     .dashboard-table td {
-        font-size: 8px;
+        font-size: 12px;
         font-weight: normal;
         background-color: #e8e8e8;
-        padding: 3px 2px;
+        padding: 8px 5px;
         font-family:
             "Aptos",
             -apple-system,
@@ -1890,10 +1890,10 @@ body {
 
 @media (max-width: 480px) {
     .dashboard-table th {
-        font-size: 7px;
+        font-size: 11px;
         font-weight: bold;
         background-color: #e8e8e8;
-        padding: 2px 2px;
+        padding: 6px 4px;
         font-family:
             "Aptos",
             -apple-system,
@@ -1903,10 +1903,10 @@ body {
     }
 
     .dashboard-table td {
-        font-size: 7px;
+        font-size: 11px;
         font-weight: normal;
         background-color: #e8e8e8;
-        padding: 2px 2px;
+        padding: 6px 4px;
         font-family:
             "Aptos",
             -apple-system,
