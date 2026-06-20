@@ -2343,7 +2343,7 @@ function Dashboard() {
               zIndex: 1,
             }}
           >
-            <div style={{ textAlign: "center", marginLeft: "250px" }}>
+            <div style={{ textAlign: "center" }}>
               <h1
                 style={{
                   fontSize: "24px",

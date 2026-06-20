@@ -13,10 +13,10 @@
     margin-left: 0;
 }
 
-/* Desktop only - sidebar takes up space */
+/* Desktop only - sidebar is fixed, no margin needed */
 @media (min-width: 1025px) {
     .layout-container {
-        margin-left: 260px;
+        margin-left: 0;
     }
 }
 
@@ -203,7 +203,7 @@
 /* Tablet - 769px to 1024px */
 @media (max-width: 1024px) and (min-width: 769px) {
     .layout-container {
-        margin-left: 260px;
+        margin-left: 0;
         margin-top: 72px;
         padding-top: 0;
     }
@@ -222,7 +222,7 @@
 /* Desktop - 1025px and above */
 @media (min-width: 1025px) {
     .layout-container {
-        margin-left: 260px;
+        margin-left: 0;
         margin-top: 72px;
     }
 
