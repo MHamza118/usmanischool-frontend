@@ -29,9 +29,7 @@ const Layout = ({ children }) => {
     );
   };
 
-  const [isSidebarOpen, setIsSidebarOpen] = useState(
-    window.innerWidth > 768 && !isIpadAir(),
-  );
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [user, setUser] = useState(null);
   const [currentTime, setCurrentTime] = useState("");
@@ -40,7 +38,7 @@ const Layout = ({ children }) => {
   const queueContext = useContext(QueueContext);
   const queuedItems = queueContext?.queuedItems || [];
   const showQueueModal = queueContext?.showQueueModal || false;
-  const setShowQueueModal = queueContext?.setShowQueueModal || (() => { });
+  const setShowQueueModal = queueContext?.setShowQueueModal || (() => {});
   const activeTab = queueContext?.activeTab || null;
   const pauseReportData = queueContext?.pauseReportData || null;
   const spotlightReportData = queueContext?.spotlightReportData || null;
@@ -50,12 +48,12 @@ const Layout = ({ children }) => {
   const selectedMetric = queueContext?.selectedMetric || null;
   const showQRCodeVideoModal = queueContext?.showQRCodeVideoModal || false;
   const setShowQRCodeVideoModal =
-    queueContext?.setShowQRCodeVideoModal || (() => { });
+    queueContext?.setShowQRCodeVideoModal || (() => {});
   const selectedQRCodeId = queueContext?.selectedQRCodeId || null;
-  const setSelectedQRCodeId = queueContext?.setSelectedQRCodeId || (() => { });
+  const setSelectedQRCodeId = queueContext?.setSelectedQRCodeId || (() => {});
   const spotlightMetricInModal = queueContext?.spotlightMetricInModal || null;
   const setSpotlightMetricInModal =
-    queueContext?.setSpotlightMetricInModal || (() => { });
+    queueContext?.setSpotlightMetricInModal || (() => {});
   const pageContainerRef = useRef(null);
   const location = useLocation();
 
@@ -64,20 +62,24 @@ const Layout = ({ children }) => {
     const handleResize = () => {
       const isNowMobile = window.innerWidth <= 768;
       setIsMobile(isNowMobile);
-      // Auto-close sidebar on mobile and iPad Air, auto-open on desktop
-      setIsSidebarOpen(!isNowMobile && !isIpadAir());
+      // Keep sidebar closed by default
+      if (isNowMobile) {
+        setIsSidebarOpen(false);
+      }
     };
 
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Reset scroll to top on every route change
+  // Reset scroll to top and close sidebar on every route change
   useEffect(() => {
     window.scrollTo(0, 0);
     if (pageContainerRef.current) {
       pageContainerRef.current.scrollTop = 0;
     }
+    // Close sidebar whenever route changes
+    setIsSidebarOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -125,6 +127,11 @@ const Layout = ({ children }) => {
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);
   };
+
+  // Close sidebar whenever activeTab changes (for internal tab navigation)
+  useEffect(() => {
+    setIsSidebarOpen(false);
+  }, [activeTab]);
 
   const handleSave = () => {
     if (queuedItems[currentQueueIndex]) {
@@ -224,8 +231,8 @@ const Layout = ({ children }) => {
               </thead>
               <tbody>
                 ${(pauseReportData?.publishers || [])
-          .map(
-            (pub) => `
+                  .map(
+                    (pub) => `
                   <tr>
                     <td style="width: 30%; text-align: left;">${pub.name}</td>
                     <td style="width: 17.5%; text-align: center;">(—)</td>
@@ -234,8 +241,8 @@ const Layout = ({ children }) => {
                     <td style="width: 17.5%; text-align: center;">(—)</td>
                   </tr>
                 `,
-          )
-          .join("")}
+                  )
+                  .join("")}
               </tbody>
             </table>
 
@@ -464,9 +471,10 @@ const Layout = ({ children }) => {
               <p>Generated on ${new Date().toLocaleString()}</p>
             </div>
 
-            ${spotlightMetricInModal
-          ? metricTableHTML
-          : `
+            ${
+              spotlightMetricInModal
+                ? metricTableHTML
+                : `
               <div class="section-title">Metrics</div>
 
               <table>
@@ -505,7 +513,7 @@ const Layout = ({ children }) => {
                 <p>Provides three metrics on attention performance in relation to QR code conversions</p>
               </div>
             `
-        }
+            }
 
             <div class="footer">
               <p>iPause Ads — Attention Spotlight Report</p>
@@ -636,8 +644,8 @@ const Layout = ({ children }) => {
               </thead>
               <tbody>
                 ${walletPublishers
-          .map(
-            (pub) => `
+                  .map(
+                    (pub) => `
                   <tr>
                     <td style="width: 13%; text-align: left; padding-left: 6px;">${pub.name || ""}</td>
                     <td style="width: 10.875%;">${pub.name ? "[ ]" : ""}</td>
@@ -649,8 +657,8 @@ const Layout = ({ children }) => {
                     <td style="width: 10.875%;">${pub.name ? "[ ]" : ""}</td>
                   </tr>
                 `,
-          )
-          .join("")}
+                  )
+                  .join("")}
               </tbody>
             </table>
 
@@ -908,27 +916,26 @@ const Layout = ({ children }) => {
     alert(`Exporting ${savedItems.length} saved items`);
   };
 
-  const closeSidebarOnMobile = () => {
-    if (isMobile && isSidebarOpen) {
-      setIsSidebarOpen(false);
-    }
+  const closeSidebarOnNavigation = () => {
+    setIsSidebarOpen(false);
   };
 
   return (
     <div
       className={`layout-container ${!isSidebarOpen ? "sidebar-collapsed" : ""}`}
     >
-      <Sidebar isOpen={isSidebarOpen} onNavClick={closeSidebarOnMobile} />
-      {isSidebarOpen && isMobile && (
+      <Sidebar isOpen={isSidebarOpen} onNavClick={closeSidebarOnNavigation} />
+      {isSidebarOpen && (
         <div
           className="sidebar-backdrop"
-          onClick={closeSidebarOnMobile}
+          onClick={closeSidebarOnNavigation}
           style={{
             position: "fixed",
             inset: 0,
-            backgroundColor: "rgba(0, 0, 0, 0.5)",
+            backgroundColor: isMobile ? "rgba(0, 0, 0, 0.5)" : "transparent",
             zIndex: 1999,
             top: "72px",
+            pointerEvents: isMobile ? "auto" : "none",
           }}
         />
       )}
@@ -1069,8 +1076,8 @@ const Layout = ({ children }) => {
                           Details for{" "}
                           {queuedItems.length > 0
                             ? new Date(
-                              queuedItems[0]?.timestamp,
-                            ).toLocaleString()
+                                queuedItems[0]?.timestamp,
+                              ).toLocaleString()
                             : "N/A"}
                         </span>
                       )}
@@ -2774,304 +2781,304 @@ const Layout = ({ children }) => {
                         </div>
                       </div>
                     ) : /* CONVERSION LOGS CONTENT */
-                      queuedItems.length === 0 ? (
-                        <div
-                          style={{
-                            textAlign: "center",
-                            padding: "40px 20px",
-                            color: "#64748b",
-                          }}
-                        >
-                          No items in queue
-                        </div>
-                      ) : (
-                        <div
-                          style={{
-                            display: "grid",
-                            gridTemplateColumns: "1fr 1fr",
-                            gap: "24px",
-                            border: "1px solid #e2e8f0",
-                            padding: "20px",
-                            borderRadius: "8px",
-                          }}
-                        >
-                          <div>
+                    queuedItems.length === 0 ? (
+                      <div
+                        style={{
+                          textAlign: "center",
+                          padding: "40px 20px",
+                          color: "#64748b",
+                        }}
+                      >
+                        No items in queue
+                      </div>
+                    ) : (
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "1fr 1fr",
+                          gap: "24px",
+                          border: "1px solid #e2e8f0",
+                          padding: "20px",
+                          borderRadius: "8px",
+                        }}
+                      >
+                        <div>
+                          <div
+                            style={{
+                              marginBottom: "20px",
+                              borderLeft: "4px solid #3b82f6",
+                              paddingLeft: "12px",
+                            }}
+                          >
                             <div
                               style={{
-                                marginBottom: "20px",
-                                borderLeft: "4px solid #3b82f6",
-                                paddingLeft: "12px",
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                color: "#64748b",
+                                textTransform: "uppercase",
+                                marginBottom: "4px",
                               }}
                             >
-                              <div
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: "600",
-                                  color: "#64748b",
-                                  textTransform: "uppercase",
-                                  marginBottom: "4px",
-                                }}
-                              >
-                                TIMESTAMP
-                              </div>
-                              <div
-                                style={{
-                                  fontSize: "16px",
-                                  fontWeight: "600",
-                                  color: "#1e293b",
-                                }}
-                              >
-                                {queuedItems[currentQueueIndex]?.timestamp
-                                  ? new Date(
+                              TIMESTAMP
+                            </div>
+                            <div
+                              style={{
+                                fontSize: "16px",
+                                fontWeight: "600",
+                                color: "#1e293b",
+                              }}
+                            >
+                              {queuedItems[currentQueueIndex]?.timestamp
+                                ? new Date(
                                     queuedItems[currentQueueIndex].timestamp,
                                   ).toLocaleString()
-                                  : "N/A"}
-                              </div>
-                            </div>
-                            <div
-                              style={{
-                                marginBottom: "20px",
-                                borderLeft: "4px solid #ef4444",
-                                paddingLeft: "12px",
-                              }}
-                            >
-                              <div
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: "600",
-                                  color: "#64748b",
-                                  textTransform: "uppercase",
-                                  marginBottom: "4px",
-                                }}
-                              >
-                                PROGRAM ID
-                              </div>
-                              <div
-                                style={{
-                                  fontSize: "16px",
-                                  fontWeight: "600",
-                                  color: "#1e293b",
-                                }}
-                              >
-                                {queuedItems[currentQueueIndex]?.program || "N/A"}
-                              </div>
-                            </div>
-                            <div
-                              style={{
-                                marginBottom: "20px",
-                                borderLeft: "4px solid #10b981",
-                                paddingLeft: "12px",
-                              }}
-                            >
-                              <div
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: "600",
-                                  color: "#64748b",
-                                  textTransform: "uppercase",
-                                  marginBottom: "4px",
-                                }}
-                              >
-                                QR CODE ID
-                              </div>
-                              <button
-                                style={{
-                                  background: "none",
-                                  border: "none",
-                                  padding: 0,
-                                  font: "inherit",
-                                  cursor: "pointer",
-                                  fontSize: "16px",
-                                  fontWeight: "600",
-                                  color:
-                                    (queuedItems[currentQueueIndex]?.qrCode ||
-                                      queuedItems[currentQueueIndex]
-                                        ?.qrCodeId) === "stbks-001(S)"
-                                      ? "#1b5e20"
-                                      : "#2563eb",
-                                  textDecoration: "underline",
-                                }}
-                                onClick={() => {
-                                  setSelectedQRCodeId(
-                                    queuedItems[currentQueueIndex]?.qrCode ||
-                                    queuedItems[currentQueueIndex]?.qrCodeId,
-                                  );
-                                  setShowQRCodeVideoModal(true);
-                                }}
-                              >
-                                {queuedItems[currentQueueIndex]?.qrCode || "N/A"}
-                              </button>
-                            </div>
-                            <div
-                              style={{
-                                marginBottom: "20px",
-                                borderLeft: "4px solid #22c55e",
-                                paddingLeft: "12px",
-                              }}
-                            >
-                              <div
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: "600",
-                                  color: "#64748b",
-                                  textTransform: "uppercase",
-                                  marginBottom: "4px",
-                                }}
-                              >
-                                ENGAGEMENTS STATUS
-                              </div>
-                              <div
-                                style={{
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: "8px",
-                                }}
-                              >
-                                <CheckCircle
-                                  size={20}
-                                  style={{ color: "#000000" }}
-                                />
-                                <div
-                                  style={{
-                                    fontSize: "16px",
-                                    fontWeight: "600",
-                                    color: "#000000",
-                                  }}
-                                >
-                                  Verified
-                                </div>
-                              </div>
+                                : "N/A"}
                             </div>
                           </div>
-                          <div>
+                          <div
+                            style={{
+                              marginBottom: "20px",
+                              borderLeft: "4px solid #ef4444",
+                              paddingLeft: "12px",
+                            }}
+                          >
                             <div
                               style={{
-                                marginBottom: "20px",
-                                borderLeft: "4px solid #3b82f6",
-                                paddingLeft: "12px",
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                color: "#64748b",
+                                textTransform: "uppercase",
+                                marginBottom: "4px",
                               }}
                             >
-                              <div
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: "600",
-                                  color: "#64748b",
-                                  textTransform: "uppercase",
-                                  marginBottom: "4px",
-                                }}
-                              >
-                                IP REGION
-                              </div>
-                              <div
-                                style={{
-                                  fontSize: "16px",
-                                  fontWeight: "600",
-                                  color: "#1e293b",
-                                }}
-                              >
-                                {queuedItems[currentQueueIndex]?.city || "N/A"}
-                              </div>
+                              PROGRAM ID
                             </div>
                             <div
                               style={{
-                                marginBottom: "20px",
-                                borderLeft: "4px solid #3b82f6",
-                                paddingLeft: "12px",
+                                fontSize: "16px",
+                                fontWeight: "600",
+                                color: "#1e293b",
                               }}
                             >
-                              <div
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: "600",
-                                  color: "#64748b",
-                                  textTransform: "uppercase",
-                                  marginBottom: "4px",
-                                }}
-                              >
-                                DEVICE
-                              </div>
-                              <div
-                                style={{
-                                  fontSize: "16px",
-                                  fontWeight: "600",
-                                  color: "#1e293b",
-                                }}
-                              >
-                                {queuedItems[currentQueueIndex]?.device
-                                  ? queuedItems[currentQueueIndex].device
-                                    .split("/")[0]
-                                    .toLowerCase() === "mobile"
-                                    ? queuedItems[currentQueueIndex].device.split(
-                                      "/",
-                                    )[1]
-                                    : queuedItems[currentQueueIndex].device.split(
-                                      "/",
-                                    )[0]
-                                  : "N/A"}
-                              </div>
+                              {queuedItems[currentQueueIndex]?.program || "N/A"}
+                            </div>
+                          </div>
+                          <div
+                            style={{
+                              marginBottom: "20px",
+                              borderLeft: "4px solid #10b981",
+                              paddingLeft: "12px",
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                color: "#64748b",
+                                textTransform: "uppercase",
+                                marginBottom: "4px",
+                              }}
+                            >
+                              QR CODE ID
+                            </div>
+                            <button
+                              style={{
+                                background: "none",
+                                border: "none",
+                                padding: 0,
+                                font: "inherit",
+                                cursor: "pointer",
+                                fontSize: "16px",
+                                fontWeight: "600",
+                                color:
+                                  (queuedItems[currentQueueIndex]?.qrCode ||
+                                    queuedItems[currentQueueIndex]
+                                      ?.qrCodeId) === "stbks-001(S)"
+                                    ? "#1b5e20"
+                                    : "#2563eb",
+                                textDecoration: "underline",
+                              }}
+                              onClick={() => {
+                                setSelectedQRCodeId(
+                                  queuedItems[currentQueueIndex]?.qrCode ||
+                                    queuedItems[currentQueueIndex]?.qrCodeId,
+                                );
+                                setShowQRCodeVideoModal(true);
+                              }}
+                            >
+                              {queuedItems[currentQueueIndex]?.qrCode || "N/A"}
+                            </button>
+                          </div>
+                          <div
+                            style={{
+                              marginBottom: "20px",
+                              borderLeft: "4px solid #22c55e",
+                              paddingLeft: "12px",
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                color: "#64748b",
+                                textTransform: "uppercase",
+                                marginBottom: "4px",
+                              }}
+                            >
+                              ENGAGEMENTS STATUS
                             </div>
                             <div
                               style={{
-                                marginBottom: "20px",
-                                borderLeft: "4px solid #3b82f6",
-                                paddingLeft: "12px",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "8px",
                               }}
                             >
-                              <div
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: "600",
-                                  color: "#64748b",
-                                  textTransform: "uppercase",
-                                  marginBottom: "4px",
-                                }}
-                              >
-                                PUBLISHER
-                              </div>
+                              <CheckCircle
+                                size={20}
+                                style={{ color: "#000000" }}
+                              />
                               <div
                                 style={{
                                   fontSize: "16px",
                                   fontWeight: "600",
-                                  color: "#1e293b",
+                                  color: "#000000",
                                 }}
                               >
-                                {queuedItems[currentQueueIndex]?.publisher ||
-                                  "N/A"}
-                              </div>
-                            </div>
-                            <div
-                              style={{
-                                marginBottom: "20px",
-                                borderLeft: "4px solid #3b82f6",
-                                paddingLeft: "12px",
-                              }}
-                            >
-                              <div
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: "600",
-                                  color: "#64748b",
-                                  textTransform: "uppercase",
-                                  marginBottom: "4px",
-                                }}
-                              >
-                                BROWSER
-                              </div>
-                              <div
-                                style={{
-                                  fontSize: "16px",
-                                  fontWeight: "600",
-                                  color: "#1e293b",
-                                }}
-                              >
-                                {(
-                                  queuedItems[currentQueueIndex]?.browser || "N/A"
-                                ).replace(/^Mobile\s+/, "")}
+                                Verified
                               </div>
                             </div>
                           </div>
                         </div>
-                      )}
+                        <div>
+                          <div
+                            style={{
+                              marginBottom: "20px",
+                              borderLeft: "4px solid #3b82f6",
+                              paddingLeft: "12px",
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                color: "#64748b",
+                                textTransform: "uppercase",
+                                marginBottom: "4px",
+                              }}
+                            >
+                              IP REGION
+                            </div>
+                            <div
+                              style={{
+                                fontSize: "16px",
+                                fontWeight: "600",
+                                color: "#1e293b",
+                              }}
+                            >
+                              {queuedItems[currentQueueIndex]?.city || "N/A"}
+                            </div>
+                          </div>
+                          <div
+                            style={{
+                              marginBottom: "20px",
+                              borderLeft: "4px solid #3b82f6",
+                              paddingLeft: "12px",
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                color: "#64748b",
+                                textTransform: "uppercase",
+                                marginBottom: "4px",
+                              }}
+                            >
+                              DEVICE
+                            </div>
+                            <div
+                              style={{
+                                fontSize: "16px",
+                                fontWeight: "600",
+                                color: "#1e293b",
+                              }}
+                            >
+                              {queuedItems[currentQueueIndex]?.device
+                                ? queuedItems[currentQueueIndex].device
+                                    .split("/")[0]
+                                    .toLowerCase() === "mobile"
+                                  ? queuedItems[currentQueueIndex].device.split(
+                                      "/",
+                                    )[1]
+                                  : queuedItems[currentQueueIndex].device.split(
+                                      "/",
+                                    )[0]
+                                : "N/A"}
+                            </div>
+                          </div>
+                          <div
+                            style={{
+                              marginBottom: "20px",
+                              borderLeft: "4px solid #3b82f6",
+                              paddingLeft: "12px",
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                color: "#64748b",
+                                textTransform: "uppercase",
+                                marginBottom: "4px",
+                              }}
+                            >
+                              PUBLISHER
+                            </div>
+                            <div
+                              style={{
+                                fontSize: "16px",
+                                fontWeight: "600",
+                                color: "#1e293b",
+                              }}
+                            >
+                              {queuedItems[currentQueueIndex]?.publisher ||
+                                "N/A"}
+                            </div>
+                          </div>
+                          <div
+                            style={{
+                              marginBottom: "20px",
+                              borderLeft: "4px solid #3b82f6",
+                              paddingLeft: "12px",
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                color: "#64748b",
+                                textTransform: "uppercase",
+                                marginBottom: "4px",
+                              }}
+                            >
+                              BROWSER
+                            </div>
+                            <div
+                              style={{
+                                fontSize: "16px",
+                                fontWeight: "600",
+                                color: "#1e293b",
+                              }}
+                            >
+                              {(
+                                queuedItems[currentQueueIndex]?.browser || "N/A"
+                              ).replace(/^Mobile\s+/, "")}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
