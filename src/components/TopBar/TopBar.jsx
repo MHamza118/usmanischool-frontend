@@ -4,7 +4,16 @@ import { Menu, Bell } from "lucide-react";
 import api from "../../services/api";
 import "./TopBar.css";
 
-const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab, onBack, selectedMetric, currentTime }) => {
+const TopBar = ({
+  onToggleSidebar,
+  user,
+  onQueueClick,
+  isSidebarOpen,
+  activeTab,
+  onBack,
+  selectedMetric,
+  currentTime,
+}) => {
   const navigate = useNavigate();
   const [currentDate, setCurrentDate] = useState("");
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
@@ -14,13 +23,13 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab,
       setIsMobile(window.innerWidth <= 768);
     };
 
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   useEffect(() => {
-    const options = { year: 'numeric', month: 'short', day: 'numeric' };
-    setCurrentDate(new Date().toLocaleDateString('en-US', options));
+    const options = { year: "numeric", month: "short", day: "numeric" };
+    setCurrentDate(new Date().toLocaleDateString("en-US", options));
   }, []);
 
   const handleLogout = () => {
@@ -40,21 +49,21 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab,
   const getBreadcrumbText = () => {
     if (selectedMetric) {
       const metricNames = {
-        'a2ar': 'A2AR Attention to Action Rate',
-        'arv': 'ARV Attention Response Velocity',
-        'aci': 'ACI Attention Composite Index'
+        a2ar: "A2AR Attention to Action Rate",
+        arv: "ARV Attention Response Velocity",
+        aci: "ACI Attention Composite Index",
       };
-      return metricNames[selectedMetric] || 'Attention Spotlight';
+      return metricNames[selectedMetric] || "Attention Spotlight";
     }
 
     const tabMap = {
-      'pause': 'Pause Opportunities',
-      'queue': 'Report Builder',
-      'conversions': 'Verified QR Conversions',
-      'spotlight': 'Attention Spotlight',
-      'wallet': 'Your Wallet',
-      'guide': 'Guide & Insights',
-      'settings': 'Settings'
+      pause: "Pause Opportunities",
+      queue: "Report Builder",
+      conversions: "Verified QR Conversions",
+      spotlight: "Attention Spotlight",
+      wallet: "Your Wallet",
+      guide: "Guide & Insights",
+      settings: "Settings",
     };
     return tabMap[activeTab] || null;
   };
@@ -67,17 +76,30 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab,
             <Menu size={24} />
           </button>
           <div className="topbar-logo-text">
-            <img src="/logo.png" alt="iPause Ads" style={{ height: '36px', width: 'auto' }} />
+            <img
+              src="/logo.png"
+              alt="iPause Ads"
+              style={{ height: "36px", width: "auto" }}
+            />
           </div>
         </div>
 
-        <div className="topbar-center" style={{ paddingLeft: isSidebarOpen ? '265px' : '0px' }}>
+        <div
+          className="topbar-center"
+          style={{
+            position: "absolute",
+            left: "50%",
+            transform: "translateX(-50%)",
+          }}
+        >
           <div className="topbar-title-wrapper">
             <h1 className="topbar-title">Performance Ledger</h1>
             {currentTime && (
               <div className="topbar-last-updated">
                 <span className="topbar-last-updated-label">LAST UPDATED</span>
-                <span className="topbar-last-updated-time">{currentTime} EST</span>
+                <span className="topbar-last-updated-time">
+                  {currentTime} EST
+                </span>
               </div>
             )}
           </div>
@@ -85,7 +107,10 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab,
 
         <div className="topbar-right">
           <span className="user-greeting">
-            Welcome, <span style={{ fontWeight: 700 }}>{(user?.fullName || 'User').split(' ')[0]}</span>
+            Welcome,{" "}
+            <span style={{ fontWeight: 700 }}>
+              {(user?.fullName || "User").split(" ")[0]}
+            </span>
           </span>
           <div className="notification-bell">
             <Bell size={20} />
@@ -94,26 +119,72 @@ const TopBar = ({ onToggleSidebar, user, onQueueClick, isSidebarOpen, activeTab,
           <button
             onClick={handleLogout}
             className="logout-link"
-            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+            style={{
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              padding: 0,
+            }}
           >
             [ Log Out ]
           </button>
         </div>
       </header>
       <div className="yellow-accent-bar"></div>
-      <div className="breadcrumb-bar" style={{ left: isSidebarOpen ? '260px' : '0' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: '12px', position: 'relative' }}>
-          <div style={{ fontSize: 'clamp(14px, 3vw, 18px)', fontWeight: '700', color: '#ffffff', letterSpacing: '0.5px', textAlign: 'center', position: 'absolute', left: '50%', transform: 'translateX(-50%)' }} className="breadcrumb-text">
+      <div
+        className="breadcrumb-bar"
+        style={{
+          left: "0",
+          right: "0",
+          display: "flex",
+          justifyContent: "center",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "100%",
+            gap: "12px",
+            position: "relative",
+          }}
+        >
+          <div
+            style={{
+              fontSize: "clamp(14px, 3vw, 18px)",
+              fontWeight: "700",
+              color: "#ffffff",
+              letterSpacing: "0.5px",
+              textAlign: "center",
+              position: "absolute",
+              left: "50%",
+              transform: "translateX(-50%)",
+            }}
+            className="breadcrumb-text"
+          >
             {getBreadcrumbText()}
           </div>
-          <div className="breadcrumb-actions" style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <div
+            className="breadcrumb-actions"
+            style={{
+              display: "flex",
+              gap: "12px",
+              alignItems: "center",
+              marginLeft: "auto",
+              marginRight: "24px",
+            }}
+          >
             <button className="breadcrumb-btn back-btn" onClick={handleBack}>
               <span>⇦</span> Back
             </button>
             <button className="breadcrumb-btn queue-btn" onClick={onQueueClick}>
               Add to Report
             </button>
-            <button className="breadcrumb-btn help-btn" onClick={() => navigate('/guide')}>
+            <button
+              className="breadcrumb-btn help-btn"
+              onClick={() => navigate("/guide")}
+            >
               <span>?</span>
             </button>
           </div>
