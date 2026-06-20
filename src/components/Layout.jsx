@@ -933,9 +933,9 @@ const Layout = ({ children }) => {
             position: "fixed",
             inset: 0,
             backgroundColor: isMobile ? "rgba(0, 0, 0, 0.5)" : "transparent",
-            zIndex: 1999,
+            zIndex: 999,
             top: "72px",
-            pointerEvents: isMobile ? "auto" : "none",
+            pointerEvents: "auto",
           }}
         />
       )}
