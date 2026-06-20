@@ -2499,12 +2499,11 @@ function Dashboard() {
                             style={{
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              fontSize: "9px",
+                              fontSize: "13px",
                               fontWeight: "normal",
                               color: "#1e293b",
-                              whiteSpace: "nowrap",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
+                              whiteSpace: "normal",
+                              wordWrap: "break-word",
                               maxWidth: "120px",
                             }}
                           >
@@ -2546,7 +2545,7 @@ function Dashboard() {
                               {scan.qrCode || scan.qrCodeId}
                             </button>
                           </td>
-                          <td style={{ fontSize: "9px", maxWidth: "100px" }}>
+                          <td style={{ fontSize: "13px", maxWidth: "100px" }}>
                             {scan.device
                               ? (() => {
                                   const parts = scan.device
