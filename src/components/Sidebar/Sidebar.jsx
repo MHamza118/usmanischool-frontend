@@ -50,10 +50,11 @@ const Sidebar = ({ isOpen, onNavClick }) => {
     { name: "Report Builder", path: "/queue", icon: <img src="/reportbuilder.svg" alt="Report Builder" style={{ width: 20, height: 20 }} />, badge: queueCount.toString() },
     { name: "Message Center", path: "/messages", icon: <MessageSquare size={20} />, badge: "1" },
     { name: "divider", type: "divider" },
-    { name: "Pause Opportunities", path: "/pause-opportunities", icon: <PauseCircle size={20} />, number: !isFirstTime ? 3 : null },
+    // HIDDEN FOR NOW: Pause Opportunities tab temporarily removed from sidebar
+    // { name: "Pause Opportunities", path: "/pause-opportunities", icon: <PauseCircle size={20} />, number: !isFirstTime ? 3 : null },
     { name: "Verified Conversions", path: "/verified-engagements", icon: <QrCode size={20} />, number: !isFirstTime ? 1 : null },
     { name: "Attention Spotlight", path: "/spotlight", icon: <Target size={20} />, number: !isFirstTime ? 2 : null },
-    { name: "Your Wallet", path: "/wallet-activity", icon: <Wallet size={20} />, number: !isFirstTime ? 4 : null },
+    { name: "Your Wallet", path: "/wallet-activity", icon: <Wallet size={20} />, number: !isFirstTime ? 3 : null },
     { name: "divider", type: "divider" },
     { name: "Guide & Insights", path: "/guide", icon: <HelpCircle size={20} />, number: isFirstTime ? 2 : null },
     { name: "Account Profile", path: "/account-profile", icon: <UserCircle size={20} />, number: isFirstTime ? 1 : null },
