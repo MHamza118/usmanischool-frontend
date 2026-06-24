@@ -327,14 +327,14 @@ export default function WalletActivity() {
     const pieSVG = `
       <svg width="280" height="270" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
         ${slices
-          .map(
-            (s) => `
+        .map(
+          (s) => `
           <path d="${s.path}" fill="${s.color}" stroke="#888" stroke-width="1.5" />
           <text x="${s.lx}" y="${(parseFloat(s.ly) - 5).toFixed(2)}" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b" font-family="Aptos, sans-serif">${s.label}</text>
           <text x="${s.lx}" y="${(parseFloat(s.ly) + 8).toFixed(2)}" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b" font-family="Aptos, sans-serif">${s.value}%</text>
         `,
-          )
-          .join("")}
+        )
+        .join("")}
       </svg>
     `;
 
@@ -384,27 +384,27 @@ export default function WalletActivity() {
               <div class="fees-grid">
                 <div class="fees-col">
                   ${leftFees
-                    .map(
-                      (fee) => `
+        .map(
+          (fee) => `
                     <div>
                       <div class="fee-label">${fee.label}</div>
                       <div class="fee-value">${fee.value}</div>
                     </div>
                   `,
-                    )
-                    .join("")}
+        )
+        .join("")}
                 </div>
                 <div class="fees-col">
                   ${rightFees
-                    .map(
-                      (fee) => `
+        .map(
+          (fee) => `
                     <div>
                       <div class="fee-label">${fee.label}</div>
                       <div class="fee-value">${fee.value}</div>
                     </div>
                   `,
-                    )
-                    .join("")}
+        )
+        .join("")}
                 </div>
               </div>
               <div style="margin-top: 18px; text-align: center;">
@@ -518,17 +518,34 @@ export default function WalletActivity() {
         <div className="transparency-title">
           <span className="transparency-text">White - Box Transparency</span>
         </div>
-        <div className="transparency-options">
-          <label className="radio-label">
-            <input type="radio" name="walletPeriod" defaultChecked />
-            <span>24 Hours</span>
-          </label>
-          <label className="radio-label">
-            <input type="radio" name="walletPeriod" />
-            <span>Past 7 Days</span>
-          </label>
-        </div>
         <div className="placeholder-box"></div>
+
+        {/* Secured Access — moved up to sit parallel to the heading */}
+        <div className="secured-access secured-access-top">
+          <div className="wallet-icons">
+            <img src="/wallet.png" alt="wallet" className="wallet-icon" />
+            <img
+              src="/wallet1.png"
+              alt="wallet access badge"
+              className="wallet-icon wallet-icon-secondary"
+            />
+          </div>
+          <div className="secured-content">
+            <div className="secured-label">Viewing Access</div>
+            <button
+              className="secured-badge"
+              onClick={() => {
+                setOtpStep("phone");
+                setOtpPhone("");
+                setOtpCode("");
+                setOtpError("");
+                setShowOtpModal(true);
+              }}
+            >
+              Verified Access Required
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Yellow Divider */}
@@ -560,15 +577,6 @@ export default function WalletActivity() {
                 </div>
               </div>
             </div>
-            <div
-              style={{
-                width: "5px",
-                backgroundColor: "#fcc100",
-                alignSelf: "stretch",
-                marginTop: "-38px",
-                marginBottom: "-40px",
-              }}
-            ></div>
             <div className="summary-section average-section">
               <div className="summary-section-header">AVERAGE</div>
               <div className="summary-items-container">
@@ -601,33 +609,6 @@ export default function WalletActivity() {
           </div>
         </div>
 
-        <div className="summary-right">
-          <div className="secured-access">
-            <div className="wallet-icons">
-              <img src="/wallet.png" alt="wallet" className="wallet-icon" />
-              <img
-                src="/wallet1.png"
-                alt="wallet access badge"
-                className="wallet-icon wallet-icon-secondary"
-              />
-            </div>
-            <div className="secured-content">
-              <div className="secured-label">Secured Wallet Access</div>
-              <button
-                className="secured-badge"
-                onClick={() => {
-                  setOtpStep("phone");
-                  setOtpPhone("");
-                  setOtpCode("");
-                  setOtpError("");
-                  setShowOtpModal(true);
-                }}
-              >
-                Verified Access Required
-              </button>
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* Main Container */}
@@ -652,12 +633,12 @@ export default function WalletActivity() {
               {(walletAccessVerified
                 ? PUBLISHER_TABLE_DATA
                 : [
-                    { name: "Tubi" },
-                    { name: "Roku Channel" },
-                    { name: "" },
-                    { name: "" },
-                    { name: "" },
-                  ]
+                  { name: "Tubi" },
+                  { name: "Roku Channel" },
+                  { name: "" },
+                  { name: "" },
+                  { name: "" },
+                ]
               ).map((pub, idx) => (
                 <tr key={idx}>
                   <td className="publisher-cell">

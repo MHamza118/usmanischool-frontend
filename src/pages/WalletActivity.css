@@ -74,7 +74,19 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 12px;
+    position: relative;
+    min-height: 100px;
+}
+
+/* Secured access moved to top, positioned parallel to the heading */
+.secured-access-top {
+    position: absolute;
+    top: 50%;
+    right: 24px;
+    transform: translateY(-50%);
+    align-self: center;
 }
 
 .scope-icon {
@@ -221,8 +233,14 @@
 }
 
 .summary-category-header {
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: bold;
+        font-family:
+        "Aptos",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
     color: #0f172a;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -261,8 +279,7 @@
 }
 
 .summary-label {
-    font-size: 10px;
-    font-weight: 600;
+    font-size: 9px;
     color: #000000;
     margin-bottom: 0;
     text-transform: uppercase;
@@ -276,9 +293,15 @@
 }
 
 .summary-value {
-    font-size: 16px;
+    font-size: 9px;
     color: #000000;
-    font-weight: 500;
+    font-weight: normal;
+        font-family:
+        "Aptos",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
     letter-spacing: 0;
     text-align: center;
     white-space: nowrap;
@@ -343,7 +366,7 @@
 .secured-label {
     font-size: 12px;
     font-weight: 800;
-    color: #64748b;
+    color: #1e3a5f;
     margin-bottom: 4px;
 }
 
@@ -368,7 +391,8 @@
     width: 100%;
     border-collapse: separate;
     border-spacing: 0 4px;
-    font-size: 16px;
+    font-size: 12px;
+    font: bold;
     font-family:
         "Aptos",
         -apple-system,
@@ -389,9 +413,8 @@
     text-align: center;
     font-weight: bold;
     color: #000000;
-    font-size: 10.5px;
+    font-size: 12px;
     text-transform: uppercase;
-    letter-spacing: 0.01em;
     background-color: #e8e8e8;
     font-family:
         "Aptos",
@@ -437,7 +460,7 @@
         "Segoe UI",
         sans-serif;
     background-color: #e8e8e8;
-    font-size: 13px;
+    font-size: 9px;
     text-align: center;
     white-space: nowrap;
     min-height: 35px;
@@ -450,8 +473,14 @@
 
 .publisher-table td:first-child {
     text-align: left;
-    font-weight: 500;
-    font-size: 13px;
+    font-weight: normal;
+        font-family:
+        "Aptos",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    font-size: 9px;
     width: 13%;
     padding-left: 6px;
 }
