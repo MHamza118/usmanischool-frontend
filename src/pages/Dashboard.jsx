@@ -948,6 +948,7 @@ function Dashboard() {
     setShowQRCodeVideoModal,
     selectedQRCodeId,
     setSelectedQRCodeId,
+    selectedDate,
   } = useContext(QueueContext);
 
   // Initialize queuedItems from localStorage on mount
@@ -2383,91 +2384,24 @@ function Dashboard() {
           </div>
         )}
 
-        {activeTab === "conversions" && (
+        {activeTab === "conversions" && (() => {
+          // Merge scans from both periods and filter by the calendar's selected date
+          const allScans = [
+            ...(qrScansData.past1 || []),
+            ...(qrScansData.past30 || []),
+          ];
+          const sel = selectedDate ? new Date(selectedDate) : new Date();
+          const filteredScans = allScans.filter((scan) => {
+            if (!scan.timestamp) return false;
+            const d = new Date(scan.timestamp);
+            return (
+              d.getFullYear() === sel.getFullYear() &&
+              d.getMonth() === sel.getMonth() &&
+              d.getDate() === sel.getDate()
+            );
+          });
+          return (
           <>
-            {/* Radio Filters - Completely Outside */}
-            <div
-              className="dashboard-table-filters"
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                alignItems: "center",
-                gap: "24px",
-                paddingRight: "20px",
-                width: "100%",
-              }}
-            >
-              <label
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "12px",
-                  cursor: "pointer",
-                  userSelect: "none",
-                }}
-              >
-                <input
-                  type="radio"
-                  name="qrTimePeriod"
-                  value="past1"
-                  checked={qrTimePeriod === "past1"}
-                  onChange={(e) => setQrTimePeriod(e.target.value)}
-                  style={{
-                    width: "20px",
-                    height: "20px",
-                    cursor: "pointer",
-                    accentColor: "#0284c7",
-                  }}
-                />
-                <span
-                  style={{
-                    fontSize: "14px",
-                    fontWeight: qrTimePeriod === "past1" ? "600" : "normal",
-                    color: qrTimePeriod === "past1" ? "#0284c7" : "#64748b",
-                    fontFamily:
-                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  }}
-                >
-                  24 Hours
-                </span>
-              </label>
-
-              <label
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "12px",
-                  cursor: "pointer",
-                  userSelect: "none",
-                }}
-              >
-                <input
-                  type="radio"
-                  name="qrTimePeriod"
-                  value="past30"
-                  checked={qrTimePeriod === "past30"}
-                  onChange={(e) => setQrTimePeriod(e.target.value)}
-                  style={{
-                    width: "20px",
-                    height: "20px",
-                    cursor: "pointer",
-                    accentColor: "#0284c7",
-                  }}
-                />
-                <span
-                  style={{
-                    fontSize: "14px",
-                    fontWeight: qrTimePeriod === "past30" ? "600" : "normal",
-                    color: qrTimePeriod === "past30" ? "#0284c7" : "#64748b",
-                    fontFamily:
-                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  }}
-                >
-                  Past 7 Days
-                </span>
-              </label>
-            </div>
-
             <div className="view-container animate-fade-in">
               <div className="dashboard-table-container">
                 <table className="dashboard-table">
@@ -2486,8 +2420,8 @@ function Dashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {(qrScansData[qrTimePeriod] || []).length > 0 ? (
-                      qrScansData[qrTimePeriod].map((scan, idx) => (
+                    {filteredScans.length > 0 ? (
+                      filteredScans.map((scan, idx) => (
                         <tr key={idx}>
                           <td>{scan.date}</td>
                           <td>{scan.time}</td>
@@ -2616,7 +2550,8 @@ function Dashboard() {
               </div>
             </div>
           </>
-        )}
+          );
+        })()}
 
         {activeTab === "spotlight" && (
           <div className="view-container animate-fade-in">
@@ -3583,7 +3518,14 @@ function Dashboard() {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            6/18/26
+                            {(() => {
+                              const scanDate = selectedLogRow?.timestamp
+                                ? new Date(selectedLogRow.timestamp)
+                                : new Date();
+                              const transfer = new Date(scanDate);
+                              transfer.setDate(transfer.getDate() + 2);
+                              return `${transfer.getMonth() + 1}/${transfer.getDate()}/${String(transfer.getFullYear()).slice(2)}`;
+                            })()}
                           </div>
                         </div>
                       </div>
@@ -4178,7 +4120,12 @@ function Dashboard() {
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">Transfer Date</div>
-                                <div class="detail-value">6/18/26</div>
+                                <div class="detail-value">${(() => {
+                                  const sd = logRowToPrint?.timestamp ? new Date(logRowToPrint.timestamp) : new Date();
+                                  const td = new Date(sd);
+                                  td.setDate(td.getDate() + 2);
+                                  return `${td.getMonth() + 1}/${td.getDate()}/${String(td.getFullYear()).slice(2)}`;
+                                })()}</div>
                               </div>
                             </div>
 
@@ -4581,9 +4528,11 @@ function Dashboard() {
                             style={{
                               fontSize: "12px",
                               fontWeight: "bold",
-                              color: "#1e293b",
+                              color: "#0284c7",
                               textTransform: "uppercase",
                               marginBottom: "6px",
+                              fontFamily:
+                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
                             Timestamp
@@ -4592,7 +4541,7 @@ function Dashboard() {
                             style={{
                               fontSize: "14px",
                               fontWeight: "normal",
-                              color: "#1e293b",
+                              color: "#0284c7",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}

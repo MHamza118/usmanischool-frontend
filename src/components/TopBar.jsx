@@ -87,7 +87,6 @@ const TopBar = ({
 
         <div className="topbar-center" style={{ paddingLeft: "220px" }}>
           <div className="topbar-title-wrapper">
-            <h1 className="topbar-title">Performance Ledger</h1>
             {currentTime && (
               <div className="topbar-last-updated">
                 <span className="topbar-last-updated-label">LAST UPDATED</span>

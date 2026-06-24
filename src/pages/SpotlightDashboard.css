@@ -398,6 +398,7 @@
 .spotlight-dashboard .tabs-container {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 32px;
 }
 
@@ -429,9 +430,9 @@
 }
 
 .spotlight-dashboard .aggregation-text {
-  font-size: 14px;
-  color: #666;
-  font-weight: normal;
+  font-size: 16px;
+  color: #8e8e8e;
+  font-weight: bold;
   font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 

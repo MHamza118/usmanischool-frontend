@@ -5,7 +5,7 @@ import './SpotlightDashboard.css';
 import { QueueContext } from '../context/QueueContext';
 
 export default function SpotlightDashboard() {
-  const { setActiveTab, setSpotlightReportData, setOnBackCallback, setSelectedMetric: setContextSelectedMetric } = useContext(QueueContext);
+  const { setActiveTab, setSpotlightReportData, setOnBackCallback, setSelectedMetric: setContextSelectedMetric, selectedDate } = useContext(QueueContext);
   const [pauseMoments, setPauseMoments] = useState([]);
   const [a2arMetrics, setA2arMetrics] = useState(null);
   const [selectedMoment, setSelectedMoment] = useState(null);
@@ -147,6 +147,12 @@ export default function SpotlightDashboard() {
     setFilters(prev => ({ ...prev, [key]: value }));
   };
 
+  // Format the calendar's selected date as M/D/YYYY
+  const selectedDateText = (() => {
+    const d = selectedDate ? new Date(selectedDate) : new Date();
+    return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
+  })();
+
   const applyFilters = () => {
     fetchSpotlightData();
   };
@@ -246,27 +252,7 @@ export default function SpotlightDashboard() {
     <div className="spotlight-dashboard">
       <header className="spotlight-header-tabs">
         <div className="tabs-container">
-          <label className="tab-option">
-            <input
-              type="radio"
-              name="timePeriod"
-              value="7days"
-              checked={timePeriod === '7days'}
-              onChange={(e) => setTimePeriod(e.target.value)}
-            />
-            <span className="tab-label">Past 7 Days</span>
-          </label>
-          <label className="tab-option">
-            <input
-              type="radio"
-              name="timePeriod"
-              value="30days"
-              checked={timePeriod === '30days'}
-              onChange={(e) => setTimePeriod(e.target.value)}
-            />
-            <span className="tab-label">Past 30 Days</span>
-          </label>
-          <span className="aggregation-text">Aggregated in Real Time</span>
+          <span className="aggregation-text">Aggregated</span>
         </div>
       </header>
 
@@ -288,8 +274,7 @@ export default function SpotlightDashboard() {
               <td className="metric-description">Attention to Action Rate</td>
               <td className="metric-value">
                 <div className="value-with-period">
-                  <div className="value-number">10</div>
-                  <div className="value-period">{timePeriod === '7days' ? 'Past 7 Days' : 'Past 30 Days'}</div>
+                  <div className="value-period">{selectedDateText}</div>
                 </div>
               </td>
               <td className="metric-performance">
@@ -308,8 +293,7 @@ export default function SpotlightDashboard() {
               <td className="metric-description">Attention Response Velocity</td>
               <td className="metric-value">
                 <div className="value-with-period">
-                  <div className="value-number">10</div>
-                  <div className="value-period">{timePeriod === '7days' ? 'Past 7 Days' : 'Past 30 Days'}</div>
+                  <div className="value-period">{selectedDateText}</div>
                 </div>
               </td>
               <td className="metric-performance">
@@ -328,8 +312,7 @@ export default function SpotlightDashboard() {
               <td className="metric-description">Attention Composite Index</td>
               <td className="metric-value">
                 <div className="value-with-period">
-                  <div className="value-number">10</div>
-                  <div className="value-period">{timePeriod === '7days' ? 'Past 7 Days' : 'Past 30 Days'}</div>
+                  <div className="value-period">{selectedDateText}</div>
                 </div>
               </td>
               <td className="metric-performance">

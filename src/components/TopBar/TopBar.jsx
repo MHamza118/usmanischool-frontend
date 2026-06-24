@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Menu, Bell } from "lucide-react";
+import { Menu, Bell, CalendarDays } from "lucide-react";
 import api from "../../services/api";
 import "./TopBar.css";
 
@@ -13,10 +13,22 @@ const TopBar = ({
   onBack,
   selectedMetric,
   currentTime,
+  selectedDate,
+  onDateChange,
 }) => {
   const navigate = useNavigate();
-  const [currentDate, setCurrentDate] = useState("");
+  const today = new Date();
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+
+  const formatDate = (d) => {
+    const mm = d.getMonth() + 1;
+    const dd = d.getDate();
+    const yyyy = d.getFullYear();
+    return `${mm}/${dd}/${yyyy}`;
+  };
+
+  const currentDate = formatDate(selectedDate || today);
 
   useEffect(() => {
     const handleResize = () => {
@@ -27,10 +39,57 @@ const TopBar = ({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  useEffect(() => {
-    const options = { year: "numeric", month: "short", day: "numeric" };
-    setCurrentDate(new Date().toLocaleDateString("en-US", options));
-  }, []);
+  const [viewMonth, setViewMonth] = useState((selectedDate || today).getMonth());
+  const [viewYear, setViewYear] = useState((selectedDate || today).getFullYear());
+
+  const calendarDays = (() => {
+    const first = new Date(viewYear, viewMonth, 1);
+    const startDay = first.getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const days = [];
+    for (let i = 0; i < startDay; i++) days.push(null);
+    for (let i = 1; i <= daysInMonth; i++) days.push(i);
+    return days;
+  })();
+
+  const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+  ];
+
+  const prevMonth = () => {
+    if (viewMonth === 0) { setViewMonth(11); setViewYear(viewYear - 1); }
+    else setViewMonth(viewMonth - 1);
+  };
+
+  const nextMonth = () => {
+    if (viewMonth === 11) { setViewMonth(0); setViewYear(viewYear + 1); }
+    else setViewMonth(viewMonth + 1);
+  };
+
+  const pickDate = (day) => {
+    const d = new Date(viewYear, viewMonth, day);
+    if (onDateChange) {
+      onDateChange(d);
+    }
+    setCalendarOpen(false);
+  };
+
+  const isSameDay = (day) =>
+    day &&
+    viewYear === (selectedDate || today).getFullYear() &&
+    viewMonth === (selectedDate || today).getMonth() &&
+    day === (selectedDate || today).getDate();
+
+  const isToday = (day) => {
+    const t = new Date();
+    return (
+      day &&
+      viewYear === t.getFullYear() &&
+      viewMonth === t.getMonth() &&
+      day === t.getDate()
+    );
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -93,7 +152,6 @@ const TopBar = ({
           }}
         >
           <div className="topbar-title-wrapper">
-            <h1 className="topbar-title">Performance Ledger</h1>
             {currentTime && (
               <div className="topbar-last-updated">
                 <span className="topbar-last-updated-label">LAST UPDATED</span>
@@ -150,6 +208,38 @@ const TopBar = ({
             position: "relative",
           }}
         >
+          <div className="breadcrumb-date-wrapper">
+            <button className="breadcrumb-date-btn" onClick={() => setCalendarOpen(!calendarOpen)}>
+              <CalendarDays size={18} color="#ffffff" strokeWidth={2} />
+              <span className="breadcrumb-date-text">{currentDate}</span>
+            </button>
+            {calendarOpen && (
+              <div className="calendar-dropdown">
+                <div className="calendar-header">
+                  <button className="calendar-nav" onClick={prevMonth}>‹</button>
+                  <span className="calendar-month-year">{monthNames[viewMonth]} {viewYear}</span>
+                  <button className="calendar-nav" onClick={nextMonth}>›</button>
+                </div>
+                <div className="calendar-weekdays">
+                  {["Su","Mo","Tu","We","Th","Fr","Sa"].map((d) => (
+                    <div key={d} className="calendar-weekday">{d}</div>
+                  ))}
+                </div>
+                <div className="calendar-grid">
+                  {calendarDays.map((day, i) => (
+                    <button
+                      key={i}
+                      className={`calendar-day${isSameDay(day) ? " selected" : ""}${isToday(day) ? " today" : ""}`}
+                      disabled={!day}
+                      onClick={() => day && pickDate(day)}
+                    >
+                      {day || ""}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
           <div
             style={{
               fontSize: "clamp(14px, 3vw, 18px)",
