@@ -46,7 +46,7 @@ export default function PauseOpportunities() {
     averageDuration: 0,
     totalConversions: 0,
     conversionRate: 0,
-    publishers: [],
+    rows: [],
   });
   const [loading, setLoading] = useState(true);
 
@@ -67,37 +67,50 @@ export default function PauseOpportunities() {
       if (response.data.moments) {
         const moments = response.data.moments;
         const totalOpportunities = moments.length;
-        const totalConversions = moments.filter(m => m.converted).length;
+        const totalConversions = moments.filter(m => m.conversionOccurred).length;
         const conversionRate = totalOpportunities > 0 ? ((totalConversions / totalOpportunities) * 100).toFixed(2) : 0;
-        
-        const publisherMap = {};
+
+        // Group by publisher + program (matches image: one row per publisher+program)
+        const rowsMap = {};
         moments.forEach(moment => {
           const pub = moment.publisher || 'Unknown';
-          if (!publisherMap[pub]) {
-            publisherMap[pub] = {
-              name: pub,
-              opportunities: 0,
-              duration: 0,
+          const program = moment.programTitle || 'Unknown';
+          const key = `${pub}__${program}`;
+          if (!rowsMap[key]) {
+            rowsMap[key] = {
+              publisher: pub,
+              program,
+              pauseEvents: 0,
+              durationSum: 0,
               conversions: 0,
-              ctr: 0,
             };
           }
-          publisherMap[pub].opportunities += 1;
-          publisherMap[pub].duration += moment.duration || 0;
-          if (moment.converted) publisherMap[pub].conversions += 1;
+          rowsMap[key].pauseEvents += 1;
+          rowsMap[key].durationSum += moment.playbackPositionMs || 0;
+          if (moment.conversionOccurred) rowsMap[key].conversions += 1;
         });
 
-        const publishers = Object.values(publisherMap).map(pub => ({
-          ...pub,
-          ctr: pub.opportunities > 0 ? ((pub.conversions / pub.opportunities) * 100).toFixed(2) : 0,
-        }));
+        const rows = Object.values(rowsMap).map(row => {
+          const avgMs = row.pauseEvents > 0 ? row.durationSum / row.pauseEvents : 0;
+          const conversionRate = row.pauseEvents > 0 ? ((row.conversions / row.pauseEvents) * 100).toFixed(2) : 0;
+          return {
+            ...row,
+            avgDurationMs: avgMs,
+            conversionRate,
+          };
+        });
+
+        // Aggregate total average duration across all moments
+        const totalAvgDurationMs = moments.length > 0
+          ? moments.reduce((sum, m) => sum + (m.playbackPositionMs || 0), 0) / moments.length
+          : 0;
 
         setData({
           totalOpportunities,
-          averageDuration: moments.length > 0 ? (moments.reduce((sum, m) => sum + (m.duration || 0), 0) / moments.length).toFixed(2) : 0,
+          averageDuration: totalAvgDurationMs,
           totalConversions,
           conversionRate,
-          publishers,
+          rows,
         });
       }
     } catch (error) {
@@ -107,100 +120,52 @@ export default function PauseOpportunities() {
     }
   };
 
+  // Format milliseconds into a human-readable duration (e.g. "23m 55s", "45s")
+  const formatDuration = (ms) => {
+    if (!ms || ms <= 0) return '0s';
+    const totalSeconds = Math.floor(ms / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    if (minutes > 0) return `${minutes}m ${seconds}s`;
+    return `${seconds}s`;
+  };
+
   if (loading) {
     return <div className="loading">Loading pause opportunities...</div>;
   }
 
   return (
     <div className="pause-opportunities-page">
-      {/* Time Period Selection */}
-      <div className="po-time-period">
-        <label className="po-radio-label">
-          <input
-            type="radio"
-            name="timePeriod"
-            value="7days"
-            checked={timePeriod === '7days'}
-            onChange={(e) => setTimePeriod(e.target.value)}
-          />
-          <span>Past 7 Days</span>
-        </label>
-        <label className="po-radio-label">
-          <input
-            type="radio"
-            name="timePeriod"
-            value="30days"
-            checked={timePeriod === '30days'}
-            onChange={(e) => setTimePeriod(e.target.value)}
-          />
-          <span>Past 30 Days</span>
-        </label>
-      </div>
-
-      {/* Stats Section */}
-      <div className="po-stats-bar">
-        <div className="po-stats-labels-container">
-          <div className="po-stats-item">
-            <div className="po-stats-label">Total Opportunities</div>
-          </div>
-          <div className="po-stats-item">
-            <div className="po-stats-label">Average Duration</div>
-          </div>
-          <div className="po-stats-item">
-            <div className="po-stats-label">Total Conversions</div>
-          </div>
-          <div className="po-stats-item">
-            <div className="po-stats-label">Average Conversion Rate</div>
-          </div>
-        </div>
-        <div className="po-stats-divider"></div>
-        <div className="po-stats-values-container">
-          <div className="po-stats-item">
-            <div className="po-stats-value">(----)</div>
-          </div>
-          <div className="po-stats-item">
-            <div className="po-stats-value">(----)</div>
-          </div>
-          <div className="po-stats-item">
-            <div className="po-stats-value">(----)</div>
-          </div>
-          <div className="po-stats-item">
-            <div className="po-stats-value">(----)</div>
-          </div>
-        </div>
-      </div>
-
       {/* Publishers Table */}
       <div className="po-table-container">
         <table className="po-table">
           <thead>
             <tr>
               <th>PUBLISHER</th>
-              <th>OPPORTUNITIES</th>
-              <th>DURATION</th>
-              <th>CONVERSIONS</th>
-              <th>CTR</th>
+              <th>PROGRAM</th>
+              <th>PAUSE EVENTS</th>
+              <th>AVG PAUSE DURATION</th>
+              <th>QR CONVERSION RATE</th>
+              <th>VERIFIED CONVERSIONS</th>
             </tr>
           </thead>
           <tbody>
-            {data.publishers.length > 0 ? (
-              data.publishers.map((pub, idx) => (
-                <tr key={idx}>
-                  <td className="po-publisher-cell">
-                    <PublisherIcon name={pub.name} />
-                    {pub.name}
-                  </td>
-                  <td>(—)</td>
-                  <td>(—)</td>
-                  <td>(—)</td>
-                  <td>(—)</td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="5" className="po-no-data">No pause opportunities data available</td>
-              </tr>
-            )}
+            <tr>
+              <td className="po-publisher-cell">Tubi/Roku</td>
+              <td className="po-program-cell">Program 1</td>
+              <td>Total Pause Events</td>
+              <td>Avg Pause Program Duration</td>
+              <td>Avg QR % Conversion Rate</td>
+              <td>Total Verified Conversions</td>
+            </tr>
+            <tr>
+              <td className="po-publisher-cell">Tubi/Roku</td>
+              <td className="po-program-cell">Program 1</td>
+              <td>Total Pause Events</td>
+              <td>Avg Pause Program Duration</td>
+              <td>Avg QR % Conversion Rate</td>
+              <td>Total Verified Conversions</td>
+            </tr>
           </tbody>
         </table>
       </div>

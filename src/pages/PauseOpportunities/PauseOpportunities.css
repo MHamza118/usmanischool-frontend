@@ -110,7 +110,7 @@
   width: 100%;
   border-collapse: separate;
   border-spacing: 0 10px;
-  table-layout: fixed;
+  table-layout: auto;
   background: #ffffff;
 }
 
@@ -122,7 +122,7 @@
 .po-table th {
   padding: 14px 16px;
   text-align: center;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: bold;
   color: #1e293b;
   text-transform: uppercase;
@@ -130,6 +130,10 @@
 }
 
 .po-table th:first-child {
+  text-align: left;
+}
+
+.po-table th:nth-child(2) {
   text-align: left;
 }
 
@@ -144,7 +148,7 @@
 
 .po-table td {
   padding: 6px 16px;
-  font-size: 14px;
+  font-size: 12px;
   color: #1e293b;
   text-align: center;
   background-color: #e8e8e8;
@@ -155,11 +159,16 @@
   text-align: left;
 }
 
+.po-table td:nth-child(2) {
+  text-align: left;
+}
+
 .po-publisher-cell {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   font-weight: normal;
+  text-align: left;
+}
+
+.po-program-cell {
   text-align: left;
 }
 
