@@ -1163,9 +1163,9 @@ function Dashboard() {
             const avgDuration =
               stats.durations.length > 0
                 ? Math.round(
-                  stats.durations.reduce((a, b) => a + b, 0) /
-                  stats.durations.length,
-                )
+                    stats.durations.reduce((a, b) => a + b, 0) /
+                      stats.durations.length,
+                  )
                 : 0;
             const percentage =
               stats.opportunities > 0
@@ -1599,9 +1599,9 @@ function Dashboard() {
       const devices = (apiData.breakdowns && apiData.breakdowns.devices) || [];
       const visits = Array.isArray(apiData.timeSeries)
         ? apiData.timeSeries.map((v) => ({
-          _id: v.date,
-          count: v.scans,
-        }))
+            _id: v.date,
+            count: v.scans,
+          }))
         : [];
 
       setSummary({
@@ -1798,9 +1798,9 @@ function Dashboard() {
         scan.device || "N/A",
         scan.conversion || scan.status === "Converted" ? "Yes" : "No",
         scan.conversionAction ||
-        (scan.conversion || scan.status === "Converted"
-          ? "Converted"
-          : "No Conversion"),
+          (scan.conversion || scan.status === "Converted"
+            ? "Converted"
+            : "No Conversion"),
       ]
         .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
         .join(",");
@@ -2384,142 +2384,145 @@ function Dashboard() {
           </div>
         )}
 
-        {activeTab === "conversions" && (() => {
-          // Merge scans from both periods and filter by the calendar's selected date
-          const allScans = [
-            ...(qrScansData.past1 || []),
-            ...(qrScansData.past30 || []),
-          ];
-          const sel = selectedDate ? new Date(selectedDate) : new Date();
-          const filteredScans = allScans.filter((scan) => {
-            if (!scan.timestamp) return false;
-            const d = new Date(scan.timestamp);
+        {activeTab === "conversions" &&
+          (() => {
+            // Merge scans from both periods and filter by the calendar's selected date
+            const allScans = [
+              ...(qrScansData.past1 || []),
+              ...(qrScansData.past30 || []),
+            ];
+            const sel = selectedDate ? new Date(selectedDate) : new Date();
+            const filteredScans = allScans.filter((scan) => {
+              if (!scan.timestamp) return false;
+              const d = new Date(scan.timestamp);
+              return (
+                d.getFullYear() === sel.getFullYear() &&
+                d.getMonth() === sel.getMonth() &&
+                d.getDate() === sel.getDate()
+              );
+            });
             return (
-              d.getFullYear() === sel.getFullYear() &&
-              d.getMonth() === sel.getMonth() &&
-              d.getDate() === sel.getDate()
-            );
-          });
-          return (
-          <>
-            <div className="view-container animate-fade-in">
-              <div className="dashboard-table-container">
-                <table className="dashboard-table">
-                  <thead>
-                    <tr>
-                      <th>DATE</th>
-                      <th>TIME</th>
-                      <th>TIMESTAMP</th>
-                      <th>PUBLISHER</th>
-                      <th>PROGRAM</th>
-                      <th>QR CODE ID</th>
-                      <th>DEVICE</th>
-                      <th>VERIFIED CONVERSIONS</th>
-                      <th>SETTLEMENT</th>
-                      {/* <th>EXPORT</th> */}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredScans.length > 0 ? (
-                      filteredScans.map((scan, idx) => (
-                        <tr key={idx}>
-                          <td>{scan.date}</td>
-                          <td>{scan.time}</td>
-                          <td
-                            style={{
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              fontSize: "13px",
-                              fontWeight: "normal",
-                              color: "#1e293b",
-                              whiteSpace: "normal",
-                              wordWrap: "break-word",
-                              maxWidth: "120px",
-                            }}
-                          >
-                            {scan.timestamp
-                              ? new Date(scan.timestamp).toLocaleString()
-                              : "N/A"}
-                          </td>
-                          <td>{scan.publisher}</td>
-                          <td>{scan.program || "N/A"}</td>
-                          <td style={{ maxWidth: "100px" }}>
-                            <button
-                              className="qr-id-link"
-                              style={{
-                                background: "none",
-                                border: "none",
-                                padding: 0,
-                                font: "inherit",
-                                cursor: "pointer",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                whiteSpace: "nowrap",
-                                display: "block",
-                                width: "100%",
-                                color:
-                                  (scan.qrCode || scan.qrCodeId) ===
-                                    "stbks-001(S)"
-                                    ? "#1b5e20"
-                                    : "#2563eb",
-                                textDecoration: "underline",
-                                fontWeight: "600",
-                              }}
-                              onClick={() => {
-                                setSelectedQRCodeId(
-                                  scan.qrCode || scan.qrCodeId,
-                                );
-                                setShowQRCodeVideoModal(true);
-                              }}
-                            >
-                              {scan.qrCode || scan.qrCodeId}
-                            </button>
-                          </td>
-                          <td style={{ fontSize: "13px", maxWidth: "100px" }}>
-                            {scan.device
-                              ? (() => {
-                                const parts = scan.device
-                                  .split("/")
-                                  .map((p) => p.trim());
-                                let os = parts[0];
-                                let browser = parts[1];
+              <>
+                <div className="view-container animate-fade-in">
+                  <div className="dashboard-table-container">
+                    <table className="dashboard-table">
+                      <thead>
+                        <tr>
+                          <th>DATE</th>
+                          <th>TIME</th>
+                          <th>TIMESTAMP</th>
+                          <th>PUBLISHER</th>
+                          <th>PROGRAM</th>
+                          <th>QR CODE ID</th>
+                          <th>DEVICE</th>
+                          <th>VERIFIED CONVERSIONS</th>
+                          <th>SETTLEMENT</th>
+                          {/* <th>EXPORT</th> */}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredScans.length > 0 ? (
+                          filteredScans.map((scan, idx) => (
+                            <tr key={idx}>
+                              <td>{scan.date}</td>
+                              <td>{scan.time}</td>
+                              <td
+                                style={{
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  fontSize: "13px",
+                                  fontWeight: "normal",
+                                  color: "#1e293b",
+                                  whiteSpace: "normal",
+                                  wordWrap: "break-word",
+                                  maxWidth: "120px",
+                                }}
+                              >
+                                {scan.timestamp
+                                  ? new Date(scan.timestamp).toLocaleString()
+                                  : "N/A"}
+                              </td>
+                              <td>{scan.publisher}</td>
+                              <td>{scan.program || "N/A"}</td>
+                              <td style={{ maxWidth: "100px" }}>
+                                <button
+                                  className="qr-id-link"
+                                  style={{
+                                    background: "none",
+                                    border: "none",
+                                    padding: 0,
+                                    font: "inherit",
+                                    cursor: "pointer",
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    whiteSpace: "nowrap",
+                                    display: "block",
+                                    width: "100%",
+                                    color:
+                                      (scan.qrCode || scan.qrCodeId) ===
+                                      "stbks-001(S)"
+                                        ? "#1b5e20"
+                                        : "#2563eb",
+                                    textDecoration: "underline",
+                                    fontWeight: "600",
+                                  }}
+                                  onClick={() => {
+                                    setSelectedQRCodeId(
+                                      scan.qrCode || scan.qrCodeId,
+                                    );
+                                    setShowQRCodeVideoModal(true);
+                                  }}
+                                >
+                                  {scan.qrCode || scan.qrCodeId}
+                                </button>
+                              </td>
+                              <td
+                                style={{ fontSize: "13px", maxWidth: "100px" }}
+                              >
+                                {scan.device
+                                  ? (() => {
+                                      const parts = scan.device
+                                        .split("/")
+                                        .map((p) => p.trim());
+                                      let os = parts[0];
+                                      let browser = parts[1];
 
-                                if (os.toLowerCase() === "mobile") {
-                                  os = parts[1];
-                                  browser = parts[2];
-                                }
+                                      if (os.toLowerCase() === "mobile") {
+                                        os = parts[1];
+                                        browser = parts[2];
+                                      }
 
-                                const browserClean = browser
-                                  ? browser.replace(/^Mobile\s+/, "")
-                                  : "";
-                                return `${os}/${browserClean}`;
-                              })()
-                              : "N/A"}
-                          </td>
-                          <td>
-                            <button
-                              className="btn-view-logs"
-                              onClick={() => {
-                                setSelectedLogRow(scan);
-                                setShowVerifiedModal(true);
-                              }}
-                              title="View verification details"
-                            >
-                              VIEW
-                            </button>
-                          </td>
-                          <td>
-                            <button
-                              className="btn-view-logs"
-                              onClick={() => {
-                                setSelectedLogRow(scan);
-                                setShowQueueModal(true);
-                              }}
-                            >
-                              VIEW
-                            </button>
-                          </td>
-                          {/* <td>
+                                      const browserClean = browser
+                                        ? browser.replace(/^Mobile\s+/, "")
+                                        : "";
+                                      return `${os}/${browserClean}`;
+                                    })()
+                                  : "N/A"}
+                              </td>
+                              <td>
+                                <button
+                                  className="btn-view-logs"
+                                  onClick={() => {
+                                    setSelectedLogRow(scan);
+                                    setShowVerifiedModal(true);
+                                  }}
+                                  title="View verification details"
+                                >
+                                  VIEW
+                                </button>
+                              </td>
+                              <td>
+                                <button
+                                  className="btn-view-logs"
+                                  onClick={() => {
+                                    setSelectedLogRow(scan);
+                                    setShowQueueModal(true);
+                                  }}
+                                >
+                                  VIEW
+                                </button>
+                              </td>
+                              {/* <td>
                         <button
                           className="btn-export"
                           style={{ margin: '0 auto' }}
@@ -2529,29 +2532,29 @@ function Dashboard() {
                           {isScanExportDownloaded(scan) ? "[Q]" : "[ ]"}
                         </button>
                       </td> */}
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td
-                          colSpan="9"
-                          style={{
-                            textAlign: "center",
-                            padding: "40px",
-                            color: "#64748b",
-                          }}
-                        >
-                          No verified engagements found for this period.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </>
-          );
-        })()}
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td
+                              colSpan="9"
+                              style={{
+                                textAlign: "center",
+                                padding: "40px",
+                                color: "#64748b",
+                              }}
+                            >
+                              No verified engagements found for this period.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </>
+            );
+          })()}
 
         {activeTab === "spotlight" && (
           <div className="view-container animate-fade-in">
@@ -2790,7 +2793,7 @@ function Dashboard() {
                   </thead>
                   <tbody>
                     {currentPauseData.publishers &&
-                      currentPauseData.publishers.length > 0 ? (
+                    currentPauseData.publishers.length > 0 ? (
                       currentPauseData.publishers.map((pub, idx) => (
                         <tr key={idx}>
                           <td>
@@ -3192,12 +3195,12 @@ function Dashboard() {
                         >
                           {selectedLogRow?.timestamp
                             ? new Date(
-                              selectedLogRow.timestamp,
-                            ).toLocaleString()
+                                selectedLogRow.timestamp,
+                              ).toLocaleString()
                             : queuedItems[0]?.timestamp
                               ? new Date(
-                                queuedItems[0].timestamp,
-                              ).toLocaleString()
+                                  queuedItems[0].timestamp,
+                                ).toLocaleString()
                               : "N/A"}
                         </div>
                       </div>
@@ -3485,7 +3488,7 @@ function Dashboard() {
                             onClick={() => {
                               setSelectedQRCodeId(
                                 selectedLogRow.qrCode ||
-                                selectedLogRow.qrCodeId,
+                                  selectedLogRow.qrCodeId,
                               );
                               setShowQRCodeVideoModal(true);
                             }}
@@ -3670,7 +3673,7 @@ function Dashboard() {
                                   fontWeight: "600",
                                   color:
                                     (item.qrCode || item.qrCodeId) ===
-                                      "stbks-001(S)"
+                                    "stbks-001(S)"
                                       ? "#1b5e20"
                                       : "#2563eb",
                                   textDecoration: "underline",
@@ -4121,7 +4124,9 @@ function Dashboard() {
                               <div class="detail-item">
                                 <div class="detail-label">Transfer Date</div>
                                 <div class="detail-value">${(() => {
-                                  const sd = logRowToPrint?.timestamp ? new Date(logRowToPrint.timestamp) : new Date();
+                                  const sd = logRowToPrint?.timestamp
+                                    ? new Date(logRowToPrint.timestamp)
+                                    : new Date();
                                   const td = new Date(sd);
                                   td.setDate(td.getDate() + 2);
                                   return `${td.getMonth() + 1}/${td.getDate()}/${String(td.getFullYear()).slice(2)}`;
@@ -4548,8 +4553,8 @@ function Dashboard() {
                           >
                             {selectedLogRow?.timestamp
                               ? new Date(
-                                selectedLogRow.timestamp,
-                              ).toLocaleString()
+                                  selectedLogRow.timestamp,
+                                ).toLocaleString()
                               : "N/A"}
                           </div>
                         </div>
@@ -4658,7 +4663,7 @@ function Dashboard() {
                             onClick={() => {
                               setSelectedQRCodeId(
                                 selectedLogRow?.qrCode ||
-                                selectedLogRow?.qrCodeId,
+                                  selectedLogRow?.qrCodeId,
                               );
                               setShowQRCodeVideoModal(true);
                             }}

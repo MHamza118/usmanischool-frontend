@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Menu, Bell, CalendarDays } from "lucide-react";
+import { Menu, Bell } from "lucide-react";
 import api from "../../services/api";
 import "./TopBar.css";
 
@@ -39,8 +39,12 @@ const TopBar = ({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const [viewMonth, setViewMonth] = useState((selectedDate || today).getMonth());
-  const [viewYear, setViewYear] = useState((selectedDate || today).getFullYear());
+  const [viewMonth, setViewMonth] = useState(
+    (selectedDate || today).getMonth(),
+  );
+  const [viewYear, setViewYear] = useState(
+    (selectedDate || today).getFullYear(),
+  );
 
   const calendarDays = (() => {
     const first = new Date(viewYear, viewMonth, 1);
@@ -53,18 +57,32 @@ const TopBar = ({
   })();
 
   const monthNames = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
   ];
 
   const prevMonth = () => {
-    if (viewMonth === 0) { setViewMonth(11); setViewYear(viewYear - 1); }
-    else setViewMonth(viewMonth - 1);
+    if (viewMonth === 0) {
+      setViewMonth(11);
+      setViewYear(viewYear - 1);
+    } else setViewMonth(viewMonth - 1);
   };
 
   const nextMonth = () => {
-    if (viewMonth === 11) { setViewMonth(0); setViewYear(viewYear + 1); }
-    else setViewMonth(viewMonth + 1);
+    if (viewMonth === 11) {
+      setViewMonth(0);
+      setViewYear(viewYear + 1);
+    } else setViewMonth(viewMonth + 1);
   };
 
   const pickDate = (day) => {
@@ -209,20 +227,35 @@ const TopBar = ({
           }}
         >
           <div className="breadcrumb-date-wrapper">
-            <button className="breadcrumb-date-btn" onClick={() => setCalendarOpen(!calendarOpen)}>
-              <CalendarDays size={18} color="#ffffff" strokeWidth={2} />
+            <button
+              className="breadcrumb-date-btn"
+              onClick={() => setCalendarOpen(!calendarOpen)}
+            >
+              <img
+                src="/calendar.png"
+                alt="Calendar"
+                style={{ height: "40px", width: "40px" }}
+              />
               <span className="breadcrumb-date-text">{currentDate}</span>
             </button>
             {calendarOpen && (
               <div className="calendar-dropdown">
                 <div className="calendar-header">
-                  <button className="calendar-nav" onClick={prevMonth}>‹</button>
-                  <span className="calendar-month-year">{monthNames[viewMonth]} {viewYear}</span>
-                  <button className="calendar-nav" onClick={nextMonth}>›</button>
+                  <button className="calendar-nav" onClick={prevMonth}>
+                    ‹
+                  </button>
+                  <span className="calendar-month-year">
+                    {monthNames[viewMonth]} {viewYear}
+                  </span>
+                  <button className="calendar-nav" onClick={nextMonth}>
+                    ›
+                  </button>
                 </div>
                 <div className="calendar-weekdays">
-                  {["Su","Mo","Tu","We","Th","Fr","Sa"].map((d) => (
-                    <div key={d} className="calendar-weekday">{d}</div>
+                  {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+                    <div key={d} className="calendar-weekday">
+                      {d}
+                    </div>
                   ))}
                 </div>
                 <div className="calendar-grid">
