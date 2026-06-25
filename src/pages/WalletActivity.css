@@ -235,7 +235,7 @@
 .summary-category-header {
     font-size: 12px;
     font-weight: bold;
-        font-family:
+    font-family:
         "Aptos",
         -apple-system,
         BlinkMacSystemFont,
@@ -293,10 +293,10 @@
 }
 
 .summary-value {
-    font-size: 9px;
+    font-size: 11px;
     color: #000000;
     font-weight: normal;
-        font-family:
+    font-family:
         "Aptos",
         -apple-system,
         BlinkMacSystemFont,
@@ -460,7 +460,7 @@
         "Segoe UI",
         sans-serif;
     background-color: #e8e8e8;
-    font-size: 9px;
+    font-size: 11px;
     text-align: center;
     white-space: nowrap;
     min-height: 35px;
@@ -474,13 +474,13 @@
 .publisher-table td:first-child {
     text-align: left;
     font-weight: normal;
-        font-family:
+    font-family:
         "Aptos",
         -apple-system,
         BlinkMacSystemFont,
         "Segoe UI",
         sans-serif;
-    font-size: 9px;
+    font-size: 11px;
     width: 13%;
     padding-left: 6px;
 }
