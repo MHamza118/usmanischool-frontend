@@ -2378,7 +2378,7 @@ function Dashboard() {
                     "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                 }}
               >
-                {new Date().toLocaleDateString("en-US")}
+                {(selectedDate || new Date()).toLocaleDateString("en-US")}
               </h2>
             </div>
           </div>
