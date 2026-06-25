@@ -39,7 +39,7 @@ const PublisherIcon = ({ name }) => {
 
 export default function PauseOpportunities() {
   const navigate = useNavigate();
-  const { setActiveTab } = useContext(QueueContext);
+  const { setActiveTab, setPauseReportData } = useContext(QueueContext);
   const [timePeriod, setTimePeriod] = useState('7days');
   const [data, setData] = useState({
     totalOpportunities: 0,
@@ -58,6 +58,11 @@ export default function PauseOpportunities() {
   useEffect(() => {
     fetchPauseOpportunities();
   }, [timePeriod]);
+
+  // Sync data to context for modal
+  useEffect(() => {
+    setPauseReportData(data);
+  }, [data, setPauseReportData]);
 
   const fetchPauseOpportunities = async () => {
     try {

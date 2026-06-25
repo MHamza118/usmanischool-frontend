@@ -184,14 +184,15 @@ const Layout = ({ children }) => {
               .header { margin-bottom: 24px; }
               .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
               .header p { font-size: 12px; color: #64748b; }
-              .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; background: #e8e8e8; padding: 16px; border-radius: 6px; }
-              .stat-card { text-align: center; }
-              .stat-label { font-size: 12px; font-weight: 600; color: #000000; text-transform: uppercase; margin-bottom: 8px; }
-              .stat-value { font-size: 18px; font-weight: 700; color: #000000; }
-              .section-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 12px; margin-top: 24px; }
-              table { width: 100%; border-collapse: separate; border-spacing: 0 8px; margin-bottom: 24px; }
-              th { background: #e8e8e8; padding: 12px 16px; text-align: left; font-weight: 700; color: #000000; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
-              td { padding: 12px 16px; color: #1e293b; background: #e8e8e8; }
+              table { width: 100%; border-collapse: separate; border-spacing: 0 10px; margin-bottom: 24px; table-layout: auto; }
+              th { background: #e8e8e8; padding: 14px 16px; font-weight: bold; color: #1e293b; font-size: 12px; text-transform: uppercase; }
+              th:first-child { text-align: left; }
+              th:nth-child(2) { text-align: left; }
+              th:not(:first-child):not(:nth-child(2)) { text-align: center; }
+              td { padding: 6px 16px; color: #1e293b; background: #e8e8e8; font-size: 12px; }
+              td:first-child { text-align: left; font-weight: normal; }
+              td:nth-child(2) { text-align: left; }
+              td:not(:first-child):not(:nth-child(2)) { text-align: center; }
               .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
             </style>
           </head>
@@ -201,50 +202,34 @@ const Layout = ({ children }) => {
               <p>Generated on ${new Date().toLocaleString()}</p>
             </div>
 
-            <div class="stats-grid">
-              <div class="stat-card">
-                <div class="stat-label">Total Opportunities</div>
-                <div class="stat-value">(—)</div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-label">Average Duration</div>
-                <div class="stat-value">(—)</div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-label">Total Conversions</div>
-                <div class="stat-value">(—)</div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-label">Average Conversion Rate</div>
-                <div class="stat-value">(—)</div>
-              </div>
-            </div>
-
-            <div class="section-title">Publishers</div>
             <table>
               <thead>
                 <tr>
-                  <th style="width: 30%;">Publisher</th>
-                  <th style="width: 17.5%; text-align: center;">Opportunities</th>
-                  <th style="width: 17.5%; text-align: center;">Duration</th>
-                  <th style="width: 17.5%; text-align: center;">Conversions</th>
-                  <th style="width: 17.5%; text-align: center;">CTR</th>
+                  <th>Publisher</th>
+                  <th>Program</th>
+                  <th>Pause Events</th>
+                  <th>Avg Pause Duration</th>
+                  <th>QR Conversion Rate</th>
+                  <th>Verified Conversions</th>
                 </tr>
               </thead>
               <tbody>
-                ${(pauseReportData?.publishers || [])
-          .map(
-            (pub) => `
-                  <tr>
-                    <td style="width: 30%; text-align: left;">${pub.name}</td>
-                    <td style="width: 17.5%; text-align: center;">(—)</td>
-                    <td style="width: 17.5%; text-align: center;">(—)</td>
-                    <td style="width: 17.5%; text-align: center;">(—)</td>
-                    <td style="width: 17.5%; text-align: center;">(—)</td>
-                  </tr>
-                `,
-          )
-          .join("")}
+                <tr>
+                  <td>Tubi/Roku</td>
+                  <td>Program 1</td>
+                  <td>Total Pause Events</td>
+                  <td>Avg Pause Program Duration</td>
+                  <td>Avg QR % Conversion Rate</td>
+                  <td>Total Verified Conversions</td>
+                </tr>
+                <tr>
+                  <td>Tubi/Roku</td>
+                  <td>Program 1</td>
+                  <td>Total Pause Events</td>
+                  <td>Avg Pause Program Duration</td>
+                  <td>Avg QR % Conversion Rate</td>
+                  <td>Total Verified Conversions</td>
+                </tr>
               </tbody>
             </table>
 
@@ -1029,42 +1014,7 @@ const Layout = ({ children }) => {
                     ></div>
                     <div style={{ marginBottom: "8px" }}>
                       {activeTab === "pause" ? (
-                        <div style={{ display: "flex", gap: "16px" }}>
-                          <label
-                            style={{
-                              fontSize: "13px",
-                              color: "#1e293b",
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "6px",
-                              cursor: "pointer",
-                            }}
-                          >
-                            <input
-                              type="radio"
-                              readOnly
-                              checked={pauseReportData?.timePeriod === "past30"}
-                            />{" "}
-                            Past 7 Days
-                          </label>
-                          <label
-                            style={{
-                              fontSize: "13px",
-                              color: "#1e293b",
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "6px",
-                              cursor: "pointer",
-                            }}
-                          >
-                            <input
-                              type="radio"
-                              readOnly
-                              checked={pauseReportData?.timePeriod === "past30"}
-                            />{" "}
-                            Past 30 Days
-                          </label>
-                        </div>
+                        null
                       ) : activeTab === "spotlight" ? (
                         <span style={{ fontSize: "13px", color: "#64748b" }}>
                           Learnings are AGGREGATED from VERIFIED TIMESTAMP
@@ -1095,278 +1045,220 @@ const Layout = ({ children }) => {
                     {/* PAUSE OPPORTUNITIES CONTENT */}
                     {activeTab === "pause" ? (
                       <div>
-                        {/* Stats Cards */}
-                        <div
-                          style={{
-                            backgroundColor: "#e8e8e8",
-                            padding: "16px",
-                            borderRadius: "6px",
-                            marginBottom: "8px",
-                            marginLeft: "-16px",
-                            marginRight: "-16px",
-                            paddingLeft: "16px",
-                            paddingRight: "16px",
-                          }}
-                        >
-                          <div
-                            style={{
-                              display: "grid",
-                              gridTemplateColumns: "repeat(4, 1fr)",
-                              gap: "12px",
-                              marginBottom: "12px",
-                            }}
-                          >
-                            {[
-                              { label: "Total Opportunities" },
-                              { label: "Average Duration" },
-                              { label: "Total Conversions" },
-                              { label: "Average Conversion Rate" },
-                            ].map((stat) => (
-                              <div
-                                key={stat.label}
-                                style={{ textAlign: "center" }}
-                              >
-                                <div
-                                  style={{
-                                    fontSize: "14px",
-                                    color: "#000000",
-                                    fontWeight: "bold",
-                                  }}
-                                >
-                                  {stat.label}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                          <div
-                            style={{
-                              borderTop: "3px solid #1e293b",
-                              marginBottom: "12px",
-                              marginLeft: "-16px",
-                              marginRight: "-16px",
-                            }}
-                          ></div>
-                          <div
-                            style={{
-                              display: "grid",
-                              gridTemplateColumns: "repeat(4, 1fr)",
-                              gap: "12px",
-                            }}
-                          >
-                            {[
-                              { label: "Total Opportunities" },
-                              { label: "Average Duration" },
-                              { label: "Total Conversions" },
-                              { label: "Average Conversion Rate" },
-                            ].map((stat) => (
-                              <div
-                                key={stat.label}
-                                style={{ textAlign: "center" }}
-                              >
-                                <div
-                                  style={{
-                                    fontSize: "14px",
-                                    fontWeight: "bold",
-                                    color: "#000000",
-                                  }}
-                                >
-                                  (----)
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                        {/* Publishers Table */}
-                        <div
-                          style={{
-                            fontWeight: "700",
-                            fontSize: "16px",
-                            marginBottom: "12px",
-                            color: "#1e293b",
-                          }}
-                        >
-                          Publishers
-                        </div>
                         <table
                           style={{
                             width: "100%",
                             borderCollapse: "separate",
-                            borderSpacing: "0 8px",
-                            fontSize: "14px",
+                            borderSpacing: "0 10px",
+                            fontSize: "12px",
                             fontFamily:
                               "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            tableLayout: "fixed",
+                            tableLayout: "auto",
                           }}
                         >
                           <thead>
                             <tr style={{ backgroundColor: "#e8e8e8" }}>
                               <th
                                 style={{
-                                  padding: "12px 16px",
+                                  padding: "14px 16px",
                                   textAlign: "left",
                                   fontWeight: "bold",
-                                  color: "#000000",
-                                  fontSize: "14px",
+                                  color: "#1e293b",
+                                  fontSize: "12px",
                                   textTransform: "uppercase",
-                                  letterSpacing: "0.05em",
-                                  width: "30%",
                                 }}
                               >
                                 Publisher
                               </th>
                               <th
                                 style={{
-                                  padding: "12px 16px",
-                                  textAlign: "center",
+                                  padding: "14px 16px",
+                                  textAlign: "left",
                                   fontWeight: "bold",
-                                  color: "#000000",
-                                  fontSize: "14px",
+                                  color: "#1e293b",
+                                  fontSize: "12px",
                                   textTransform: "uppercase",
-                                  letterSpacing: "0.05em",
-                                  width: "17.5%",
                                 }}
                               >
-                                Opportunities
+                                Program
                               </th>
                               <th
                                 style={{
-                                  padding: "12px 16px",
+                                  padding: "14px 16px",
                                   textAlign: "center",
                                   fontWeight: "bold",
-                                  color: "#000000",
-                                  fontSize: "14px",
+                                  color: "#1e293b",
+                                  fontSize: "12px",
                                   textTransform: "uppercase",
-                                  letterSpacing: "0.05em",
-                                  width: "17.5%",
                                 }}
                               >
-                                Duration
+                                Pause Events
                               </th>
                               <th
                                 style={{
-                                  padding: "12px 16px",
+                                  padding: "14px 16px",
                                   textAlign: "center",
                                   fontWeight: "bold",
-                                  color: "#000000",
-                                  fontSize: "14px",
+                                  color: "#1e293b",
+                                  fontSize: "12px",
                                   textTransform: "uppercase",
-                                  letterSpacing: "0.05em",
-                                  width: "17.5%",
                                 }}
                               >
-                                Conversions
+                                Avg Pause Duration
                               </th>
                               <th
                                 style={{
-                                  padding: "12px 16px",
+                                  padding: "14px 16px",
                                   textAlign: "center",
                                   fontWeight: "bold",
-                                  color: "#000000",
-                                  fontSize: "14px",
+                                  color: "#1e293b",
+                                  fontSize: "12px",
                                   textTransform: "uppercase",
-                                  letterSpacing: "0.05em",
-                                  width: "17.5%",
                                 }}
                               >
-                                CTR
+                                QR Conversion Rate
+                              </th>
+                              <th
+                                style={{
+                                  padding: "14px 16px",
+                                  textAlign: "center",
+                                  fontWeight: "bold",
+                                  color: "#1e293b",
+                                  fontSize: "12px",
+                                  textTransform: "uppercase",
+                                }}
+                              >
+                                Verified Conversions
                               </th>
                             </tr>
                           </thead>
                           <tbody>
-                            {(pauseReportData?.publishers || []).length > 0 ? (
-                              pauseReportData.publishers.map((pub, idx) => (
-                                <tr
-                                  key={idx}
-                                  style={{ backgroundColor: "#e8e8e8" }}
-                                >
-                                  <td
-                                    style={{
-                                      padding: "12px 16px",
-                                      color: "#1e293b",
-                                      fontWeight: "500",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      backgroundColor: "#e8e8e8",
-                                      width: "30%",
-                                      textAlign: "left",
-                                      fontSize: "16px",
-                                    }}
-                                  >
-                                    {pub.name}
-                                  </td>
-                                  <td
-                                    style={{
-                                      padding: "12px 16px",
-                                      color: "#1e293b",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      backgroundColor: "#e8e8e8",
-                                      width: "17.5%",
-                                      fontSize: "20px",
-                                      textAlign: "center",
-                                    }}
-                                  >
-                                    (—)
-                                  </td>
-                                  <td
-                                    style={{
-                                      padding: "12px 16px",
-                                      color: "#1e293b",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      backgroundColor: "#e8e8e8",
-                                      width: "17.5%",
-                                      fontSize: "20px",
-                                      textAlign: "center",
-                                    }}
-                                  >
-                                    (—)
-                                  </td>
-                                  <td
-                                    style={{
-                                      padding: "12px 16px",
-                                      color: "#1e293b",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      backgroundColor: "#e8e8e8",
-                                      width: "17.5%",
-                                      fontSize: "20px",
-                                      textAlign: "center",
-                                    }}
-                                  >
-                                    (—)
-                                  </td>
-                                  <td
-                                    style={{
-                                      padding: "12px 16px",
-                                      color: "#1e293b",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      backgroundColor: "#e8e8e8",
-                                      width: "17.5%",
-                                      fontSize: "20px",
-                                      textAlign: "center",
-                                    }}
-                                  >
-                                    (—)
-                                  </td>
-                                </tr>
-                              ))
-                            ) : (
-                              <tr>
-                                <td
-                                  colSpan="5"
-                                  style={{
-                                    padding: "20px",
-                                    textAlign: "center",
-                                    color: "#64748b",
-                                    backgroundColor: "#e8e8e8",
-                                  }}
-                                >
-                                  No publisher data available
-                                </td>
-                              </tr>
-                            )}
+                            <tr style={{ backgroundColor: "#e8e8e8" }}>
+                              <td
+                                style={{
+                                  padding: "6px 16px",
+                                  color: "#1e293b",
+                                  fontWeight: "normal",
+                                  backgroundColor: "#e8e8e8",
+                                  textAlign: "left",
+                                }}
+                              >
+                                Tubi/Roku
+                              </td>
+                              <td
+                                style={{
+                                  padding: "6px 16px",
+                                  color: "#1e293b",
+                                  backgroundColor: "#e8e8e8",
+                                  textAlign: "left",
+                                }}
+                              >
+                                Program 1
+                              </td>
+                              <td
+                                style={{
+                                  padding: "6px 16px",
+                                  color: "#1e293b",
+                                  backgroundColor: "#e8e8e8",
+                                  textAlign: "center",
+                                }}
+                              >
+                                Total Pause Events
+                              </td>
+                              <td
+                                style={{
+                                  padding: "6px 16px",
+                                  color: "#1e293b",
+                                  backgroundColor: "#e8e8e8",
+                                  textAlign: "center",
+                                }}
+                              >
+                                Avg Pause Program Duration
+                              </td>
+                              <td
+                                style={{
+                                  padding: "6px 16px",
+                                  color: "#1e293b",
+                                  backgroundColor: "#e8e8e8",
+                                  textAlign: "center",
+                                }}
+                              >
+                                Avg QR % Conversion Rate
+                              </td>
+                              <td
+                                style={{
+                                  padding: "6px 16px",
+                                  color: "#1e293b",
+                                  backgroundColor: "#e8e8e8",
+                                  textAlign: "center",
+                                }}
+                              >
+                                Total Verified Conversions
+                              </td>
+                            </tr>
+                            <tr style={{ backgroundColor: "#e8e8e8" }}>
+                              <td
+                                style={{
+                                  padding: "6px 16px",
+                                  color: "#1e293b",
+                                  fontWeight: "normal",
+                                  backgroundColor: "#e8e8e8",
+                                  textAlign: "left",
+                                }}
+                              >
+                                Tubi/Roku
+                              </td>
+                              <td
+                                style={{
+                                  padding: "6px 16px",
+                                  color: "#1e293b",
+                                  backgroundColor: "#e8e8e8",
+                                  textAlign: "left",
+                                }}
+                              >
+                                Program 1
+                              </td>
+                              <td
+                                style={{
+                                  padding: "6px 16px",
+                                  color: "#1e293b",
+                                  backgroundColor: "#e8e8e8",
+                                  textAlign: "center",
+                                }}
+                              >
+                                Total Pause Events
+                              </td>
+                              <td
+                                style={{
+                                  padding: "6px 16px",
+                                  color: "#1e293b",
+                                  backgroundColor: "#e8e8e8",
+                                  textAlign: "center",
+                                }}
+                              >
+                                Avg Pause Program Duration
+                              </td>
+                              <td
+                                style={{
+                                  padding: "6px 16px",
+                                  color: "#1e293b",
+                                  backgroundColor: "#e8e8e8",
+                                  textAlign: "center",
+                                }}
+                              >
+                                Avg QR % Conversion Rate
+                              </td>
+                              <td
+                                style={{
+                                  padding: "6px 16px",
+                                  color: "#1e293b",
+                                  backgroundColor: "#e8e8e8",
+                                  textAlign: "center",
+                                }}
+                              >
+                                Total Verified Conversions
+                              </td>
+                            </tr>
                           </tbody>
                         </table>
                       </div>
