@@ -80,7 +80,7 @@ const Sidebar = ({ isOpen, onNavClick }) => {
       name: "Pause Opportunities",
       path: "/pause-opportunities",
       icon: <PauseCircle size={20} />,
-      number: !isFirstTime ? 3 : null,
+      number: !isFirstTime ? 1 : null,
     },
     {
       name: "Verified Conversions",
