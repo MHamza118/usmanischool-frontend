@@ -4568,6 +4568,34 @@ function Dashboard() {
                               marginBottom: "6px",
                             }}
                           >
+                            QR Code Timestamp Appearance
+                          </div>
+                          <div
+                            style={{
+                              fontSize: "14px",
+                              fontWeight: "normal",
+                              color: "#1e293b",
+                              fontFamily:
+                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            }}
+                          >
+                            {selectedLogRow?.timestamp
+                              ? new Date(
+                                  selectedLogRow.timestamp,
+                                ).toLocaleString()
+                              : "N/A"}
+                          </div>
+                        </div>
+                        <div style={{ marginBottom: "28px" }}>
+                          <div
+                            style={{
+                              fontSize: "12px",
+                              fontWeight: "bold",
+                              color: "#1e293b",
+                              textTransform: "uppercase",
+                              marginBottom: "6px",
+                            }}
+                          >
                             IP Region
                           </div>
                           <div
@@ -4592,31 +4620,7 @@ function Dashboard() {
                               marginBottom: "6px",
                             }}
                           >
-                            Program
-                          </div>
-                          <div
-                            style={{
-                              fontSize: "14px",
-                              fontWeight: "normal",
-                              color: "#1e293b",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            }}
-                          >
-                            {selectedLogRow?.program || "N/A"}
-                          </div>
-                        </div>
-                        <div style={{ marginBottom: "28px" }}>
-                          <div
-                            style={{
-                              fontSize: "12px",
-                              fontWeight: "bold",
-                              color: "#1e293b",
-                              textTransform: "uppercase",
-                              marginBottom: "6px",
-                            }}
-                          >
-                            Episode
+                            Program - Episode
                           </div>
                           <div
                             style={{
@@ -4686,7 +4690,7 @@ function Dashboard() {
                               marginBottom: "6px",
                             }}
                           >
-                            Billing Integrity
+                            Bot Detection
                           </div>
                           <div
                             style={{
@@ -4697,7 +4701,7 @@ function Dashboard() {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            Zero Hidden Markups
+                            Cleared
                           </div>
                         </div>
                         <div style={{ marginBottom: "28px" }}>
