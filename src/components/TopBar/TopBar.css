@@ -176,9 +176,41 @@
     z-index: 999;
 }
 
-.breadcrumb-date-wrapper {
+.breadcrumb-left-controls {
     position: absolute;
     left: 24px;
+    display: flex;
+    align-items: center;
+    gap: 0px;
+    flex-shrink: 0;
+}
+
+.breadcrumb-toggle-btn {
+    background-color: #112c4e;
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+}
+
+.breadcrumb-toggle-btn svg {
+    display: block;
+}
+
+.breadcrumb-toggle-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.breadcrumb-date-wrapper {
+    position: relative;
     flex-shrink: 0;
 }
 
@@ -187,7 +219,7 @@
     align-items: center;
     gap: 12px;
     background-color: transparent;
-    padding: 8px 16px;
+    padding: 8px 16px 8px 4px;
     border-radius: 4px;
     border: 2px solid transparent;
     cursor: pointer;
@@ -428,8 +460,9 @@
         min-width: fit-content;
     }
 
-    .topbar-logo-text {
-        display: none;
+    .topbar-logo-text img {
+        width: 120px;
+        height: 36px;
     }
 
     .topbar-center {
@@ -466,12 +499,9 @@
         flex: 0 0 auto;
     }
 
-    .topbar-logo-text {
-        display: none;
-    }
-
     .topbar-logo-text img {
-        height: 28px;
+        width: 100px;
+        height: 36px;
     }
 
     .topbar-center {
@@ -501,8 +531,22 @@
         gap: 12px;
     }
 
+    .breadcrumb-left-controls {
+        left: 12px;
+    }
+
     .breadcrumb-date-wrapper {
         display: none !important;
+    }
+
+    .breadcrumb-toggle-btn {
+        width: 32px;
+        height: 32px;
+    }
+
+    .breadcrumb-toggle-btn svg {
+        width: 20px;
+        height: 20px;
     }
 
     .breadcrumb-text {
@@ -512,6 +556,7 @@
     .breadcrumb-actions {
         gap: 12px;
         flex: 1;
+        margin-right: 12px;
     }
 
     .breadcrumb-btn {
@@ -532,6 +577,11 @@
         padding: 0 20px;
     }
 
+    .topbar-logo-text img {
+        width: 80px;
+        height: 36px;
+    }
+
     .topbar-title {
         font-size: 16px;
     }
@@ -541,6 +591,20 @@
         padding: 0;
         left: 0;
         right: 0;
+    }
+
+    .breadcrumb-left-controls {
+        left: 8px;
+    }
+
+    .breadcrumb-toggle-btn {
+        width: 28px;
+        height: 28px;
+    }
+
+    .breadcrumb-toggle-btn svg {
+        width: 18px;
+        height: 18px;
     }
 
     .breadcrumb-actions {

@@ -149,14 +149,11 @@ const TopBar = ({
     <>
       <header className="topbar">
         <div className="topbar-left">
-          <button className="toggle-btn" onClick={onToggleSidebar}>
-            <Menu size={24} />
-          </button>
           <div className="topbar-logo-text">
             <img
               src="/logo.png"
               alt="iPause Ads"
-              style={{ height: "36px", width: "auto" }}
+              style={{ height: "36px", width: "200px" }}
             />
           </div>
         </div>
@@ -226,52 +223,57 @@ const TopBar = ({
             position: "relative",
           }}
         >
-          <div className="breadcrumb-date-wrapper">
-            <button
-              className="breadcrumb-date-btn"
-              onClick={() => setCalendarOpen(!calendarOpen)}
-            >
-              <img
-                src="/calendar.png"
-                alt="Calendar"
-                style={{ height: "40px", width: "40px" }}
-              />
-              <span className="breadcrumb-date-text">{currentDate}</span>
+          <div className="breadcrumb-left-controls">
+            <button className="breadcrumb-toggle-btn" onClick={onToggleSidebar}>
+              <Menu size={24} />
             </button>
-            {calendarOpen && (
-              <div className="calendar-dropdown">
-                <div className="calendar-header">
-                  <button className="calendar-nav" onClick={prevMonth}>
-                    ‹
-                  </button>
-                  <span className="calendar-month-year">
-                    {monthNames[viewMonth]} {viewYear}
-                  </span>
-                  <button className="calendar-nav" onClick={nextMonth}>
-                    ›
-                  </button>
-                </div>
-                <div className="calendar-weekdays">
-                  {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-                    <div key={d} className="calendar-weekday">
-                      {d}
-                    </div>
-                  ))}
-                </div>
-                <div className="calendar-grid">
-                  {calendarDays.map((day, i) => (
-                    <button
-                      key={i}
-                      className={`calendar-day${isSameDay(day) ? " selected" : ""}${isToday(day) ? " today" : ""}`}
-                      disabled={!day}
-                      onClick={() => day && pickDate(day)}
-                    >
-                      {day || ""}
+            <div className="breadcrumb-date-wrapper">
+              <button
+                className="breadcrumb-date-btn"
+                onClick={() => setCalendarOpen(!calendarOpen)}
+              >
+                <img
+                  src="/calendar.png"
+                  alt="Calendar"
+                  style={{ height: "40px", width: "40px" }}
+                />
+                <span className="breadcrumb-date-text">{currentDate}</span>
+              </button>
+              {calendarOpen && (
+                <div className="calendar-dropdown">
+                  <div className="calendar-header">
+                    <button className="calendar-nav" onClick={prevMonth}>
+                      ‹
                     </button>
-                  ))}
+                    <span className="calendar-month-year">
+                      {monthNames[viewMonth]} {viewYear}
+                    </span>
+                    <button className="calendar-nav" onClick={nextMonth}>
+                      ›
+                    </button>
+                  </div>
+                  <div className="calendar-weekdays">
+                    {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+                      <div key={d} className="calendar-weekday">
+                        {d}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="calendar-grid">
+                    {calendarDays.map((day, i) => (
+                      <button
+                        key={i}
+                        className={`calendar-day${isSameDay(day) ? " selected" : ""}${isToday(day) ? " today" : ""}`}
+                        disabled={!day}
+                        onClick={() => day && pickDate(day)}
+                      >
+                        {day || ""}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
           <div
             style={{
