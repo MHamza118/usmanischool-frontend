@@ -10,7 +10,6 @@ import {
   Wallet,
   HelpCircle,
   UserCircle,
-  ArrowBigLeft,
 } from "lucide-react";
 import "./Sidebar.css";
 
@@ -118,13 +117,9 @@ const Sidebar = ({ isOpen, onNavClick }) => {
   return (
     <aside
       className={`sidebar ${!isOpen ? "collapsed" : ""}`}
-      style={{ overflow: "visible" }}
     >
-      <div className="sidebar-wrapper" style={{ overflow: "visible" }}>
-        <nav
-          className="sidebar-nav"
-          style={{ position: "relative", overflow: "visible" }}
-        >
+      <div className="sidebar-wrapper">
+        <nav className="sidebar-nav">
           {navItems.map((item, index) => {
             if (item.type === "divider") {
               return (
@@ -134,13 +129,7 @@ const Sidebar = ({ isOpen, onNavClick }) => {
             return (
               <div
                 key={item.name}
-                style={{
-                  position: "relative",
-                  display: "flex",
-                  alignItems: "center",
-                  width: "100%",
-                  overflow: "visible",
-                }}
+                className="sidebar-nav-item"
               >
                 <NavLink
                   to={item.path}
@@ -153,7 +142,6 @@ const Sidebar = ({ isOpen, onNavClick }) => {
                       handleFirstTimeItemClick();
                     }
                   }}
-                  style={{ flex: 1 }}
                 >
                   <span className="nav-icon">{item.icon}</span>
                   <span className="nav-text">{item.name}</span>
@@ -168,8 +156,11 @@ const Sidebar = ({ isOpen, onNavClick }) => {
                       `nav-number-chevron ${isActive ? "active" : ""}`
                     }
                   >
-                    <ArrowBigLeft size={32} strokeWidth={1.5} />
-                    <span className="chevron-number">{item.number}</span>
+                    <img
+                      src={`/arrow${item.number}.${item.number === 1 ? "png" : "jpeg"}`}
+                      alt="arrow"
+                      className="nav-arrow-img"
+                    />
                   </NavLink>
                 )}
               </div>

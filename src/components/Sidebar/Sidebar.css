@@ -11,7 +11,6 @@
     top: 72px;
     height: calc(100vh - 72px);
     z-index: 1000;
-    overflow: visible;
 }
 
 .sidebar.collapsed {
@@ -33,21 +32,27 @@
     display: flex;
     flex-direction: column;
     position: relative;
-    overflow: visible;
 }
 
 .sidebar-nav {
     flex: 1;
     padding: 10px 0;
     overflow-y: auto;
-    overflow-x: visible;
     position: relative;
+}
+
+.sidebar-nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
 }
 
 .nav-item {
     display: flex;
     align-items: center;
     padding: 12px 24px;
+    padding-right: 44px;
     color: #475569;
     text-decoration: none;
     font-size: 14px;
@@ -58,6 +63,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    flex: 1;
 }
 
 .nav-item:hover {
@@ -91,38 +97,32 @@
 }
 
 .nav-number-chevron {
-    position: relative;
     display: flex;
     align-items: center;
-    margin-left: auto;
-    margin-right: -8px;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
     z-index: 10;
     pointer-events: auto;
     text-decoration: none;
     color: #1e293b;
+    padding: 0;
+    position: absolute;
+    right: -1px;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
 .nav-number-chevron.active {
     color: #fcc100;
 }
 
-.nav-number-chevron.active svg {
-    fill: #1e293b;
-}
-
-.chevron-number {
-    position: absolute;
-    left: 8px;
-    font-size: 10px;
-    font-weight: 900;
-    color: #1e293b;
-    pointer-events: auto;
-    text-shadow: 0 0 2px rgba(255, 255, 255, 0.5);
-}
-
-.nav-number-chevron.active .chevron-number {
-    color: #ffffff;
-    text-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+.nav-arrow-img {
+    display: block;
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
 }
 
 .sidebar-divider {
