@@ -553,6 +553,17 @@ export default function WalletActivity() {
 
       {/* 7 Day Wallet Summary and Secured Access */}
       <div className="wallet-summary-section">
+        <div className="summary-arrow">
+          <svg width="34" height="24" viewBox="0 0 34 24" fill="none">
+            <polygon
+              points="0,7 20,7 20,1 30,12 20,23 20,17 0,17"
+              fill="#fcc100"
+              stroke="#000"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
         <div className="summary-left">
           <h3 className="summary-title">7 Day Wallet Summary</h3>
           <div className="summary-grid">
