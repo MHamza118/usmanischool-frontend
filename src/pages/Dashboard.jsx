@@ -1,6 +1,6 @@
 // src/pages/Dashboard.jsx
 /* eslint-disable no-unused-vars, react-hooks/exhaustive-deps */
-import React, { useEffect, useState, useRef, useContext, useMemo } from "react";
+import React, { useEffect, useState, useRef, useContext } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { QueueContext } from "../context/QueueContext";
@@ -1227,7 +1227,16 @@ function Dashboard() {
 
         const formatted = uniqueRaw.map((s) => formatScan(s));
 
-        setQrScansData(formatted);
+        // Dedup by composite data key to catch payload-duplicate entries
+        const dataKeySeen = new Set();
+        const dataDeduped = formatted.filter((s) => {
+          const key = `${s.timestamp}|${s.qrCode}|${s.publisher}|${s.program}|${s.device}`;
+          if (dataKeySeen.has(key)) return false;
+          dataKeySeen.add(key);
+          return true;
+        });
+
+        setQrScansData(dataDeduped);
 
         // Quality control: detect duplicate groups by ip+qrcode
         const groupMap = new Map();
