@@ -2164,9 +2164,17 @@ function Dashboard() {
                         </tr>
                       </thead>
                       <tbody>
-                        {filteredScans.length > 0 ? (
-                          filteredScans.map((scan) => (
-                            <tr key={scan._id || scan.timestamp || `${scan.date}_${scan.time}_${scan.qrCode}`}>
+                          {(() => {
+                            const renderSeen = new Set();
+                            const uniqueScans = filteredScans.filter((scan) => {
+                              const k = `${scan.timestamp}|${scan.qrCode}|${scan.publisher}|${scan.program}|${scan.device}`;
+                              if (renderSeen.has(k)) return false;
+                              renderSeen.add(k);
+                              return true;
+                            });
+                            return uniqueScans.length > 0 ? (
+                              uniqueScans.map((scan) => (
+                                <tr key={`${scan.timestamp || ''}_${scan.qrCode || ''}_${scan.publisher || ''}`}>
                               <td>{scan.date}</td>
                               <td>{scan.time}</td>
                               <td
@@ -2276,21 +2284,22 @@ function Dashboard() {
                         </button>
                       </td> */}
                             </tr>
-                          ))
-                        ) : (
-                          <tr>
-                            <td
-                              colSpan="9"
-                              style={{
-                                textAlign: "center",
-                                padding: "40px",
-                                color: "#64748b",
-                              }}
-                            >
-                              No verified engagements found for this period.
-                            </td>
-                          </tr>
-                        )}
+                              ))
+                            ) : (
+                              <tr>
+                                <td
+                                  colSpan="9"
+                                  style={{
+                                    textAlign: "center",
+                                    padding: "40px",
+                                    color: "#64748b",
+                                  }}
+                                >
+                                  No verified engagements found for this period.
+                                </td>
+                              </tr>
+                            );
+                          })()}
                       </tbody>
                     </table>
                   </div>
