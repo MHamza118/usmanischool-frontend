@@ -1328,7 +1328,6 @@ const Layout = ({ children }) => {
                                           fontWeight: "bold",
                                           color: "#000000",
                                           fontSize: "10px",
-                                          fontSize: "10px",
                                           textTransform: "uppercase",
                                           letterSpacing: "0.05em",
                                         }}

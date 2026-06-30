@@ -200,7 +200,7 @@ function Dashboard() {
   const [showPauseOpportunitiesModal, setShowPauseOpportunitiesModal] =
     useState(false);
   const [showPauseDetails, setShowPauseDetails] = useState(false);
-  const [pauseTimePeriod, setPauseTimePeriod] = useState("past30"); // 'past30' or 'past30'
+  const [pauseTimePeriod, setPauseTimePeriod] = useState("past7"); // 'past7' or 'past30'
 
   useEffect(() => {
     const path = location.pathname;
@@ -228,7 +228,7 @@ function Dashboard() {
 
   // State for real pause opportunities data from API
   const [pauseOpportunitiesData, setPauseOpportunitiesData] = useState({
-    past30: {
+    past7: {
       totalOpportunities: "0",
       averageDuration: "0 sec",
       totalConversions: "0",
@@ -636,15 +636,15 @@ function Dashboard() {
   // State for real quality control data from API
   const [qualityControlData, setQualityControlData] = useState({
     uniqueIds: {
-      past30: { total: 0, dateRange: "", ids: [] },
+      past7: { total: 0, dateRange: "", ids: [] },
       past30: { total: 0, dateRange: "", ids: [] },
     },
     duplicates: {
-      past30: { total: 0, dateRange: "", groups: [] },
+      past7: { total: 0, dateRange: "", groups: [] },
       past30: { total: 0, dateRange: "", groups: [] },
     },
     invalidTraffic: {
-      past30: { total: 0, dateRange: "", categories: {}, logs: [] },
+      past7: { total: 0, dateRange: "", categories: {}, logs: [] },
       past30: { total: 0, dateRange: "", categories: {}, logs: [] },
     },
   });
@@ -913,7 +913,7 @@ function Dashboard() {
   const [showAttentionDetails, setShowAttentionDetails] = useState(false);
   const [attentionMetrics, setAttentionMetrics] = useState(null);
   const [attentionLoading, setAttentionLoading] = useState(false);
-  const [attentionTimePeriod, setAttentionTimePeriod] = useState("past30"); // 'past30' or 'past30'
+  const [attentionTimePeriod, setAttentionTimePeriod] = useState("past30"); // 'past7' or 'past30'
 
   // Sync spotlight data to context so the report modal can access it
   useEffect(() => {
@@ -921,7 +921,7 @@ function Dashboard() {
   }, [attentionMetrics]);
   const [spotlightView, setSpotlightView] = useState("summary"); // 'summary', 'a2ar', 'arv', 'aci'
   const [showTimestampModal, setShowTimestampModal] = useState(false);
-  const [timestampPeriod, setTimestampPeriod] = useState(null); // 'past30' or 'past30'
+  const [timestampPeriod, setTimestampPeriod] = useState(null); // 'past7' or 'past30'
   const [showConversionIdsModal, setShowConversionIdsModal] = useState(false);
   const [showDuplicatesModal, setShowDuplicatesModal] = useState(false);
   const [showInvalidTrafficModal, setShowInvalidTrafficModal] = useState(false);
@@ -1188,7 +1188,7 @@ function Dashboard() {
 
         // Update state with real data
         setPauseOpportunitiesData({
-          past30: {
+          past7: {
             totalOpportunities: totalOpportunities.toLocaleString(),
             averageDuration: `${avgDuration} sec`,
             totalConversions: totalConversions.toLocaleString(),
@@ -1255,8 +1255,15 @@ function Dashboard() {
         });
 
         const formatted = rawScans.map((s) => formatScan(s));
+        const seen = new Set();
+        const deduped = formatted.filter((s) => {
+          const key = s._id || s.timestamp || `${s.date}_${s.time}_${s.qrCode}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
 
-        setQrScansData(formatted);
+        setQrScansData(deduped);
 
         // Quality control: detect duplicate groups by ip+qrcode
         const groupMap = new Map();
@@ -1429,7 +1436,7 @@ function Dashboard() {
   const fetchAttentionMetrics = async () => {
     try {
       setAttentionLoading(true);
-      const days = attentionTimePeriod === "past30" ? 7 : 30;
+      const days = attentionTimePeriod === "past30" ? 30 : 7;
       const res = await api.get(`/a2ar/summary?days=${days}`);
       console.log("Attention metrics response:", res.data);
       setAttentionMetrics(res.data);
@@ -1879,7 +1886,7 @@ function Dashboard() {
       format: "a4",
     });
     const period =
-      pauseTimePeriod === "past30" ? "Past 7 Days" : "Past 30 Days";
+      pauseTimePeriod === "past30" ? "Past 30 Days" : "Past 7 Days";
 
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(16);
@@ -1954,7 +1961,7 @@ function Dashboard() {
       format: "a4",
     });
     const period =
-      attentionTimePeriod === "past30" ? "Past 7 Days" : "Past 30 Days";
+      attentionTimePeriod === "past30" ? "Past 30 Days" : "Past 7 Days";
 
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(16);
@@ -2200,8 +2207,8 @@ function Dashboard() {
                       </thead>
                       <tbody>
                         {filteredScans.length > 0 ? (
-                          filteredScans.map((scan, idx) => (
-                            <tr key={idx}>
+                          filteredScans.map((scan) => (
+                            <tr key={scan._id || scan.timestamp || `${scan.date}_${scan.time}_${scan.qrCode}`}>
                               <td>{scan.date}</td>
                               <td>{scan.time}</td>
                               <td
@@ -2373,8 +2380,8 @@ function Dashboard() {
                   <input
                     type="radio"
                     name="pausePeriod"
-                    value="past30"
-                    checked={pauseTimePeriod === "past30"}
+                    value="past7"
+                    checked={pauseTimePeriod === "past7"}
                     onChange={(e) => setPauseTimePeriod(e.target.value)}
                     style={{
                       cursor: "pointer",
@@ -2426,7 +2433,7 @@ function Dashboard() {
                       fontWeight: "normal",
                     }}
                   >
-                    Past 7 Days
+                    Past 30 Days
                   </span>
                 </label>
               </div>
