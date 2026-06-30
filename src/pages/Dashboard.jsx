@@ -1257,7 +1257,20 @@ function Dashboard() {
           return true;
         });
 
-        setQrScansData(dataDeduped);
+        // Guard: only update if data actually changed (prevents stale re-renders from creating visual duplicates)
+        setQrScansData(prev => {
+          if (dataDeduped.length === 0) return dataDeduped;
+          if (prev.length === dataDeduped.length) {
+            let same = true;
+            for (let i = 0; i < prev.length; i++) {
+              const a = makeDataKey(prev[i]);
+              const b = makeDataKey(dataDeduped[i]);
+              if (a !== b) { same = false; break; }
+            }
+            if (same) return prev; // Keep previous reference — no re-render
+          }
+          return dataDeduped;
+        });
 
         // Quality control: detect duplicate groups by ip+qrcode
         const groupMap = new Map();
@@ -2166,8 +2179,17 @@ function Dashboard() {
                       <tbody>
                           {(() => {
                             const renderSeen = new Set();
+                            const renderNormDevice = (d) => {
+                              if (!d) return '';
+                              const p = d.split('/').map(x => x.trim());
+                              let os = p[0], br = p[1];
+                              if (os && os.toLowerCase() === 'mobile') { os = p[1]; br = p[2]; }
+                              br = br ? br.replace(/^Mobile\s+/, '') : '';
+                              return `${os||''}/${br||''}`;
+                            };
                             const uniqueScans = filteredScans.filter((scan) => {
-                              const k = `${scan.timestamp}|${scan.qrCode}|${scan.publisher}|${scan.program}|${scan.device}`;
+                              const ts = typeof scan.timestamp === 'string' ? scan.timestamp : new Date(scan.timestamp).toISOString();
+                              const k = `${ts.slice(0, 19)}|${scan.qrCode}|${scan.publisher}|${scan.program}|${renderNormDevice(scan.device)}`;
                               if (renderSeen.has(k)) return false;
                               renderSeen.add(k);
                               return true;
