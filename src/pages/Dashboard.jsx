@@ -1227,12 +1227,31 @@ function Dashboard() {
 
         const formatted = uniqueRaw.map((s) => formatScan(s));
 
-        // Dedup by composite data key (timestamp rounded to seconds to catch same-second entries)
+        const normalizeDevice = (d) => {
+          if (!d) return '';
+          const parts = d.split('/').map(p => p.trim());
+          let os = parts[0];
+          let browser = parts[1];
+          if (os && os.toLowerCase() === 'mobile') {
+            os = parts[1];
+            browser = parts[2];
+          }
+          browser = browser ? browser.replace(/^Mobile\s+/, '') : '';
+          return `${os || ''}/${browser || ''}`;
+        };
+        const makeDataKey = (s) => {
+          let tsStr;
+          try {
+            tsStr = typeof s.timestamp === 'string' ? s.timestamp : new Date(s.timestamp).toISOString();
+          } catch {
+            tsStr = '';
+          }
+          const roundedSec = tsStr.slice(0, 19);
+          return `${roundedSec}|${s.qrCode || ''}|${s.publisher || ''}|${s.program || ''}|${normalizeDevice(s.device)}`;
+        };
         const dataKeySeen = new Set();
         const dataDeduped = formatted.filter((s) => {
-          const ts = typeof s.timestamp === 'string' ? s.timestamp : new Date(s.timestamp).toISOString();
-          const roundedSec = ts.slice(0, 19); // "2026-06-30T17:34:17" — strips milliseconds
-          const key = `${roundedSec}|${s.qrCode}|${s.publisher}|${s.program}|${s.device}`;
+          const key = makeDataKey(s);
           if (dataKeySeen.has(key)) return false;
           dataKeySeen.add(key);
           return true;
