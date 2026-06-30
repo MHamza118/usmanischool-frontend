@@ -5,7 +5,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { QueueContext } from "../context/QueueContext";
 import api from "../services/api";
-import scansApi from "../services/scansApi";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import qrCodeIdVideo from "../assets/qrcodeid.mp4";
@@ -200,7 +199,6 @@ function Dashboard() {
   const [showPauseOpportunitiesModal, setShowPauseOpportunitiesModal] =
     useState(false);
   const [showPauseDetails, setShowPauseDetails] = useState(false);
-  const [pauseTimePeriod, setPauseTimePeriod] = useState("past7"); // 'past7' or 'past30'
 
   useEffect(() => {
     const path = location.pathname;
@@ -228,24 +226,13 @@ function Dashboard() {
 
   // State for real pause opportunities data from API
   const [pauseOpportunitiesData, setPauseOpportunitiesData] = useState({
-    past7: {
-      totalOpportunities: "0",
-      averageDuration: "0 sec",
-      totalConversions: "0",
-      clickThroughRate: "0%",
-      dateFrom: "02/20/2026",
-      dateTo: "02/26/2026",
-      publishers: [],
-    },
-    past30: {
-      totalOpportunities: "0",
-      averageDuration: "0 sec",
-      totalConversions: "0",
-      clickThroughRate: "0%",
-      dateFrom: "01/28/2026",
-      dateTo: "02/26/2026",
-      publishers: [],
-    },
+    totalOpportunities: "0",
+    averageDuration: "0 sec",
+    totalConversions: "0",
+    clickThroughRate: "0%",
+    dateFrom: "",
+    dateTo: "",
+    publishers: [],
   });
 
   // DEPRECATED: Demo data for pause opportunities (COMMENTED OUT - using real DB data instead)
@@ -338,12 +325,10 @@ function Dashboard() {
   };
   */
 
-  const currentPauseData = pauseOpportunitiesData[pauseTimePeriod];
-
   // Sync pause data to context so the report modal can access it
   useEffect(() => {
-    setPauseReportData({ ...currentPauseData, timePeriod: pauseTimePeriod });
-  }, [currentPauseData, pauseTimePeriod]);
+    setPauseReportData({ ...pauseOpportunitiesData });
+  }, [pauseOpportunitiesData]);
 
   // State for real QR conversions data from API
   const [qrScansData, setQrScansData] = useState([]);
@@ -602,7 +587,6 @@ function Dashboard() {
     useState(false);
   const [showConversionsDetails, setShowConversionsDetails] = useState(false);
   const [showArchiveModal, setShowArchiveModal] = useState(false);
-  const [qrTimePeriod, setQrTimePeriod] = useState("past1"); // 'past1' (24 hours) or 'past30'
 
   // State for real QR conversions summary data from API
   const [qrConversionsSummary, setQrConversionsSummary] = useState({
@@ -635,18 +619,9 @@ function Dashboard() {
   // Demo data for quality controls
   // State for real quality control data from API
   const [qualityControlData, setQualityControlData] = useState({
-    uniqueIds: {
-      past7: { total: 0, dateRange: "", ids: [] },
-      past30: { total: 0, dateRange: "", ids: [] },
-    },
-    duplicates: {
-      past7: { total: 0, dateRange: "", groups: [] },
-      past30: { total: 0, dateRange: "", groups: [] },
-    },
-    invalidTraffic: {
-      past7: { total: 0, dateRange: "", categories: {}, logs: [] },
-      past30: { total: 0, dateRange: "", categories: {}, logs: [] },
-    },
+    uniqueIds: { total: 0, dateRange: "", ids: [] },
+    duplicates: { total: 0, dateRange: "", groups: [] },
+    invalidTraffic: { total: 0, dateRange: "", categories: {}, logs: [] },
   });
 
   const [archiveStats, setArchiveStats] = useState({
@@ -913,7 +888,6 @@ function Dashboard() {
   const [showAttentionDetails, setShowAttentionDetails] = useState(false);
   const [attentionMetrics, setAttentionMetrics] = useState(null);
   const [attentionLoading, setAttentionLoading] = useState(false);
-  const [attentionTimePeriod, setAttentionTimePeriod] = useState("past30"); // 'past7' or 'past30'
 
   // Sync spotlight data to context so the report modal can access it
   useEffect(() => {
@@ -921,7 +895,6 @@ function Dashboard() {
   }, [attentionMetrics]);
   const [spotlightView, setSpotlightView] = useState("summary"); // 'summary', 'a2ar', 'arv', 'aci'
   const [showTimestampModal, setShowTimestampModal] = useState(false);
-  const [timestampPeriod, setTimestampPeriod] = useState(null); // 'past7' or 'past30'
   const [showConversionIdsModal, setShowConversionIdsModal] = useState(false);
   const [showDuplicatesModal, setShowDuplicatesModal] = useState(false);
   const [showInvalidTrafficModal, setShowInvalidTrafficModal] = useState(false);
@@ -1188,24 +1161,13 @@ function Dashboard() {
 
         // Update state with real data
         setPauseOpportunitiesData({
-          past7: {
-            totalOpportunities: totalOpportunities.toLocaleString(),
-            averageDuration: `${avgDuration} sec`,
-            totalConversions: totalConversions.toLocaleString(),
-            clickThroughRate: `${clickThroughRate}%`,
-            dateFrom: "02/20/2026",
-            dateTo: "02/26/2026",
-            publishers: publishersArray,
-          },
-          past30: {
-            totalOpportunities: totalOpportunities.toLocaleString(),
-            averageDuration: `${avgDuration} sec`,
-            totalConversions: totalConversions.toLocaleString(),
-            clickThroughRate: `${clickThroughRate}%`,
-            dateFrom: "01/28/2026",
-            dateTo: "02/26/2026",
-            publishers: publishersArray,
-          },
+          totalOpportunities: totalOpportunities.toLocaleString(),
+          averageDuration: `${avgDuration} sec`,
+          totalConversions: totalConversions.toLocaleString(),
+          clickThroughRate: `${clickThroughRate}%`,
+          dateFrom: "",
+          dateTo: "",
+          publishers: publishersArray,
         });
       } catch (error) {
         console.error("Error fetching pause opportunities:", error);
@@ -1436,8 +1398,7 @@ function Dashboard() {
   const fetchAttentionMetrics = async () => {
     try {
       setAttentionLoading(true);
-      const days = attentionTimePeriod === "past30" ? 30 : 7;
-      const res = await api.get(`/a2ar/summary?days=${days}`);
+      const res = await api.get(`/a2ar/summary`);
       console.log("Attention metrics response:", res.data);
       setAttentionMetrics(res.data);
     } catch (error) {
@@ -1460,13 +1421,6 @@ function Dashboard() {
     filters.qrId,
   ]);
 
-  // Fetch scans when timestamp modal opens
-  useEffect(() => {
-    if (showTimestampModal && timestampPeriod) {
-      fetchScansForPeriod();
-    }
-  }, [showTimestampModal, timestampPeriod]);
-
   // Fetch attention metrics when tab is active and auto-refresh for live scan updates
   useEffect(() => {
     if (activeTab === "spotlight") {
@@ -1474,23 +1428,7 @@ function Dashboard() {
       const intervalId = setInterval(fetchAttentionMetrics, 30000); // refresh every 30s
       return () => clearInterval(intervalId);
     }
-  }, [activeTab, attentionTimePeriod]);
-
-  const fetchScansForPeriod = async () => {
-    try {
-      setScansLoading(true);
-      setScansError(null);
-
-      const data = await scansApi.getScansByPeriod(timestampPeriod, 50, 1);
-
-      setScansData(data.scans || []);
-    } catch (error) {
-      setScansError("Failed to load scans data");
-      setScansData([]);
-    } finally {
-      setScansLoading(false);
-    }
-  };
+  }, [activeTab]);
 
   const handleFilterChange = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -1885,8 +1823,6 @@ function Dashboard() {
       unit: "mm",
       format: "a4",
     });
-    const period =
-      pauseTimePeriod === "past30" ? "Past 30 Days" : "Past 7 Days";
 
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(16);
@@ -1894,19 +1830,14 @@ function Dashboard() {
 
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(11);
-    pdf.text(`Period: ${period}`, 14, 24);
-    pdf.text(
-      `Date Range: ${currentPauseData.dateFrom} to ${currentPauseData.dateTo}`,
-      14,
-      30,
-    );
+    pdf.text(`Date Range: ${pauseOpportunitiesData.dateFrom} to ${pauseOpportunitiesData.dateTo}`, 14, 24);
 
-    let y = 42;
+    let y = 36;
     const summaryLines = [
-      ["Total Opportunities", currentPauseData.totalOpportunities],
-      ["Average Duration", currentPauseData.averageDuration],
-      ["Total QR Conversions", currentPauseData.totalConversions],
-      ["Average Conversion Rate", currentPauseData.clickThroughRate],
+      ["Total Opportunities", pauseOpportunitiesData.totalOpportunities],
+      ["Average Duration", pauseOpportunitiesData.averageDuration],
+      ["Total QR Conversions", pauseOpportunitiesData.totalConversions],
+      ["Average Conversion Rate", pauseOpportunitiesData.clickThroughRate],
     ];
 
     summaryLines.forEach(([label, value]) => {
@@ -1922,7 +1853,7 @@ function Dashboard() {
     pdf.text("Publisher Breakdown", 14, y);
     y += 8;
 
-    const publishers = currentPauseData.publishers || [];
+    const publishers = pauseOpportunitiesData.publishers || [];
     if (publishers.length === 0) {
       pdf.setFont("helvetica", "normal");
       pdf.text("No publisher data available.", 14, y);
@@ -1960,8 +1891,6 @@ function Dashboard() {
       unit: "mm",
       format: "a4",
     });
-    const period =
-      attentionTimePeriod === "past30" ? "Past 30 Days" : "Past 7 Days";
 
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(16);
@@ -1969,7 +1898,7 @@ function Dashboard() {
 
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(11);
-    pdf.text(`Period: ${period}`, 14, 24);
+    pdf.text("Report", 14, 24);
 
     let y = 36;
     const metricLines = [
@@ -2362,84 +2291,6 @@ function Dashboard() {
             <div style={{ padding: "8px 20px 20px 20px" }}>
               <div
                 style={{
-                  marginBottom: "12px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "20px",
-                }}
-              >
-                <label
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    cursor: "pointer",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  <input
-                    type="radio"
-                    name="pausePeriod"
-                    value="past7"
-                    checked={pauseTimePeriod === "past7"}
-                    onChange={(e) => setPauseTimePeriod(e.target.value)}
-                    style={{
-                      cursor: "pointer",
-                      margin: 0,
-                      verticalAlign: "middle",
-                    }}
-                  />
-                  <span
-                    style={{
-                      fontSize: "14px",
-                      color: "#1e293b",
-                      lineHeight: "1",
-                      fontFamily:
-                        "Aptos, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
-                      fontWeight: "normal",
-                    }}
-                  >
-                    Past 7 Days
-                  </span>
-                </label>
-                <label
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    cursor: "pointer",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  <input
-                    type="radio"
-                    name="pausePeriod"
-                    value="past30"
-                    checked={pauseTimePeriod === "past30"}
-                    onChange={(e) => setPauseTimePeriod(e.target.value)}
-                    style={{
-                      cursor: "pointer",
-                      margin: 0,
-                      verticalAlign: "middle",
-                    }}
-                  />
-                  <span
-                    style={{
-                      fontSize: "14px",
-                      color: "#1e293b",
-                      lineHeight: "1",
-                      fontFamily:
-                        "Aptos, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
-                      fontWeight: "normal",
-                    }}
-                  >
-                    Past 30 Days
-                  </span>
-                </label>
-              </div>
-
-              <div
-                style={{
                   backgroundColor: "#e8e8e8",
                   padding: "16px",
                   borderRadius: "6px",
@@ -2577,9 +2428,9 @@ function Dashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {currentPauseData.publishers &&
-                    currentPauseData.publishers.length > 0 ? (
-                      currentPauseData.publishers.map((pub, idx) => (
+                    {pauseOpportunitiesData.publishers &&
+                    pauseOpportunitiesData.publishers.length > 0 ? (
+                      pauseOpportunitiesData.publishers.map((pub, idx) => (
                         <tr key={idx}>
                           <td>
                             <div

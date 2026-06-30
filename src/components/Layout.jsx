@@ -476,19 +476,19 @@ const Layout = ({ children }) => {
                   <tr>
                     <td>A2AR</td>
                     <td>Attention to Action Rate</td>
-                    <td>10 Past 7 Days</td>
+                    <td>10</td>
                     <td><span class="performance-badge">Exceptional</span></td>
                   </tr>
                   <tr>
                     <td>ARV</td>
                     <td>Attention Response Velocity</td>
-                    <td>10 Past 7 Days</td>
+                    <td>10</td>
                     <td><span class="performance-badge">Fast</span></td>
                   </tr>
                   <tr>
                     <td>ACI</td>
                     <td>Attention Composite Index</td>
-                    <td>10 Past 7 Days</td>
+                    <td>10</td>
                     <td><span class="performance-badge">Above Benchmark</span></td>
                   </tr>
                 </tbody>
@@ -1968,7 +1968,7 @@ const Layout = ({ children }) => {
                                       whiteSpace: "nowrap",
                                     }}
                                   >
-                                    10 Past 7 Days
+                                    10
                                   </td>
                                   <td
                                     style={{
@@ -2028,7 +2028,7 @@ const Layout = ({ children }) => {
                                       whiteSpace: "nowrap",
                                     }}
                                   >
-                                    10 Past 7 Days
+                                    10
                                   </td>
                                   <td
                                     style={{
@@ -2088,7 +2088,7 @@ const Layout = ({ children }) => {
                                       whiteSpace: "nowrap",
                                     }}
                                   >
-                                    10 Past 7 Days
+                                    10
                                   </td>
                                   <td
                                     style={{

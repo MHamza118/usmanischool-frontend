@@ -4,11 +4,10 @@ import api from './api';
 /**
  * Fetch scans for a specific time period
  */
-export const getScansByPeriod = async (period = 'past30', limit = 50, page = 1) => {
+export const getScans = async (limit = 50, page = 1) => {
   try {
-    const response = await api.get('/analytics/scans/by-period', {
+    const response = await api.get('/analytics/scans', {
       params: {
-        period,
         limit,
         page
       }
@@ -122,7 +121,7 @@ export const formatTimestamp = (timestamp) => {
 };
 
 export default {
-  getScansByPeriod,
+  getScans,
   getScanDetails,
   formatDeviceInfo,
   formatLocation,
