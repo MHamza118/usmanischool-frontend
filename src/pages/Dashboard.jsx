@@ -1227,6 +1227,20 @@ function Dashboard() {
 
         const formatted = uniqueRaw.map((s) => formatScan(s));
 
+        // Mark duplicate scans: same qrCode within the same minute
+        const dupCount = new Map();
+        uniqueRaw.forEach(s => {
+          const qr = s.qrId || "Unknown";
+          const d = new Date(s.timestamp);
+          const key = `${qr}|${d.getFullYear()}-${d.getMonth()}-${d.getDate()} ${d.getHours()}:${d.getMinutes()}`;
+          dupCount.set(key, (dupCount.get(key) || 0) + 1);
+        });
+        formatted.forEach(s => {
+          const d = new Date(s.timestamp);
+          const key = `${s.qrCode}|${d.getFullYear()}-${d.getMonth()}-${d.getDate()} ${d.getHours()}:${d.getMinutes()}`;
+          s.isDuplicate = (dupCount.get(key) || 0) > 1;
+        });
+
         const normalizeDevice = (d) => {
           if (!d) return '';
           const parts = d.split('/').map(p => p.trim());
