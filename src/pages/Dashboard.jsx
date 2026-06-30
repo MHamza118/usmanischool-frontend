@@ -346,10 +346,7 @@ function Dashboard() {
   }, [currentPauseData, pauseTimePeriod]);
 
   // State for real QR conversions data from API
-  const [qrScansData, setQrScansData] = useState({
-    past1: [],
-    past30: [],
-  });
+  const [qrScansData, setQrScansData] = useState([]);
 
   // DEPRECATED: Demo QR scan data for verified conversions (COMMENTED OUT - using real DB data instead)
   /*
@@ -609,18 +606,10 @@ function Dashboard() {
 
   // State for real QR conversions summary data from API
   const [qrConversionsSummary, setQrConversionsSummary] = useState({
-    past1: {
-      totalConversions: "0",
-      uniqueEngagements: "0",
-      duplicates: "0",
-      invalidTraffic: "0",
-    },
-    past30: {
-      totalConversions: "0",
-      uniqueEngagements: "0",
-      duplicates: "0",
-      invalidTraffic: "0",
-    },
+    totalConversions: "0",
+    uniqueEngagements: "0",
+    duplicates: "0",
+    invalidTraffic: "0",
   });
 
   // DEPRECATED: Demo data for QR conversions summary (COMMENTED OUT - using real DB data instead)
@@ -641,7 +630,7 @@ function Dashboard() {
   };
   */
 
-  const currentQrData = qrConversionsSummary[qrTimePeriod];
+
 
   // Demo data for quality controls
   // State for real quality control data from API
@@ -1234,91 +1223,22 @@ function Dashboard() {
   useEffect(() => {
     const fetchQRConversions = async () => {
       try {
-        // Date helpers to include full days (midnight-to-end-of-day)
-        const startOfDay = (d) =>
-          new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
-        const endOfDay = (d) =>
-          new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+        const response = await api.get('/analytics/scans?limit=1000&sortBy=timestamp&sortOrder=desc');
+        const rawScans = response.data?.scans || [];
 
-        const now = new Date();
-        const past1Start = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-        const past7Start = startOfDay(
-          new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7),
-        );
-        const toDate = endOfDay(now);
-
-        // Fetch data for past 24 hours
-        const response7 = await api.get(
-          `/analytics/scans?limit=1000&from=${past1Start.toISOString()}&to=${toDate.toISOString()}`,
-        );
-        const scansPast1 = response7.data?.scans || [];
-
-        // Fetch data for past 7 days (inclusive)
-        const response30 = await api.get(
-          `/analytics/scans?limit=1000&from=${past7Start.toISOString()}&to=${toDate.toISOString()}`,
-        );
-        const scansPast7 = response30.data?.scans || [];
-
-        // Calculate statistics for past 24 hours
-        const conversions7 = scansPast1.filter((s) => s.conversion).length;
-        const uniqueIps7 = new Set(
-          scansPast1.map((s) => s.hashedIp || s.ip || s.qrId),
+        const conversions = rawScans.filter((s) => s.conversion).length;
+        const uniqueIps = new Set(
+          rawScans.map((s) => s.hashedIp || s.ip || s.qrId),
         ).size;
 
-        // Calculate statistics for past 7 days
-        const conversions30 = scansPast7.filter((s) => s.conversion).length;
-        const uniqueIps30 = new Set(
-          scansPast7.map((s) => s.hashedIp || s.ip || s.qrId),
-        ).size;
-
-        // Update QR conversions summary
         setQrConversionsSummary({
-          past30: {
-            totalConversions: conversions7.toLocaleString(),
-            uniqueEngagements: uniqueIps7.toLocaleString(),
-            duplicates: "0",
-            invalidTraffic: "0",
-          },
-          past30: {
-            totalConversions: conversions30.toLocaleString(),
-            uniqueEngagements: uniqueIps30.toLocaleString(),
-            duplicates: "0",
-            invalidTraffic: "0",
-          },
+          totalConversions: conversions.toLocaleString(),
+          uniqueEngagements: uniqueIps.toLocaleString(),
+          duplicates: "0",
+          invalidTraffic: "0",
         });
 
-        // Format scans data for display
-        // isDuplicate: true if another scan shares the same IP+qrId within the same minute
-        const buildDuplicateSet = (rows) => {
-          const minuteMap = new Map();
-          rows.forEach((row) => {
-            const minute = row.timestamp
-              ? new Date(row.timestamp).toISOString().slice(0, 16)
-              : "unknown";
-            const key = `${row.hashedIp || row.ip || "unknown"}|${row.qrId || "unknown"}|${minute}`;
-            minuteMap.set(key, (minuteMap.get(key) || 0) + 1);
-          });
-          const dupSet = new Set();
-          rows.forEach((row) => {
-            const minute = row.timestamp
-              ? new Date(row.timestamp).toISOString().slice(0, 16)
-              : "unknown";
-            const key = `${row.hashedIp || row.ip || "unknown"}|${row.qrId || "unknown"}|${minute}`;
-            if (minuteMap.get(key) > 1) dupSet.add(key);
-          });
-          return (row) => {
-            const minute = row.timestamp
-              ? new Date(row.timestamp).toISOString().slice(0, 16)
-              : "unknown";
-            const key = `${row.hashedIp || row.ip || "unknown"}|${row.qrId || "unknown"}|${minute}`;
-            return dupSet.has(key);
-          };
-        };
-
-        const isDuplicatePast1 = buildDuplicateSet(scansPast1);
-        const isDuplicatePast7 = buildDuplicateSet(scansPast7);
-
-        const formatScan = (scan, isDuplicateFn) => ({
+        const formatScan = (scan) => ({
           _id: scan._id,
           date: new Date(scan.timestamp).toLocaleDateString(),
           time: new Date(scan.timestamp).toLocaleTimeString(),
@@ -1332,207 +1252,65 @@ function Dashboard() {
           status: scan.conversion ? "Converted" : "Not Converted",
           browser: scan.deviceInfo?.browser || "Unknown",
           ip: scan.ip || scan.hashedIp,
-          isDuplicate: isDuplicateFn ? isDuplicateFn(scan) : false,
         });
 
-        const formattedScansPast1 = scansPast1.map((s) =>
-          formatScan(s, isDuplicatePast1),
-        );
-        const formattedScansPast7 = scansPast7.map((s) =>
-          formatScan(s, isDuplicatePast7),
-        );
+        const formatted = rawScans.map((s) => formatScan(s));
 
-        // Compute quality control stats from scan data
-        const countUnique = (rows) =>
-          new Set(rows.map((s) => s.hashedIp || s.ip || s.qrId)).size;
+        setQrScansData(formatted);
 
-        const computeDuplicateGroups = (rows) => {
-          const groupMap = new Map();
-          rows.forEach((row) => {
-            const key = `${row.hashedIp || row.ip || "unknown"}|${row.qrId || "unknown"}`;
-            const list = groupMap.get(key) || [];
-            list.push(row);
-            groupMap.set(key, list);
-          });
+        // Quality control: detect duplicate groups by ip+qrcode
+        const groupMap = new Map();
+        rawScans.forEach((row) => {
+          const key = `${row.hashedIp || row.ip || "unknown"}|${row.qrId || "unknown"}`;
+          const list = groupMap.get(key) || [];
+          list.push(row);
+          groupMap.set(key, list);
+        });
 
-          let total = 0;
-          const groups = [];
-
-          groupMap.forEach((entries) => {
-            if (entries.length > 1) {
-              const sorted = entries
-                .slice()
-                .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
-              const first = sorted[0];
-              const last = sorted[sorted.length - 1];
-              const windowSeconds = (
-                (new Date(last.timestamp) - new Date(first.timestamp)) /
-                1000
-              ).toFixed(1);
-              total += entries.length - 1;
-
-              groups.push({
-                ip: first.hashedIp || first.ip || "Unknown",
-                code: first.qrId || first._id || "Unknown",
-                time: first.timestamp
-                  ? new Date(first.timestamp).toLocaleString()
-                  : "Unknown",
-                count: entries.length,
-                window: `${windowSeconds}s`,
-              });
-            }
-          });
-
-          return { total, groups };
-        };
-
-        const computeInvalidTraffic = (rows) => {
-          const invalidRows = rows.filter(
-            (s) =>
-              s.isInvalid ||
-              (!s.publisher && !s.conversion) ||
-              s.conversion === false,
-          );
-          const suspiciousAgentCount = invalidRows.filter((s) => {
-            const browser = String(s.deviceInfo?.browser || "").toLowerCase();
-            const os = String(s.deviceInfo?.os || "").toLowerCase();
-            return /bot|crawler|spider|phantom|headless/.test(browser + os);
-          }).length;
-          const rapidScansCount = invalidRows.filter(
-            (s) => s.isRapid || s.deviceInfo?.scanIntervalSecs <= 3,
-          ).length;
-
-          const categories = {
-            rapidScans: rapidScansCount,
-            botPattern: invalidRows.filter((s) => s.isBotPattern || s.isInvalid)
-              .length,
-            suspiciousAgent: suspiciousAgentCount,
-            unusualGeo: invalidRows.filter((s) => s.isUnusualGeo).length,
-            proxyVpn: invalidRows.filter((s) => s.isProxyVpn).length,
-          };
-
-          const summaryRows = invalidRows.length > 0 ? invalidRows : rows;
-          const logs = summaryRows.map((s) => ({
-            ip: s.hashedIp || s.ip || "Unknown",
-            time: s.timestamp
-              ? new Date(s.timestamp).toLocaleString()
-              : "Unknown",
-            type: s.deviceInfo?.deviceType || s.deviceInfo?.os || "Unknown",
-            risk: s.isInvalid
-              ? "High"
-              : s.conversion === false || !s.publisher
-                ? "Medium"
-                : "Low",
-            reason: s.isInvalid
-              ? "Server flagged invalid scan"
-              : !s.publisher && !s.conversion
-                ? "Missing publisher & no conversion"
-                : s.conversion === false
-                  ? "Non-conversion scan"
-                  : "Valid scan (not flagged as invalid)",
-          }));
-
-          return { total: invalidRows.length, categories, logs };
-        };
-
-        const duplicatesPast1 = computeDuplicateGroups(scansPast1);
-        const duplicatesPast7 = computeDuplicateGroups(scansPast7);
-        const invalidPast1 = computeInvalidTraffic(scansPast1);
-        const invalidPast7 = computeInvalidTraffic(scansPast7);
+        let dupTotal = 0;
+        const groups = [];
+        groupMap.forEach((entries) => {
+          if (entries.length > 1) {
+            const sorted = entries
+              .slice()
+              .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            const first = sorted[0];
+            const last = sorted[sorted.length - 1];
+            const windowSeconds = (
+              (new Date(last.timestamp) - new Date(first.timestamp)) / 1000
+            ).toFixed(1);
+            dupTotal += entries.length - 1;
+            groups.push({
+              ip: first.hashedIp || first.ip || "Unknown",
+              code: first.qrId || first._id || "Unknown",
+              time: first.timestamp ? new Date(first.timestamp).toLocaleString() : "Unknown",
+              count: entries.length,
+              window: `${windowSeconds}s`,
+            });
+          }
+        });
 
         setQualityControlData({
           uniqueIds: {
-            past1: {
-              total: countUnique(scansPast1),
-              totalScans: scansPast1.length,
-              dateRange: "Last 24 hours",
-              ids: [...new Set(scansPast1.map((s) => s.qrId || s._id))].slice(
-                0,
-                20,
-              ),
-            },
-            past30: {
-              total: countUnique(scansPast7),
-              totalScans: scansPast7.length,
-              dateRange: "Last 7 days",
-              ids: [...new Set(scansPast7.map((s) => s.qrId || s._id))].slice(
-                0,
-                50,
-              ),
-            },
+            total: uniqueIps,
+            totalScans: rawScans.length,
+            ids: [...new Set(rawScans.map((s) => s.qrId || s._id))].slice(0, 50),
           },
-          duplicates: {
-            past1: {
-              total: duplicatesPast1.total,
-              dateRange: "Last 24 hours",
-              groups: duplicatesPast1.groups,
-            },
-            past30: {
-              total: duplicatesPast7.total,
-              dateRange: "Last 7 days",
-              groups: duplicatesPast7.groups,
-            },
-          },
-          invalidTraffic: {
-            past1: {
-              total: invalidPast1.total,
-              dateRange: "Last 24 hours",
-              categories: invalidPast1.categories,
-              logs: invalidPast1.logs,
-            },
-            past30: {
-              total: invalidPast7.total,
-              dateRange: "Last 7 days",
-              categories: invalidPast7.categories,
-              logs: invalidPast7.logs,
-            },
-          },
+          duplicates: { total: dupTotal, groups },
+          invalidTraffic: { total: 0, categories: {}, logs: [] },
         });
 
-        // Archive stats based on older than 30 days (no archive data in current fetch since we filter from 30 days ago)
         setArchiveStats({
           total: 0,
-          dateRange: `${past7Start.toLocaleDateString()} and earlier`,
+          dateRange: '',
           storageLocation: "Archive DB",
-        });
-
-        // Calculate summary values for console log
-        const duplicatesCount7 = duplicatesPast1.total;
-        const duplicatesCount30 = duplicatesPast7.total;
-        const invalidTrafficCount7 = invalidPast1.total;
-        const invalidTrafficCount30 = invalidPast7.total;
-        const uniqueEngagements7 = countUnique(scansPast1);
-        const uniqueEngagements30 = countUnique(scansPast7);
-        const totalConversions7 = scansPast1.length;
-        const totalConversions30 = scansPast7.length;
-
-        setQrConversionsSummary({
-          past1: {
-            totalConversions: totalConversions7.toLocaleString(),
-            uniqueEngagements: uniqueEngagements7.toLocaleString(),
-            duplicates: duplicatesCount7.toLocaleString(),
-            invalidTraffic: invalidTrafficCount7.toLocaleString(),
-          },
-          past30: {
-            totalConversions: totalConversions30.toLocaleString(),
-            uniqueEngagements: uniqueEngagements30.toLocaleString(),
-            duplicates: duplicatesCount30.toLocaleString(),
-            invalidTraffic: invalidTrafficCount30.toLocaleString(),
-          },
-        });
-
-        setQrScansData({
-          past1: formattedScansPast1.slice(0, 15),
-          past30: formattedScansPast7,
         });
       } catch (error) {
         console.error("Error fetching QR conversions:", error);
-        // Keep existing state on error
       }
     };
 
     fetchQRConversions();
-    // Refresh every 30 seconds to get live data
     const interval = setInterval(fetchQRConversions, 30000);
     return () => clearInterval(interval);
   }, []);
@@ -2388,22 +2166,7 @@ function Dashboard() {
 
           {activeTab === "conversions" &&
           (() => {
-            // Merge scans from both periods, deduplicating by ip+qrcode+date
-            // (duplicate requests from the same device within a short window share these fields)
-            const seen = new Set();
-            const allScans = [
-              ...(qrScansData.past1 || []),
-              ...(qrScansData.past30 || []),
-            ].filter(scan => {
-              const d = scan.timestamp ? new Date(scan.timestamp) : new Date();
-              const dayKey = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-              const ipKey = scan.ip || 'unknown';
-              const qrKey = scan.qrCode || scan.qrId || 'unknown';
-              const key = `${ipKey}|${qrKey}|${dayKey}`;
-              if (seen.has(key)) return false;
-              seen.add(key);
-              return true;
-            });
+            const allScans = qrScansData || [];
             const filteredScans = selectedDate
               ? allScans.filter((scan) => {
                   if (!scan.timestamp) return false;
