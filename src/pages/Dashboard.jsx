@@ -1319,10 +1319,11 @@ function Dashboard() {
         const isDuplicatePast7 = buildDuplicateSet(scansPast7);
 
         const formatScan = (scan, isDuplicateFn) => ({
+          _id: scan._id,
           date: new Date(scan.timestamp).toLocaleDateString(),
           time: new Date(scan.timestamp).toLocaleTimeString(),
           qrCode: scan.qrId || "Unknown",
-          timestamp: new Date(scan.timestamp).toLocaleString(),
+          timestamp: scan.timestamp,
           city: `${scan.deviceInfo?.geo?.city || "Unknown"}, ${scan.deviceInfo?.geo?.country || "Unknown"}`,
           campaign: scan.campaign || "N/A",
           program: scan.program || scan.campaign || "N/A",
@@ -1330,6 +1331,7 @@ function Dashboard() {
           publisher: scan.publisher || "Unknown",
           status: scan.conversion ? "Converted" : "Not Converted",
           browser: scan.deviceInfo?.browser || "Unknown",
+          ip: scan.ip || scan.hashedIp,
           isDuplicate: isDuplicateFn ? isDuplicateFn(scan) : false,
         });
 
@@ -2386,27 +2388,34 @@ function Dashboard() {
 
           {activeTab === "conversions" &&
           (() => {
-            // Merge scans from both periods, deduplicating by _id (scans < 24h appear in both)
+            // Merge scans from both periods, deduplicating by ip+qrcode+date
+            // (duplicate requests from the same device within a short window share these fields)
             const seen = new Set();
             const allScans = [
               ...(qrScansData.past1 || []),
               ...(qrScansData.past30 || []),
             ].filter(scan => {
-              const key = scan._id || scan.timestamp || `${scan.date}_${scan.time}_${scan.qrCode}`;
+              const d = scan.timestamp ? new Date(scan.timestamp) : new Date();
+              const dayKey = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+              const ipKey = scan.ip || 'unknown';
+              const qrKey = scan.qrCode || scan.qrId || 'unknown';
+              const key = `${ipKey}|${qrKey}|${dayKey}`;
               if (seen.has(key)) return false;
               seen.add(key);
               return true;
             });
-            const sel = selectedDate ? new Date(selectedDate) : new Date();
-            const filteredScans = allScans.filter((scan) => {
-              if (!scan.timestamp) return false;
-              const d = new Date(scan.timestamp);
-              return (
-                d.getFullYear() === sel.getFullYear() &&
-                d.getMonth() === sel.getMonth() &&
-                d.getDate() === sel.getDate()
-              );
-            });
+            const filteredScans = selectedDate
+              ? allScans.filter((scan) => {
+                  if (!scan.timestamp) return false;
+                  const d = new Date(scan.timestamp);
+                  const sel = new Date(selectedDate);
+                  return (
+                    d.getFullYear() === sel.getFullYear() &&
+                    d.getMonth() === sel.getMonth() &&
+                    d.getDate() === sel.getDate()
+                  );
+                })
+              : allScans;
             return (
               <>
                 <div className="view-container animate-fade-in">
