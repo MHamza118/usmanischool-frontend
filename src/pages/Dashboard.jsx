@@ -1,6 +1,6 @@
 // src/pages/Dashboard.jsx
 /* eslint-disable no-unused-vars, react-hooks/exhaustive-deps */
-import React, { useEffect, useState, useRef, useContext } from "react";
+import React, { useEffect, useState, useRef, useContext, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { QueueContext } from "../context/QueueContext";
@@ -1216,16 +1216,18 @@ function Dashboard() {
           ip: scan.ip || scan.hashedIp,
         });
 
-        const formatted = rawScans.map((s) => formatScan(s));
-        const seen = new Set();
-        const deduped = formatted.filter((s) => {
-          const key = s._id || s.timestamp || `${s.date}_${s.time}_${s.qrCode}`;
-          if (seen.has(key)) return false;
-          seen.add(key);
+        // Dedup at raw level by _id (MongoDB ObjectId) before formatting
+        const rawSeen = new Set();
+        const uniqueRaw = rawScans.filter((s) => {
+          if (!s._id) return true;
+          if (rawSeen.has(s._id.toString())) return false;
+          rawSeen.add(s._id.toString());
           return true;
         });
 
-        setQrScansData(deduped);
+        const formatted = uniqueRaw.map((s) => formatScan(s));
+
+        setQrScansData(formatted);
 
         // Quality control: detect duplicate groups by ip+qrcode
         const groupMap = new Map();
@@ -2103,18 +2105,15 @@ function Dashboard() {
           {activeTab === "conversions" &&
           (() => {
             const allScans = qrScansData || [];
-            const filteredScans = selectedDate
-              ? allScans.filter((scan) => {
-                  if (!scan.timestamp) return false;
-                  const d = new Date(scan.timestamp);
-                  const sel = new Date(selectedDate);
-                  return (
-                    d.getFullYear() === sel.getFullYear() &&
-                    d.getMonth() === sel.getMonth() &&
-                    d.getDate() === sel.getDate()
-                  );
-                })
-              : allScans;
+            const today = new Date();
+            const filterDate = selectedDate || today;
+            const filterKey = `${filterDate.getFullYear()}-${filterDate.getMonth()}-${filterDate.getDate()}`;
+            const filteredScans = allScans.filter((scan) => {
+              if (!scan.timestamp) return false;
+              const d = new Date(scan.timestamp);
+              const sk = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+              return sk === filterKey;
+            });
             return (
               <>
                 <div className="view-container animate-fade-in">
