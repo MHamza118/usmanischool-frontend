@@ -347,7 +347,7 @@ function Dashboard() {
 
   // State for real QR conversions data from API
   const [qrScansData, setQrScansData] = useState({
-    past30: [],
+    past1: [],
     past30: [],
   });
 
@@ -609,7 +609,7 @@ function Dashboard() {
 
   // State for real QR conversions summary data from API
   const [qrConversionsSummary, setQrConversionsSummary] = useState({
-    past30: {
+    past1: {
       totalConversions: "0",
       uniqueEngagements: "0",
       duplicates: "0",
@@ -2384,13 +2384,19 @@ function Dashboard() {
           </div>
         )}
 
-        {activeTab === "conversions" &&
+          {activeTab === "conversions" &&
           (() => {
-            // Merge scans from both periods and filter by the calendar's selected date
+            // Merge scans from both periods, deduplicating by _id (scans < 24h appear in both)
+            const seen = new Set();
             const allScans = [
               ...(qrScansData.past1 || []),
               ...(qrScansData.past30 || []),
-            ];
+            ].filter(scan => {
+              const key = scan._id || scan.timestamp || `${scan.date}_${scan.time}_${scan.qrCode}`;
+              if (seen.has(key)) return false;
+              seen.add(key);
+              return true;
+            });
             const sel = selectedDate ? new Date(selectedDate) : new Date();
             const filteredScans = allScans.filter((scan) => {
               if (!scan.timestamp) return false;
