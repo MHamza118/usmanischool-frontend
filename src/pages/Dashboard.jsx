@@ -1227,10 +1227,12 @@ function Dashboard() {
 
         const formatted = uniqueRaw.map((s) => formatScan(s));
 
-        // Dedup by composite data key to catch payload-duplicate entries
+        // Dedup by composite data key (timestamp rounded to seconds to catch same-second entries)
         const dataKeySeen = new Set();
         const dataDeduped = formatted.filter((s) => {
-          const key = `${s.timestamp}|${s.qrCode}|${s.publisher}|${s.program}|${s.device}`;
+          const ts = typeof s.timestamp === 'string' ? s.timestamp : new Date(s.timestamp).toISOString();
+          const roundedSec = ts.slice(0, 19); // "2026-06-30T17:34:17" — strips milliseconds
+          const key = `${roundedSec}|${s.qrCode}|${s.publisher}|${s.program}|${s.device}`;
           if (dataKeySeen.has(key)) return false;
           dataKeySeen.add(key);
           return true;
