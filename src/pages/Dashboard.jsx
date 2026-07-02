@@ -201,6 +201,9 @@ function Dashboard() {
     useState(false);
   const [showPauseDetails, setShowPauseDetails] = useState(false);
   const [showPauseGuideModal, setShowPauseGuideModal] = useState(false);
+  const [showVerifiedQRGuideModal, setShowVerifiedQRGuideModal] = useState(false);
+  const [showAttentionGuideModal, setShowAttentionGuideModal] = useState(false);
+  const [showRevenueGuideModal, setShowRevenueGuideModal] = useState(false);
 
   useEffect(() => {
     const path = location.pathname;
@@ -2742,7 +2745,7 @@ function Dashboard() {
                     View QR code scan data
                   </p>
                   <button
-                    onClick={() => navigate("/verified-engagements")}
+                    onClick={() => setShowVerifiedQRGuideModal(true)}
                     style={{
                       position: "absolute",
                       top: "12px",
@@ -2807,7 +2810,7 @@ function Dashboard() {
                     Monitor attention metrics
                   </p>
                   <button
-                    onClick={() => navigate("/spotlight")}
+                    onClick={() => setShowAttentionGuideModal(true)}
                     style={{
                       position: "absolute",
                       top: "12px",
@@ -2872,7 +2875,7 @@ function Dashboard() {
                     Check your wallet activity
                   </p>
                   <button
-                    onClick={() => navigate("/wallet-activity")}
+                    onClick={() => setShowRevenueGuideModal(true)}
                     style={{
                       position: "absolute",
                       top: "12px",
@@ -5286,124 +5289,1765 @@ function Dashboard() {
               className="modal-large"
               onClick={(e) => e.stopPropagation()}
               style={{
-                maxWidth: "800px",
-                width: "90vw",
+                maxWidth: "900px",
                 display: "flex",
                 height: "auto",
                 maxHeight: "80vh",
-                padding: "32px",
-                overflowY: "auto",
               }}
             >
-              <div style={{ width: "100%", position: "relative", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", scrollbarWidth: "none", msOverflowStyle: "none" }}>
-                <style>{`.pause-guide-content::-webkit-scrollbar { display: none; }`}</style>
-                <button
-                  onClick={() => setShowPauseGuideModal(false)}
+              <div
+                style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}
+              >
+                <header className="modal-header-simple">
+                  <div style={{ width: "100%", padding: "10px 20px 0 20px" }}>
+                    <div
+                      style={{
+                        position: "relative",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <span
+                        style={{
+                          position: "absolute",
+                          left: 0,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "32px",
+                          height: "32px",
+                          border: "2px solid #1e293b",
+                          borderRadius: "50%",
+                          fontSize: "14px",
+                          fontWeight: 700,
+                          color: "#1e293b",
+                          lineHeight: 1,
+                          flexShrink: 0,
+                        }}
+                      >
+                        ?
+                      </span>
+                      <h2
+                        style={{
+                          margin: 0,
+                          fontSize: "18px",
+                          fontWeight: "700",
+                          color: "#3b82f6",
+                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                        }}
+                      >
+                        Pause Opportunities
+                      </h2>
+                    </div>
+                  </div>
+                </header>
+                <div
                   style={{
-                    position: "absolute",
-                    top: "-8px",
-                    right: "-8px",
-                    border: "2px solid #1e293b",
-                    padding: "4px 8px",
-                    borderRadius: "4px",
-                    backgroundColor: "transparent",
-                    cursor: "pointer",
-                    fontSize: "16px",
-                    fontWeight: 700,
+                    flex: 1,
+                    overflowY: "auto",
+                    padding: "0 20px 20px 20px",
+                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                    fontSize: "12px",
+                    scrollbarWidth: "none",
+                    msOverflowStyle: "none",
                   }}
                 >
-                  ✕
-                </button>
-                <h2 style={{ margin: "0 0 16px 0", fontSize: "18px", color: "#3b82f6", textAlign: "center", fontWeight: 700 }}>Pause Opportunities</h2>
+                  <style>{`.pause-guide-scroll::-webkit-scrollbar { display: none; }`}</style>
 
-                <div style={{ marginBottom: "12px" }}>
-                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
-                    Definition
-                  </h3>
-                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
-                    Pause Opportunities are the number of times viewers paused their content thus creating a moment where your brand could appear.
-                  </p>
+                  <div className="pause-guide-scroll">
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        Definition
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        Pause Opportunities are the number of times viewers paused their content thus creating a moment where your brand could appear.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        What are Total Opportunities
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        Total number of pause moments across all publishers during the selected time period.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        What is a Publisher
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        Where the pauses happened.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        What are Opportunities
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        How many pause moments occurred on that specific platform.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        What is Duration
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        The average time viewers stayed paused during those moments&nbsp;→&nbsp;This is your attention window
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        What are Conversions
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        How many people scanned the QR and took action.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        CTR (Click Through Rate)
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        The % of pause moments that led to a QR scan.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        How this data is attained (important for trust)
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        Pause data is provided directly by the publisher. It reflects real viewer behavior — actual pauses. Duration is calculated as the average time the screen stayed paused. Conversions come from iPause verified QR scans (timestamp-based).
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "0" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        One-line Positioning
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        "Pause Opportunities show how often real viewers created high-attention moments where your brand could engage"
+                      </p>
+                    </div>
+                  </div>
                 </div>
+              </div>
 
-                <div style={{ marginBottom: "12px" }}>
-                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
-                    What are Total Opportunities
-                  </h3>
-                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
-                    Total number of pause moments across all publishers during the selected time period.
-                  </p>
+              {/* Right Sidebar - Report Builder */}
+              <div
+                style={{
+                  width: "280px",
+                  backgroundColor: "#112c4e",
+                  color: "#1e3a5f",
+                  padding: "0px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "stretch",
+                  justifyContent: "center",
+                  position: "relative",
+                  minHeight: "100%",
+                  overflow: "hidden",
+                }}
+              >
+                <video
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    zIndex: 0,
+                  }}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                >
+                  <source src="/background.mp4" type="video/mp4" />
+                </video>
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    backgroundColor: "rgba(17, 44, 78, 0.15)",
+                    zIndex: 1,
+                    pointerEvents: "none",
+                  }}
+                ></div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    position: "relative",
+                    zIndex: 2,
+                  }}
+                >
+                  <div
+                    style={{
+                      backgroundColor: "transparent",
+                      padding: "12px 20px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "12px",
+                      position: "relative",
+                      zIndex: 3,
+                    }}
+                  >
+                    <img
+                      src="/logo.png"
+                      alt="iPause Ads"
+                      style={{ height: "40px", width: "auto" }}
+                    />
+                  </div>
+                  <div
+                    style={{
+                      backgroundColor: "transparent",
+                      padding: "12px 20px",
+                      textAlign: "center",
+                      borderBottom: "3px solid #fbbf24",
+                      position: "relative",
+                      zIndex: 3,
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: "16px",
+                        fontWeight: "700",
+                        color: "#ffffff",
+                      }}
+                    >
+                      Report Builder
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      padding: "24px 20px 16px 20px",
+                      backgroundColor: "transparent",
+                      display: "flex",
+                      flexDirection: "column",
+                      position: "relative",
+                      zIndex: 3,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "12px",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginBottom: "16px",
+                      }}
+                    >
+                      <input
+                        type="number"
+                        value={1}
+                        readOnly
+                        style={{
+                          width: "60px",
+                          padding: "12px",
+                          textAlign: "center",
+                          border: "2px solid #ffffff",
+                          borderRadius: "4px",
+                          backgroundColor: "rgba(17, 44, 78, 0.6)",
+                          fontSize: "16px",
+                          fontWeight: "600",
+                          color: "#ffffff",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      />
+                      <div
+                        style={{
+                          fontSize: "14px",
+                          fontWeight: "600",
+                          color: "#ffffff",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      >
+                        of
+                      </div>
+                      <input
+                        type="number"
+                        value={1}
+                        readOnly
+                        style={{
+                          width: "60px",
+                          padding: "12px",
+                          textAlign: "center",
+                          border: "2px solid #ffffff",
+                          borderRadius: "4px",
+                          backgroundColor: "rgba(17, 44, 78, 0.6)",
+                          fontSize: "16px",
+                          fontWeight: "600",
+                          color: "#ffffff",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      />
+                    </div>
+
+                    {/* Add to Report Button */}
+                    <button
+                      className="btn-add-to-queue-modal"
+                      onClick={() => { }}
+                      style={{ marginBottom: "16px", marginTop: "0px" }}
+                    >
+                      ADD TO REPORT
+                    </button>
+
+                    {/* Remove Button */}
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "center",
+                        marginBottom: "16px",
+                        marginTop: "8px",
+                      }}
+                    >
+                      <button
+                        onClick={() => setShowPauseGuideModal(false)}
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "13px",
+                          fontWeight: "600",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+
+                    {/* Next and Back Buttons */}
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "8px",
+                        marginBottom: "16px",
+                        justifyContent: "center",
+                        position: "relative",
+                        zIndex: 3,
+                      }}
+                    >
+                      <button
+                        onClick={() => setShowPauseGuideModal(false)}
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "14px",
+                          fontWeight: "600",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                        }}
+                      >
+                        Next{" "}
+                        <span
+                          style={{
+                            backgroundColor: "#2d5a8c",
+                            padding: "4px 12px",
+                            borderRadius: "4px",
+                            fontWeight: "900",
+                            fontSize: "22px",
+                          }}
+                        >
+                          →
+                        </span>
+                      </button>
+                      <button
+                        onClick={() => setShowPauseGuideModal(false)}
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "14px",
+                          fontWeight: "600",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                        }}
+                      >
+                        <span
+                          style={{
+                            backgroundColor: "#2d5a8c",
+                            padding: "4px 12px",
+                            borderRadius: "4px",
+                            fontWeight: "900",
+                            fontSize: "22px",
+                          }}
+                        >
+                          ←
+                        </span>{" "}
+                        Back
+                      </button>
+                    </div>
+
+                    {/* Print Button */}
+                    <button
+                      onClick={() => window.print()}
+                      style={{
+                        padding: "12px",
+                        backgroundColor: "transparent",
+                        color: "white",
+                        border: "none",
+                        borderRadius: "4px",
+                        cursor: "pointer",
+                        fontSize: "13px",
+                        fontWeight: "600",
+                        position: "relative",
+                        zIndex: 3,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Printer size={28} />
+                    </button>
+                  </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
 
-                <div style={{ marginBottom: "12px" }}>
-                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
-                    What is a Publisher
-                  </h3>
-                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
-                    Where the pauses happened.
-                  </p>
+        {showVerifiedQRGuideModal && (
+          <div
+            className="modal-overlay"
+            onClick={() => setShowVerifiedQRGuideModal(false)}
+          >
+            <div
+              className="modal-large"
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                maxWidth: "900px",
+                display: "flex",
+                height: "auto",
+                maxHeight: "80vh",
+              }}
+            >
+              <div
+                style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}
+              >
+                <header className="modal-header-simple">
+                  <div style={{ width: "100%", padding: "10px 20px 0 20px" }}>
+                    <div
+                      style={{
+                        position: "relative",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <span
+                        style={{
+                          position: "absolute",
+                          left: 0,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "24px",
+                          height: "24px",
+                          border: "2px solid #1e293b",
+                          borderRadius: "50%",
+                          fontSize: "14px",
+                          fontWeight: 700,
+                          color: "#1e293b",
+                          lineHeight: 1,
+                          flexShrink: 0,
+                        }}
+                      >
+                        ?
+                      </span>
+                      <h2
+                        style={{
+                          margin: 0,
+                          fontSize: "18px",
+                          fontWeight: "700",
+                          color: "#3b82f6",
+                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                        }}
+                      >
+                        Verified QR Conversions
+                      </h2>
+                    </div>
+                  </div>
+                </header>
+                <div
+                  style={{
+                    flex: 1,
+                    overflowY: "auto",
+                    padding: "0 20px 20px 20px",
+                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                    fontSize: "12px",
+                    scrollbarWidth: "none",
+                    msOverflowStyle: "none",
+                  }}
+                >
+                  <style>{`.qr-guide-scroll::-webkit-scrollbar { display: none; }`}</style>
+
+                  <div className="qr-guide-scroll">
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        Definition
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        A Verified QR Conversion is a real, timestamped QR scan during a pause moment that completes the defined action and is validated for billing.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        Date & Time
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        The calendar day when the QR code was scanned and the conversion occurred and the exact time of day the QR scan took place. Used to identify peak engagement periods.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        Publisher
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        The platform where the viewer initiated the pause (for example, Netflix or Tubi). This shows where your conversions are coming from.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        Program
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        The specific show or piece of content being watched at the moment of the pause. This helps identify which content environments are driving results.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        QR Code ID
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        A unique identifier assigned to each QR code tied to a campaign or creative. It allows you to track performance at a very specific level.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        Timestamp
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        The full, system-recorded date and time of the event. This acts as the official record used for verification, reporting, and billing.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        Verified
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        Indicates that the QR scan has been validated by the Publisher as legitimate conversion, specifically Hidden Markups, Unique Conversions, Duplicate Scans and Invalid Traffic.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        CPVC
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        (Cost Per Certified Conversion) is iPause exclusive outcome-based pricing model where advertisers pay only when a viewer completes a verified QR code conversion.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        Logs
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        Provides access to the detailed record of that specific conversion event. This includes supporting data used for transparency and validation.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "0" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        Export
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        Allows you to download or save the data related to that conversion. Useful for reporting, sharing, or further analysis outside the platform.
+                      </p>
+                    </div>
+                  </div>
                 </div>
+              </div>
 
-                <div style={{ marginBottom: "12px" }}>
-                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
-                    What are Opportunities
-                  </h3>
-                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
-                    How many pause moments occurred on that specific platform.
-                  </p>
+              {/* Right Sidebar - Report Builder */}
+              <div
+                style={{
+                  width: "280px",
+                  backgroundColor: "#112c4e",
+                  color: "#1e3a5f",
+                  padding: "0px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "stretch",
+                  justifyContent: "center",
+                  position: "relative",
+                  minHeight: "100%",
+                  overflow: "hidden",
+                }}
+              >
+                <video
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    zIndex: 0,
+                  }}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                >
+                  <source src="/background.mp4" type="video/mp4" />
+                </video>
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    backgroundColor: "rgba(17, 44, 78, 0.15)",
+                    zIndex: 1,
+                    pointerEvents: "none",
+                  }}
+                ></div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    position: "relative",
+                    zIndex: 2,
+                  }}
+                >
+                  <div
+                    style={{
+                      backgroundColor: "transparent",
+                      padding: "12px 20px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "12px",
+                      position: "relative",
+                      zIndex: 3,
+                    }}
+                  >
+                    <img
+                      src="/logo.png"
+                      alt="iPause Ads"
+                      style={{ height: "40px", width: "auto" }}
+                    />
+                  </div>
+                  <div
+                    style={{
+                      backgroundColor: "transparent",
+                      padding: "12px 20px",
+                      textAlign: "center",
+                      borderBottom: "3px solid #fbbf24",
+                      position: "relative",
+                      zIndex: 3,
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: "16px",
+                        fontWeight: "700",
+                        color: "#ffffff",
+                      }}
+                    >
+                      Report Builder
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      padding: "24px 20px 16px 20px",
+                      backgroundColor: "transparent",
+                      display: "flex",
+                      flexDirection: "column",
+                      position: "relative",
+                      zIndex: 3,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "12px",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginBottom: "16px",
+                      }}
+                    >
+                      <input
+                        type="number"
+                        value={1}
+                        readOnly
+                        style={{
+                          width: "60px",
+                          padding: "12px",
+                          textAlign: "center",
+                          border: "2px solid #ffffff",
+                          borderRadius: "4px",
+                          backgroundColor: "rgba(17, 44, 78, 0.6)",
+                          fontSize: "16px",
+                          fontWeight: "600",
+                          color: "#ffffff",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      />
+                      <div
+                        style={{
+                          fontSize: "14px",
+                          fontWeight: "600",
+                          color: "#ffffff",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      >
+                        of
+                      </div>
+                      <input
+                        type="number"
+                        value={1}
+                        readOnly
+                        style={{
+                          width: "60px",
+                          padding: "12px",
+                          textAlign: "center",
+                          border: "2px solid #ffffff",
+                          borderRadius: "4px",
+                          backgroundColor: "rgba(17, 44, 78, 0.6)",
+                          fontSize: "16px",
+                          fontWeight: "600",
+                          color: "#ffffff",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      />
+                    </div>
+
+                    {/* Add to Report Button */}
+                    <button
+                      className="btn-add-to-queue-modal"
+                      onClick={() => {}}
+                      style={{ marginBottom: "16px", marginTop: "0px" }}
+                    >
+                      ADD TO REPORT
+                    </button>
+
+                    {/* Remove Button */}
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "center",
+                        marginBottom: "16px",
+                        marginTop: "8px",
+                      }}
+                    >
+                      <button
+                        onClick={() => setShowVerifiedQRGuideModal(false)}
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "13px",
+                          fontWeight: "600",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+
+                    {/* Next and Back Buttons */}
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "8px",
+                        marginBottom: "16px",
+                        justifyContent: "center",
+                        position: "relative",
+                        zIndex: 3,
+                      }}
+                    >
+                      <button
+                        onClick={() => setShowVerifiedQRGuideModal(false)}
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "14px",
+                          fontWeight: "600",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                        }}
+                      >
+                        Next{" "}
+                        <span
+                          style={{
+                            backgroundColor: "#2d5a8c",
+                            padding: "4px 12px",
+                            borderRadius: "4px",
+                            fontWeight: "900",
+                            fontSize: "22px",
+                          }}
+                        >
+                          →
+                        </span>
+                      </button>
+                      <button
+                        onClick={() => setShowVerifiedQRGuideModal(false)}
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "14px",
+                          fontWeight: "600",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                        }}
+                      >
+                        <span
+                          style={{
+                            backgroundColor: "#2d5a8c",
+                            padding: "4px 12px",
+                            borderRadius: "4px",
+                            fontWeight: "900",
+                            fontSize: "22px",
+                          }}
+                        >
+                          ←
+                        </span>{" "}
+                        Back
+                      </button>
+                    </div>
+
+                    {/* Print Button */}
+                    <button
+                      onClick={() => window.print()}
+                      style={{
+                        padding: "12px",
+                        backgroundColor: "transparent",
+                        color: "white",
+                        border: "none",
+                        borderRadius: "4px",
+                        cursor: "pointer",
+                        fontSize: "13px",
+                        fontWeight: "600",
+                        position: "relative",
+                        zIndex: 3,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Printer size={28} />
+                    </button>
+                  </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
 
-                <div style={{ marginBottom: "12px" }}>
-                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
-                    What is Duration
-                  </h3>
-                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
-                    The average time viewers stayed paused during those moments&nbsp;→&nbsp;This is your attention window
-                  </p>
+        {showAttentionGuideModal && (
+          <div
+            className="modal-overlay"
+            onClick={() => setShowAttentionGuideModal(false)}
+          >
+            <div
+              className="modal-large"
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                maxWidth: "900px",
+                display: "flex",
+                height: "auto",
+                maxHeight: "80vh",
+              }}
+            >
+              <div
+                style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}
+              >
+                <header className="modal-header-simple">
+                  <div style={{ width: "100%", padding: "10px 20px 0 20px" }}>
+                    <div
+                      style={{
+                        position: "relative",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <span
+                        style={{
+                          position: "absolute",
+                          left: 0,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "24px",
+                          height: "24px",
+                          border: "2px solid #1e293b",
+                          borderRadius: "50%",
+                          fontSize: "14px",
+                          fontWeight: 700,
+                          color: "#1e293b",
+                          lineHeight: 1,
+                          flexShrink: 0,
+                        }}
+                      >
+                        ?
+                      </span>
+                      <h2
+                        style={{
+                          margin: 0,
+                          fontSize: "18px",
+                          fontWeight: "700",
+                          color: "#3b82f6",
+                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                        }}
+                      >
+                        Attention Spotlight
+                      </h2>
+                    </div>
+                  </div>
+                </header>
+                <div
+                  style={{
+                    flex: 1,
+                    overflowY: "auto",
+                    padding: "0 20px 20px 20px",
+                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                    fontSize: "12px",
+                    scrollbarWidth: "none",
+                    msOverflowStyle: "none",
+                  }}
+                >
+                  <style>{`.attention-guide-scroll::-webkit-scrollbar { display: none; }`}</style>
+
+                  <div className="attention-guide-scroll">
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        Definition
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        Provides a real-time view of how viewers respond to Pause Ads by measuring verified engagement activity and attention performance during the pause moment.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        Who Provides the Data
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        The publisher provides anonymized pause-event activity from their streaming platform, including when a viewer pauses content and how long the pause session remains active.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        How Data is Recorded
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        When a viewer scans an iVPP QR code, iPause records a verified timestamped interaction event through the iPause redirect and verification system.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        A2AR (Attention-to-Action Rate)
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        Calculated by comparing total verified QR interactions against total eligible pause opportunities supplied by the publisher. This shows how often pause attention leads to action.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        ARV (Attention Response Velocity)
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        Calculated from timestamp data measuring the speed between the QR code appearing on screen and the verified viewer interaction. This helps indicate immediacy of viewer response.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        ACI (Attention Composite Index)
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        A blended metric derived from aggregated A2AR and ARV performance patterns to provide a simplified overall attention-performance indicator for the campaign.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        View Details
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        Provides an individual numerical result for A2AR, ARV and ACI and benchmarks that score across five industry performance ranges. The three attention metrics may deliver a more precise overview for attention outcome measurement.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "0" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        Aggregated & Anonymized Transparent Reporting
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        All Attention Spotlight metrics are generated from aggregated event-level activity and timestamp verification data without relying on personal viewer identity data or PII. They are continuously refreshed as new pause events and verified QR interactions are processed through the iPause Performance Ledger.
+                      </p>
+                    </div>
+                  </div>
                 </div>
+              </div>
 
-                <div style={{ marginBottom: "12px" }}>
-                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
-                    What are Conversions
-                  </h3>
-                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
-                    How many people scanned the QR and took action.
-                  </p>
+              {/* Right Sidebar - Report Builder */}
+              <div
+                style={{
+                  width: "280px",
+                  backgroundColor: "#112c4e",
+                  color: "#1e3a5f",
+                  padding: "0px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "stretch",
+                  justifyContent: "center",
+                  position: "relative",
+                  minHeight: "100%",
+                  overflow: "hidden",
+                }}
+              >
+                <video
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    zIndex: 0,
+                  }}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                >
+                  <source src="/background.mp4" type="video/mp4" />
+                </video>
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    backgroundColor: "rgba(17, 44, 78, 0.15)",
+                    zIndex: 1,
+                    pointerEvents: "none",
+                  }}
+                ></div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    position: "relative",
+                    zIndex: 2,
+                  }}
+                >
+                  <div
+                    style={{
+                      backgroundColor: "transparent",
+                      padding: "12px 20px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "12px",
+                      position: "relative",
+                      zIndex: 3,
+                    }}
+                  >
+                    <img
+                      src="/logo.png"
+                      alt="iPause Ads"
+                      style={{ height: "40px", width: "auto" }}
+                    />
+                  </div>
+                  <div
+                    style={{
+                      backgroundColor: "transparent",
+                      padding: "12px 20px",
+                      textAlign: "center",
+                      borderBottom: "3px solid #fbbf24",
+                      position: "relative",
+                      zIndex: 3,
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: "16px",
+                        fontWeight: "700",
+                        color: "#ffffff",
+                      }}
+                    >
+                      Report Builder
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      padding: "24px 20px 16px 20px",
+                      backgroundColor: "transparent",
+                      display: "flex",
+                      flexDirection: "column",
+                      position: "relative",
+                      zIndex: 3,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "12px",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginBottom: "16px",
+                      }}
+                    >
+                      <input
+                        type="number"
+                        value={1}
+                        readOnly
+                        style={{
+                          width: "60px",
+                          padding: "12px",
+                          textAlign: "center",
+                          border: "2px solid #ffffff",
+                          borderRadius: "4px",
+                          backgroundColor: "rgba(17, 44, 78, 0.6)",
+                          fontSize: "16px",
+                          fontWeight: "600",
+                          color: "#ffffff",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      />
+                      <div
+                        style={{
+                          fontSize: "14px",
+                          fontWeight: "600",
+                          color: "#ffffff",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      >
+                        of
+                      </div>
+                      <input
+                        type="number"
+                        value={1}
+                        readOnly
+                        style={{
+                          width: "60px",
+                          padding: "12px",
+                          textAlign: "center",
+                          border: "2px solid #ffffff",
+                          borderRadius: "4px",
+                          backgroundColor: "rgba(17, 44, 78, 0.6)",
+                          fontSize: "16px",
+                          fontWeight: "600",
+                          color: "#ffffff",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      />
+                    </div>
+
+                    {/* Add to Report Button */}
+                    <button
+                      className="btn-add-to-queue-modal"
+                      onClick={() => {}}
+                      style={{ marginBottom: "16px", marginTop: "0px" }}
+                    >
+                      ADD TO REPORT
+                    </button>
+
+                    {/* Remove Button */}
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "center",
+                        marginBottom: "16px",
+                        marginTop: "8px",
+                      }}
+                    >
+                      <button
+                        onClick={() => setShowAttentionGuideModal(false)}
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "13px",
+                          fontWeight: "600",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+
+                    {/* Next and Back Buttons */}
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "8px",
+                        marginBottom: "16px",
+                        justifyContent: "center",
+                        position: "relative",
+                        zIndex: 3,
+                      }}
+                    >
+                      <button
+                        onClick={() => setShowAttentionGuideModal(false)}
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "14px",
+                          fontWeight: "600",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                        }}
+                      >
+                        Next{" "}
+                        <span
+                          style={{
+                            backgroundColor: "#2d5a8c",
+                            padding: "4px 12px",
+                            borderRadius: "4px",
+                            fontWeight: "900",
+                            fontSize: "22px",
+                          }}
+                        >
+                          →
+                        </span>
+                      </button>
+                      <button
+                        onClick={() => setShowAttentionGuideModal(false)}
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "14px",
+                          fontWeight: "600",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                        }}
+                      >
+                        <span
+                          style={{
+                            backgroundColor: "#2d5a8c",
+                            padding: "4px 12px",
+                            borderRadius: "4px",
+                            fontWeight: "900",
+                            fontSize: "22px",
+                          }}
+                        >
+                          ←
+                        </span>{" "}
+                        Back
+                      </button>
+                    </div>
+
+                    {/* Print Button */}
+                    <button
+                      onClick={() => window.print()}
+                      style={{
+                        padding: "12px",
+                        backgroundColor: "transparent",
+                        color: "white",
+                        border: "none",
+                        borderRadius: "4px",
+                        cursor: "pointer",
+                        fontSize: "13px",
+                        fontWeight: "600",
+                        position: "relative",
+                        zIndex: 3,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Printer size={28} />
+                    </button>
+                  </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
 
-                <div style={{ marginBottom: "12px" }}>
-                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
-                    CTR (Click Through Rate)
-                  </h3>
-                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
-                    The % of pause moments that led to a QR scan.
-                  </p>
+        {showRevenueGuideModal && (
+          <div
+            className="modal-overlay"
+            onClick={() => setShowRevenueGuideModal(false)}
+          >
+            <div
+              className="modal-large"
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                maxWidth: "900px",
+                display: "flex",
+                height: "auto",
+                maxHeight: "80vh",
+              }}
+            >
+              <div
+                style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}
+              >
+                <header className="modal-header-simple">
+                  <div style={{ width: "100%", padding: "10px 20px 0 20px" }}>
+                    <div
+                      style={{
+                        position: "relative",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <span
+                        style={{
+                          position: "absolute",
+                          left: 0,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "24px",
+                          height: "24px",
+                          border: "2px solid #1e293b",
+                          borderRadius: "50%",
+                          fontSize: "14px",
+                          fontWeight: 700,
+                          color: "#1e293b",
+                          lineHeight: 1,
+                          flexShrink: 0,
+                        }}
+                      >
+                        ?
+                      </span>
+                      <h2
+                        style={{
+                          margin: 0,
+                          fontSize: "18px",
+                          fontWeight: "700",
+                          color: "#3b82f6",
+                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                        }}
+                      >
+                        Revenue Distribution
+                      </h2>
+                    </div>
+                  </div>
+                </header>
+                <div
+                  style={{
+                    flex: 1,
+                    overflowY: "auto",
+                    padding: "0 20px 20px 20px",
+                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                    fontSize: "12px",
+                    scrollbarWidth: "none",
+                    msOverflowStyle: "none",
+                  }}
+                >
+                  <style>{`.revenue-guide-scroll::-webkit-scrollbar { display: none; }`}</style>
+
+                  <div className="revenue-guide-scroll">
+                    <div style={{ marginBottom: "12px" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        Definition
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        Your Wallet is a "White Box" transparency performance settlement ledger that automatically draws down and disperses wallet funds in real time when a Verified QR Conversion occurs.
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: "0" }}>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                        Verification Security
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                        Utilizes a two-step verification and 24 - 48 hours fraud holding process with JP Morgan Chase to control access funds from the brands wallet to Publisher iPause iVPP and Ad Agency. Initial beta settlement will operate under supervised reconciliation before automated treasury integration.
+                      </p>
+                    </div>
+                  </div>
                 </div>
+              </div>
 
-                <div style={{ marginBottom: "12px" }}>
-                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
-                    How this data is attained (important for trust)
-                  </h3>
-                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
-                    Pause data is provided directly by the publisher. It reflects real viewer behavior — actual pauses. Duration is calculated as the average time the screen stayed paused. Conversions come from iPause verified QR scans (timestamp-based).
-                  </p>
-                </div>
+              {/* Right Sidebar - Report Builder */}
+              <div
+                style={{
+                  width: "280px",
+                  backgroundColor: "#112c4e",
+                  color: "#1e3a5f",
+                  padding: "0px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "stretch",
+                  justifyContent: "center",
+                  position: "relative",
+                  minHeight: "100%",
+                  overflow: "hidden",
+                }}
+              >
+                <video
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    zIndex: 0,
+                  }}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                >
+                  <source src="/background.mp4" type="video/mp4" />
+                </video>
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    backgroundColor: "rgba(17, 44, 78, 0.15)",
+                    zIndex: 1,
+                    pointerEvents: "none",
+                  }}
+                ></div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    position: "relative",
+                    zIndex: 2,
+                  }}
+                >
+                  <div
+                    style={{
+                      backgroundColor: "transparent",
+                      padding: "12px 20px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "12px",
+                      position: "relative",
+                      zIndex: 3,
+                    }}
+                  >
+                    <img
+                      src="/logo.png"
+                      alt="iPause Ads"
+                      style={{ height: "40px", width: "auto" }}
+                    />
+                  </div>
+                  <div
+                    style={{
+                      backgroundColor: "transparent",
+                      padding: "12px 20px",
+                      textAlign: "center",
+                      borderBottom: "3px solid #fbbf24",
+                      position: "relative",
+                      zIndex: 3,
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: "16px",
+                        fontWeight: "700",
+                        color: "#ffffff",
+                      }}
+                    >
+                      Report Builder
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      padding: "24px 20px 16px 20px",
+                      backgroundColor: "transparent",
+                      display: "flex",
+                      flexDirection: "column",
+                      position: "relative",
+                      zIndex: 3,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "12px",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginBottom: "16px",
+                      }}
+                    >
+                      <input
+                        type="number"
+                        value={1}
+                        readOnly
+                        style={{
+                          width: "60px",
+                          padding: "12px",
+                          textAlign: "center",
+                          border: "2px solid #ffffff",
+                          borderRadius: "4px",
+                          backgroundColor: "rgba(17, 44, 78, 0.6)",
+                          fontSize: "16px",
+                          fontWeight: "600",
+                          color: "#ffffff",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      />
+                      <div
+                        style={{
+                          fontSize: "14px",
+                          fontWeight: "600",
+                          color: "#ffffff",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      >
+                        of
+                      </div>
+                      <input
+                        type="number"
+                        value={1}
+                        readOnly
+                        style={{
+                          width: "60px",
+                          padding: "12px",
+                          textAlign: "center",
+                          border: "2px solid #ffffff",
+                          borderRadius: "4px",
+                          backgroundColor: "rgba(17, 44, 78, 0.6)",
+                          fontSize: "16px",
+                          fontWeight: "600",
+                          color: "#ffffff",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      />
+                    </div>
 
-                <div style={{ marginBottom: "0" }}>
-                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
-                    One-line Positioning
-                  </h3>
-                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
-                    "Pause Opportunities show how often real viewers created high-attention moments where your brand could engage"
-                  </p>
+                    {/* Add to Report Button */}
+                    <button
+                      className="btn-add-to-queue-modal"
+                      onClick={() => {}}
+                      style={{ marginBottom: "16px", marginTop: "0px" }}
+                    >
+                      ADD TO REPORT
+                    </button>
+
+                    {/* Remove Button */}
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "center",
+                        marginBottom: "16px",
+                        marginTop: "8px",
+                      }}
+                    >
+                      <button
+                        onClick={() => setShowRevenueGuideModal(false)}
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "13px",
+                          fontWeight: "600",
+                          position: "relative",
+                          zIndex: 3,
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+
+                    {/* Next and Back Buttons */}
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "8px",
+                        marginBottom: "16px",
+                        justifyContent: "center",
+                        position: "relative",
+                        zIndex: 3,
+                      }}
+                    >
+                      <button
+                        onClick={() => setShowRevenueGuideModal(false)}
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "14px",
+                          fontWeight: "600",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                        }}
+                      >
+                        Next{" "}
+                        <span
+                          style={{
+                            backgroundColor: "#2d5a8c",
+                            padding: "4px 12px",
+                            borderRadius: "4px",
+                            fontWeight: "900",
+                            fontSize: "22px",
+                          }}
+                        >
+                          →
+                        </span>
+                      </button>
+                      <button
+                        onClick={() => setShowRevenueGuideModal(false)}
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "14px",
+                          fontWeight: "600",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                        }}
+                      >
+                        <span
+                          style={{
+                            backgroundColor: "#2d5a8c",
+                            padding: "4px 12px",
+                            borderRadius: "4px",
+                            fontWeight: "900",
+                            fontSize: "22px",
+                          }}
+                        >
+                          ←
+                        </span>{" "}
+                        Back
+                      </button>
+                    </div>
+
+                    {/* Print Button */}
+                    <button
+                      onClick={() => window.print()}
+                      style={{
+                        padding: "12px",
+                        backgroundColor: "transparent",
+                        color: "white",
+                        border: "none",
+                        borderRadius: "4px",
+                        cursor: "pointer",
+                        fontSize: "13px",
+                        fontWeight: "600",
+                        position: "relative",
+                        zIndex: 3,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Printer size={28} />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
