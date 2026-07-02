@@ -6124,7 +6124,7 @@ function Dashboard() {
                     {/* Add to Report Button */}
                     <button
                       className="btn-add-to-queue-modal"
-                      onClick={() => {}}
+                      onClick={() => { }}
                       style={{ marginBottom: "16px", marginTop: "0px" }}
                     >
                       ADD TO REPORT
@@ -6575,7 +6575,7 @@ function Dashboard() {
                     {/* Add to Report Button */}
                     <button
                       className="btn-add-to-queue-modal"
-                      onClick={() => {}}
+                      onClick={() => { }}
                       style={{ marginBottom: "16px", marginTop: "0px" }}
                     >
                       ADD TO REPORT
@@ -7014,7 +7014,7 @@ function Dashboard() {
                     {/* Add to Report Button */}
                     <button
                       className="btn-add-to-queue-modal"
-                      onClick={() => {}}
+                      onClick={() => { }}
                       style={{ marginBottom: "16px", marginTop: "0px" }}
                     >
                       ADD TO REPORT
