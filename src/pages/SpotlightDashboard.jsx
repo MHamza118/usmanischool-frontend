@@ -204,6 +204,11 @@ export default function SpotlightDashboard() {
     const metric = metricDetails[selectedMetric];
     return (
       <div className="spotlight-dashboard">
+        <header className="spotlight-header-tabs">
+          <div className="tabs-container">
+            <span className="aggregation-text">Aggregated</span>
+          </div>
+        </header>
         <div className="metric-detail-view">
           <div className="metric-detail-content">
             <table className="metric-detail-table" data-metric={selectedMetric}>
@@ -225,7 +230,7 @@ export default function SpotlightDashboard() {
                   } else if (selectedMetric === 'aci' && idx === 1) {
                     resultValue = '4.5';
                   }
-                  
+
                   return (
                     <tr key={idx}>
                       <td className="range-cell">{row.range}</td>
@@ -264,7 +269,7 @@ export default function SpotlightDashboard() {
               <th>Metric</th>
               <th>Description of Metric</th>
               <th>Total Converted QR</th>
-              <th>Performance Results</th>
+              <th>Performance Rating</th>
               <th>View Details</th>
             </tr>
           </thead>
