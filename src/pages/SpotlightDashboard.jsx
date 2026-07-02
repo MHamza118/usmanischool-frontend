@@ -86,7 +86,10 @@ export default function SpotlightDashboard() {
   // Set onBackCallback when viewing metric details
   useEffect(() => {
     if (selectedMetric) {
-      setOnBackCallback(() => () => setSelectedMetric(null));
+      setOnBackCallback(() => () => {
+        setSelectedMetric(null);
+        setContextSelectedMetric(null);
+      });
       setContextSelectedMetric(selectedMetric);
     } else {
       setOnBackCallback(null);

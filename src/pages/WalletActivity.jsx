@@ -380,7 +380,7 @@ export default function WalletActivity() {
 
           <div class="content">
             <div class="fees-section">
-              <div class="fees-title">Media &amp; Tax Fees</div>
+              <div class="fees-title">FEES NOT APPLIED</div>
               <div class="fees-grid">
                 <div class="fees-col">
                   ${leftFees
@@ -890,7 +890,7 @@ export default function WalletActivity() {
               <div className="rd-modal-body">
                 {/* Fees section */}
                 <div className="rd-fees-section">
-                  <h3 className="rd-fees-title">Media &amp; Tax Fees</h3>
+                  <h3 className="rd-fees-title">FEES NOT APPLIED</h3>
                   <div className="rd-fees-grid">
                     <div className="rd-fees-col">
                       {leftFees.map((fee) => (

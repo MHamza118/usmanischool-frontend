@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { Menu, Bell } from "lucide-react";
 import api from "../../services/api";
+import { QueueContext } from "../../context/QueueContext";
 import "./TopBar.css";
 
 const TopBar = ({
@@ -17,6 +18,7 @@ const TopBar = ({
   onDateChange,
 }) => {
   const navigate = useNavigate();
+  const { setSelectedMetric, setOnBackCallback } = useContext(QueueContext);
   const today = new Date();
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
@@ -118,6 +120,9 @@ const TopBar = ({
   const handleBack = () => {
     if (onBack) {
       onBack();
+    } else if (selectedMetric) {
+      setSelectedMetric(null);
+      setOnBackCallback(null);
     } else {
       navigate(-1);
     }

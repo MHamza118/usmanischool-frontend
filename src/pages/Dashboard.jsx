@@ -37,6 +37,7 @@ import {
   Brackets,
   UserCircle,
   Printer,
+  Eye,
 } from "lucide-react";
 
 //..
@@ -199,6 +200,7 @@ function Dashboard() {
   const [showPauseOpportunitiesModal, setShowPauseOpportunitiesModal] =
     useState(false);
   const [showPauseDetails, setShowPauseDetails] = useState(false);
+  const [showPauseGuideModal, setShowPauseGuideModal] = useState(false);
 
   useEffect(() => {
     const path = location.pathname;
@@ -2605,7 +2607,36 @@ function Dashboard() {
         {activeTab === "guide" && (
           <div className="view-container animate-fade-in">
             <div style={{ padding: "20px" }}>
-              <h2 style={{ marginBottom: "30px" }}>Quick Start / Guide</h2>
+              <div style={{ display: "flex", justifyContent: "flex-start", marginBottom: "20px" }}>
+                <button
+                  onClick={() => navigate("/guide")}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    padding: "8px 16px",
+                    backgroundColor: "#e8e8e8",
+                    border: "none",
+                    borderRadius: "4px",
+                    fontSize: "13px",
+                    fontWeight: 600,
+                    color: "#1e293b",
+                    cursor: "pointer",
+                    transition: "all 0.2s",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = "#112c4e";
+                    e.currentTarget.style.color = "#ffffff";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = "#e8e8e8";
+                    e.currentTarget.style.color = "#1e293b";
+                  }}
+                >
+                  <Eye size={16} />
+                  View Details
+                </button>
+              </div>
               <div
                 style={{
                   display: "grid",
@@ -2613,25 +2644,24 @@ function Dashboard() {
                   gap: "20px",
                 }}
               >
-                <button
-                  onClick={() => navigate("/pause-opportunities")}
+                <div
                   style={{
                     padding: "30px",
                     background: "white",
                     border: "1px solid #e2e8f0",
                     borderRadius: "8px",
-                    cursor: "pointer",
+                    position: "relative",
                     textAlign: "center",
                     transition: "all 0.2s",
                     boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
                   }}
                   onMouseEnter={(e) => {
-                    e.target.style.boxShadow = "0 4px 12px rgba(0,0,0,0.15)";
-                    e.target.style.transform = "translateY(-2px)";
+                    e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.15)";
+                    e.currentTarget.style.transform = "translateY(-2px)";
                   }}
                   onMouseLeave={(e) => {
-                    e.target.style.boxShadow = "0 1px 3px rgba(0,0,0,0.1)";
-                    e.target.style.transform = "translateY(0)";
+                    e.currentTarget.style.boxShadow = "0 1px 3px rgba(0,0,0,0.1)";
+                    e.currentTarget.style.transform = "translateY(0)";
                   }}
                 >
                   <PauseCircle
@@ -2646,27 +2676,57 @@ function Dashboard() {
                   >
                     Track pause moments and conversions
                   </p>
-                </button>
+                  <button
+                    onClick={() => setShowPauseGuideModal(true)}
+                    style={{
+                      position: "absolute",
+                      top: "12px",
+                      right: "12px",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      padding: "8px 16px",
+                      backgroundColor: "#e8e8e8",
+                      border: "none",
+                      borderRadius: "4px",
+                      fontSize: "13px",
+                      fontWeight: 600,
+                      color: "#1e293b",
+                      cursor: "pointer",
+                      transition: "all 0.2s",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = "#112c4e";
+                      e.currentTarget.style.color = "#ffffff";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = "#e8e8e8";
+                      e.currentTarget.style.color = "#1e293b";
+                    }}
+                  >
+                    <Eye size={16} />
+                    View Details
+                  </button>
+                </div>
 
-                <button
-                  onClick={() => navigate("/verified-engagements")}
+                <div
                   style={{
                     padding: "30px",
                     background: "white",
                     border: "1px solid #e2e8f0",
                     borderRadius: "8px",
-                    cursor: "pointer",
+                    position: "relative",
                     textAlign: "center",
                     transition: "all 0.2s",
                     boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
                   }}
                   onMouseEnter={(e) => {
-                    e.target.style.boxShadow = "0 4px 12px rgba(0,0,0,0.15)";
-                    e.target.style.transform = "translateY(-2px)";
+                    e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.15)";
+                    e.currentTarget.style.transform = "translateY(-2px)";
                   }}
                   onMouseLeave={(e) => {
-                    e.target.style.boxShadow = "0 1px 3px rgba(0,0,0,0.1)";
-                    e.target.style.transform = "translateY(0)";
+                    e.currentTarget.style.boxShadow = "0 1px 3px rgba(0,0,0,0.1)";
+                    e.currentTarget.style.transform = "translateY(0)";
                   }}
                 >
                   <QrCode
@@ -2681,27 +2741,57 @@ function Dashboard() {
                   >
                     View QR code scan data
                   </p>
-                </button>
+                  <button
+                    onClick={() => navigate("/verified-engagements")}
+                    style={{
+                      position: "absolute",
+                      top: "12px",
+                      right: "12px",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      padding: "8px 16px",
+                      backgroundColor: "#e8e8e8",
+                      border: "none",
+                      borderRadius: "4px",
+                      fontSize: "13px",
+                      fontWeight: 600,
+                      color: "#1e293b",
+                      cursor: "pointer",
+                      transition: "all 0.2s",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = "#112c4e";
+                      e.currentTarget.style.color = "#ffffff";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = "#e8e8e8";
+                      e.currentTarget.style.color = "#1e293b";
+                    }}
+                  >
+                    <Eye size={16} />
+                    View Details
+                  </button>
+                </div>
 
-                <button
-                  onClick={() => navigate("/spotlight")}
+                <div
                   style={{
                     padding: "30px",
                     background: "white",
                     border: "1px solid #e2e8f0",
                     borderRadius: "8px",
-                    cursor: "pointer",
+                    position: "relative",
                     textAlign: "center",
                     transition: "all 0.2s",
                     boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
                   }}
                   onMouseEnter={(e) => {
-                    e.target.style.boxShadow = "0 4px 12px rgba(0,0,0,0.15)";
-                    e.target.style.transform = "translateY(-2px)";
+                    e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.15)";
+                    e.currentTarget.style.transform = "translateY(-2px)";
                   }}
                   onMouseLeave={(e) => {
-                    e.target.style.boxShadow = "0 1px 3px rgba(0,0,0,0.1)";
-                    e.target.style.transform = "translateY(0)";
+                    e.currentTarget.style.boxShadow = "0 1px 3px rgba(0,0,0,0.1)";
+                    e.currentTarget.style.transform = "translateY(0)";
                   }}
                 >
                   <Target
@@ -2716,27 +2806,57 @@ function Dashboard() {
                   >
                     Monitor attention metrics
                   </p>
-                </button>
+                  <button
+                    onClick={() => navigate("/spotlight")}
+                    style={{
+                      position: "absolute",
+                      top: "12px",
+                      right: "12px",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      padding: "8px 16px",
+                      backgroundColor: "#e8e8e8",
+                      border: "none",
+                      borderRadius: "4px",
+                      fontSize: "13px",
+                      fontWeight: 600,
+                      color: "#1e293b",
+                      cursor: "pointer",
+                      transition: "all 0.2s",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = "#112c4e";
+                      e.currentTarget.style.color = "#ffffff";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = "#e8e8e8";
+                      e.currentTarget.style.color = "#1e293b";
+                    }}
+                  >
+                    <Eye size={16} />
+                    View Details
+                  </button>
+                </div>
 
-                <button
-                  onClick={() => navigate("/wallet-activity")}
+                <div
                   style={{
                     padding: "30px",
                     background: "white",
                     border: "1px solid #e2e8f0",
                     borderRadius: "8px",
-                    cursor: "pointer",
+                    position: "relative",
                     textAlign: "center",
                     transition: "all 0.2s",
                     boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
                   }}
                   onMouseEnter={(e) => {
-                    e.target.style.boxShadow = "0 4px 12px rgba(0,0,0,0.15)";
-                    e.target.style.transform = "translateY(-2px)";
+                    e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.15)";
+                    e.currentTarget.style.transform = "translateY(-2px)";
                   }}
                   onMouseLeave={(e) => {
-                    e.target.style.boxShadow = "0 1px 3px rgba(0,0,0,0.1)";
-                    e.target.style.transform = "translateY(0)";
+                    e.currentTarget.style.boxShadow = "0 1px 3px rgba(0,0,0,0.1)";
+                    e.currentTarget.style.transform = "translateY(0)";
                   }}
                 >
                   <Wallet
@@ -2751,7 +2871,38 @@ function Dashboard() {
                   >
                     Check your wallet activity
                   </p>
-                </button>
+                  <button
+                    onClick={() => navigate("/wallet-activity")}
+                    style={{
+                      position: "absolute",
+                      top: "12px",
+                      right: "12px",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      padding: "8px 16px",
+                      backgroundColor: "#e8e8e8",
+                      border: "none",
+                      borderRadius: "4px",
+                      fontSize: "13px",
+                      fontWeight: 600,
+                      color: "#1e293b",
+                      cursor: "pointer",
+                      transition: "all 0.2s",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = "#112c4e";
+                      e.currentTarget.style.color = "#ffffff";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = "#e8e8e8";
+                      e.currentTarget.style.color = "#1e293b";
+                    }}
+                  >
+                    <Eye size={16} />
+                    View Details
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -3126,7 +3277,7 @@ function Dashboard() {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            24 Hr. Hold
+                            Pending Verification
                           </div>
                         </div>
                         {/* Row 3: Browser */}
@@ -3818,7 +3969,7 @@ function Dashboard() {
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">Status</div>
-                                <div class="detail-value">24 Hr. Hold</div>
+                                <div class="detail-value">Pending Verification</div>
                               </div>
                             </div>
 
@@ -5120,6 +5271,139 @@ function Dashboard() {
                       <Printer size={28} />
                     </button>
                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showPauseGuideModal && (
+          <div
+            className="modal-overlay"
+            onClick={() => setShowPauseGuideModal(false)}
+          >
+            <div
+              className="modal-large"
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                maxWidth: "800px",
+                width: "90vw",
+                display: "flex",
+                height: "auto",
+                maxHeight: "80vh",
+                padding: "32px",
+                overflowY: "auto",
+              }}
+            >
+              <div style={{ width: "100%", position: "relative", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", scrollbarWidth: "none", msOverflowStyle: "none" }}>
+                <style>{`.pause-guide-content::-webkit-scrollbar { display: none; }`}</style>
+                <button
+                  onClick={() => setShowPauseGuideModal(false)}
+                  style={{
+                    position: "absolute",
+                    top: "-8px",
+                    right: "-8px",
+                    border: "2px solid #1e293b",
+                    padding: "4px 8px",
+                    borderRadius: "4px",
+                    backgroundColor: "transparent",
+                    cursor: "pointer",
+                    fontSize: "16px",
+                    fontWeight: 700,
+                  }}
+                >
+                  ✕
+                </button>
+                <h2 style={{ margin: "0 0 16px 0", fontSize: "18px", color: "#3b82f6", textAlign: "center", fontWeight: 700 }}>Pause Opportunities</h2>
+
+                <div style={{ marginBottom: "12px" }}>
+                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                    Definition
+                  </h3>
+                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                    Pause Opportunities are the number of times viewers paused their content thus creating a moment where your brand could appear.
+                  </p>
+                </div>
+
+                <div style={{ marginBottom: "12px" }}>
+                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                    What are Total Opportunities
+                  </h3>
+                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                    Total number of pause moments across all publishers during the selected time period.
+                  </p>
+                </div>
+
+                <div style={{ marginBottom: "12px" }}>
+                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                    What is a Publisher
+                  </h3>
+                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                    Where the pauses happened.
+                  </p>
+                </div>
+
+                <div style={{ marginBottom: "12px" }}>
+                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                    What are Opportunities
+                  </h3>
+                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                    How many pause moments occurred on that specific platform.
+                  </p>
+                </div>
+
+                <div style={{ marginBottom: "12px" }}>
+                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                    What is Duration
+                  </h3>
+                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                    The average time viewers stayed paused during those moments&nbsp;→&nbsp;This is your attention window
+                  </p>
+                </div>
+
+                <div style={{ marginBottom: "12px" }}>
+                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                    What are Conversions
+                  </h3>
+                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                    How many people scanned the QR and took action.
+                  </p>
+                </div>
+
+                <div style={{ marginBottom: "12px" }}>
+                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                    CTR (Click Through Rate)
+                  </h3>
+                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                    The % of pause moments that led to a QR scan.
+                  </p>
+                </div>
+
+                <div style={{ marginBottom: "12px" }}>
+                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                    How this data is attained (important for trust)
+                  </h3>
+                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                    Pause data is provided directly by the publisher. It reflects real viewer behavior — actual pauses. Duration is calculated as the average time the screen stayed paused. Conversions come from iPause verified QR scans (timestamp-based).
+                  </p>
+                </div>
+
+                <div style={{ marginBottom: "0" }}>
+                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
+                    One-line Positioning
+                  </h3>
+                  <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
+                    "Pause Opportunities show how often real viewers created high-attention moments where your brand could engage"
+                  </p>
                 </div>
               </div>
             </div>
