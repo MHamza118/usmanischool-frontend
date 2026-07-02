@@ -59,6 +59,51 @@ const InfoIcon = () => (
   </svg>
 );
 
+const RevenuePieChart = () => {
+  const data = [
+    { label: "Publisher", value: 40, color: "#ffffff", textColor: "#1e293b" },
+    { label: "iPause Platform", value: 35, color: "#c8d8e8", textColor: "#1e293b" },
+    { label: "iVPP Creative", value: 15, color: "#a0b8cc", textColor: "#1e293b" },
+    { label: "Ad Agency", value: 10, color: "#d8e4ec", textColor: "#1e293b" },
+  ];
+
+  const total = 100;
+  const cx = 130, cy = 130, r = 110;
+  let cumulative = 0;
+
+  const slices = data.map((d) => {
+    const startAngle = (cumulative / total) * 2 * Math.PI - Math.PI / 2;
+    cumulative += d.value;
+    const endAngle = (cumulative / total) * 2 * Math.PI - Math.PI / 2;
+    const x1 = cx + r * Math.cos(startAngle);
+    const y1 = cy + r * Math.sin(startAngle);
+    const x2 = cx + r * Math.cos(endAngle);
+    const y2 = cy + r * Math.sin(endAngle);
+    const largeArc = d.value > 50 ? 1 : 0;
+    const midAngle = startAngle + (endAngle - startAngle) / 2;
+    const lx = cx + r * 0.62 * Math.cos(midAngle);
+    const ly = cy + r * 0.62 * Math.sin(midAngle);
+    return { ...d, path: `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z`, lx, ly };
+  });
+
+  return (
+    <svg width="260" height="250" viewBox="0 0 260 260">
+      <defs>
+        <filter id="rev-shadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="2" dy="4" stdDeviation="3" floodColor="#00000033" />
+        </filter>
+      </defs>
+      {slices.map((s, i) => (
+        <g key={i}>
+          <path d={s.path} fill={s.color} stroke="#888" strokeWidth="1.5" filter="url(#rev-shadow)" />
+          <text x={s.lx} y={s.ly - 5} textAnchor="middle" fontSize="8" fontWeight="600" fill={s.textColor}>{s.label}</text>
+          <text x={s.lx} y={s.ly + 8} textAnchor="middle" fontSize="11" fontWeight="800" fill={s.textColor}>{s.value}%</text>
+        </g>
+      ))}
+    </svg>
+  );
+};
+
 const normalizeStatusLabel = (label) =>
   (label || "N/A")
     .toLowerCase()
@@ -5289,7 +5334,7 @@ function Dashboard() {
               className="modal-large"
               onClick={(e) => e.stopPropagation()}
               style={{
-                maxWidth: "900px",
+                maxWidth: "1100px",
                 display: "flex",
                 height: "auto",
                 maxHeight: "80vh",
@@ -5750,7 +5795,7 @@ function Dashboard() {
               className="modal-large"
               onClick={(e) => e.stopPropagation()}
               style={{
-                maxWidth: "900px",
+                maxWidth: "1100px",
                 display: "flex",
                 height: "auto",
                 maxHeight: "80vh",
@@ -6221,7 +6266,7 @@ function Dashboard() {
               className="modal-large"
               onClick={(e) => e.stopPropagation()}
               style={{
-                maxWidth: "900px",
+                maxWidth: "1100px",
                 display: "flex",
                 height: "auto",
                 maxHeight: "80vh",
@@ -6672,7 +6717,7 @@ function Dashboard() {
               className="modal-large"
               onClick={(e) => e.stopPropagation()}
               style={{
-                maxWidth: "900px",
+                maxWidth: "1100px",
                 display: "flex",
                 height: "auto",
                 maxHeight: "80vh",
@@ -6749,7 +6794,7 @@ function Dashboard() {
                       </p>
                     </div>
 
-                    <div style={{ marginBottom: "0" }}>
+                    <div style={{ marginBottom: "12px" }}>
                       <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
                         <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "14px", height: "14px", border: "1px solid #112c4e", borderRadius: "2px", fontSize: "9px", fontWeight: 700, color: "#112c4e", flexShrink: 0, lineHeight: 1 }}>?</span>
                         Verification Security
@@ -6757,6 +6802,54 @@ function Dashboard() {
                       <p style={{ fontSize: "12px", color: "#1e293b", margin: "0", lineHeight: 1.3 }}>
                         Utilizes a two-step verification and 24 - 48 hours fraud holding process with JP Morgan Chase to control access funds from the brands wallet to Publisher iPause iVPP and Ad Agency. Initial beta settlement will operate under supervised reconciliation before automated treasury integration.
                       </p>
+                    </div>
+
+                    {/* Fees + Chart side by side */}
+                    <div style={{ display: "flex", gap: "24px", marginBottom: "0" }}>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 8px 0" }}>FEES NOT APPLIED</h3>
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+                          <div>
+                            {[
+                              { label: "DSP FEES", value: "No DSP Fees Applied" },
+                              { label: "SSP FEES", value: "No SSP Fees Applied" },
+                              { label: "AD EXCHANGE FEES", value: "No Ad Exchange Fees Applied" },
+                              { label: "AD SERVER FEES", value: "No Ad Server Fees Applied" },
+                              { label: "AUDIENCE TARGETING FEES", value: "No Audience Targeting Fees Applied" },
+                              { label: "DATA ONBOARDING FEES", value: "No Onboarding Fees Applied" },
+                            ].map((fee) => (
+                              <div key={fee.label} style={{ marginBottom: "4px" }}>
+                                <div style={{ fontSize: "10px", fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>{fee.label}</div>
+                                <div style={{ fontSize: "11px", color: "#1e293b" }}>{fee.value}</div>
+                              </div>
+                            ))}
+                          </div>
+                          <div>
+                            {[
+                              { label: "MEASUREMENT FEES", value: "No Measurement Fees Applied" },
+                              { label: "ATTRIBUTION FEES", value: "No Attribution Fees Applied" },
+                              { label: "VIEWABILITY FEES", value: "No Viewability Fees Applied" },
+                              { label: "PROGRAMMATIC FEES", value: "No Programmatic Fees Applied" },
+                              { label: "AI OPTIMIZATION FEES", value: "No AI Optimization Fees Applied" },
+                              { label: "VENDOR VERIFICATION FEES", value: "No Vendor Verification Fees Applied" },
+                            ].map((fee) => (
+                              <div key={fee.label} style={{ marginBottom: "4px" }}>
+                                <div style={{ fontSize: "10px", fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>{fee.label}</div>
+                                <div style={{ fontSize: "11px", color: "#1e293b" }}>{fee.value}</div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                        <div style={{ marginTop: "8px", textAlign: "center" }}>
+                          <div style={{ fontSize: "10px", fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>PRINCIPAL MEDIA</div>
+                          <div style={{ fontSize: "11px", color: "#1e293b" }}>No Principal Media Markup Applied</div>
+                        </div>
+                      </div>
+                      <div style={{ flex: "0 0 auto" }}>
+                        <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#112c4e", margin: "0 0 2px 0" }}>CPVC Transparent Distribution</h3>
+                        <div style={{ fontSize: "12px", color: "#64748b", margin: "0 0 8px 0" }}>$5.00 – $8.00</div>
+                        <RevenuePieChart />
+                      </div>
                     </div>
                   </div>
                 </div>
