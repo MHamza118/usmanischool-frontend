@@ -5,8 +5,7 @@ import "../styles/Layout.css";
 import { QueueContext } from "../context/QueueContext";
 import { useLocation } from "react-router-dom";
 import { CheckCircle, Printer } from "lucide-react";
-import qrCodeIdVideo from "../assets/qrcodeid.mp4";
-import stbks001SVideo from "../assets/stbsk-001(S).mp4";
+
 
 const DEFAULT_WALLET_PUBLISHERS = [
   { name: "Tubi", img: "/tubi.jpg" },
@@ -3287,55 +3286,7 @@ const Layout = ({ children }) => {
           </div>
         )}
 
-        {/* QR Code Video Modal */}
-        {showQRCodeVideoModal && (
-          <div
-            className="modal-overlay"
-            onClick={() => setShowQRCodeVideoModal(false)}
-            style={{ zIndex: 3000 }}
-          >
-            <div
-              className="modal-medium"
-              onClick={(e) => e.stopPropagation()}
-              style={{ maxWidth: "800px", width: "90%" }}
-            >
-              <header className="modal-header">
-                <h2>QR Code Engagement Video</h2>
-                <button
-                  className="close-btn"
-                  onClick={() => setShowQRCodeVideoModal(false)}
-                >
-                  ✕
-                </button>
-              </header>
-              <div
-                className="modal-body"
-                style={{
-                  padding: 0,
-                  backgroundColor: "black",
-                  display: "flex",
-                  justifyContent: "center",
-                }}
-              >
-                <video
-                  controls
-                  autoPlay
-                  style={{ maxWidth: "100%", maxHeight: "70vh" }}
-                >
-                  <source
-                    src={
-                      selectedQRCodeId === "stbks-001(S)"
-                        ? stbks001SVideo
-                        : qrCodeIdVideo
-                    }
-                    type="video/mp4"
-                  />
-                  Your browser does not support the video tag.
-                </video>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* QR Code Video Modal - handled in Dashboard.jsx */}
       </div>
     </div>
   );

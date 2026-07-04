@@ -9,6 +9,9 @@ import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import qrCodeIdVideo from "../assets/qrcodeid.mp4";
 import stbks001SVideo from "../assets/stbsk-001(S).mp4";
+import wingstopVideo from "../assets/wingstop.mp4";
+import pringlesVideo from "../assets/pringles.mp4";
+import axeVideo from "../assets/axe.mp4";
 import "./SpotlightDashboard.css";
 import {
   Archive,
@@ -976,6 +979,7 @@ function Dashboard() {
 
   const [showQueueModal, setShowQueueModal] = useState(false);
   const [showVerifiedModal, setShowVerifiedModal] = useState(false);
+  const [modalVideoSrc, setModalVideoSrc] = useState(null);
   const [currentQueueIndex, setCurrentQueueIndex] = useState(0);
   const [activeQualityControl, setActiveQualityControl] = useState(null); // Track active quality control inline view
   const [scansData, setScansData] = useState([]);
@@ -2304,9 +2308,16 @@ function Dashboard() {
                                       fontWeight: "600",
                                     }}
                                     onClick={() => {
-                                      setSelectedQRCodeId(
-                                        scan.qrCode || scan.qrCodeId,
-                                      );
+                                      const val = scan.qrCode || scan.qrCodeId;
+                                      const id = (val || "").toString().toLowerCase().trim();
+                                      let src;
+                                      if (id.includes("wingstop")) src = wingstopVideo;
+                                      else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
+                                      else if (id.includes("axe")) src = axeVideo;
+                                      else if (id.includes("stbks")) src = stbks001SVideo;
+                                      else src = qrCodeIdVideo;
+                                      setModalVideoSrc(src);
+                                      setSelectedQRCodeId(val);
                                       setShowQRCodeVideoModal(true);
                                     }}
                                   >
@@ -3394,13 +3405,21 @@ function Dashboard() {
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
-                            onClick={() => {
-                              setSelectedQRCodeId(
-                                selectedLogRow.qrCode ||
-                                selectedLogRow.qrCodeId,
-                              );
+                                                        onClick={() => {
+                              const val = selectedLogRow.qrCode || selectedLogRow.qrCodeId;
+                              const id = (val || "").toString().toLowerCase().trim();
+                              let src;
+                              if (id.includes("wingstop")) src = wingstopVideo;
+                              else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
+                              else if (id.includes("axe")) src = axeVideo;
+                              else if (id.includes("stbks")) src = stbks001SVideo;
+                              else src = qrCodeIdVideo;
+                              setModalVideoSrc(src);
+                              setSelectedQRCodeId(val);
                               setShowQRCodeVideoModal(true);
                             }}
+
+                          
                           >
                             {selectedLogRow.qrCode || selectedLogRow.qrCodeId}
                           </button>
@@ -3588,9 +3607,16 @@ function Dashboard() {
                                   textDecoration: "underline",
                                 }}
                                 onClick={() => {
-                                  setSelectedQRCodeId(
-                                    item.qrCode || item.qrCodeId,
-                                  );
+                                  const val = item.qrCode || item.qrCodeId;
+                                  const id = (val || "").toString().toLowerCase().trim();
+                                  let src;
+                                  if (id.includes("wingstop")) src = wingstopVideo;
+                                  else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
+                                  else if (id.includes("axe")) src = axeVideo;
+                                  else if (id.includes("stbks")) src = stbks001SVideo;
+                                  else src = qrCodeIdVideo;
+                                  setModalVideoSrc(src);
+                                  setSelectedQRCodeId(val);
                                   setShowQRCodeVideoModal(true);
                                 }}
                               >
@@ -4137,20 +4163,8 @@ function Dashboard() {
                   justifyContent: "center",
                 }}
               >
-                <video
-                  controls
-                  autoPlay
-                  style={{ maxWidth: "100%", maxHeight: "70vh" }}
-                >
-                  <source
-                    src={
-                      selectedQRCodeId === "stbks-001(S)"
-                        ? stbks001SVideo
-                        : qrCodeIdVideo
-                    }
-                    type="video/mp4"
-                  />
-                  Your browser does not support the video tag.
+                <video controls autoPlay style={{ maxWidth: "100%", maxHeight: "70vh" }} key={modalVideoSrc}>
+                  <source src={modalVideoSrc || qrCodeIdVideo} type="video/mp4" />
                 </video>
               </div>
             </div>
@@ -4568,22 +4582,28 @@ function Dashboard() {
                                   ? "#1b5e20"
                                   : "#2563eb",
                               textDecoration: "underline",
-                              fontWeight: "600",
-                              fontSize: "14px",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            }}
-                            onClick={() => {
-                              setSelectedQRCodeId(
-                                selectedLogRow?.qrCode ||
-                                selectedLogRow?.qrCodeId,
-                              );
-                              setShowQRCodeVideoModal(true);
-                            }}
-                          >
-                            {selectedLogRow?.qrCode ||
-                              selectedLogRow?.qrCodeId ||
-                              "N/A"}
+                                fontWeight: "600",
+                                fontSize: "14px",
+                                fontFamily:
+                                  "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              }}
+                              onClick={() => {
+                                const val = selectedLogRow?.qrCode || selectedLogRow?.qrCodeId;
+                                const id = (val || "").toString().toLowerCase().trim();
+                                let src;
+                                if (id.includes("wingstop")) src = wingstopVideo;
+                                else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
+                                else if (id.includes("axe")) src = axeVideo;
+                                else if (id.includes("stbks")) src = stbks001SVideo;
+                                else src = qrCodeIdVideo;
+                                setModalVideoSrc(src);
+                                setSelectedQRCodeId(val);
+                                setShowQRCodeVideoModal(true);
+                              }}
+                            >
+                              {selectedLogRow?.qrCode ||
+                                selectedLogRow?.qrCodeId ||
+                                "N/A"}
                           </button>
                         </div>
                       </div>
