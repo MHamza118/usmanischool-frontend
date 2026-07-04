@@ -7,6 +7,7 @@ import { QueueContext } from "../context/QueueContext";
 import api from "../services/api";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
+import GuidePrint from "../components/GuidePrint";
 import qrCodeIdVideo from "../assets/qrcodeid.mp4";
 import stbks001SVideo from "../assets/stbsk-001(S).mp4";
 import stbks001Video from "../assets/stbks-001.mp4";
@@ -5409,6 +5410,28 @@ function Dashboard() {
                       >
                         Pause Opportunities
                       </h2>
+                      <span
+                        onClick={() => setShowPauseGuideModal(false)}
+                        style={{
+                          position: "absolute",
+                          right: 0,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "32px",
+                          height: "32px",
+                          border: "2px solid #1e293b",
+                          borderRadius: "50%",
+                          fontSize: "14px",
+                          fontWeight: 700,
+                          color: "#1e293b",
+                          lineHeight: 1,
+                          flexShrink: 0,
+                          cursor: "pointer",
+                        }}
+                      >
+                        ✕
+                      </span>
                     </div>
                   </div>
                 </header>
@@ -5784,26 +5807,40 @@ function Dashboard() {
                     </div>
 
                     {/* Print Button */}
-                    <button
-                      onClick={() => window.print()}
-                      style={{
-                        padding: "12px",
-                        backgroundColor: "transparent",
-                        color: "white",
-                        border: "none",
-                        borderRadius: "4px",
-                        cursor: "pointer",
-                        fontSize: "13px",
-                        fontWeight: "600",
-                        position: "relative",
-                        zIndex: 3,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
+                    <GuidePrint
+                      title="Pause Opportunities"
+                      sections={[
+                        { heading: "Definition", content: "Pause Opportunities are the number of times viewers paused their content thus creating a moment where your brand could appear." },
+                        { heading: "What are Total Opportunities", content: "Total number of pause moments across all publishers during the selected time period." },
+                        { heading: "What is a Publisher", content: "Where the pauses happened." },
+                        { heading: "What are Opportunities", content: "How many pause moments occurred on that specific platform." },
+                        { heading: "What is Duration", content: "The average time viewers stayed paused during those moments → This is your attention window" },
+                        { heading: "What are Conversions", content: "How many people scanned the QR and took action." },
+                        { heading: "CTR (Click Through Rate)", content: "The % of pause moments that led to a QR scan." },
+                        { heading: "How this data is attained (important for trust)", content: "Pause data is provided directly by the publisher. It reflects real viewer behavior — actual pauses. Duration is calculated as the average time the screen stayed paused. Conversions come from iPause verified QR scans (timestamp-based)." },
+                        { heading: "One-line Positioning", content: "\"Pause Opportunities show how often real viewers created high-attention moments where your brand could engage\"" },
+                      ]}
                     >
-                      <Printer size={28} />
-                    </button>
+                      <button
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "13px",
+                          fontWeight: "600",
+                          position: "relative",
+                          zIndex: 3,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <Printer size={28} />
+                      </button>
+                    </GuidePrint>
                   </div>
                 </div>
               </div>
@@ -5870,6 +5907,28 @@ function Dashboard() {
                       >
                         Verified QR Conversions
                       </h2>
+                      <span
+                        onClick={() => setShowVerifiedQRGuideModal(false)}
+                        style={{
+                          position: "absolute",
+                          right: 0,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "32px",
+                          height: "32px",
+                          border: "2px solid #1e293b",
+                          borderRadius: "50%",
+                          fontSize: "14px",
+                          fontWeight: 700,
+                          color: "#1e293b",
+                          lineHeight: 1,
+                          flexShrink: 0,
+                          cursor: "pointer",
+                        }}
+                      >
+                        ✕
+                      </span>
                     </div>
                   </div>
                 </header>
@@ -6255,26 +6314,41 @@ function Dashboard() {
                     </div>
 
                     {/* Print Button */}
-                    <button
-                      onClick={() => window.print()}
-                      style={{
-                        padding: "12px",
-                        backgroundColor: "transparent",
-                        color: "white",
-                        border: "none",
-                        borderRadius: "4px",
-                        cursor: "pointer",
-                        fontSize: "13px",
-                        fontWeight: "600",
-                        position: "relative",
-                        zIndex: 3,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
+                    <GuidePrint
+                      title="Verified QR Conversions"
+                      sections={[
+                        { heading: "Definition", content: "A Verified QR Conversion is a real, timestamped QR scan during a pause moment that completes the defined action and is validated for billing." },
+                        { heading: "Date & Time", content: "The calendar day when the QR code was scanned and the conversion occurred and the exact time of day the QR scan took place. Used to identify peak engagement periods." },
+                        { heading: "Publisher", content: "The platform where the viewer initiated the pause (for example, Netflix or Tubi). This shows where your conversions are coming from." },
+                        { heading: "Program", content: "The specific show or piece of content being watched at the moment of the pause. This helps identify which content environments are driving results." },
+                        { heading: "QR Code ID", content: "A unique identifier assigned to each QR code tied to a campaign or creative. It allows you to track performance at a very specific level." },
+                        { heading: "Timestamp", content: "The full, system-recorded date and time of the event. This acts as the official record used for verification, reporting, and billing." },
+                        { heading: "Verified", content: "Indicates that the QR scan has been validated by the Publisher as legitimate conversion, specifically Hidden Markups, Unique Conversions, Duplicate Scans and Invalid Traffic." },
+                        { heading: "CPVC", content: "(Cost Per Certified Conversion) is iPause exclusive outcome-based pricing model where advertisers pay only when a viewer completes a verified QR code conversion." },
+                        { heading: "Logs", content: "Provides access to the detailed record of that specific conversion event. This includes supporting data used for transparency and validation." },
+                        { heading: "Export", content: "Allows you to download or save the data related to that conversion. Useful for reporting, sharing, or further analysis outside the platform." },
+                      ]}
                     >
-                      <Printer size={28} />
-                    </button>
+                      <button
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "13px",
+                          fontWeight: "600",
+                          position: "relative",
+                          zIndex: 3,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <Printer size={28} />
+                      </button>
+                    </GuidePrint>
                   </div>
                 </div>
               </div>
@@ -6341,6 +6415,28 @@ function Dashboard() {
                       >
                         Attention Spotlight
                       </h2>
+                      <span
+                        onClick={() => setShowAttentionGuideModal(false)}
+                        style={{
+                          position: "absolute",
+                          right: 0,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "32px",
+                          height: "32px",
+                          border: "2px solid #1e293b",
+                          borderRadius: "50%",
+                          fontSize: "14px",
+                          fontWeight: 700,
+                          color: "#1e293b",
+                          lineHeight: 1,
+                          flexShrink: 0,
+                          cursor: "pointer",
+                        }}
+                      >
+                        ✕
+                      </span>
                     </div>
                   </div>
                 </header>
@@ -6706,26 +6802,39 @@ function Dashboard() {
                     </div>
 
                     {/* Print Button */}
-                    <button
-                      onClick={() => window.print()}
-                      style={{
-                        padding: "12px",
-                        backgroundColor: "transparent",
-                        color: "white",
-                        border: "none",
-                        borderRadius: "4px",
-                        cursor: "pointer",
-                        fontSize: "13px",
-                        fontWeight: "600",
-                        position: "relative",
-                        zIndex: 3,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
+                    <GuidePrint
+                      title="Attention Spotlight"
+                      sections={[
+                        { heading: "Definition", content: "Provides a real-time view of how viewers respond to Pause Ads by measuring verified engagement activity and attention performance during the pause moment." },
+                        { heading: "Who Provides the Data", content: "The publisher provides anonymized pause-event activity from their streaming platform, including when a viewer pauses content and how long the pause session remains active." },
+                        { heading: "How Data is Recorded", content: "When a viewer scans an iVPP QR code, iPause records a verified timestamped interaction event through the iPause redirect and verification system." },
+                        { heading: "A2AR (Attention-to-Action Rate)", content: "Calculated by comparing total verified QR interactions against total eligible pause opportunities supplied by the publisher. This shows how often pause attention leads to action." },
+                        { heading: "ARV (Attention Response Velocity)", content: "Calculated from timestamp data measuring the speed between the QR code appearing on screen and the verified viewer interaction. This helps indicate immediacy of viewer response." },
+                        { heading: "ACI (Attention Composite Index)", content: "A blended metric derived from aggregated A2AR and ARV performance patterns to provide a simplified overall attention-performance indicator for the campaign." },
+                        { heading: "View Details", content: "Provides an individual numerical result for A2AR, ARV and ACI and benchmarks that score across five industry performance ranges. The three attention metrics may deliver a more precise overview for attention outcome measurement." },
+                        { heading: "Aggregated & Anonymized Transparent Reporting", content: "All Attention Spotlight metrics are generated from aggregated event-level activity and timestamp verification data without relying on personal viewer identity data or PII. They are continuously refreshed as new pause events and verified QR interactions are processed through the iPause Performance Ledger." },
+                      ]}
                     >
-                      <Printer size={28} />
-                    </button>
+                      <button
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "13px",
+                          fontWeight: "600",
+                          position: "relative",
+                          zIndex: 3,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <Printer size={28} />
+                      </button>
+                    </GuidePrint>
                   </div>
                 </div>
               </div>
@@ -6792,6 +6901,28 @@ function Dashboard() {
                       >
                         Revenue Distribution
                       </h2>
+                      <span
+                        onClick={() => setShowRevenueGuideModal(false)}
+                        style={{
+                          position: "absolute",
+                          right: 0,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "32px",
+                          height: "32px",
+                          border: "2px solid #1e293b",
+                          borderRadius: "50%",
+                          fontSize: "14px",
+                          fontWeight: 700,
+                          color: "#1e293b",
+                          lineHeight: 1,
+                          flexShrink: 0,
+                          cursor: "pointer",
+                        }}
+                      >
+                        ✕
+                      </span>
                     </div>
                   </div>
                 </header>
@@ -7145,26 +7276,64 @@ function Dashboard() {
                     </div>
 
                     {/* Print Button */}
-                    <button
-                      onClick={() => window.print()}
-                      style={{
-                        padding: "12px",
-                        backgroundColor: "transparent",
-                        color: "white",
-                        border: "none",
-                        borderRadius: "4px",
-                        cursor: "pointer",
-                        fontSize: "13px",
-                        fontWeight: "600",
-                        position: "relative",
-                        zIndex: 3,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
+                    <GuidePrint
+                      title="Revenue Distribution"
+                      sections={[
+                        { heading: "Definition", content: "Your Wallet is a \"White Box\" transparency performance settlement ledger that automatically draws down and disperses wallet funds in real time when a Verified QR Conversion occurs." },
+                        { heading: "Verification Security", content: "Utilizes a two-step verification and 24 - 48 hours fraud holding process with JP Morgan Chase to control access funds from the brands wallet to Publisher iPause iVPP and Ad Agency. Initial beta settlement will operate under supervised reconciliation before automated treasury integration." },
+                      ]}
+                      extraContent={`
+                        <div class="fees-section">
+                          <h2>FEES NOT APPLIED</h2>
+                          <div class="fees-grid">
+                            <div>
+                              <div class="fee-item"><div class="fee-label">DSP FEES</div><div class="fee-value">No DSP Fees Applied</div></div>
+                              <div class="fee-item"><div class="fee-label">SSP FEES</div><div class="fee-value">No SSP Fees Applied</div></div>
+                              <div class="fee-item"><div class="fee-label">AD EXCHANGE FEES</div><div class="fee-value">No Ad Exchange Fees Applied</div></div>
+                              <div class="fee-item"><div class="fee-label">AD SERVER FEES</div><div class="fee-value">No Ad Server Fees Applied</div></div>
+                              <div class="fee-item"><div class="fee-label">AUDIENCE TARGETING FEES</div><div class="fee-value">No Audience Targeting Fees Applied</div></div>
+                              <div class="fee-item"><div class="fee-label">DATA ONBOARDING FEES</div><div class="fee-value">No Onboarding Fees Applied</div></div>
+                            </div>
+                            <div>
+                              <div class="fee-item"><div class="fee-label">MEASUREMENT FEES</div><div class="fee-value">No Measurement Fees Applied</div></div>
+                              <div class="fee-item"><div class="fee-label">ATTRIBUTION FEES</div><div class="fee-value">No Attribution Fees Applied</div></div>
+                              <div class="fee-item"><div class="fee-label">VIEWABILITY FEES</div><div class="fee-value">No Viewability Fees Applied</div></div>
+                              <div class="fee-item"><div class="fee-label">PROGRAMMATIC FEES</div><div class="fee-value">No Programmatic Fees Applied</div></div>
+                              <div class="fee-item"><div class="fee-label">AI OPTIMIZATION FEES</div><div class="fee-value">No AI Optimization Fees Applied</div></div>
+                              <div class="fee-item"><div class="fee-label">VENDOR VERIFICATION FEES</div><div class="fee-value">No Vendor Verification Fees Applied</div></div>
+                            </div>
+                          </div>
+                          <div class="principal-media">
+                            <div class="fee-label">PRINCIPAL MEDIA</div>
+                            <div class="fee-value">No Principal Media Markup Applied</div>
+                          </div>
+                        </div>
+                        <div class="cpvc-section">
+                          <h2>CPVC Transparent Distribution</h2>
+                          <div class="cpvc-range">$5.00 – $8.00</div>
+                        </div>
+                      `}
                     >
-                      <Printer size={28} />
-                    </button>
+                      <button
+                        style={{
+                          padding: "12px",
+                          backgroundColor: "transparent",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "13px",
+                          fontWeight: "600",
+                          position: "relative",
+                          zIndex: 3,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <Printer size={28} />
+                      </button>
+                    </GuidePrint>
                   </div>
                 </div>
               </div>
