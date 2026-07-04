@@ -144,7 +144,7 @@ const GuidePrint = ({ title, sections, extraContent, children }) => {
   };
 
   return (
-    <span onClick={handlePrint} style={{ display: "inline" }}>
+    <span onClick={handlePrint} style={{ display: "inline-flex", alignSelf: "center" }}>
       {children}
     </span>
   );

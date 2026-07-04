@@ -7311,7 +7311,20 @@ function Dashboard() {
                         <div class="cpvc-section">
                           <h2>CPVC Transparent Distribution</h2>
                           <div class="cpvc-range">$5.00 – $8.00</div>
-                        </div>
+                          <svg width="260" height="220" viewBox="0 0 260 260">
+                            <path d="M 130 130 L 130 20 A 110 110 0 0 1 194.66 218.99 Z" fill="#ffffff" stroke="#888" stroke-width="1.5" />
+                            <text x="194.86" y="103.93" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">Publisher</text>
+                            <text x="194.86" y="116.93" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">40%</text>
+                            <path d="M 130 130 L 194.66 218.99 A 110 110 0 0 1 20 130 Z" fill="#c8d8e8" stroke="#888" stroke-width="1.5" />
+                            <text x="99.04" y="185.77" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">iPause Platform</text>
+                            <text x="99.04" y="198.77" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">35%</text>
+                            <path d="M 130 130 L 20 130 A 110 110 0 0 1 65.34 41.01 Z" fill="#a0b8cc" stroke="#888" stroke-width="1.5" />
+                            <text x="69.23" y="94.04" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">iVPP Creative</text>
+                            <text x="69.23" y="107.04" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">15%</text>
+                            <path d="M 130 130 L 65.34 41.01 A 110 110 0 0 1 130 20 Z" fill="#d8e4ec" stroke="#888" stroke-width="1.5" />
+                            <text x="108.93" y="60.14" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">Ad Agency</text>
+                            <text x="108.93" y="73.14" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">10%</text>
+                          </svg>
                       `}
                     >
                       <button
