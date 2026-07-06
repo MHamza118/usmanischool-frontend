@@ -132,30 +132,30 @@ export default function MessageCenter() {
                   <span className="badge-date-box">{currentDate}</span>
                 </button>
                 {calendarOpen && (
-                  <div className="calendar-dropdown">
-                    <div className="calendar-header">
-                      <button className="calendar-nav" onClick={prevMonth}>
+                  <div className="mc-calendar-dropdown">
+                    <div className="mc-calendar-header">
+                      <button className="mc-calendar-nav" onClick={prevMonth}>
                         ‹
                       </button>
-                      <span className="calendar-month-year">
+                      <span className="mc-calendar-month-year">
                         {monthNames[viewMonth]} {viewYear}
                       </span>
-                      <button className="calendar-nav" onClick={nextMonth}>
+                      <button className="mc-calendar-nav" onClick={nextMonth}>
                         ›
                       </button>
                     </div>
-                    <div className="calendar-weekdays">
+                    <div className="mc-calendar-weekdays">
                       {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-                        <div key={d} className="calendar-weekday">
+                        <div key={d} className="mc-calendar-weekday">
                           {d}
                         </div>
                       ))}
                     </div>
-                    <div className="calendar-grid">
+                    <div className="mc-calendar-grid">
                       {calendarDays.map((day, i) => (
                         <button
                           key={i}
-                          className={`calendar-day${isSameDay(day) ? " selected" : ""}${isToday(day) ? " today" : ""}`}
+                          className={`mc-calendar-day${isSameDay(day) ? " selected" : ""}${isToday(day) ? " today" : ""}`}
                           disabled={!day}
                           onClick={() => day && pickDate(day)}
                         >

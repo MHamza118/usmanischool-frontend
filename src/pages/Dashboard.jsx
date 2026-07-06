@@ -13,7 +13,7 @@ import stbks001Video from "../assets/stbks-001.mp4";
 import wingstopVideo from "../assets/wingstop.mp4";
 import pringlesVideo from "../assets/pringles.mp4";
 import axeVideo from "../assets/axe.mp4";
-import GuideAndInsights from "./guideAndInsights/GuideAndInsights";
+import GuideAndInsights from "./GuideAndInsights/GuideAndInsights";
 import "./SpotlightDashboard.css";
 import {
   Archive,
