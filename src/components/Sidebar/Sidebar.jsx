@@ -72,7 +72,6 @@ const Sidebar = ({ isOpen, onNavClick }) => {
       name: "Message Center",
       path: "/messages",
       icon: <MessageSquare size={20} />,
-      badge: "1",
     },
     { name: "divider", type: "divider" },
     {

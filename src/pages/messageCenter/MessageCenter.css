@@ -1,0 +1,255 @@
+/* Container Setup */
+.message-center-container {
+  min-height: 100vh;
+  color: #000000;
+  font-family: Aptos, sans-serif;
+  font-size: 14px;
+  padding: 16px 40px;
+  box-sizing: border-box;
+}
+
+.message-center-wrapper {
+  max-w: 920px;
+  margin: 0 auto;
+}
+
+/* Header Text Layout */
+.message-center-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.message-center-header h1 {
+  font-size: 18px;
+  font-weight: bold;
+  margin: 0 0 24px 0;
+  color: #000000;
+}
+
+.message-center-header p {
+  font-size: 16px;
+  margin: 0;
+  color: #000000;
+}
+
+.bold-text {
+  font-weight: bold;
+}
+
+/* Flex Split Layout matching image flow */
+.message-center-content {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 35px;
+}
+
+/* Left Checklist Side Layout */
+.status-section {
+  flex: 0 0 auto;
+}
+
+.latest-verif {
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.status-txt {
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.checklist-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+
+
+/* Right Messages Box Setup */
+.messages-box {
+  width: 320px;
+  min-height: 200px;
+  background-color: #deebf7;
+  border: 2px solid #00122c;
+  padding: 16px 20px 40px 20px;
+  box-sizing: border-box;
+}
+
+.messages-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.messages-title {
+  color: #0d233a;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+/* Box wrapper aligning the icon image cleanly next to the date code */
+.badge-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: #e8e8e8;
+  padding: 2px 12px 2px 8px;
+  border-radius: 6px;
+}
+
+.calendar-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.calendar-img {
+  height: 44px;
+  object-fit: contain;
+}
+
+.badge-date-box {
+  background-color: #0d233a;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: bold;
+  padding: 4px 12px;
+  border-radius: 4px;
+}
+
+/* Messages Body content styles */
+.messages-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: #0d233a;
+  font-size: 14px;
+  text-align: left;
+}
+
+.message-group-title {
+  font-weight: normal;
+  margin-bottom: 2px;
+}
+
+.message-group-desc {
+  color: #0d233a;
+}
+
+/* Calendar Dropdown */
+.calendar-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  padding: 12px;
+  width: 260px;
+  z-index: 9999;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.calendar-nav {
+  background: none;
+  border: none;
+  font-size: 20px;
+  font-weight: 700;
+  color: #112c4e;
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.calendar-nav:hover {
+  background-color: #e2e8f0;
+}
+
+.calendar-month-year {
+  font-family: Aptos, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #112c4e;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0;
+  margin-bottom: 4px;
+}
+
+.calendar-weekday {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  padding: 2px 0;
+  text-transform: uppercase;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.calendar-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e293b;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+  margin: 0 auto;
+}
+
+.calendar-day:hover:not(:disabled) {
+  background-color: #e2e8f0;
+}
+
+.calendar-day:disabled {
+  cursor: default;
+}
+
+.calendar-day.today {
+  font-weight: 700;
+  color: #0284c7;
+}
+
+.calendar-day.selected {
+  background-color: #112c4e;
+  color: #ffffff;
+  font-weight: 700;
+}
