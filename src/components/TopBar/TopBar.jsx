@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { Menu, Bell } from "lucide-react";
+import { Menu } from "lucide-react";
 import api from "../../services/api";
 import { QueueContext } from "../../context/QueueContext";
 import "./TopBar.css";
@@ -191,8 +191,7 @@ const TopBar = ({
             </span>
           </span>
           <div className="notification-bell">
-            <Bell size={20} />
-            <span className="bell-badge">1</span>
+            <img src="/bell.png" alt="Notifications" style={{ width: 32, height: 36, cursor: 'pointer' }} onClick={() => navigate('/messages')} />
           </div>
           <button
             onClick={handleLogout}
