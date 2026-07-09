@@ -2772,177 +2772,92 @@ function Dashboard() {
                   </div>
 
                   <div className="dashboard-table-container" style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-                    <table className="dashboard-table">
-                      <thead>
-                        <tr>
-                          <th style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B" }}>DATE</th>
-                          <th style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B" }}>TIME</th>
-                          <th style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B" }}>TIMESTAMP</th>
-                          <th style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B" }}>PUBLISHER</th>
-                          <th style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B" }}>PROGRAM</th>
-                          <th style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B" }}>QR CODE ID</th>
-                          <th style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B" }}>DEVICE</th>
-                          <th style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B" }}>VERIFIED CONVERSIONS</th>
-                          <th style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B" }}>SETTLEMENT</th>
-                          {/* <th>EXPORT</th> */}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {(() => {
-                          const renderSeen = new Set();
-                          const renderNormDevice = (d) => {
-                            if (!d) return '';
-                            const p = d.split('/').map(x => x.trim());
-                            let os = p[0], br = p[1];
-                            if (os && os.toLowerCase() === 'mobile') { os = p[1]; br = p[2]; }
-                            br = br ? br.replace(/^Mobile\s+/, '') : '';
-                            return `${os || ''}/${br || ''}`;
-                          };
-                          const uniqueScans = filteredScans.filter((scan) => {
-                            const ts = typeof scan.timestamp === 'string' ? scan.timestamp : new Date(scan.timestamp).toISOString();
-                            const k = `${ts.slice(0, 19)}|${scan.qrCode}|${scan.publisher}|${scan.program}|${renderNormDevice(scan.device)}`;
-                            if (renderSeen.has(k)) return false;
-                            renderSeen.add(k);
-                            return true;
-                          });
-                          return uniqueScans.length > 0 ? (
-                            uniqueScans.map((scan) => (
-                              <tr key={`${scan.timestamp || ''}_${scan.qrCode || ''}_${scan.publisher || ''}`}>
-                                <td>{scan.date}</td>
-                                <td>{scan.time}</td>
-                                <td
-                                  style={{
-                                    fontFamily:
-                                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                    fontSize: "13px",
-                                    fontWeight: "normal",
-                                    color: "#1e293b",
-                                    whiteSpace: "normal",
-                                    wordWrap: "break-word",
-                                    maxWidth: "120px",
-                                  }}
-                                >
-                                  {scan.timestamp
-                                    ? new Date(scan.timestamp).toLocaleString()
-                                    : "N/A"}
-                                </td>
-                                <td>{scan.publisher}</td>
-                                <td>{scan.program || "N/A"}</td>
-                                <td style={{ maxWidth: "100px" }}>
-                                  <button
-                                    className="qr-id-link"
-                                    style={{
-                                      background: "none",
-                                      border: "none",
-                                      padding: 0,
-                                      font: "inherit",
-                                      cursor: "pointer",
-                                      overflow: "hidden",
-                                      textOverflow: "ellipsis",
-                                      whiteSpace: "nowrap",
-                                      display: "block",
-                                      width: "100%",
-                                      color:
-                                        (scan.qrCode || scan.qrCodeId) ===
-                                          "stbks-001(S)"
-                                          ? "#1b5e20"
-                                          : "#2563eb",
-                                      textDecoration: "underline",
-                                      fontWeight: "600",
-                                    }}
-                                    onClick={() => {
-                                      const val = scan.qrCode || scan.qrCodeId;
-                                      const id = (val || "").toString().toLowerCase().trim();
-                                      let src;
-                                      if (id.includes("wingstop")) src = wingstopVideo;
-                                      else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
-                                      else if (id.includes("axe")) src = axeVideo;
-                                      else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
-                                      else if (id.includes("stbks")) src = stbks001Video;
-                                      else src = qrCodeIdVideo;
-                                      setModalVideoSrc(src);
-                                      setSelectedQRCodeId(val);
-                                      setShowQRCodeVideoModal(true);
-                                    }}
-                                  >
-                                    {scan.qrCode || scan.qrCodeId}
-                                  </button>
-                                </td>
-                                <td
-                                  style={{ fontSize: "13px", maxWidth: "100px" }}
-                                >
-                                  {scan.device
-                                    ? (() => {
-                                      const parts = scan.device
-                                        .split("/")
-                                        .map((p) => p.trim());
-                                      let os = parts[0];
-                                      let browser = parts[1];
-
-                                      if (os.toLowerCase() === "mobile") {
-                                        os = parts[1];
-                                        browser = parts[2];
-                                      }
-
-                                      const browserClean = browser
-                                        ? browser.replace(/^Mobile\s+/, "")
-                                        : "";
-                                      return `${os}/${browserClean}`;
-                                    })()
-                                    : "N/A"}
-                                </td>
-                                <td>
-                                  <button
-                                    className="btn-view-logs"
-                                    onClick={() => {
-                                      setSelectedLogRow(scan);
-                                      setShowVerifiedModal(true);
-                                    }}
-                                    title="View verification details"
-                                  >
-                                    VIEW
-                                  </button>
-                                </td>
-                                <td>
-                                  <button
-                                    className="btn-view-logs"
-                                    onClick={() => {
-                                      setSelectedLogRow(scan);
-                                      setShowQueueModal(true);
-                                    }}
-                                  >
-                                    VIEW
-                                  </button>
-                                </td>
-                                {/* <td>
-                        <button
-                          className="btn-export"
-                          style={{ margin: '0 auto' }}
-                          onClick={() => handleScanExportClick(scan)}
-                          title={isScanExportDownloaded(scan) ? "Remove from queue" : "Add to queue"}
-                        >
-                          {isScanExportDownloaded(scan) ? "[Q]" : "[ ]"}
-                        </button>
-                      </td> */}
-                              </tr>
-                            ))
-                          ) : (
-                            <tr>
-                              <td
-                                colSpan="9"
-                                style={{
-                                  textAlign: "center",
-                                  padding: "40px",
-                                  color: "#64748b",
-                                }}
-                              >
-                                No verified engagements found for this period.
-                              </td>
-                            </tr>
-                          );
-                        })()}
-                      </tbody>
-                    </table>
+                    {(() => {
+                      const renderSeen = new Set();
+                      const renderNormDevice = (d) => {
+                        if (!d) return '';
+                        const p = d.split('/').map(x => x.trim());
+                        let os = p[0], br = p[1];
+                        if (os && os.toLowerCase() === 'mobile') { os = p[1]; br = p[2]; }
+                        br = br ? br.replace(/^Mobile\s+/, '') : '';
+                        return `${os || ''}/${br || ''}`;
+                      };
+                      const uniqueScans = filteredScans.filter((scan) => {
+                        const ts = typeof scan.timestamp === 'string' ? scan.timestamp : new Date(scan.timestamp).toISOString();
+                        const k = `${ts.slice(0, 19)}|${scan.qrCode}|${scan.publisher}|${scan.program}|${renderNormDevice(scan.device)}`;
+                        if (renderSeen.has(k)) return false;
+                        renderSeen.add(k);
+                        return true;
+                      });
+                      if (uniqueScans.length === 0) {
+                        return (
+                          <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                            No verified engagements found for this period.
+                          </div>
+                        );
+                      }
+                      const headerStyle = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B", textAlign: "center", padding: "10px 8px", textTransform: "uppercase", letterSpacing: "0.02em", borderBottom: "2px solid var(--border-color)", background: "#e8e8e8" };
+                      const tdStyle = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "13px", fontWeight: "normal", color: "#1e293b", padding: "10px 8px", textAlign: "center", background: "#e8e8e8" };
+                      const tsHeaderStyle = { ...headerStyle, width: "35%", textAlign: "left", borderRight: "4px solid #fff" };
+                      const viewHeaderStyle = { ...headerStyle, width: "32.5%" };
+                      const rowsPerBlock = 5;
+                      const blocks = [
+                        uniqueScans.slice(0, rowsPerBlock),
+                        uniqueScans.slice(rowsPerBlock, rowsPerBlock * 2),
+                        uniqueScans.slice(rowsPerBlock * 2, rowsPerBlock * 3),
+                      ];
+                      return (
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px" }}>
+                          {blocks.map((block, blockIdx) => (
+                            <div key={blockIdx}>
+                              <table className="dashboard-table" style={{ borderCollapse: "separate", borderSpacing: "0 6px", fontSize: "14px", tableLayout: "fixed", width: "100%" }}>
+                                <thead>
+                                  <tr>
+                                    <th style={tsHeaderStyle}>TIMESTAMP</th>
+                                    <th style={viewHeaderStyle}>VERIFIED CONVERSIONS</th>
+                                    <th style={viewHeaderStyle}>SETTLEMENT</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {block.map((scan) => (
+                                    <tr key={`${scan.timestamp || ''}_${scan.qrCode || ''}_${scan.publisher || ''}`}>
+                                      <td style={{ ...tdStyle, whiteSpace: "nowrap", width: "35%", textAlign: "left", borderRight: "4px solid #fff" }}>
+                                        {scan.timestamp
+                                          ? new Date(scan.timestamp).toLocaleString()
+                                          : "N/A"}
+                                      </td>
+                                      <td style={{ ...tdStyle, width: "32.5%" }}>
+                                        <button
+                                          className="btn-view-logs"
+                                          onClick={() => {
+                                            setSelectedLogRow(scan);
+                                            setShowVerifiedModal(true);
+                                          }}
+                                          title="View verification details"
+                                        >
+                                          VIEW
+                                        </button>
+                                      </td>
+                                      <td style={{ ...tdStyle, width: "32.5%" }}>
+                                        <button
+                                          className="btn-view-logs"
+                                          onClick={() => {
+                                            setSelectedLogRow(scan);
+                                            setShowQueueModal(true);
+                                          }}
+                                        >
+                                          VIEW
+                                        </button>
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               </>
