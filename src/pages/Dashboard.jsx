@@ -2097,7 +2097,7 @@ function Dashboard() {
             height: "36px",
             boxSizing: "border-box",
             cursor: "pointer",
-            minWidth: "58px",
+            minWidth: "90px",
           }}
         >
           <span
@@ -2127,7 +2127,7 @@ function Dashboard() {
               boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
               maxHeight: "180px",
               overflowY: "auto",
-              minWidth: Math.max(triggerRefs.current[id].getBoundingClientRect().width, 58) + "px",
+              minWidth: Math.max(triggerRefs.current[id].getBoundingClientRect().width, 90) + "px",
             }}
           >
             {options.map((opt) => (
@@ -2535,7 +2535,7 @@ function Dashboard() {
                       }}
                     >
                       {/* Date Picker */}
-                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: "130px" }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "160px" }}>
                         <div
                           style={{
                             display: "flex",
@@ -2573,7 +2573,7 @@ function Dashboard() {
                       </div>
 
                       {/* From Time */}
-                      <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "160px" }}>
                         <div
                           style={{
                             fontSize: "12px",
@@ -2591,7 +2591,7 @@ function Dashboard() {
                       </div>
 
                       {/* To Time */}
-                      <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "160px" }}>
                         <div
                           style={{
                             fontSize: "12px",
@@ -2609,7 +2609,7 @@ function Dashboard() {
                       </div>
 
                       {/* Program Selector */}
-                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: "150px" }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px" }}>
                         <div
                           style={{
                             fontSize: "12px",
@@ -2653,7 +2653,7 @@ function Dashboard() {
                       </div>
 
                       {/* QR Code ID Input */}
-                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: "140px" }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "170px" }}>
                         <div
                           style={{
                             fontSize: "12px",
@@ -2683,7 +2683,7 @@ function Dashboard() {
                       </div>
 
                       {/* Status Selector */}
-                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: "110px" }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "140px" }}>
                         <div
                           style={{
                             fontSize: "12px",
