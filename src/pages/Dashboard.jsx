@@ -1,6 +1,7 @@
 // src/pages/Dashboard.jsx
 /* eslint-disable no-unused-vars, react-hooks/exhaustive-deps */
 import React, { useEffect, useState, useRef, useContext } from "react";
+import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { QueueContext } from "../context/QueueContext";
@@ -1371,7 +1372,7 @@ function Dashboard() {
 
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target) && !e.target.closest("[data-dropdown-portal]")) {
         setOpenDropdown(null);
       }
     };
@@ -2066,6 +2067,8 @@ function Dashboard() {
   const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
   const minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
 
+  const triggerRefs = useRef({});
+
   const renderTimeDropdown = (id, value, setValue, options, label) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "2px", alignItems: "center" }}>
       <div
@@ -2080,6 +2083,7 @@ function Dashboard() {
       </div>
       <div style={{ position: "relative" }}>
         <div
+          ref={(el) => { triggerRefs.current[id] = el; }}
           onClick={() => setOpenDropdown(openDropdown === id ? null : id)}
           style={{
             display: "flex",
@@ -2110,20 +2114,20 @@ function Dashboard() {
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </div>
-        {openDropdown === id && (
-          <div
+        {openDropdown === id && triggerRefs.current[id] && createPortal(
+          <div data-dropdown-portal="true"
             style={{
-              position: "absolute",
-              top: "100%",
-              left: "0",
-              zIndex: 50,
+              position: "fixed",
+              top: (triggerRefs.current[id].getBoundingClientRect().bottom) + "px",
+              left: (triggerRefs.current[id].getBoundingClientRect().left) + "px",
+              zIndex: 99999,
               background: "#fff",
               border: "1px solid #E2E8F0",
               borderRadius: "4px",
               boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
               maxHeight: "180px",
               overflowY: "auto",
-              minWidth: "58px",
+              minWidth: Math.max(triggerRefs.current[id].getBoundingClientRect().width, 58) + "px",
             }}
           >
             {options.map((opt) => (
@@ -2146,7 +2150,8 @@ function Dashboard() {
                 {opt}
               </div>
             ))}
-          </div>
+          </div>,
+          document.body
         )}
       </div>
     </div>
