@@ -584,6 +584,9 @@ function Dashboard() {
     duplicates: "0",
     invalidTraffic: "0",
   });
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const [goToPage, setGoToPage] = useState("1");
 
   // DEPRECATED: Demo data for QR conversions summary (COMMENTED OUT - using real DB data instead)
   /*
@@ -1347,6 +1350,12 @@ function Dashboard() {
     const interval = setInterval(fetchQRConversions, 30000);
     return () => clearInterval(interval);
   }, []);
+
+  // Reset pagination when scans data changes
+  useEffect(() => {
+    setPage(1);
+    setGoToPage("1");
+  }, [qrScansData]);
 
   // Filter states (still used for analytics summary)
 
@@ -2287,10 +2296,50 @@ function Dashboard() {
               const sk = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
               return sk === filterKey;
             });
+
+            const renderNormDevice = (d) => {
+              if (!d) return '';
+              const p = d.split('/').map(x => x.trim());
+              let os = p[0], br = p[1];
+              if (os && os.toLowerCase() === 'mobile') { os = p[1]; br = p[2]; }
+              br = br ? br.replace(/^Mobile\s+/, '') : '';
+              return `${os || ''}/${br || ''}`;
+            };
+            const renderSeen = new Set();
+            const uniqueScans = filteredScans.filter((scan) => {
+              const ts = typeof scan.timestamp === 'string' ? scan.timestamp : new Date(scan.timestamp).toISOString();
+              const k = `${ts.slice(0, 19)}|${scan.qrCode}|${scan.publisher}|${scan.program}|${renderNormDevice(scan.device)}`;
+              if (renderSeen.has(k)) return false;
+              renderSeen.add(k);
+              return true;
+            });
+            const hasData = uniqueScans.length > 0;
+            const totalPages = 50;
+            const safePage = Math.max(1, Math.min(page, totalPages));
+            const paginatedScans = uniqueScans.slice((safePage - 1) * rowsPerPage, safePage * rowsPerPage);
+            const getPageNumbers = () => {
+              const pgs = [];
+              if (safePage <= 5) {
+                for (let i = 1; i <= Math.min(5, totalPages); i++) pgs.push(i);
+                if (totalPages > 5) pgs.push('...');
+              } else {
+                pgs.push(1);
+                pgs.push('...');
+                const start = Math.max(2, safePage - 2);
+                const end = Math.min(safePage + 2, totalPages);
+                for (let i = start; i <= end; i++) {
+                  if (i < totalPages || i === safePage) pgs.push(i);
+                }
+                if (safePage < totalPages - 2) pgs.push('...');
+              }
+              return pgs;
+            };
+            const pageNumbers = getPageNumbers();
             return (
               <>
-                <div className="view-container animate-fade-in">
-                  <div style={{ padding: "8px 20px 0 20px" }}>
+                <div style={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+                  <div style={{ flexShrink: 0, padding: "0 20px" }}>
+                    <div style={{ padding: "8px 0 0 0" }}>
                     <div
                       style={{
                         backgroundColor: "#e8e8e8",
@@ -2502,7 +2551,8 @@ function Dashboard() {
                       }}
                     />
                   </div>
-
+                  </div>
+                  <div style={{ flex: "1", overflowY: "auto", padding: "0 20px", paddingBottom: "80px" }}>
                   {/* TIMESTAMP FILTERS */}
                   <div
                     style={{
@@ -2776,100 +2826,266 @@ function Dashboard() {
                     </div>
                   </div>
 
-                  <div className="dashboard-table-container" style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-                    {(() => {
-                      const renderSeen = new Set();
-                      const renderNormDevice = (d) => {
-                        if (!d) return '';
-                        const p = d.split('/').map(x => x.trim());
-                        let os = p[0], br = p[1];
-                        if (os && os.toLowerCase() === 'mobile') { os = p[1]; br = p[2]; }
-                        br = br ? br.replace(/^Mobile\s+/, '') : '';
-                        return `${os || ''}/${br || ''}`;
-                      };
-                      const uniqueScans = filteredScans.filter((scan) => {
-                        const ts = typeof scan.timestamp === 'string' ? scan.timestamp : new Date(scan.timestamp).toISOString();
-                        const k = `${ts.slice(0, 19)}|${scan.qrCode}|${scan.publisher}|${scan.program}|${renderNormDevice(scan.device)}`;
-                        if (renderSeen.has(k)) return false;
-                        renderSeen.add(k);
-                        return true;
-                      });
-                      if (uniqueScans.length === 0) {
+                    <div className="dashboard-table-container" style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                      {(() => {
+                        if (!hasData) {
+                          return (
+                            <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                              No verified engagements found for this period.
+                            </div>
+                          );
+                        }
+                        if (paginatedScans.length === 0) {
+                          return (
+                            <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                              No data available for this page.
+                            </div>
+                          );
+                        }
+                         const headerStyle = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B", textAlign: "center", padding: "10px 8px", textTransform: "uppercase", letterSpacing: "0.02em", borderBottom: "2px solid var(--border-color)", background: "#e8e8e8" };
+                        const tdStyle = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "13px", fontWeight: "normal", color: "#1e293b", padding: "10px 8px", textAlign: "center", background: "#e8e8e8" };
+                        const tsHeaderStyle = { ...headerStyle, width: "35%", textAlign: "left", borderRight: "4px solid #fff" };
+                        const viewHeaderStyle = { ...headerStyle, width: "32.5%" };
+                        const rowsPerBlock = Math.ceil(paginatedScans.length / 3) || 1;
+                        const blocks = [
+                          paginatedScans.slice(0, rowsPerBlock),
+                          paginatedScans.slice(rowsPerBlock, rowsPerBlock * 2),
+                          paginatedScans.slice(rowsPerBlock * 2, rowsPerBlock * 3),
+                        ];
                         return (
-                          <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-                            No verified engagements found for this period.
+                          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px" }}>
+                           {blocks.map((block, blockIdx) => (
+                             <div key={blockIdx}>
+                               <table className="dashboard-table" style={{ borderCollapse: "separate", borderSpacing: "0 6px", fontSize: "14px", tableLayout: "fixed", width: "100%" }}>
+                                 <thead>
+                                   <tr>
+                                     <th style={tsHeaderStyle}>TIMESTAMP</th>
+                                     <th style={viewHeaderStyle}>VERIFIED CONVERSIONS</th>
+                                     <th style={viewHeaderStyle}>SETTLEMENT</th>
+                                   </tr>
+                                 </thead>
+                                 <tbody>
+                                   {block.map((scan) => (
+                                     <tr key={`${scan.timestamp || ''}_${scan.qrCode || ''}_${scan.publisher || ''}`}>
+                                       <td style={{ ...tdStyle, whiteSpace: "nowrap", width: "35%", textAlign: "left", borderRight: "4px solid #fff" }}>
+                                         {scan.timestamp
+                                           ? new Date(scan.timestamp).toLocaleString()
+                                           : "N/A"}
+                                       </td>
+                                       <td style={{ ...tdStyle, width: "32.5%" }}>
+                                         <button
+                                           className="btn-view-logs"
+                                           onClick={() => {
+                                             setSelectedLogRow(scan);
+                                             setShowVerifiedModal(true);
+                                           }}
+                                           title="View verification details"
+                                         >
+                                           VIEW
+                                         </button>
+                                       </td>
+                                       <td style={{ ...tdStyle, width: "32.5%" }}>
+                                         <button
+                                           className="btn-view-logs"
+                                           onClick={() => {
+                                             setSelectedLogRow(scan);
+                                             setShowQueueModal(true);
+                                           }}
+                                         >
+                                           VIEW
+                                         </button>
+                                       </td>
+                                     </tr>
+                                   ))}
+                                 </tbody>
+                               </table>
+                             </div>
+                           ))}
                           </div>
                         );
-                      }
-                      const headerStyle = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B", textAlign: "center", padding: "10px 8px", textTransform: "uppercase", letterSpacing: "0.02em", borderBottom: "2px solid var(--border-color)", background: "#e8e8e8" };
-                      const tdStyle = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "13px", fontWeight: "normal", color: "#1e293b", padding: "10px 8px", textAlign: "center", background: "#e8e8e8" };
-                      const tsHeaderStyle = { ...headerStyle, width: "35%", textAlign: "left", borderRight: "4px solid #fff" };
-                      const viewHeaderStyle = { ...headerStyle, width: "32.5%" };
-                      const rowsPerBlock = 5;
-                      const blocks = [
-                        uniqueScans.slice(0, rowsPerBlock),
-                        uniqueScans.slice(rowsPerBlock, rowsPerBlock * 2),
-                        uniqueScans.slice(rowsPerBlock * 2, rowsPerBlock * 3),
-                      ];
-                      return (
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px" }}>
-                          {blocks.map((block, blockIdx) => (
-                            <div key={blockIdx}>
-                              <table className="dashboard-table" style={{ borderCollapse: "separate", borderSpacing: "0 6px", fontSize: "14px", tableLayout: "fixed", width: "100%" }}>
-                                <thead>
-                                  <tr>
-                                    <th style={tsHeaderStyle}>TIMESTAMP</th>
-                                    <th style={viewHeaderStyle}>VERIFIED CONVERSIONS</th>
-                                    <th style={viewHeaderStyle}>SETTLEMENT</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {block.map((scan) => (
-                                    <tr key={`${scan.timestamp || ''}_${scan.qrCode || ''}_${scan.publisher || ''}`}>
-                                      <td style={{ ...tdStyle, whiteSpace: "nowrap", width: "35%", textAlign: "left", borderRight: "4px solid #fff" }}>
-                                        {scan.timestamp
-                                          ? new Date(scan.timestamp).toLocaleString()
-                                          : "N/A"}
-                                      </td>
-                                      <td style={{ ...tdStyle, width: "32.5%" }}>
-                                        <button
-                                          className="btn-view-logs"
-                                          onClick={() => {
-                                            setSelectedLogRow(scan);
-                                            setShowVerifiedModal(true);
-                                          }}
-                                          title="View verification details"
-                                        >
-                                          VIEW
-                                        </button>
-                                      </td>
-                                      <td style={{ ...tdStyle, width: "32.5%" }}>
-                                        <button
-                                          className="btn-view-logs"
-                                          onClick={() => {
-                                            setSelectedLogRow(scan);
-                                            setShowQueueModal(true);
-                                          }}
-                                        >
-                                          VIEW
-                                        </button>
-                                      </td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    })()}
+                      })()}
+                    </div>
                   </div>
                 </div>
-              </>
-            );
-          })()}
 
-        {activeTab === "spotlight" && (
+                <div style={{
+                  position: "fixed",
+                  bottom: "60px",
+                  zIndex: 40,
+                  left: 0,
+                  right: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "16px 24px",
+                 background: "#fff",
+                  borderTop: "1px solid #E2E8F0",
+                  borderBottom: "1px solid #E2E8F0",
+                 fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                 fontSize: "13px",
+                 color: "#1E293B",
+                 boxSizing: "border-box",
+               }}>
+                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                       <span style={{ fontWeight: "400" }}>Rows per page:</span>
+                       <select
+                         value={rowsPerPage}
+                         onChange={(e) => { setRowsPerPage(Number(e.target.value)); setPage(1); setGoToPage("1"); }}
+                         style={{
+                           border: "1px solid #E2E8F0",
+                           borderRadius: "4px",
+                           padding: "4px 24px 4px 8px",
+                           fontSize: "13px",
+                           fontWeight: "700",
+                           color: "#1E293B",
+                           background: "#fff",
+                           fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                           cursor: "pointer",
+                           appearance: "none",
+                           WebkitAppearance: "none",
+                           MozAppearance: "none",
+                           backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\")",
+                           backgroundRepeat: "no-repeat",
+                           backgroundPosition: "right 6px center",
+                           backgroundSize: "10px",
+                           outline: "none",
+                         }}
+                       >
+                         <option value={10}>10</option>
+                         <option value={25}>25</option>
+                         <option value={50}>50</option>
+                         <option value={100}>100</option>
+                       </select>
+                     </div>
+
+                     <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                       <button
+                         disabled={safePage === 1}
+                         onClick={() => { const np = Math.max(1, safePage - 1); setPage(np); setGoToPage(String(np)); }}
+                         style={{
+                           padding: "6px 12px",
+                           border: safePage === 1 ? "none" : "1px solid #E2E8F0",
+                           borderRadius: "4px",
+                           background: safePage === 1 ? "#E2E8F0" : "#fff",
+                           color: safePage === 1 ? "#94A3B8" : "#1E293B",
+                           fontSize: "12px",
+                           fontWeight: "600",
+                           fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                           cursor: safePage === 1 ? "default" : "pointer",
+                           outline: "none",
+                         }}
+                       >
+                         « Previous
+                       </button>
+                       {pageNumbers.map((p, idx) =>
+                         p === '...' ? (
+                           <span key={`ellipsis-${idx}`} style={{ padding: "0 4px", color: "#94A3B8", fontSize: "13px" }}>...</span>
+                         ) : (
+                           <button
+                             key={p}
+                             onClick={() => { setPage(p); setGoToPage(String(p)); }}
+                             style={{
+                               minWidth: "36px",
+                               height: "36px",
+                               padding: "0 8px",
+                               border: p === safePage ? "none" : "1px solid #E2E8F0",
+                               borderRadius: "4px",
+                               background: p === safePage ? "#0047AB" : "#fff",
+                               color: p === safePage ? "#fff" : "#1E293B",
+                               fontSize: "13px",
+                               fontWeight: p === safePage ? "700" : "500",
+                               fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                               cursor: "pointer",
+                               outline: "none",
+                             }}
+                           >
+                             {p}
+                           </button>
+                         )
+                       )}
+                       <button
+                         disabled={safePage === totalPages}
+                         onClick={() => { const np = Math.min(totalPages, safePage + 1); setPage(np); setGoToPage(String(np)); }}
+                         style={{
+                           padding: "6px 12px",
+                           border: safePage === totalPages ? "none" : "1px solid #E2E8F0",
+                           borderRadius: "4px",
+                           background: safePage === totalPages ? "#E2E8F0" : "#fff",
+                           color: safePage === totalPages ? "#94A3B8" : "#1E293B",
+                           fontSize: "12px",
+                           fontWeight: "600",
+                           fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                           cursor: safePage === totalPages ? "default" : "pointer",
+                           outline: "none",
+                         }}
+                       >
+                         Next »
+                       </button>
+                     </div>
+
+                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                       <span style={{ fontWeight: "400" }}>Go to page:</span>
+                       <input
+                         type="text"
+                         value={goToPage}
+                         onChange={(e) => setGoToPage(e.target.value)}
+                         onKeyDown={(e) => {
+                           if (e.key === 'Enter') {
+                             const val = parseInt(goToPage, 10);
+                             if (!isNaN(val) && val >= 1 && val <= totalPages) {
+                               setPage(val);
+                             } else {
+                               setGoToPage(String(safePage));
+                             }
+                           }
+                         }}
+                         style={{
+                           width: "48px",
+                           height: "36px",
+                           textAlign: "center",
+                           border: "1px solid #E2E8F0",
+                           borderRadius: "4px",
+                           padding: "0 8px",
+                           fontSize: "13px",
+                           fontWeight: "700",
+                           color: "#1E293B",
+                           fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                           outline: "none",
+                           boxSizing: "border-box",
+                         }}
+                       />
+                       <button
+                         onClick={() => {
+                           const val = parseInt(goToPage, 10);
+                           if (!isNaN(val) && val >= 1 && val <= totalPages) {
+                             setPage(val);
+                           } else {
+                             setGoToPage(String(safePage));
+                           }
+                         }}
+                         style={{
+                           padding: "0 16px",
+                           height: "36px",
+                           border: "none",
+                           borderRadius: "4px",
+                           background: "#0047AB",
+                           color: "#fff",
+                           fontSize: "12px",
+                           fontWeight: "700",
+                           fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                           cursor: "pointer",
+                           outline: "none",
+                         }}
+                       >
+                         Go
+                       </button>
+                      </div>
+                    </div>
+                </>
+              );
+            })()}
+
+         {activeTab === "spotlight" && (
           <div className="view-container animate-fade-in">
             <div
               style={{
