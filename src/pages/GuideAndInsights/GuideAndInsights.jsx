@@ -93,48 +93,11 @@ const GuideAndInsights = ({ activeTab }) => {
               gap: "20px",
             }}
           >
-            {/* Pause Opportunities Card */}
-            <div
-              style={cardBase}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.15)";
-                e.currentTarget.style.transform = "translateY(-2px)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.boxShadow = "0 1px 3px rgba(0,0,0,0.1)";
-                e.currentTarget.style.transform = "translateY(0)";
-              }}
-            >
-              <PauseCircle
-                size={32}
-                style={{ marginBottom: "12px", color: "#3b82f6" }}
-              />
-              <h3 style={{ margin: "0 0 8px 0", fontSize: "18px" }}>
-                Pause Opportunities
-              </h3>
-              <p style={{ margin: "0", fontSize: "14px", color: "#64748b" }}>
-                Track pause moments and conversions
-              </p>
-              <button
-                onClick={() => setShowPauseGuideModal(true)}
-                style={cardBtnStyle}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = "#112c4e";
-                  e.currentTarget.style.color = "#ffffff";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = "#e8e8e8";
-                  e.currentTarget.style.color = "#1e293b";
-                }}
-              >
-                <Eye size={16} />
-                View Details
-              </button>
-            </div>
+            {/* Pause Opportunities Card — removed */}
 
             {/* Verified QR conversions Card */}
             <div
-              style={cardBase}
+              style={{ ...cardBase, gridColumn: "1 / -1", maxWidth: "700px", justifySelf: "center", width: "100%" }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.15)";
                 e.currentTarget.style.transform = "translateY(-2px)";
@@ -253,10 +216,10 @@ const GuideAndInsights = ({ activeTab }) => {
       </div>
 
       {/* Guide Modals */}
-      <PauseGuideModal
+      {/* <PauseGuideModal
         show={showPauseGuideModal}
         onClose={() => setShowPauseGuideModal(false)}
-      />
+      /> */}
       <VerifiedQRGuideModal
         show={showVerifiedQRGuideModal}
         onClose={() => setShowVerifiedQRGuideModal(false)}
