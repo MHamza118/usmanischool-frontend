@@ -120,6 +120,7 @@ function Dashboard() {
     activeTab,
     setPauseReportData,
     setSpotlightReportData,
+    setOnBackCallback,
   } = useContext(QueueContext);
   const QUEUE_STORAGE_KEY = "ipauseads-queued-items";
 
@@ -575,6 +576,7 @@ function Dashboard() {
   const [showVerifiedConversionsModal, setShowVerifiedConversionsModal] =
     useState(false);
   const [showConversionsDetails, setShowConversionsDetails] = useState(false);
+  const [currentView, setCurrentView] = useState('MAIN_TABLE');
   const [showArchiveModal, setShowArchiveModal] = useState(false);
 
   // State for real QR conversions summary data from API
@@ -1410,7 +1412,22 @@ function Dashboard() {
     setShowAttentionDetails(false);
     setShowWalletDetails(false);
     setActiveQualityControl(null);
+    setCurrentView('MAIN_TABLE');
   };
+
+  useEffect(() => {
+    if (activeTab !== 'conversions') {
+      setCurrentView('MAIN_TABLE');
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (currentView === 'SETTLEMENT_DETAIL') {
+      setOnBackCallback(() => () => setCurrentView('MAIN_TABLE'));
+    } else {
+      setOnBackCallback(null);
+    }
+  }, [currentView, setOnBackCallback]);
 
   const buildQueryString = (extraParams = {}) => {
     const params = new URLSearchParams();
@@ -2286,6 +2303,7 @@ function Dashboard() {
 
         {activeTab === "conversions" &&
           (() => {
+            if (currentView === 'SETTLEMENT_DETAIL') {
             const allScans = qrScansData || [];
             const today = new Date();
             const filterDate = selectedDate || today;
@@ -3083,9 +3101,135 @@ function Dashboard() {
                     </div>
                 </>
               );
+            }
+            // MAIN_TABLE default view - new wide data table
+            const allScansTable = qrScansData || [];
+            const todayTable = new Date();
+            const filterDateTable = selectedDate || todayTable;
+            const filterKeyTable = `${filterDateTable.getFullYear()}-${filterDateTable.getMonth()}-${filterDateTable.getDate()}`;
+            const filteredScansTable = allScansTable.filter((scan) => {
+              if (!scan.timestamp) return false;
+              const d = new Date(scan.timestamp);
+              const sk = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+              return sk === filterKeyTable;
+            });
+            const renderNormDeviceTable = (d) => {
+              if (!d) return '';
+              const p = d.split('/').map(x => x.trim());
+              let os = p[0], br = p[1];
+              if (os && os.toLowerCase() === 'mobile') { os = p[1]; br = p[2]; }
+              br = br ? br.replace(/^Mobile\s+/, '') : '';
+              return `${os || ''}/${br || ''}`;
+            };
+            const renderSeenTable = new Set();
+            const uniqueScansTable = filteredScansTable.filter((scan) => {
+              const ts = typeof scan.timestamp === 'string' ? scan.timestamp : new Date(scan.timestamp).toISOString();
+              const k = `${ts.slice(0, 19)}|${scan.qrCode}|${scan.publisher}|${scan.program}|${renderNormDeviceTable(scan.device)}`;
+              if (renderSeenTable.has(k)) return false;
+              renderSeenTable.add(k);
+              return true;
+            });
+            const hasDataTable = uniqueScansTable.length > 0;
+            const headerStyleTable = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B", textAlign: "center", padding: "10px 8px", textTransform: "uppercase", letterSpacing: "0.02em", borderBottom: "2px solid var(--border-color)", background: "#e8e8e8" };
+            const tdStyleTable = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "13px", fontWeight: "normal", color: "#1e293b", padding: "10px 8px", textAlign: "center", background: "#e8e8e8" };
+            return (
+              <>
+                <div style={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+                  <div style={{ flex: "1", overflowY: "auto", padding: "0 20px", paddingBottom: "80px" }}>
+                    <div className="dashboard-table-container" style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", overflowX: "auto", marginTop: "12px" }}>
+                      {!hasDataTable ? (
+                        <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                          No verified engagements found for this period.
+                        </div>
+                      ) : (
+                        <table className="dashboard-table" style={{ borderCollapse: "separate", borderSpacing: "0 6px", fontSize: "14px", tableLayout: "fixed", width: "100%" }}>
+                          <colgroup>
+                            <col style={{ width: "10%" }} />
+                            <col style={{ width: "9%" }} />
+                            <col style={{ width: "17%" }} />
+                            <col style={{ width: "11%" }} />
+                            <col style={{ width: "13%" }} />
+                            <col style={{ width: "15%" }} />
+                            <col style={{ width: "13%" }} />
+                            <col style={{ width: "6%" }} />
+                            <col style={{ width: "6%" }} />
+                          </colgroup>
+                          <thead>
+                            <tr>
+                              <th style={headerStyleTable}>DATE</th>
+                              <th style={headerStyleTable}>TIME</th>
+                              <th style={headerStyleTable}>TIMESTAMP</th>
+                              <th style={headerStyleTable}>PUBLISHER</th>
+                              <th style={headerStyleTable}>PROGRAM</th>
+                              <th style={headerStyleTable}>QR CODE ID</th>
+                              <th style={headerStyleTable}>DEVICE</th>
+                              <th style={headerStyleTable}>VERIFIED CONVERSIONS</th>
+                              <th style={headerStyleTable}>SETTLEMENT</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {uniqueScansTable.map((scan) => (
+                              <tr key={`${scan.timestamp}_${scan.qrCode}_${scan.publisher}`}>
+                                <td style={tdStyleTable}>{scan.date || "N/A"}</td>
+                                <td style={tdStyleTable}>{scan.time || "N/A"}</td>
+                                <td style={{ ...tdStyleTable, whiteSpace: "nowrap" }}>{scan.timestamp ? new Date(scan.timestamp).toLocaleString() : "N/A"}</td>
+                                <td style={tdStyleTable}>{scan.publisher || "N/A"}</td>
+                                <td style={tdStyleTable}>{scan.program || "N/A"}</td>
+                                <td style={{ ...tdStyleTable, color: scan.status === "Converted" ? "#16a34a" : "#2563eb", textDecoration: "underline", cursor: "pointer", fontWeight: "700" }}
+                                  onClick={() => {
+                                    const val = scan.qrCode || scan.qrId;
+                                    const id = (val || "").toString().toLowerCase().trim();
+                                    let src;
+                                    if (id.includes("wingstop")) src = wingstopVideo;
+                                    else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
+                                    else if (id.includes("axe")) src = axeVideo;
+                                    else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
+                                    else if (id.includes("stbks")) src = stbks001Video;
+                                    else src = qrCodeIdVideo;
+                                    setModalVideoSrc(src);
+                                    setSelectedQRCodeId(val);
+                                    setShowQRCodeVideoModal(true);
+                                  }}
+                                >{scan.qrCode || "N/A"}</td>
+                                <td style={tdStyleTable}>{scan.device ? scan.device.replace(/\/\s*Mobile\s+/i, "/ ") : "N/A"}</td>
+                                <td style={{ ...tdStyleTable, padding: "10px 4px", verticalAlign: "middle" }}>
+                                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%" }}>
+                                    <button
+                                      className="action-btn dark"
+                                      style={{ padding: "4px 12px", fontSize: "11px", fontWeight: "700", whiteSpace: "nowrap", background: "#112c4e", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}
+                                      onClick={() => {
+                                        setSelectedLogRow(scan);
+                                        setShowVerifiedModal(true);
+                                      }}
+                                    >
+                                      VIEW
+                                    </button>
+                                  </div>
+                                </td>
+                                <td style={{ ...tdStyleTable, padding: "10px 4px", verticalAlign: "middle" }}>
+                                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%" }}>
+                                    <button
+                                      className="action-btn dark"
+                                      style={{ padding: "4px 12px", fontSize: "11px", fontWeight: "700", whiteSpace: "nowrap", background: "#112c4e", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}
+                                      onClick={() => setCurrentView('SETTLEMENT_DETAIL')}
+                                    >
+                                      VIEW
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </>
+            );
             })()}
 
-         {activeTab === "spotlight" && (
+          {activeTab === "spotlight" && (
           <div className="view-container animate-fade-in">
             <div
               style={{
