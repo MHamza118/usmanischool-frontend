@@ -1379,6 +1379,8 @@ function Dashboard() {
   const [fromMin, setFromMin] = useState("");
   const [toHour, setToHour] = useState("");
   const [toMin, setToMin] = useState("");
+  const [filterDateInput, setFilterDateInput] = useState("");
+  const [filterQrInput, setFilterQrInput] = useState("");
   const [openDropdown, setOpenDropdown] = useState(null);
   const dropdownRef = useRef(null);
 
@@ -2309,801 +2311,829 @@ function Dashboard() {
         {activeTab === "conversions" &&
           (() => {
             if (currentView === 'SETTLEMENT_DETAIL') {
-            const allScans = qrScansData || [];
-            const today = new Date();
-            const filterDate = selectedDate || today;
-            const filterKey = `${filterDate.getFullYear()}-${filterDate.getMonth()}-${filterDate.getDate()}`;
-            const filteredScans = allScans.filter((scan) => {
-              if (!scan.timestamp) return false;
-              const d = new Date(scan.timestamp);
-              const sk = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-              return sk === filterKey;
-            });
-
-            const renderNormDevice = (d) => {
-              if (!d) return '';
-              const p = d.split('/').map(x => x.trim());
-              let os = p[0], br = p[1];
-              if (os && os.toLowerCase() === 'mobile') { os = p[1]; br = p[2]; }
-              br = br ? br.replace(/^Mobile\s+/, '') : '';
-              return `${os || ''}/${br || ''}`;
-            };
-            const renderSeen = new Set();
-            const uniqueScans = filteredScans.filter((scan) => {
-              const ts = typeof scan.timestamp === 'string' ? scan.timestamp : new Date(scan.timestamp).toISOString();
-              const k = `${ts.slice(0, 19)}|${scan.qrCode}|${scan.publisher}|${scan.program}|${renderNormDevice(scan.device)}`;
-              if (renderSeen.has(k)) return false;
-              renderSeen.add(k);
-              return true;
-            });
-            const hasData = uniqueScans.length > 0;
-            const totalPages = 50;
-            const safePage = Math.max(1, Math.min(page, totalPages));
-            const paginatedScans = uniqueScans.slice((safePage - 1) * rowsPerPage, safePage * rowsPerPage);
-            const getPageNumbers = () => {
-              const pgs = [];
-              if (safePage <= 5) {
-                for (let i = 1; i <= Math.min(5, totalPages); i++) pgs.push(i);
-                if (totalPages > 5) pgs.push('...');
-              } else {
-                pgs.push(1);
-                pgs.push('...');
-                const start = Math.max(2, safePage - 2);
-                const end = Math.min(safePage + 2, totalPages);
-                for (let i = start; i <= end; i++) {
-                  if (i < totalPages || i === safePage) pgs.push(i);
+              const allScans = qrScansData || [];
+              const today = new Date();
+              const dateParts = filterDateInput ? filterDateInput.split('-') : null;
+              const filterDate = dateParts ? new Date(parseInt(dateParts[0]), parseInt(dateParts[1]) - 1, parseInt(dateParts[2])) : (selectedDate || today);
+              const filterKey = `${filterDate.getFullYear()}-${filterDate.getMonth()}-${filterDate.getDate()}`;
+              const fromMinTotal = (fromHour ? parseInt(fromHour) * 60 + parseInt(fromMin || "0") : null);
+              const toMinTotal = (toHour ? parseInt(toHour) * 60 + parseInt(toMin || "0") : null);
+              const qrFilter = (filterQrInput || "").toString().toLowerCase().trim();
+              const filteredScans = allScans.filter((scan) => {
+                if (!scan.timestamp) return false;
+                const d = new Date(scan.timestamp);
+                const sk = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+                if (sk !== filterKey) return false;
+                const scanMinTotal = d.getHours() * 60 + d.getMinutes();
+                if (fromMinTotal !== null && scanMinTotal < fromMinTotal) return false;
+                if (toMinTotal !== null && scanMinTotal > toMinTotal) return false;
+                if (qrFilter) {
+                  const scanQr = (scan.qrCode || scan.qrId || "").toString().toLowerCase().trim();
+                  if (!scanQr.includes(qrFilter)) return false;
                 }
-                if (safePage < totalPages - 2) pgs.push('...');
-              }
-              return pgs;
-            };
-            const pageNumbers = getPageNumbers();
-            return (
-              <>
-                <div style={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-                  <div style={{ flexShrink: 0, padding: "0 20px" }}>
-                    <div style={{ padding: "8px 0 0 0" }}>
-                    <div
-                      style={{
-                        backgroundColor: "#e8e8e8",
-                        padding: "12px 20px",
-                        borderRadius: 0,
-                        width: "calc(100% + 40px)",
-                        marginLeft: "-20px",
-                        marginRight: "-20px",
-                        boxSizing: "border-box",
-                      }}
-                    >
-                      <div
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns: "repeat(6, 1fr)",
-                          gap: "12px",
-                          marginBottom: "8px",
-                        }}
-                      >
-                        <div style={{ textAlign: "center" }}>
-                          <div
-                            style={{
-                              fontSize: "13px",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              color: "#000000",
-                              fontWeight: "700",
-                              letterSpacing: "0.6px",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            VERIFIED TIMESTAMP CONVERSIONS
-                          </div>
-                        </div>
-                        <div style={{ textAlign: "center" }}>
-                          <div
-                            style={{
-                              fontSize: "13px",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              color: "#000000",
-                              fontWeight: "700",
-                              letterSpacing: "0.6px",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            QR CODE ID
-                          </div>
-                        </div>
-                        <div style={{ textAlign: "center" }}>
-                          <div
-                            style={{
-                              fontSize: "13px",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              color: "#000000",
-                              fontWeight: "700",
-                              letterSpacing: "0.6px",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            INVALID TRAFFIC REMOVED
-                          </div>
-                        </div>
-                        <div style={{ textAlign: "center" }}>
-                          <div
-                            style={{
-                              fontSize: "13px",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              color: "#000000",
-                              fontWeight: "700",
-                              letterSpacing: "0.6px",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            PENDING VERIFICATION
-                          </div>
-                        </div>
-                        <div style={{ textAlign: "center" }}>
-                          <div
-                            style={{
-                              fontSize: "13px",
-                              color: "#000000",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              fontWeight: "700",
-                              letterSpacing: "0.6px",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            CLEARING DATE
-                          </div>
-                        </div>
-                        <div style={{ textAlign: "center" }}>
-                          <div
-                            style={{
-                              fontSize: "13px",
-                              color: "#000000",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              fontWeight: "700",
-                              letterSpacing: "0.6px",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            PAYMENTS TODAY
-                          </div>
-                        </div>
-                      </div>
+                return true;
+              });
 
-                      <div
-                        style={{
-                          borderTop: "6px solid #ffffff",
-                          marginBottom: "12px",
-                          marginLeft: "-16px",
-                          marginRight: "-16px",
-                        }}
-                      ></div>
-
-                      <div
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns: "repeat(6, 1fr)",
-                          gap: "12px",
-                        }}
-                      >
-                        <div style={{ textAlign: "center" }}>
-                          <div
-                            style={{
-                              fontSize: "13px",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              fontWeight: "800",
-                            }}
-                          >
-                            {qrConversionsSummary.totalConversions || "0"}
-                          </div>
-                        </div>
-                        <div style={{ textAlign: "center" }}>
-                          <div
-                            style={{
-                              fontSize: "13px",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              fontWeight: "800",
-                            }}
-                          >
-                            {qualityControlData.uniqueIds?.total || qrScansData.length || "0"}
-                          </div>
-                        </div>
-                        <div style={{ textAlign: "center" }}>
-                          <div
-                            style={{
-                              fontSize: "13px",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              fontWeight: "800",
-                            }}
-                          >
-                            {qualityControlData.invalidTraffic?.total || 0}
-                          </div>
-                        </div>
-                        <div style={{ textAlign: "center" }}>
-                          <div
-                            style={{
-                              fontSize: "13px",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              fontWeight: "800",
-                            }}
-                          >
-                            {(qrScansData && qrScansData.length) || 0}
-                          </div>
-                        </div>
-                        <div style={{ textAlign: "center" }}>
-                          <div
-                            style={{
-                              fontSize: "13px",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              fontWeight: "700",
-                            }}
-                          >
-                            {new Date().toLocaleDateString("en-US")}
-                          </div>
-                        </div>
-                        <div style={{ textAlign: "center" }}>
-                          <div
-                            style={{
-                              fontSize: "13px",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              fontWeight: "800",
-                            }}
-                          >
-                            {archiveStats.total || 0}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      style={{
-                        height: "6px",
-                        background: "#fbbf24",
-                        width: "calc(100% + 40px)",
-                        marginLeft: "-20px",
-                        marginRight: "-20px",
-                      }}
-                    />
-                  </div>
-                  </div>
-                  <div style={{ flex: "1", overflowY: "auto", padding: "0 20px", paddingBottom: "80px" }}>
-                  {/* TIMESTAMP FILTERS */}
-                  <div
-                    style={{
-                      border: "2px solid #2563EB",
-                      borderRadius: "6px",
-                      background: "#fff",
-                      padding: "12px 16px",
-                      margin: "12px 0",
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: "12px",
-                        fontWeight: "700",
-                        fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                        color: "#1E293B",
-                        letterSpacing: "0.6px",
-                        marginBottom: "10px",
-                      }}
-                    >
-                      TIMESTAMP FILTERS
-                    </div>
-                    <div
-                      ref={dropdownRef}
-                      style={{
-                        display: "flex",
-                        alignItems: "flex-end",
-                        flexWrap: "wrap",
-                        gap: "16px",
-                      }}
-                    >
-                      {/* Date Picker */}
-                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
+              const renderNormDevice = (d) => {
+                if (!d) return '';
+                const p = d.split('/').map(x => x.trim());
+                let os = p[0], br = p[1];
+                if (os && os.toLowerCase() === 'mobile') { os = p[1]; br = p[2]; }
+                br = br ? br.replace(/^Mobile\s+/, '') : '';
+                return `${os || ''}/${br || ''}`;
+              };
+              const renderSeen = new Set();
+              const uniqueScans = filteredScans.filter((scan) => {
+                const ts = typeof scan.timestamp === 'string' ? scan.timestamp : new Date(scan.timestamp).toISOString();
+                const k = `${ts.slice(0, 19)}|${scan.qrCode}|${scan.publisher}|${scan.program}|${renderNormDevice(scan.device)}`;
+                if (renderSeen.has(k)) return false;
+                renderSeen.add(k);
+                return true;
+              });
+              const hasData = uniqueScans.length > 0;
+              const totalPages = 50;
+              const safePage = Math.max(1, Math.min(page, totalPages));
+              const paginatedScans = uniqueScans.slice((safePage - 1) * rowsPerPage, safePage * rowsPerPage);
+              const getPageNumbers = () => {
+                const pgs = [];
+                if (safePage <= 5) {
+                  for (let i = 1; i <= Math.min(5, totalPages); i++) pgs.push(i);
+                  if (totalPages > 5) pgs.push('...');
+                } else {
+                  pgs.push(1);
+                  pgs.push('...');
+                  const start = Math.max(2, safePage - 2);
+                  const end = Math.min(safePage + 2, totalPages);
+                  for (let i = start; i <= end; i++) {
+                    if (i < totalPages || i === safePage) pgs.push(i);
+                  }
+                  if (safePage < totalPages - 2) pgs.push('...');
+                }
+                return pgs;
+              };
+              const pageNumbers = getPageNumbers();
+              return (
+                <>
+                  <div style={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+                    <div style={{ flexShrink: 0, padding: "0 20px" }}>
+                      <div style={{ padding: "8px 0 0 0" }}>
                         <div
                           style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "6px",
-                            border: "1px solid #E2E8F0",
-                            borderRadius: "4px",
-                            padding: "6px 10px",
-                            background: "#fff",
-                            height: "36px",
+                            backgroundColor: "#e8e8e8",
+                            padding: "12px 20px",
+                            borderRadius: 0,
+                            width: "calc(100% + 40px)",
+                            marginLeft: "-20px",
+                            marginRight: "-20px",
                             boxSizing: "border-box",
                           }}
                         >
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                            <line x1="16" y1="2" x2="16" y2="6" />
-                            <line x1="8" y1="2" x2="8" y2="6" />
-                            <line x1="3" y1="10" x2="21" y2="10" />
-                          </svg>
-                          <input
-                            type="date"
+                          <div
                             style={{
-                              border: "none",
-                              outline: "none",
-                              fontSize: "12px",
-                              fontWeight: "700",
-                              fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              color: "#1E293B",
-                              background: "transparent",
-                              width: "100%",
-                              padding: 0,
-                            }}
-                          />
-                        </div>
-                      </div>
-
-                      {/* From Time */}
-                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
-                        <div
-                          style={{
-                            fontSize: "12px",
-                            fontWeight: "700",
-                            color: "#1E293B",
-                            fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          }}
-                        >
-                          From
-                        </div>
-                        <div style={{ display: "flex", gap: "4px", alignItems: "flex-end" }}>
-                          {renderTimeDropdown("fromHour", fromHour, setFromHour, hours, "Hours(EST)")}
-                          {renderTimeDropdown("fromMin", fromMin, setFromMin, minutes, "Min")}
-                        </div>
-                      </div>
-
-                      {/* To Time */}
-                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
-                        <div
-                          style={{
-                            fontSize: "12px",
-                            fontWeight: "700",
-                            color: "#1E293B",
-                            fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          }}
-                        >
-                          To
-                        </div>
-                        <div style={{ display: "flex", gap: "4px", alignItems: "flex-end" }}>
-                          {renderTimeDropdown("toHour", toHour, setToHour, hours, "Hours(EST)")}
-                          {renderTimeDropdown("toMin", toMin, setToMin, minutes, "Min")}
-                        </div>
-                      </div>
-
-                      {/* Program Selector */}
-                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
-                        <div
-                          style={{
-                            fontSize: "12px",
-                            fontWeight: "700",
-                            color: "#1E293B",
-                            fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          }}
-                        >
-                          Program
-                        </div>
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            gap: "4px",
-                            border: "1px solid #E2E8F0",
-                            borderRadius: "4px",
-                            padding: "6px 10px",
-                            background: "#fff",
-                            height: "36px",
-                            boxSizing: "border-box",
-                            cursor: "pointer",
-                          }}
-                        >
-                          <span
-                            style={{
-                              fontSize: "12px",
-                              fontWeight: "700",
-                              color: "#1E293B",
-                              fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              flex: 1,
+                              display: "grid",
+                              gridTemplateColumns: "repeat(6, 1fr)",
+                              gap: "12px",
+                              marginBottom: "8px",
                             }}
                           >
-                            All Programs
-                          </span>
-                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="6 9 12 15 18 9" />
-                          </svg>
-                        </div>
-                      </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  color: "#000000",
+                                  fontWeight: "700",
+                                  letterSpacing: "0.6px",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                VERIFIED TIMESTAMP CONVERSIONS
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  color: "#000000",
+                                  fontWeight: "700",
+                                  letterSpacing: "0.6px",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                QR CODE ID
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  color: "#000000",
+                                  fontWeight: "700",
+                                  letterSpacing: "0.6px",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                INVALID TRAFFIC REMOVED
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  color: "#000000",
+                                  fontWeight: "700",
+                                  letterSpacing: "0.6px",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                PENDING VERIFICATION
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: "13px",
+                                  color: "#000000",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  fontWeight: "700",
+                                  letterSpacing: "0.6px",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                CLEARING DATE
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: "13px",
+                                  color: "#000000",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  fontWeight: "700",
+                                  letterSpacing: "0.6px",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                PAYMENTS TODAY
+                              </div>
+                            </div>
+                          </div>
 
-                      {/* QR Code ID Input */}
-                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
+                          <div
+                            style={{
+                              borderTop: "6px solid #ffffff",
+                              marginBottom: "12px",
+                              marginLeft: "-16px",
+                              marginRight: "-16px",
+                            }}
+                          ></div>
+
+                          <div
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns: "repeat(6, 1fr)",
+                              gap: "12px",
+                            }}
+                          >
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  fontWeight: "800",
+                                }}
+                              >
+                                {qrConversionsSummary.totalConversions || "0"}
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  fontWeight: "800",
+                                }}
+                              >
+                                {qualityControlData.uniqueIds?.total || qrScansData.length || "0"}
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  fontWeight: "800",
+                                }}
+                              >
+                                {qualityControlData.invalidTraffic?.total || 0}
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  fontWeight: "800",
+                                }}
+                              >
+                                {(qrScansData && qrScansData.length) || 0}
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  fontWeight: "700",
+                                }}
+                              >
+                                {new Date().toLocaleDateString("en-US")}
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  fontWeight: "800",
+                                }}
+                              >
+                                {archiveStats.total || 0}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
                         <div
                           style={{
-                            fontSize: "12px",
-                            fontWeight: "700",
-                            color: "#1E293B",
-                            fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          }}
-                        >
-                          QR Code ID
-                        </div>
-                        <input
-                          type="text"
-                          placeholder="All QR Codes"
-                          style={{
-                            border: "1px solid #E2E8F0",
-                            borderRadius: "4px",
-                            padding: "6px 10px",
-                            height: "36px",
-                            boxSizing: "border-box",
-                            fontSize: "12px",
-                            fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            color: "#1E293B",
-                            outline: "none",
-                            background: "#fff",
+                            height: "6px",
+                            background: "#fbbf24",
+                            width: "calc(100% + 40px)",
+                            marginLeft: "-20px",
+                            marginRight: "-20px",
                           }}
                         />
                       </div>
-
-                      {/* Status Selector */}
-                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
+                    </div>
+                    <div style={{ flex: "1", overflowY: "auto", padding: "0 20px", paddingBottom: "80px" }}>
+                      {/* TIMESTAMP FILTERS */}
+                      <div
+                        style={{
+                          border: "2px solid #2563EB",
+                          borderRadius: "6px",
+                          background: "#fff",
+                          padding: "2px 12px",
+                          margin: "2px 0",
+                        }}
+                      >
                         <div
                           style={{
                             fontSize: "12px",
                             fontWeight: "700",
-                            color: "#1E293B",
                             fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            color: "#1E293B",
+                            letterSpacing: "0.6px",
+                            marginBottom: "10px",
                           }}
                         >
-                          Status
+                          TIMESTAMP FILTERS
                         </div>
                         <div
+                          ref={dropdownRef}
                           style={{
                             display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            gap: "4px",
-                            border: "1px solid #E2E8F0",
-                            borderRadius: "4px",
-                            padding: "6px 10px",
-                            background: "#fff",
-                            height: "36px",
-                            boxSizing: "border-box",
-                            cursor: "pointer",
+                            alignItems: "flex-end",
+                            flexWrap: "wrap",
+                            gap: "16px",
                           }}
                         >
-                          <span
+                          {/* Date Picker */}
+                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "6px",
+                                border: "1px solid #E2E8F0",
+                                borderRadius: "4px",
+                                padding: "6px 10px",
+                                background: "#fff",
+                                height: "36px",
+                                boxSizing: "border-box",
+                              }}
+                            >
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                <line x1="16" y1="2" x2="16" y2="6" />
+                                <line x1="8" y1="2" x2="8" y2="6" />
+                                <line x1="3" y1="10" x2="21" y2="10" />
+                              </svg>
+                              <input
+                                type="date"
+                                value={filterDateInput}
+                                onChange={(e) => setFilterDateInput(e.target.value)}
+                                style={{
+                                  border: "none",
+                                  outline: "none",
+                                  fontSize: "12px",
+                                  fontWeight: "700",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  color: "#1E293B",
+                                  background: "transparent",
+                                  width: "100%",
+                                  padding: 0,
+                                }}
+                              />
+                            </div>
+                          </div>
+
+                          {/* From Time */}
+                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "700",
+                                color: "#1E293B",
+                                fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              }}
+                            >
+                              From
+                            </div>
+                            <div style={{ display: "flex", gap: "4px", alignItems: "flex-end" }}>
+                              {renderTimeDropdown("fromHour", fromHour, setFromHour, hours, "Hours(EST)")}
+                              {renderTimeDropdown("fromMin", fromMin, setFromMin, minutes, "Min")}
+                            </div>
+                          </div>
+
+                          {/* To Time */}
+                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "700",
+                                color: "#1E293B",
+                                fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              }}
+                            >
+                              To
+                            </div>
+                            <div style={{ display: "flex", gap: "4px", alignItems: "flex-end" }}>
+                              {renderTimeDropdown("toHour", toHour, setToHour, hours, "Hours(EST)")}
+                              {renderTimeDropdown("toMin", toMin, setToMin, minutes, "Min")}
+                            </div>
+                          </div>
+
+                          {/* Program Selector */}
+                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "700",
+                                color: "#1E293B",
+                                fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              }}
+                            >
+                              Program
+                            </div>
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: "4px",
+                                border: "1px solid #E2E8F0",
+                                borderRadius: "4px",
+                                padding: "6px 10px",
+                                background: "#fff",
+                                height: "36px",
+                                boxSizing: "border-box",
+                                cursor: "pointer",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontSize: "12px",
+                                  fontWeight: "700",
+                                  color: "#1E293B",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  flex: 1,
+                                }}
+                              >
+                                All Programs
+                              </span>
+                              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <polyline points="6 9 12 15 18 9" />
+                              </svg>
+                            </div>
+                          </div>
+
+                          {/* QR Code ID Input */}
+                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "700",
+                                color: "#1E293B",
+                                fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              }}
+                            >
+                              QR Code ID
+                            </div>
+                            <input
+                              type="text"
+                              placeholder="All QR Codes"
+                              value={filterQrInput}
+                              onChange={(e) => setFilterQrInput(e.target.value)}
+                              style={{
+                                border: "1px solid #E2E8F0",
+                                borderRadius: "4px",
+                                padding: "6px 10px",
+                                height: "36px",
+                                boxSizing: "border-box",
+                                fontSize: "12px",
+                                fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                color: "#1E293B",
+                                outline: "none",
+                                background: "#fff",
+                              }}
+                            />
+                          </div>
+
+                          {/* Status Selector */}
+                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "700",
+                                color: "#1E293B",
+                                fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              }}
+                            >
+                              Status
+                            </div>
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: "4px",
+                                border: "1px solid #E2E8F0",
+                                borderRadius: "4px",
+                                padding: "6px 10px",
+                                background: "#fff",
+                                height: "36px",
+                                boxSizing: "border-box",
+                                cursor: "pointer",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontSize: "12px",
+                                  fontWeight: "700",
+                                  color: "#1E293B",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  flex: 1,
+                                }}
+                              >
+                                Verified
+                              </span>
+                              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <polyline points="6 9 12 15 18 9" />
+                              </svg>
+                            </div>
+                          </div>
+
+                          {/* Clear Filters */}
+                          <button
+                            onClick={() => {
+                              setFilterDateInput("");
+                              setFilterQrInput("");
+                              setFromHour("");
+                              setFromMin("");
+                              setToHour("");
+                              setToMin("");
+                            }}
                             style={{
+                              background: "none",
+                              border: "none",
+                              color: "#2563EB",
                               fontSize: "12px",
                               fontWeight: "700",
-                              color: "#1E293B",
+                              cursor: "pointer",
+                              textDecoration: "underline",
                               fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              flex: 1,
+                              padding: "0",
+                              whiteSpace: "nowrap",
+                              height: "36px",
+                              display: "flex",
+                              alignItems: "center",
                             }}
                           >
-                            Verified
-                          </span>
-                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="6 9 12 15 18 9" />
-                          </svg>
+                            Clear Filters
+                          </button>
+
+                          {/* Search Button */}
+                          <button
+                            onClick={() => {
+                              // Search triggers reactive filter — set filterTrigger to force re-evaluation
+                              setFilterDateInput(filterDateInput || "");
+                            }}
+                            style={{
+                              background: "#0047AB",
+                              color: "#fff",
+                              border: "none",
+                              borderRadius: "4px",
+                              padding: "0 18px",
+                              fontSize: "12px",
+                              fontWeight: "700",
+                              cursor: "pointer",
+                              fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "6px",
+                              whiteSpace: "nowrap",
+                              height: "36px",
+                              boxSizing: "border-box",
+                            }}
+                          >
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                              <circle cx="11" cy="11" r="8" />
+                              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg>
+                            Search
+                          </button>
                         </div>
                       </div>
 
-                      {/* Clear Filters */}
-                      <button
-                        style={{
-                          background: "none",
-                          border: "none",
-                          color: "#2563EB",
-                          fontSize: "12px",
-                          fontWeight: "700",
-                          cursor: "pointer",
-                          textDecoration: "underline",
-                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          padding: "0",
-                          whiteSpace: "nowrap",
-                          height: "36px",
-                          display: "flex",
-                          alignItems: "center",
-                        }}
-                      >
-                        Clear Filters
-                      </button>
-
-                      {/* Search Button */}
-                      <button
-                        style={{
-                          background: "#0047AB",
-                          color: "#fff",
-                          border: "none",
-                          borderRadius: "4px",
-                          padding: "0 18px",
-                          fontSize: "12px",
-                          fontWeight: "700",
-                          cursor: "pointer",
-                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "6px",
-                          whiteSpace: "nowrap",
-                          height: "36px",
-                          boxSizing: "border-box",
-                        }}
-                      >
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                          <circle cx="11" cy="11" r="8" />
-                          <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                        </svg>
-                        Search
-                      </button>
-                    </div>
-                  </div>
-
-                    <div className="dashboard-table-container" style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-                      {(() => {
-                        if (!hasData) {
+                      <div className="dashboard-table-container" style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                        {(() => {
+                          if (!hasData) {
+                            return (
+                              <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                                No verified engagements found for this period.
+                              </div>
+                            );
+                          }
+                          if (paginatedScans.length === 0) {
+                            return (
+                              <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                                No data available for this page.
+                              </div>
+                            );
+                          }
+                          const headerStyle = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B", textAlign: "center", padding: "10px 8px", textTransform: "uppercase", letterSpacing: "0.02em", borderBottom: "2px solid var(--border-color)", background: "#e8e8e8" };
+                          const tdStyle = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "13px", fontWeight: "normal", color: "#1e293b", padding: "10px 8px", textAlign: "center", background: "#e8e8e8" };
+                          const tsHeaderStyle = { ...headerStyle, width: "35%", textAlign: "left", borderRight: "4px solid #fff" };
+                          const viewHeaderStyle = { ...headerStyle, width: "32.5%" };
+                          const rowsPerBlock = 5;
+                          const blocks = [
+                            paginatedScans.slice(0, rowsPerBlock),
+                            paginatedScans.slice(rowsPerBlock, rowsPerBlock * 2),
+                            paginatedScans.slice(rowsPerBlock * 2, rowsPerBlock * 3),
+                          ];
                           return (
-                            <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-                              No verified engagements found for this period.
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px" }}>
+                              {blocks.map((block, blockIdx) => (
+                                <div key={blockIdx}>
+                                  <table className="dashboard-table" style={{ borderCollapse: "separate", borderSpacing: "0 6px", fontSize: "14px", tableLayout: "fixed", width: "100%" }}>
+                                    <thead>
+                                      <tr>
+                                        <th style={tsHeaderStyle}>TIMESTAMP</th>
+                                        <th style={viewHeaderStyle}>VERIFIED CONVERSIONS</th>
+                                        <th style={viewHeaderStyle}>SETTLEMENT</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {block.map((scan) => (
+                                        <tr key={`${scan.timestamp || ''}_${scan.qrCode || ''}_${scan.publisher || ''}`}>
+                                          <td style={{ ...tdStyle, whiteSpace: "nowrap", width: "35%", textAlign: "left", borderRight: "4px solid #fff" }}>
+                                            {scan.timestamp
+                                              ? new Date(scan.timestamp).toLocaleString()
+                                              : "N/A"}
+                                          </td>
+                                          <td style={{ ...tdStyle, width: "32.5%" }}>
+                                            <button
+                                              className="btn-view-logs"
+                                              onClick={() => {
+                                                setSelectedLogRow(scan);
+                                                setShowVerifiedModal(true);
+                                              }}
+                                              title="View verification details"
+                                            >
+                                              VIEW
+                                            </button>
+                                          </td>
+                                          <td style={{ ...tdStyle, width: "32.5%" }}>
+                                            <button
+                                              className="btn-view-logs"
+                                              onClick={() => {
+                                                setSelectedLogRow(scan);
+                                                setShowQueueModal(true);
+                                              }}
+                                            >
+                                              VIEW
+                                            </button>
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              ))}
                             </div>
                           );
-                        }
-                        if (paginatedScans.length === 0) {
-                          return (
-                            <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-                              No data available for this page.
-                            </div>
-                          );
-                        }
-                         const headerStyle = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B", textAlign: "center", padding: "10px 8px", textTransform: "uppercase", letterSpacing: "0.02em", borderBottom: "2px solid var(--border-color)", background: "#e8e8e8" };
-                        const tdStyle = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "13px", fontWeight: "normal", color: "#1e293b", padding: "10px 8px", textAlign: "center", background: "#e8e8e8" };
-                        const tsHeaderStyle = { ...headerStyle, width: "35%", textAlign: "left", borderRight: "4px solid #fff" };
-                        const viewHeaderStyle = { ...headerStyle, width: "32.5%" };
-                        const rowsPerBlock = Math.ceil(paginatedScans.length / 3) || 1;
-                        const blocks = [
-                          paginatedScans.slice(0, rowsPerBlock),
-                          paginatedScans.slice(rowsPerBlock, rowsPerBlock * 2),
-                          paginatedScans.slice(rowsPerBlock * 2, rowsPerBlock * 3),
-                        ];
-                        return (
-                          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px" }}>
-                           {blocks.map((block, blockIdx) => (
-                             <div key={blockIdx}>
-                               <table className="dashboard-table" style={{ borderCollapse: "separate", borderSpacing: "0 6px", fontSize: "14px", tableLayout: "fixed", width: "100%" }}>
-                                 <thead>
-                                   <tr>
-                                     <th style={tsHeaderStyle}>TIMESTAMP</th>
-                                     <th style={viewHeaderStyle}>VERIFIED CONVERSIONS</th>
-                                     <th style={viewHeaderStyle}>SETTLEMENT</th>
-                                   </tr>
-                                 </thead>
-                                 <tbody>
-                                   {block.map((scan) => (
-                                     <tr key={`${scan.timestamp || ''}_${scan.qrCode || ''}_${scan.publisher || ''}`}>
-                                       <td style={{ ...tdStyle, whiteSpace: "nowrap", width: "35%", textAlign: "left", borderRight: "4px solid #fff" }}>
-                                         {scan.timestamp
-                                           ? new Date(scan.timestamp).toLocaleString()
-                                           : "N/A"}
-                                       </td>
-                                       <td style={{ ...tdStyle, width: "32.5%" }}>
-                                         <button
-                                           className="btn-view-logs"
-                                           onClick={() => {
-                                             setSelectedLogRow(scan);
-                                             setShowVerifiedModal(true);
-                                           }}
-                                           title="View verification details"
-                                         >
-                                           VIEW
-                                         </button>
-                                       </td>
-                                       <td style={{ ...tdStyle, width: "32.5%" }}>
-                                         <button
-                                           className="btn-view-logs"
-                                           onClick={() => {
-                                             setSelectedLogRow(scan);
-                                             setShowQueueModal(true);
-                                           }}
-                                         >
-                                           VIEW
-                                         </button>
-                                       </td>
-                                     </tr>
-                                   ))}
-                                 </tbody>
-                               </table>
-                             </div>
-                           ))}
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{
-                  position: "fixed",
-                  bottom: "60px",
-                  zIndex: 40,
-                  left: 0,
-                  right: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: "16px 24px",
-                 background: "#fff",
-                  borderTop: "1px solid #E2E8F0",
-                  borderBottom: "1px solid #E2E8F0",
-                 fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                 fontSize: "13px",
-                 color: "#1E293B",
-                 boxSizing: "border-box",
-               }}>
-                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                       <span style={{ fontWeight: "400" }}>Rows per page:</span>
-                       <select
-                         value={rowsPerPage}
-                         onChange={(e) => { setRowsPerPage(Number(e.target.value)); setPage(1); setGoToPage("1"); }}
-                         style={{
-                           border: "1px solid #E2E8F0",
-                           borderRadius: "4px",
-                           padding: "4px 24px 4px 8px",
-                           fontSize: "13px",
-                           fontWeight: "700",
-                           color: "#1E293B",
-                           background: "#fff",
-                           fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                           cursor: "pointer",
-                           appearance: "none",
-                           WebkitAppearance: "none",
-                           MozAppearance: "none",
-                           backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\")",
-                           backgroundRepeat: "no-repeat",
-                           backgroundPosition: "right 6px center",
-                           backgroundSize: "10px",
-                           outline: "none",
-                         }}
-                       >
-                         <option value={10}>10</option>
-                         <option value={25}>25</option>
-                         <option value={50}>50</option>
-                         <option value={100}>100</option>
-                       </select>
-                     </div>
-
-                     <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                       <button
-                         disabled={safePage === 1}
-                         onClick={() => { const np = Math.max(1, safePage - 1); setPage(np); setGoToPage(String(np)); }}
-                         style={{
-                           padding: "6px 12px",
-                           border: safePage === 1 ? "none" : "1px solid #E2E8F0",
-                           borderRadius: "4px",
-                           background: safePage === 1 ? "#E2E8F0" : "#fff",
-                           color: safePage === 1 ? "#94A3B8" : "#1E293B",
-                           fontSize: "12px",
-                           fontWeight: "600",
-                           fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                           cursor: safePage === 1 ? "default" : "pointer",
-                           outline: "none",
-                         }}
-                       >
-                         « Previous
-                       </button>
-                       {pageNumbers.map((p, idx) =>
-                         p === '...' ? (
-                           <span key={`ellipsis-${idx}`} style={{ padding: "0 4px", color: "#94A3B8", fontSize: "13px" }}>...</span>
-                         ) : (
-                           <button
-                             key={p}
-                             onClick={() => { setPage(p); setGoToPage(String(p)); }}
-                             style={{
-                               minWidth: "36px",
-                               height: "36px",
-                               padding: "0 8px",
-                               border: p === safePage ? "none" : "1px solid #E2E8F0",
-                               borderRadius: "4px",
-                               background: p === safePage ? "#0047AB" : "#fff",
-                               color: p === safePage ? "#fff" : "#1E293B",
-                               fontSize: "13px",
-                               fontWeight: p === safePage ? "700" : "500",
-                               fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                               cursor: "pointer",
-                               outline: "none",
-                             }}
-                           >
-                             {p}
-                           </button>
-                         )
-                       )}
-                       <button
-                         disabled={safePage === totalPages}
-                         onClick={() => { const np = Math.min(totalPages, safePage + 1); setPage(np); setGoToPage(String(np)); }}
-                         style={{
-                           padding: "6px 12px",
-                           border: safePage === totalPages ? "none" : "1px solid #E2E8F0",
-                           borderRadius: "4px",
-                           background: safePage === totalPages ? "#E2E8F0" : "#fff",
-                           color: safePage === totalPages ? "#94A3B8" : "#1E293B",
-                           fontSize: "12px",
-                           fontWeight: "600",
-                           fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                           cursor: safePage === totalPages ? "default" : "pointer",
-                           outline: "none",
-                         }}
-                       >
-                         Next »
-                       </button>
-                     </div>
-
-                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                       <span style={{ fontWeight: "400" }}>Go to page:</span>
-                       <input
-                         type="text"
-                         value={goToPage}
-                         onChange={(e) => setGoToPage(e.target.value)}
-                         onKeyDown={(e) => {
-                           if (e.key === 'Enter') {
-                             const val = parseInt(goToPage, 10);
-                             if (!isNaN(val) && val >= 1 && val <= totalPages) {
-                               setPage(val);
-                             } else {
-                               setGoToPage(String(safePage));
-                             }
-                           }
-                         }}
-                         style={{
-                           width: "48px",
-                           height: "36px",
-                           textAlign: "center",
-                           border: "1px solid #E2E8F0",
-                           borderRadius: "4px",
-                           padding: "0 8px",
-                           fontSize: "13px",
-                           fontWeight: "700",
-                           color: "#1E293B",
-                           fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                           outline: "none",
-                           boxSizing: "border-box",
-                         }}
-                       />
-                       <button
-                         onClick={() => {
-                           const val = parseInt(goToPage, 10);
-                           if (!isNaN(val) && val >= 1 && val <= totalPages) {
-                             setPage(val);
-                           } else {
-                             setGoToPage(String(safePage));
-                           }
-                         }}
-                         style={{
-                           padding: "0 16px",
-                           height: "36px",
-                           border: "none",
-                           borderRadius: "4px",
-                           background: "#0047AB",
-                           color: "#fff",
-                           fontSize: "12px",
-                           fontWeight: "700",
-                           fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                           cursor: "pointer",
-                           outline: "none",
-                         }}
-                       >
-                         Go
-                       </button>
+                        })()}
                       </div>
                     </div>
+                  </div>
+
+                  <div style={{
+                    position: "fixed",
+                    bottom: "60px",
+                    zIndex: 40,
+                    left: 0,
+                    right: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: "16px 24px",
+                    background: "#fff",
+                    borderTop: "1px solid #E2E8F0",
+                    borderBottom: "1px solid #E2E8F0",
+                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                    fontSize: "13px",
+                    color: "#1E293B",
+                    boxSizing: "border-box",
+                  }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <span style={{ fontWeight: "400" }}>Rows per page:</span>
+                      <select
+                        value={rowsPerPage}
+                        onChange={(e) => { setRowsPerPage(Number(e.target.value)); setPage(1); setGoToPage("1"); }}
+                        style={{
+                          border: "1px solid #E2E8F0",
+                          borderRadius: "4px",
+                          padding: "4px 24px 4px 8px",
+                          fontSize: "13px",
+                          fontWeight: "700",
+                          color: "#1E293B",
+                          background: "#fff",
+                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                          cursor: "pointer",
+                          appearance: "none",
+                          WebkitAppearance: "none",
+                          MozAppearance: "none",
+                          backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\")",
+                          backgroundRepeat: "no-repeat",
+                          backgroundPosition: "right 6px center",
+                          backgroundSize: "10px",
+                          outline: "none",
+                        }}
+                      >
+                        <option value={10}>10</option>
+                        <option value={25}>25</option>
+                        <option value={50}>50</option>
+                        <option value={100}>100</option>
+                      </select>
+                    </div>
+
+                    <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                      <button
+                        disabled={safePage === 1}
+                        onClick={() => { const np = Math.max(1, safePage - 1); setPage(np); setGoToPage(String(np)); }}
+                        style={{
+                          padding: "6px 12px",
+                          border: safePage === 1 ? "none" : "1px solid #E2E8F0",
+                          borderRadius: "4px",
+                          background: safePage === 1 ? "#E2E8F0" : "#fff",
+                          color: safePage === 1 ? "#94A3B8" : "#1E293B",
+                          fontSize: "12px",
+                          fontWeight: "600",
+                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                          cursor: safePage === 1 ? "default" : "pointer",
+                          outline: "none",
+                        }}
+                      >
+                        « Previous
+                      </button>
+                      {pageNumbers.map((p, idx) =>
+                        p === '...' ? (
+                          <span key={`ellipsis-${idx}`} style={{ padding: "0 4px", color: "#94A3B8", fontSize: "13px" }}>...</span>
+                        ) : (
+                          <button
+                            key={p}
+                            onClick={() => { setPage(p); setGoToPage(String(p)); }}
+                            style={{
+                              minWidth: "36px",
+                              height: "36px",
+                              padding: "0 8px",
+                              border: p === safePage ? "none" : "1px solid #E2E8F0",
+                              borderRadius: "4px",
+                              background: p === safePage ? "#0047AB" : "#fff",
+                              color: p === safePage ? "#fff" : "#1E293B",
+                              fontSize: "13px",
+                              fontWeight: p === safePage ? "700" : "500",
+                              fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              cursor: "pointer",
+                              outline: "none",
+                            }}
+                          >
+                            {p}
+                          </button>
+                        )
+                      )}
+                      <button
+                        disabled={safePage === totalPages}
+                        onClick={() => { const np = Math.min(totalPages, safePage + 1); setPage(np); setGoToPage(String(np)); }}
+                        style={{
+                          padding: "6px 12px",
+                          border: safePage === totalPages ? "none" : "1px solid #E2E8F0",
+                          borderRadius: "4px",
+                          background: safePage === totalPages ? "#E2E8F0" : "#fff",
+                          color: safePage === totalPages ? "#94A3B8" : "#1E293B",
+                          fontSize: "12px",
+                          fontWeight: "600",
+                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                          cursor: safePage === totalPages ? "default" : "pointer",
+                          outline: "none",
+                        }}
+                      >
+                        Next »
+                      </button>
+                    </div>
+
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <span style={{ fontWeight: "400" }}>Go to page:</span>
+                      <input
+                        type="text"
+                        value={goToPage}
+                        onChange={(e) => setGoToPage(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            const val = parseInt(goToPage, 10);
+                            if (!isNaN(val) && val >= 1 && val <= totalPages) {
+                              setPage(val);
+                            } else {
+                              setGoToPage(String(safePage));
+                            }
+                          }
+                        }}
+                        style={{
+                          width: "48px",
+                          height: "36px",
+                          textAlign: "center",
+                          border: "1px solid #E2E8F0",
+                          borderRadius: "4px",
+                          padding: "0 8px",
+                          fontSize: "13px",
+                          fontWeight: "700",
+                          color: "#1E293B",
+                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                          outline: "none",
+                          boxSizing: "border-box",
+                        }}
+                      />
+                      <button
+                        onClick={() => {
+                          const val = parseInt(goToPage, 10);
+                          if (!isNaN(val) && val >= 1 && val <= totalPages) {
+                            setPage(val);
+                          } else {
+                            setGoToPage(String(safePage));
+                          }
+                        }}
+                        style={{
+                          padding: "0 16px",
+                          height: "36px",
+                          border: "none",
+                          borderRadius: "4px",
+                          background: "#0047AB",
+                          color: "#fff",
+                          fontSize: "12px",
+                          fontWeight: "700",
+                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                          cursor: "pointer",
+                          outline: "none",
+                        }}
+                      >
+                        Go
+                      </button>
+                    </div>
+                  </div>
                 </>
               );
             }
@@ -3232,9 +3262,9 @@ function Dashboard() {
                 </div>
               </>
             );
-            })()}
+          })()}
 
-          {activeTab === "spotlight" && (
+        {activeTab === "spotlight" && (
           <div className="view-container animate-fade-in">
             <div
               style={{
