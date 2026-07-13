@@ -121,6 +121,7 @@ function Dashboard() {
     setPauseReportData,
     setSpotlightReportData,
     setOnBackCallback,
+    setBreadcrumbOverride,
   } = useContext(QueueContext);
   const QUEUE_STORAGE_KEY = "ipauseads-queued-items";
 
@@ -1413,21 +1414,25 @@ function Dashboard() {
     setShowWalletDetails(false);
     setActiveQualityControl(null);
     setCurrentView('MAIN_TABLE');
+    setBreadcrumbOverride(null);
   };
 
   useEffect(() => {
     if (activeTab !== 'conversions') {
       setCurrentView('MAIN_TABLE');
+      setBreadcrumbOverride(null);
     }
-  }, [activeTab]);
+  }, [activeTab, setBreadcrumbOverride]);
 
   useEffect(() => {
     if (currentView === 'SETTLEMENT_DETAIL') {
       setOnBackCallback(() => () => setCurrentView('MAIN_TABLE'));
+      setBreadcrumbOverride('Executive Summary');
     } else {
       setOnBackCallback(null);
+      setBreadcrumbOverride(null);
     }
-  }, [currentView, setOnBackCallback]);
+  }, [currentView, setOnBackCallback, setBreadcrumbOverride]);
 
   const buildQueryString = (extraParams = {}) => {
     const params = new URLSearchParams();

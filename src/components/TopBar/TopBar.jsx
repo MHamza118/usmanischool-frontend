@@ -18,7 +18,7 @@ const TopBar = ({
   onDateChange,
 }) => {
   const navigate = useNavigate();
-  const { setSelectedMetric, setOnBackCallback } = useContext(QueueContext);
+  const { setSelectedMetric, setOnBackCallback, breadcrumbOverride } = useContext(QueueContext);
   const today = new Date();
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
@@ -129,6 +129,8 @@ const TopBar = ({
   };
 
   const getBreadcrumbText = () => {
+    if (breadcrumbOverride) return breadcrumbOverride;
+
     if (selectedMetric) {
       const metricNames = {
         a2ar: "A2AR Attention to Action Rate",
