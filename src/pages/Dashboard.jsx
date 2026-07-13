@@ -2090,7 +2090,7 @@ function Dashboard() {
   const menuItems = [
     { label: "Performance Ledger", icon: BarChart3, tab: null },
     { label: "Queue", badge: queuedItems.length, icon: Archive, tab: "queue" },
-    { label: "Pause Opportunities", icon: Tv2, tab: "pause" },
+    // { label: "Pause Opportunities", icon: Tv2, tab: "pause" },
     { label: "Verified QR conversions", icon: CheckCircle, tab: "conversions" },
     { label: "Attention Spotlight", icon: Zap, tab: "spotlight" },
     { label: "Your Wallet", icon: Monitor, tab: "wallet" },

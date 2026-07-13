@@ -74,29 +74,29 @@ const Sidebar = ({ isOpen, onNavClick }) => {
       icon: <MessageSquare size={20} />,
     },
     { name: "divider", type: "divider" },
-    {
-      name: "Pause Opportunities",
-      path: "/pause-opportunities",
-      icon: <PauseCircle size={20} />,
-      number: !isFirstTime ? 1 : null,
-    },
+    // {
+    //   name: "Pause Opportunities",
+    //   path: "/pause-opportunities",
+    //   icon: <PauseCircle size={20} />,
+    //   number: !isFirstTime ? 1 : null,
+    // },
     {
       name: "Verified Conversions",
       path: "/verified-engagements",
       icon: <QrCode size={20} />,
-      number: !isFirstTime ? 2 : null,
+      number: !isFirstTime ? 1 : null,
     },
     {
       name: "Attention Spotlight",
       path: "/spotlight",
       icon: <Target size={20} />,
-      number: !isFirstTime ? 3 : null,
+      number: !isFirstTime ? 2 : null,
     },
     {
       name: "Your Wallet",
       path: "/wallet-activity",
       icon: <Wallet size={20} />,
-      number: !isFirstTime ? 4 : null,
+      number: !isFirstTime ? 3 : null,
     },
     { name: "divider", type: "divider" },
     {
