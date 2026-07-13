@@ -3210,7 +3210,7 @@ function Dashboard() {
                                 <td style={{ ...tdStyleTable, whiteSpace: "nowrap" }}>{scan.timestamp ? new Date(scan.timestamp).toLocaleString() : "N/A"}</td>
                                 <td style={tdStyleTable}>{scan.publisher || "N/A"}</td>
                                 <td style={tdStyleTable}>{scan.program || "N/A"}</td>
-                                <td style={{ ...tdStyleTable, color: scan.status === "Converted" ? "#16a34a" : "#2563eb", textDecoration: "underline", cursor: "pointer", fontWeight: "700" }}
+                                <td style={{ ...tdStyleTable, color: (scan.qrCode || scan.qrId || "").toString().toLowerCase().trim() === "stbks-001(s)" ? "#1b5e20" : "#2563eb", textDecoration: "underline", cursor: "pointer", fontWeight: "700" }}
                                   onClick={() => {
                                     const val = scan.qrCode || scan.qrId;
                                     const id = (val || "").toString().toLowerCase().trim();
