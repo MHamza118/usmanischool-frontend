@@ -2630,13 +2630,15 @@ function Dashboard() {
                                 gap: "6px",
                                 border: "1px solid #E2E8F0",
                                 borderRadius: "4px",
-                                padding: "6px 10px",
+                                padding: "0 10px",
                                 background: "#fff",
                                 height: "36px",
                                 boxSizing: "border-box",
+                                cursor: "pointer",
                               }}
+                              onClick={(e) => e.currentTarget.querySelector("input")?.showPicker?.() || e.currentTarget.querySelector("input")?.click()}
                             >
-                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
                                 <line x1="16" y1="2" x2="16" y2="6" />
                                 <line x1="8" y1="2" x2="8" y2="6" />
@@ -2656,6 +2658,8 @@ function Dashboard() {
                                   background: "transparent",
                                   width: "100%",
                                   padding: 0,
+                                  cursor: "pointer",
+                                  minHeight: "24px",
                                 }}
                               />
                             </div>

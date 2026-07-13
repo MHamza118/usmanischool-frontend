@@ -1680,3 +1680,11 @@
     min-width: auto;
   }
 }
+
+/* Hide native date picker icon — custom SVG icon is used instead */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="date"]::-webkit-inner-spin-button,
+input[type="date"]::-webkit-clear-button {
+  display: none;
+  -webkit-appearance: none;
+}
