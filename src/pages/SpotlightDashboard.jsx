@@ -264,7 +264,7 @@ export default function SpotlightDashboard() {
         </div>
       </header>
 
-      {/* Attention Spotlight Section */}
+      {/* Attention Assurance Section */}
       <div className="a2ar-section">
         <table className="spotlight-table">
           <thead>
@@ -338,7 +338,7 @@ export default function SpotlightDashboard() {
         </table>
 
         <div className="attention-spotlight-footer">
-          <h3>Attention Spotlight</h3>
+          <h3>Attention Assurance</h3>
           <p>Provides three metrics on attention performance in relation to QR code conversions</p>
         </div>
       </div>

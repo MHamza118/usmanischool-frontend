@@ -134,7 +134,7 @@ const GuideAndInsights = ({ activeTab }) => {
               </button>
             </div>
 
-            {/* Attention Spotlight Card */}
+            {/* Attention Assurance Card */}
             <div
               style={cardBase}
               onMouseEnter={(e) => {
@@ -151,7 +151,7 @@ const GuideAndInsights = ({ activeTab }) => {
                 style={{ marginBottom: "12px", color: "#f59e0b" }}
               />
               <h3 style={{ margin: "0 0 8px 0", fontSize: "18px" }}>
-                Attention Spotlight
+                Attention Assurance
               </h3>
               <p style={{ margin: "0", fontSize: "14px", color: "#64748b" }}>
                 Monitor attention metrics
@@ -173,7 +173,7 @@ const GuideAndInsights = ({ activeTab }) => {
               </button>
             </div>
 
-            {/* Your Wallet Card */}
+            {/* Wallet Reconciliation Card */}
             <div
               style={cardBase}
               onMouseEnter={(e) => {
@@ -190,7 +190,7 @@ const GuideAndInsights = ({ activeTab }) => {
                 style={{ marginBottom: "12px", color: "#8b5cf6" }}
               />
               <h3 style={{ margin: "0 0 8px 0", fontSize: "18px" }}>
-                Your Wallet
+                Wallet Reconciliation
               </h3>
               <p style={{ margin: "0", fontSize: "14px", color: "#64748b" }}>
                 Check your wallet activity

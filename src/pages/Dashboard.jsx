@@ -122,6 +122,8 @@ function Dashboard() {
     setSpotlightReportData,
     setOnBackCallback,
     setBreadcrumbOverride,
+    showInlineMessages,
+    setShowInlineMessages,
   } = useContext(QueueContext);
   const QUEUE_STORAGE_KEY = "ipauseads-queued-items";
 
@@ -970,7 +972,6 @@ function Dashboard() {
     return "< 2 (Below Range)";
   };
 
-  const [showInlineMessages, setShowInlineMessages] = useState(false);
   const logDetailsRef = useRef(null);
 
   const persistQueueItems = (items) => {
@@ -1038,23 +1039,13 @@ function Dashboard() {
     const handleInlineMessagesToggle = () => {
       setShowInlineMessages((prev) => {
         if (!prev) {
-          // Opening messages, close any active tabs
           setActiveTab(null);
         }
         return !prev;
       });
     };
-    window.addEventListener(
-      "toggle-inline-messages",
-      handleInlineMessagesToggle,
-    );
-
-    return () => {
-      window.removeEventListener(
-        "toggle-inline-messages",
-        handleInlineMessagesToggle,
-      );
-    };
+    window.addEventListener("toggle-inline-messages", handleInlineMessagesToggle);
+    return () => window.removeEventListener("toggle-inline-messages", handleInlineMessagesToggle);
   }, []);
 
   useEffect(() => {
@@ -1398,8 +1389,8 @@ function Dashboard() {
     if (showInlineMessages) return "MESSAGE CENTER";
     if (activeTab === "pause") return "PAUSE OPPORTUNITIES";
     if (activeTab === "conversions") return "VERIFIED QR CONVERSIONS";
-    if (activeTab === "spotlight") return "ATTENTION SPOTLIGHT";
-    if (activeTab === "wallet") return "YOUR WALLET";
+    if (activeTab === "spotlight") return "ATTENTION ASSURANCE";
+    if (activeTab === "wallet") return "WALLET RECONCILIATION";
     return "iPause Performance Ledger";
   };
 
@@ -2009,7 +2000,7 @@ function Dashboard() {
 
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(16);
-    pdf.text("Attention Spotlight Report", 14, 16);
+    pdf.text("Attention Assurance Report", 14, 16);
 
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(11);
@@ -2092,8 +2083,8 @@ function Dashboard() {
     { label: "Queue", badge: queuedItems.length, icon: Archive, tab: "queue" },
     // { label: "Pause Opportunities", icon: Tv2, tab: "pause" },
     { label: "Verified QR conversions", icon: CheckCircle, tab: "conversions" },
-    { label: "Attention Spotlight", icon: Zap, tab: "spotlight" },
-    { label: "Your Wallet", icon: Monitor, tab: "wallet" },
+    { label: "Attention Assurance", icon: Zap, tab: "spotlight" },
+    { label: "Wallet Reconciliation", icon: Monitor, tab: "wallet" },
     { label: "Settings", icon: Settings, tab: "settings" },
   ];
 
@@ -2269,28 +2260,6 @@ function Dashboard() {
             }}
           >
             <div style={{ textAlign: "center" }}>
-              <img
-                src="/logo.png"
-                alt="iPause Performance Ledger"
-                style={{
-                  width: "180px",
-                  margin: "0 auto 0px auto",
-                  display: "block",
-                }}
-              />
-              <h1
-                style={{
-                  fontSize: "24px",
-                  fontWeight: "bold",
-                  color: "#ffffff",
-                  margin: "0 0 8px 0",
-                  letterSpacing: "0.5px",
-                  fontFamily:
-                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                }}
-              >
-                Performance Ledger
-              </h1>
               <h2
                 style={{
                   fontSize: "22px",
@@ -2483,7 +2452,7 @@ function Dashboard() {
                                   whiteSpace: "nowrap",
                                 }}
                               >
-                                PAYMENTS TODAY
+                                SETTLEMENTS
                               </div>
                             </div>
                           </div>
@@ -2573,7 +2542,7 @@ function Dashboard() {
                                   fontWeight: "800",
                                 }}
                               >
-                                {archiveStats.total || 0}
+                                {summary.total || 0}
                               </div>
                             </div>
                           </div>
@@ -3278,7 +3247,7 @@ function Dashboard() {
                 boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
               }}
             >
-              <h2 style={{ marginBottom: "16px" }}>Attention Spotlight</h2>
+              <h2 style={{ marginBottom: "16px" }}>Attention Assurance</h2>
               <p>This section is under construction to match the new design.</p>
             </div>
           </div>

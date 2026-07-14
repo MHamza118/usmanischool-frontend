@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle } from 'lucide-react';
+
 import './MessageCenter.css';
 
 export default function MessageCenter() {
@@ -74,39 +74,31 @@ export default function MessageCenter() {
     );
   };
 
-  const verificationItems = [
-    "Timestamps Verified",
-    "QR Code Routing Verified",
-    "Pause Opportunities Verified",
-    "Conversions Verified",
-    "Attention Metrics Verified",
-    "Wallet Reconciliation Verified",
+  const statusItems = [
+    "Timestamps Operations",
+    "QR Code Routing OPerational",
+    "Verified Conversions Operational",
+    "Attention Spotlight Operational",
+    "Your Wallet Operational",
   ];
 
   return (
     <div className="message-center-container">
       <div className="message-center-wrapper">
 
-        {/* Welcome Header */}
-        <header className="message-center-header">
-          <h1>Welcome Back, {firstName}</h1>
-          <p>
-            While you were away, <span className="bold-text">7</span> daily system verifications were completed successfully.
-          </p>
-        </header>
+
 
         {/* Content Section Layout */}
         <div className="message-center-content">
 
           {/* Left Column: Status Info & Checklist */}
           <div className="status-section">
-            <div className="latest-verif">Latest verification: {currentDate}</div>
-            <div className="status-txt">Status: All Systems Operational</div>
-
+            
+            <div className="system-updates-heading">System updates</div>
+            <hr className="system-updates-hr" />
             <ul className="checklist-items">
-              {verificationItems.map((item, index) => (
+              {statusItems.map((item, index) => (
                 <li key={index} className="checklist-item">
-                  <CheckCircle size={20} style={{ color: "#1e293b" }} />
                   <span>{item}</span>
                 </li>
               ))}

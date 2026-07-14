@@ -54,15 +54,15 @@ const TopBar = ({
         arv: "ARV Attention Response Velocity",
         aci: "ACI Attention Composite Index",
       };
-      return metricNames[selectedMetric] || "Attention Spotlight";
+      return metricNames[selectedMetric] || "Attention Assurance";
     }
 
     const tabMap = {
       pause: "Pause Opportunities",
       queue: "Report Builder",
       conversions: "Verified QR Conversions",
-      spotlight: "Attention Spotlight",
-      wallet: "Your Wallet",
+      spotlight: "Attention Assurance",
+      wallet: "Wallet Reconciliation",
       guide: "Guide & Insights",
       settings: "Settings",
     };

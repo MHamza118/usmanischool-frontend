@@ -87,13 +87,13 @@ const Sidebar = ({ isOpen, onNavClick }) => {
       number: !isFirstTime ? 1 : null,
     },
     {
-      name: "Attention Spotlight",
+      name: "Attention Assurance",
       path: "/spotlight",
       icon: <Target size={20} />,
       number: !isFirstTime ? 2 : null,
     },
     {
-      name: "Your Wallet",
+      name: "Wallet Reconciliation",
       path: "/wallet-activity",
       icon: <Wallet size={20} />,
       number: !isFirstTime ? 3 : null,

@@ -47,7 +47,7 @@ export default function Login() {
         <img src="/logo.png" alt="iPause Ads" style={{ height: '80px', width: 'auto', marginBottom: '20px' }} />
         <div className="auth-card">
           <h1>Welcome back</h1>
-          <p className="muted">Sign in to view iPauseAds dashboard</p>
+          <p className="muted">Sign in to view iPauseAds Performance Ledger</p>
 
           {err && <div className="alert">{err}</div>}
 

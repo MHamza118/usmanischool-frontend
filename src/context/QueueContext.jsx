@@ -20,9 +20,10 @@ export const QueueProvider = ({ children }) => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [breadcrumbOverride, setBreadcrumbOverride] = useState(null);
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(true);
+  const [showInlineMessages, setShowInlineMessages] = useState(false);
 
   return (
-    <QueueContext.Provider value={{ queueCount, setQueueCount, queuedItems, setQueuedItems, showLedger, setShowLedger, showQueueModal, setShowQueueModal, activeTab, setActiveTab, pauseReportData, setPauseReportData, spotlightReportData, setSpotlightReportData, walletReportData, setWalletReportData, walletSummaryData, setWalletSummaryData, onBackCallback, setOnBackCallback, selectedMetric, setSelectedMetric, showQRCodeVideoModal, setShowQRCodeVideoModal, selectedQRCodeId, setSelectedQRCodeId, spotlightMetricInModal, setSpotlightMetricInModal, selectedDate, setSelectedDate, breadcrumbOverride, setBreadcrumbOverride, hasUnreadNotifications, setHasUnreadNotifications }}>
+    <QueueContext.Provider value={{ queueCount, setQueueCount, queuedItems, setQueuedItems, showLedger, setShowLedger, showQueueModal, setShowQueueModal, activeTab, setActiveTab, pauseReportData, setPauseReportData, spotlightReportData, setSpotlightReportData, walletReportData, setWalletReportData, walletSummaryData, setWalletSummaryData, onBackCallback, setOnBackCallback, selectedMetric, setSelectedMetric, showQRCodeVideoModal, setShowQRCodeVideoModal, selectedQRCodeId, setSelectedQRCodeId, spotlightMetricInModal, setSpotlightMetricInModal, selectedDate, setSelectedDate, breadcrumbOverride, setBreadcrumbOverride, hasUnreadNotifications, setHasUnreadNotifications, showInlineMessages, setShowInlineMessages }}>
       {children}
     </QueueContext.Provider>
   );

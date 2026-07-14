@@ -269,7 +269,7 @@ const Layout = ({ children }) => {
     }
 
     if (activeTab === "spotlight") {
-      // Print Attention Spotlight
+      // Print Attention Assurance
       let metricTableHTML = "";
 
       // Add detailed metric table if a specific metric is selected
@@ -429,7 +429,7 @@ const Layout = ({ children }) => {
         <!DOCTYPE html>
         <html>
           <head>
-            <title>Attention Spotlight Report</title>
+            <title>Attention Assurance Report</title>
             <style>
               * { box-sizing: border-box; margin: 0; padding: 0; }
               body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
@@ -453,7 +453,7 @@ const Layout = ({ children }) => {
           </head>
           <body>
             <div class="header">
-              <h1>Attention Spotlight Report</h1>
+              <h1>Attention Assurance Report</h1>
               <p>Generated on ${new Date().toLocaleString()}</p>
             </div>
 
@@ -494,14 +494,14 @@ const Layout = ({ children }) => {
               </table>
 
               <div class="info-box">
-                <h3>Attention Spotlight</h3>
+                <h3>Attention Assurance</h3>
                 <p>Provides three metrics on attention performance in relation to QR code conversions</p>
               </div>
             `
         }
 
             <div class="footer">
-              <p>iPause Ads — Attention Spotlight Report</p>
+              <p>iPause Ads — Attention Assurance Report</p>
               <p>Generated ${new Date().toLocaleString()}</p>
             </div>
           </body>
@@ -540,12 +540,12 @@ const Layout = ({ children }) => {
       const walletPublishers =
         walletSummaryData?.publishers || DEFAULT_WALLET_PUBLISHERS;
 
-      // Print Your Wallet
+      // Print Wallet Reconciliation
       const walletHTML = `
         <!DOCTYPE html>
         <html>
           <head>
-            <title>Your Wallet Report</title>
+            <title>Wallet Reconciliation Report</title>
             <style>
               * { box-sizing: border-box; margin: 0; padding: 0; }
               body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
@@ -576,7 +576,7 @@ const Layout = ({ children }) => {
           </head>
           <body>
             <div class="header">
-              <h1>Your Wallet Report</h1>
+              <h1>Wallet Reconciliation Report</h1>
               <p>Generated on ${new Date().toLocaleString()}</p>
             </div>
 
@@ -648,7 +648,7 @@ const Layout = ({ children }) => {
             </table>
 
             <div class="footer">
-              <p>iPause Ads — Your Wallet Report</p>
+              <p>iPause Ads — Wallet Reconciliation Report</p>
               <p>Generated ${new Date().toLocaleString()}</p>
             </div>
           </body>
@@ -992,9 +992,9 @@ const Layout = ({ children }) => {
                         {activeTab === "pause"
                           ? "Pause Opportunities"
                           : activeTab === "spotlight"
-                            ? "Attention Spotlight"
+                            ? "Attention Assurance"
                             : activeTab === "wallet"
-                              ? "Your Wallet"
+                              ? "Wallet Reconciliation"
                               : "Conversion Logs"}
                       </h2>
                       <button
@@ -2132,7 +2132,7 @@ const Layout = ({ children }) => {
                                   color: "#1f2937",
                                 }}
                               >
-                                Attention Spotlight
+                                Attention Assurance
                               </h3>
                               <p
                                 style={{

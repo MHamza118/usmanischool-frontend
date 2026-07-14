@@ -1,17 +1,18 @@
 // src/components/Navbar.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaBell } from "react-icons/fa";
+import { QueueContext } from "../context/QueueContext";
 import api from "../services/api";
 
 export default function Navbar() {
   const navigate = useNavigate();
+  const { showInlineMessages, setShowInlineMessages, hasUnreadNotifications, setHasUnreadNotifications } = useContext(QueueContext);
   const [user, setUser] = useState(null);
   const [wallet, setWallet] = useState(null);
-  const [hasViewedMessages, setHasViewedMessages] = useState(false);
 
   const handleMessageCenterClick = () => {
-    setHasViewedMessages(true);
+    setHasUnreadNotifications(false);
     window.dispatchEvent(new Event("toggle-inline-messages"));
     navigate("/dashboard", { state: { openInlineMessages: true, triggerTs: Date.now() } });
   };
@@ -184,28 +185,26 @@ export default function Navbar() {
     >
       <span className="message-text">MESSAGE CENTER</span>
       <span className="message-count" style={{ position: 'relative' }} onClick={handleMessageCenterClick}>
-        {!hasViewedMessages ? (
-          <>
-            <FaBell style={{ fontSize: '21px' }} />
-            <span style={{
-              position: 'absolute',
-              top: '-7px',
-              right: '5px',
-              background: '#ef4444',
-              color: 'white',
-              borderRadius: '50%',
-              width: '20px',
-              height: '20px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '11px',
-              fontWeight: 'bold'
-            }}>
-              1
-            </span>
-          </>
-        ) : '2'}
+        <FaBell style={{ fontSize: '21px', color: showInlineMessages ? '#2563eb' : '#dc2626' }} />
+        {hasUnreadNotifications && (
+          <span style={{
+            position: 'absolute',
+            top: '-7px',
+            right: '5px',
+            background: '#ef4444',
+            color: 'white',
+            borderRadius: '50%',
+            width: '20px',
+            height: '20px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '11px',
+            fontWeight: 'bold'
+          }}>
+            1
+          </span>
+        )}
       </span>
     </div>
     

@@ -4,7 +4,7 @@ import RevenuePieChart from "./RevenuePieChart";
 const scrollClass = "revenue-guide-scroll";
 
 const printSections = [
-  { heading: "Definition", content: "Your Wallet is a \"White Box\" transparency performance settlement ledger that automatically draws down and disperses wallet funds in real time when a Verified QR Conversion occurs." },
+  { heading: "Definition", content: "Wallet Reconciliation is a \"White Box\" transparency performance settlement ledger that automatically draws down and disperses wallet funds in real time when a Verified QR Conversion occurs." },
   { heading: "Verification Security", content: "Utilizes a two-step verification and 24 - 48 hours fraud holding process with JP Morgan Chase to control access funds from the brands wallet to Publisher iPause iVPP and Ad Agency. Initial beta settlement will operate under supervised reconciliation before automated treasury integration." },
 ];
 
@@ -108,7 +108,7 @@ const RevenueGuideModal = ({ show, onClose }) => (
   >
     <div style={{ marginBottom: "12px" }}>
       <h3 style={s.h3}><span style={s.icon}>?</span>Definition</h3>
-      <p style={s.p}>Your Wallet is a "White Box" transparency performance settlement ledger that automatically draws down and disperses wallet funds in real time when a Verified QR Conversion occurs.</p>
+      <p style={s.p}>Wallet Reconciliation is a "White Box" transparency performance settlement ledger that automatically draws down and disperses wallet funds in real time when a Verified QR Conversion occurs.</p>
     </div>
     <div style={{ marginBottom: "12px" }}>
       <h3 style={s.h3}><span style={s.icon}>?</span>Verification Security</h3>
