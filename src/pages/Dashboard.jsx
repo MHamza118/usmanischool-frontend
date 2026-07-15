@@ -2580,8 +2580,10 @@ function Dashboard() {
                           borderRadius: "6px",
                           background: "#fff",
                           padding: "2px 12px",
-                          margin: "2px 0",
+                          margin: "2px -20px",
                           overflow: "visible",
+                          width: "calc(100% + 40px)",
+                          boxSizing: "border-box",
                         }}
                       >
                         <div
@@ -2596,15 +2598,15 @@ function Dashboard() {
                         >
                           TIMESTAMP FILTERS
                         </div>
-                        <div
-                          ref={dropdownRef}
-                          style={{
-                            display: "flex",
-                            alignItems: "flex-end",
-                            flexWrap: "nowrap",
-                            gap: "6px",
-                          }}
-                        >
+                          <div
+                            ref={dropdownRef}
+                            style={{
+                              display: "flex",
+                              alignItems: "flex-end",
+                              flexWrap: "nowrap",
+                              gap: "6px",
+                            }}
+                          >
                           {/* Date Picker */}
                           <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "0 0 auto" }}>
                             <div
@@ -2730,7 +2732,7 @@ function Dashboard() {
                           </div>
 
                           {/* QR Code ID Input */}
-                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "0 1 auto" }}>
+                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1 1 auto", minWidth: "100px" }}>
                             <div
                               style={{
                                 fontSize: "12px",
@@ -2805,6 +2807,7 @@ function Dashboard() {
                             </div>
                           </div>
 
+                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", justifyContent: "flex-end" }}>
                           {/* Clear Filters */}
                           <button
                             onClick={() => {
@@ -2826,7 +2829,7 @@ function Dashboard() {
                               fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                               padding: "0",
                               whiteSpace: "nowrap",
-                              height: "36px",
+                              height: "auto",
                               display: "flex",
                               alignItems: "center",
                               flexShrink: 0,
@@ -2846,7 +2849,7 @@ function Dashboard() {
                               color: "#fff",
                               border: "none",
                               borderRadius: "4px",
-                              padding: "0 8px",
+                              padding: "4px 8px",
                               fontSize: "11px",
                               fontWeight: "700",
                               cursor: "pointer",
@@ -2855,7 +2858,7 @@ function Dashboard() {
                               alignItems: "center",
                               gap: "4px",
                               whiteSpace: "nowrap",
-                              height: "36px",
+                              height: "auto",
                               boxSizing: "border-box",
                               flexShrink: 0,
                             }}
@@ -2866,6 +2869,7 @@ function Dashboard() {
                             </svg>
                             Search
                           </button>
+                          </div>
                         </div>
                       </div>
 
