@@ -3266,28 +3266,29 @@ function Dashboard() {
                             </tr>
                           </thead>
                           <tbody>
-                            {paginatedScansTable.map((scan) => (
-                              <tr key={`${scan.timestamp}_${scan.qrCode}_${scan.publisher}`}>
+                             {paginatedScansTable.map((scan) => (
+                               <tr key={`${scan.timestamp}_${scan.qrCode}_${scan.publisher}`} onClick={() => setCurrentView('SETTLEMENT_DETAIL')} style={{ cursor: "pointer" }}>
                                 <td style={tdStyleTable}>{scan.date || "N/A"}</td>
                                 <td style={tdStyleTable}>{scan.time || "N/A"}</td>
                                 <td style={{ ...tdStyleTable, whiteSpace: "nowrap" }}>{scan.timestamp ? new Date(scan.timestamp).toLocaleString() : "N/A"}</td>
                                 <td style={tdStyleTable}>{scan.publisher || "N/A"}</td>
                                 <td style={tdStyleTable}>{scan.program || "N/A"}</td>
-                                <td style={{ ...tdStyleTable, color: (scan.qrCode || scan.qrId || "").toString().toLowerCase().trim() === "stbks-001(s)" ? "#1b5e20" : "#2563eb", textDecoration: "underline", cursor: "pointer", fontWeight: "700" }}
-                                  onClick={() => {
-                                    const val = scan.qrCode || scan.qrId;
-                                    const id = (val || "").toString().toLowerCase().trim();
-                                    let src;
-                                    if (id.includes("wingstop")) src = wingstopVideo;
-                                    else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
-                                    else if (id.includes("axe")) src = axeVideo;
-                                    else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
-                                    else if (id.includes("stbks")) src = stbks001Video;
-                                    else src = qrCodeIdVideo;
-                                    setModalVideoSrc(src);
-                                    setSelectedQRCodeId(val);
-                                    setShowQRCodeVideoModal(true);
-                                  }}
+                                 <td style={{ ...tdStyleTable, color: (scan.qrCode || scan.qrId || "").toString().toLowerCase().trim() === "stbks-001(s)" ? "#1b5e20" : "#2563eb", textDecoration: "underline", cursor: "pointer", fontWeight: "700" }}
+                                   onClick={(e) => {
+                                     e.stopPropagation();
+                                     const val = scan.qrCode || scan.qrId;
+                                     const id = (val || "").toString().toLowerCase().trim();
+                                     let src;
+                                     if (id.includes("wingstop")) src = wingstopVideo;
+                                     else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
+                                     else if (id.includes("axe")) src = axeVideo;
+                                     else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
+                                     else if (id.includes("stbks")) src = stbks001Video;
+                                     else src = qrCodeIdVideo;
+                                     setModalVideoSrc(src);
+                                     setSelectedQRCodeId(val);
+                                     setShowQRCodeVideoModal(true);
+                                   }}
                                 >{scan.qrCode || "N/A"}</td>
                                 <td style={tdStyleTable}>{scan.device ? scan.device.replace(/\/\s*Mobile\s+/i, "/ ") : "N/A"}</td>
                                 <td style={{ ...tdStyleTable, padding: "10px 4px", verticalAlign: "middle" }}>
@@ -3295,27 +3296,32 @@ function Dashboard() {
                                     <button
                                       className="action-btn dark"
                                       style={{ padding: "4px 12px", fontSize: "11px", fontWeight: "700", whiteSpace: "nowrap", background: "#112c4e", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}
-                                      onClick={() => {
-                                        setSelectedLogRow(scan);
-                                        setShowVerifiedModal(true);
-                                      }}
-                                    >
-                                      VIEW
-                                    </button>
-                                  </div>
-                                </td>
-                                <td style={{ ...tdStyleTable, padding: "10px 4px", verticalAlign: "middle" }}>
-                                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%" }}>
-                                    <button
-                                      className="action-btn dark"
-                                      style={{ padding: "4px 12px", fontSize: "11px", fontWeight: "700", whiteSpace: "nowrap", background: "#112c4e", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}
-                                      onClick={() => setCurrentView('SETTLEMENT_DETAIL')}
-                                    >
-                                      VIEW
-                                    </button>
-                                  </div>
-                                </td>
-                              </tr>
+                                       onClick={(e) => {
+                                         e.stopPropagation();
+                                         setSelectedLogRow(scan);
+                                         setShowVerifiedModal(true);
+                                       }}
+                                     >
+                                       VIEW
+                                     </button>
+                                   </div>
+                                 </td>
+                                 <td style={{ ...tdStyleTable, padding: "10px 4px", verticalAlign: "middle" }}>
+                                   <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%" }}>
+                                     <button
+                                       className="action-btn dark"
+                                       style={{ padding: "4px 12px", fontSize: "11px", fontWeight: "700", whiteSpace: "nowrap", background: "#112c4e", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setSelectedLogRow(scan);
+                                          setShowQueueModal(true);
+                                        }}
+                                     >
+                                       VIEW
+                                     </button>
+                                   </div>
+                                 </td>
+                               </tr>
                             ))}
                           </tbody>
                         </table>
