@@ -1387,7 +1387,15 @@ function Dashboard() {
   const [filterDateInput, setFilterDateInput] = useState("");
   const [filterQrInput, setFilterQrInput] = useState("");
   const [openDropdown, setOpenDropdown] = useState(null);
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const [isMobileFilters, setIsMobileFilters] = useState(window.innerWidth <= 480);
   const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobileFilters(window.innerWidth <= 480);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -2572,7 +2580,8 @@ function Dashboard() {
                         />
                       </div>
                     </div>
-                    <div style={{ flex: "1", overflowY: "auto", padding: "0 20px", paddingBottom: "80px" }}>
+                    <div style={{ flex: "1", display: "flex", flexDirection: "column" }}>
+                      <div style={{ flexShrink: 0, padding: "0 20px" }}>
                       {/* TIMESTAMP FILTERS */}
                       <div
                         style={{
@@ -2602,9 +2611,11 @@ function Dashboard() {
                             ref={dropdownRef}
                             style={{
                               display: "flex",
-                              alignItems: "flex-end",
+                              alignItems: isMobileFilters && showMoreFilters ? "stretch" : "flex-end",
                               flexWrap: "nowrap",
                               gap: "6px",
+                              flexDirection: isMobileFilters && showMoreFilters ? "column" : "row",
+                              justifyContent: isMobileFilters && !showMoreFilters ? "center" : "flex-start",
                             }}
                           >
                           {/* Date Picker */}
@@ -2651,6 +2662,8 @@ function Dashboard() {
                             </div>
                           </div>
 
+                          {/* From + To row wrapper */}
+                          <div style={{ display: "flex", gap: "6px", alignItems: "flex-end", flex: "0 1 auto" }}>
                           {/* From Time */}
                           <div style={{ display: "flex", flexDirection: "column", gap: "2px", flex: "0 1 auto" }}>
                             <div
@@ -2669,6 +2682,8 @@ function Dashboard() {
                             </div>
                           </div>
 
+                          {(!isMobileFilters || showMoreFilters) && (
+                          <>
                           {/* To Time */}
                           <div style={{ display: "flex", flexDirection: "column", gap: "2px", flex: "0 1 auto" }}>
                             <div
@@ -2686,7 +2701,12 @@ function Dashboard() {
                               {renderTimeDropdown("toMin", toMin, setToMin, minutes, "Min")}
                             </div>
                           </div>
+                          </>
+                          )}
+                          </div>
 
+                          {(!isMobileFilters || showMoreFilters) && (
+                          <>
                           {/* Program Selector */}
                           <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "0 1 auto" }}>
                             <div
@@ -2856,6 +2876,7 @@ function Dashboard() {
                               fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                               display: "flex",
                               alignItems: "center",
+                              justifyContent: "center",
                               gap: "4px",
                               whiteSpace: "nowrap",
                               height: "auto",
@@ -2870,10 +2891,54 @@ function Dashboard() {
                             Search
                           </button>
                           </div>
+
+                          {isMobileFilters && (
+                            <button
+                              onClick={() => setShowMoreFilters(false)}
+                              style={{
+                                background: "none",
+                                border: "none",
+                                color: "#2563EB",
+                                fontSize: "11px",
+                                fontWeight: "700",
+                                cursor: "pointer",
+                                fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                padding: "4px 8px",
+                                whiteSpace: "nowrap",
+                                flexShrink: 0,
+                              }}
+                            >
+                              See Less ▲
+                            </button>
+                          )}
+                          </>
+                          )}
+                          </div>
+
+                          {isMobileFilters && !showMoreFilters && (
+                            <div style={{ display: "flex", justifyContent: "center", marginTop: "4px" }}>
+                            <button
+                              onClick={() => setShowMoreFilters(true)}
+                              style={{
+                                background: "none",
+                                border: "none",
+                                color: "#2563EB",
+                                fontSize: "11px",
+                                fontWeight: "700",
+                                cursor: "pointer",
+                                fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                padding: "4px 8px",
+                              }}
+                            >
+                              See More ▼
+                            </button>
+                            </div>
+                          )}
                         </div>
                       </div>
 
-                      <div className="dashboard-table-container" style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                        <div style={{ overflowY: "auto", padding: "0 20px", paddingBottom: "80px", flex: "1" }}>
+                        <div className="dashboard-table-container" style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
                         {(() => {
                           if (!hasData) {
                             return (
@@ -2949,6 +3014,7 @@ function Dashboard() {
                         })()}
                       </div>
                     </div>
+                  </div>
                   </div>
 
                   <div style={{
