@@ -2130,12 +2130,12 @@ function Dashboard() {
             gap: "4px",
             border: "1px solid #E2E8F0",
             borderRadius: "4px",
-            padding: "6px 8px",
+            padding: "4px 6px",
             background: "#fff",
             height: "36px",
             boxSizing: "border-box",
             cursor: "pointer",
-            minWidth: "90px",
+            minWidth: "55px",
           }}
         >
           <span
@@ -2581,16 +2581,17 @@ function Dashboard() {
                           background: "#fff",
                           padding: "2px 12px",
                           margin: "2px 0",
+                          overflow: "visible",
                         }}
                       >
                         <div
                           style={{
-                            fontSize: "12px",
+                            fontSize: "11px",
                             fontWeight: "700",
                             fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             color: "#1E293B",
-                            letterSpacing: "0.6px",
-                            marginBottom: "10px",
+                            letterSpacing: "0.4px",
+                            marginBottom: "6px",
                           }}
                         >
                           TIMESTAMP FILTERS
@@ -2600,12 +2601,12 @@ function Dashboard() {
                           style={{
                             display: "flex",
                             alignItems: "flex-end",
-                            flexWrap: "wrap",
-                            gap: "16px",
+                            flexWrap: "nowrap",
+                            gap: "6px",
                           }}
                         >
                           {/* Date Picker */}
-                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
+                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "0 0 auto" }}>
                             <div
                               style={{
                                 display: "flex",
@@ -2649,7 +2650,7 @@ function Dashboard() {
                           </div>
 
                           {/* From Time */}
-                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
+                          <div style={{ display: "flex", flexDirection: "column", gap: "2px", flex: "0 1 auto" }}>
                             <div
                               style={{
                                 fontSize: "12px",
@@ -2667,7 +2668,7 @@ function Dashboard() {
                           </div>
 
                           {/* To Time */}
-                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
+                          <div style={{ display: "flex", flexDirection: "column", gap: "2px", flex: "0 1 auto" }}>
                             <div
                               style={{
                                 fontSize: "12px",
@@ -2685,7 +2686,7 @@ function Dashboard() {
                           </div>
 
                           {/* Program Selector */}
-                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
+                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "0 1 auto" }}>
                             <div
                               style={{
                                 fontSize: "12px",
@@ -2704,7 +2705,7 @@ function Dashboard() {
                                 gap: "4px",
                                 border: "1px solid #E2E8F0",
                                 borderRadius: "4px",
-                                padding: "6px 10px",
+                                padding: "4px 6px",
                                 background: "#fff",
                                 height: "36px",
                                 boxSizing: "border-box",
@@ -2729,7 +2730,7 @@ function Dashboard() {
                           </div>
 
                           {/* QR Code ID Input */}
-                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
+                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "0 1 auto" }}>
                             <div
                               style={{
                                 fontSize: "12px",
@@ -2748,7 +2749,7 @@ function Dashboard() {
                               style={{
                                 border: "1px solid #E2E8F0",
                                 borderRadius: "4px",
-                                padding: "6px 10px",
+                                padding: "4px 6px",
                                 height: "36px",
                                 boxSizing: "border-box",
                                 fontSize: "12px",
@@ -2761,7 +2762,7 @@ function Dashboard() {
                           </div>
 
                           {/* Status Selector */}
-                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1", minWidth: "180px", maxWidth: "240px" }}>
+                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "0 1 auto" }}>
                             <div
                               style={{
                                 fontSize: "12px",
@@ -2780,7 +2781,7 @@ function Dashboard() {
                                 gap: "4px",
                                 border: "1px solid #E2E8F0",
                                 borderRadius: "4px",
-                                padding: "6px 10px",
+                                padding: "4px 6px",
                                 background: "#fff",
                                 height: "36px",
                                 boxSizing: "border-box",
@@ -2818,7 +2819,7 @@ function Dashboard() {
                               background: "none",
                               border: "none",
                               color: "#2563EB",
-                              fontSize: "12px",
+                              fontSize: "11px",
                               fontWeight: "700",
                               cursor: "pointer",
                               textDecoration: "underline",
@@ -2828,6 +2829,7 @@ function Dashboard() {
                               height: "36px",
                               display: "flex",
                               alignItems: "center",
+                              flexShrink: 0,
                             }}
                           >
                             Clear Filters
@@ -2844,20 +2846,21 @@ function Dashboard() {
                               color: "#fff",
                               border: "none",
                               borderRadius: "4px",
-                              padding: "0 18px",
-                              fontSize: "12px",
+                              padding: "0 8px",
+                              fontSize: "11px",
                               fontWeight: "700",
                               cursor: "pointer",
                               fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                               display: "flex",
                               alignItems: "center",
-                              gap: "6px",
+                              gap: "4px",
                               whiteSpace: "nowrap",
                               height: "36px",
                               boxSizing: "border-box",
+                              flexShrink: 0,
                             }}
                           >
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                               <circle cx="11" cy="11" r="8" />
                               <line x1="21" y1="21" x2="16.65" y2="16.65" />
                             </svg>
@@ -2882,10 +2885,6 @@ function Dashboard() {
                               </div>
                             );
                           }
-                          const headerStyle = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B", textAlign: "center", padding: "10px 8px", textTransform: "uppercase", letterSpacing: "0.02em", borderBottom: "2px solid var(--border-color)", background: "#e8e8e8" };
-                          const tdStyle = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "13px", fontWeight: "normal", color: "#1e293b", padding: "10px 8px", textAlign: "center", background: "#e8e8e8" };
-                          const tsHeaderStyle = { ...headerStyle, width: "35%", textAlign: "left", borderRight: "4px solid #fff" };
-                          const viewHeaderStyle = { ...headerStyle, width: "32.5%" };
                           const rowsPerBlock = 5;
                           const blocks = [
                             paginatedScans.slice(0, rowsPerBlock),
@@ -2893,26 +2892,26 @@ function Dashboard() {
                             paginatedScans.slice(rowsPerBlock * 2, rowsPerBlock * 3),
                           ];
                           return (
-                            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px" }}>
+                          <div className="settlement-grid">
                               {blocks.map((block, blockIdx) => (
                                 <div key={blockIdx}>
-                                  <table className="dashboard-table" style={{ borderCollapse: "separate", borderSpacing: "0 6px", fontSize: "14px", tableLayout: "fixed", width: "100%" }}>
+                          <table className="settlement-detail-table">
                                     <thead>
-                                      <tr>
-                                        <th style={tsHeaderStyle}>TIMESTAMP</th>
-                                        <th style={viewHeaderStyle}>VERIFIED CONVERSIONS</th>
-                                        <th style={viewHeaderStyle}>SETTLEMENT</th>
-                                      </tr>
+                                          <tr>
+                                            <th className="ts-col">TIMESTAMP</th>
+                                            <th className="vc-col"><span className="hdr-full">VERIFIED CONVERSIONS</span><span className="hdr-mobile">VC</span></th>
+                                            <th className="st-col"><span className="hdr-full">SETTLEMENT</span><span className="hdr-mobile">S</span></th>
+                                          </tr>
                                     </thead>
                                     <tbody>
                                       {block.map((scan) => (
                                         <tr key={`${scan.timestamp || ''}_${scan.qrCode || ''}_${scan.publisher || ''}`}>
-                                          <td style={{ ...tdStyle, whiteSpace: "nowrap", width: "35%", textAlign: "left", borderRight: "4px solid #fff" }}>
+                                            <td className="ts-col">
                                             {scan.timestamp
-                                              ? new Date(scan.timestamp).toLocaleString()
+                                              ? <span className="ts-wrap"><span className="ts-date">{new Date(scan.timestamp).toLocaleDateString()}</span><span className="ts-sep">, </span><span className="ts-time">{new Date(scan.timestamp).toLocaleTimeString()}</span></span>
                                               : "N/A"}
                                           </td>
-                                          <td style={{ ...tdStyle, width: "32.5%" }}>
+                                          <td className="vc-col">
                                             <button
                                               className="btn-view-logs"
                                               onClick={() => {
@@ -2924,7 +2923,7 @@ function Dashboard() {
                                               VIEW
                                             </button>
                                           </td>
-                                          <td style={{ ...tdStyle, width: "32.5%" }}>
+                                          <td className="st-col">
                                             <button
                                               className="btn-view-logs"
                                               onClick={() => {
@@ -3163,7 +3162,7 @@ function Dashboard() {
             );
             return (
               <>
-                <div style={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+                <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
                   <div style={{ flex: "1", overflowY: "auto", padding: "0 20px", paddingBottom: "80px" }}>
                     <div className="dashboard-table-container" style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", overflowX: "auto", marginTop: "12px" }}>
                       {!hasDataTable ? (
@@ -3171,7 +3170,7 @@ function Dashboard() {
                           No verified engagements found for this period.
                         </div>
                       ) : (
-                        <table className="dashboard-table" style={{ borderCollapse: "separate", borderSpacing: "0 6px", fontSize: "14px", tableLayout: "fixed", width: "100%" }}>
+                        <table className="dashboard-table main-conversions-table" style={{ borderCollapse: "separate", borderSpacing: "0 6px", fontSize: "14px", tableLayout: "fixed", width: "100%" }}>
                           <colgroup>
                             <col style={{ width: "10%" }} />
                             <col style={{ width: "9%" }} />

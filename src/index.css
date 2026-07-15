@@ -1860,7 +1860,17 @@ body {
     }
 }
 
-@media (max-width: 768px) {
+.settlement-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+@media (max-width: 900px) {
+    .dashboard-table.main-conversions-table {
+        min-width: 900px;
+    }
+
     .dashboard-table th {
         font-size: 12px;
         font-weight: bold;
@@ -1885,6 +1895,100 @@ body {
             BlinkMacSystemFont,
             "Segoe UI",
             sans-serif;
+    }
+
+    .settlement-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .settlement-detail-table th,
+    .settlement-detail-table td {
+        padding: 8px 5px;
+        font-size: 12px;
+    }
+
+    .settlement-detail-table .vc-col {
+        padding-right: 0;
+    }
+    .settlement-detail-table .st-col {
+        padding-left: 0;
+    }
+
+    .settlement-detail-table .ts-date,
+    .settlement-detail-table .ts-time {
+        display: block;
+    }
+    .settlement-detail-table .ts-sep {
+        display: none;
+    }
+
+}
+
+.settlement-detail-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 6px;
+    font-size: 14px;
+    table-layout: fixed;
+}
+
+.settlement-detail-table th {
+    font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #1E293B;
+    text-align: center;
+    padding: 10px 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    border-bottom: 2px solid var(--border-color);
+    background: #e8e8e8;
+}
+
+.settlement-detail-table td {
+    font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 13px;
+    font-weight: normal;
+    color: #1e293b;
+    padding: 10px 8px;
+    text-align: center;
+    background: #e8e8e8;
+}
+
+.settlement-detail-table .ts-col {
+    text-align: left;
+    border-right: 4px solid #fff;
+    width: 55%;
+}
+
+.settlement-detail-table .vc-col {
+    padding-right: 0;
+    width: 22.5%;
+}
+
+.settlement-detail-table .st-col {
+    padding-left: 0;
+    width: 22.5%;
+}
+
+.ts-date,
+.ts-time {
+    display: inline;
+}
+.ts-sep {
+    display: inline;
+}
+
+.hdr-mobile {
+    display: none;
+}
+
+@media (max-width: 1024px) {
+    .hdr-full {
+        display: none;
+    }
+    .hdr-mobile {
+        display: inline;
     }
 }
 
@@ -1913,6 +2017,35 @@ body {
             BlinkMacSystemFont,
             "Segoe UI",
             sans-serif;
+    }
+
+    .dashboard-table td:first-child {
+        white-space: normal !important;
+    }
+    .dashboard-table td:nth-child(2) .btn-view-logs,
+    .dashboard-table td:nth-child(3) .btn-view-logs {
+        padding: 2px 6px !important;
+        font-size: 9px !important;
+        min-width: auto !important;
+    }
+
+    .settlement-detail-table th,
+    .settlement-detail-table td {
+        padding: 6px 4px;
+        font-size: 11px;
+    }
+
+    .settlement-detail-table .vc-col {
+        padding-right: 0 !important;
+    }
+    .settlement-detail-table .st-col {
+        padding-left: 0 !important;
+    }
+
+    .settlement-detail-table .btn-view-logs {
+        padding: 2px 6px !important;
+        font-size: 9px !important;
+        min-width: auto !important;
     }
 }
 
