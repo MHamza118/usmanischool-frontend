@@ -9,8 +9,8 @@ const printSections = [
   { heading: "A2AR (Attention-to-Action Rate)", content: "Calculated by comparing total verified QR interactions against total eligible pause opportunities supplied by the publisher. This shows how often pause attention leads to action." },
   { heading: "ARV (Attention Response Velocity)", content: "Calculated from timestamp data measuring the speed between the QR code appearing on screen and the verified viewer interaction. This helps indicate immediacy of viewer response." },
   { heading: "ACI (Attention Composite Index)", content: "A blended metric derived from aggregated A2AR and ARV performance patterns to provide a simplified overall attention-performance indicator for the campaign." },
-  { heading: "View Details", content: "Provides an individual numerical result for A2AR, ARV and ACI and benchmarks that score across five industry performance ranges. The three attention metrics may deliver a more precise overview for attention outcome measurement." },
-  { heading: "Aggregated & Anonymized Transparent Reporting", content: "All Attention Assurance metrics are generated from aggregated event-level activity and timestamp verification data without relying on personal viewer identity data or PII. They are continuously refreshed as new pause events and verified QR interactions are processed through the iPause Performance Ledger." },
+  { heading: "View Details", content: "Provides  an individual numerical result for A2AR, ARV and ACI  and benchmarks that score across five industry performance ranges. The three-attention metrics may deliver a more precise overview for attention outcome measurement." },
+  { heading: "Aggregated & Anonymized Transparent Reporting", content: "All Attention Spotlight metrics are generated from aggregated event-level activity and timestamp verification data without relying on personal viewer identity data or PII. They are continuously refreshed as new pause events and verified QR interactions are processed through the iPause Performance Ledger." },
 ];
 
 const s = {
@@ -79,11 +79,11 @@ const AttentionGuideModal = ({ show, onClose }) => (
     </div>
     <div style={{ marginBottom: "12px" }}>
       <h3 style={s.h3}><span style={s.icon}>?</span>View Details</h3>
-      <p style={s.p}>Provides an individual numerical result for A2AR, ARV and ACI and benchmarks that score across five industry performance ranges. The three attention metrics may deliver a more precise overview for attention outcome measurement.</p>
+      <p style={s.p}>Provides  an individual numerical result for A2AR, ARV and ACI  and benchmarks that score across five industry performance ranges. The three-attention metrics may deliver a more precise overview for attention outcome measurement.</p>
     </div>
     <div style={{ marginBottom: "0" }}>
       <h3 style={s.h3}><span style={s.icon}>?</span>Aggregated & Anonymized Transparent Reporting</h3>
-      <p style={s.p}>All Attention Assurance metrics are generated from aggregated event-level activity and timestamp verification data without relying on personal viewer identity data or PII. They are continuously refreshed as new pause events and verified QR interactions are processed through the iPause Performance Ledger.</p>
+      <p style={s.p}>All Attention Spotlight metrics are generated from aggregated event-level activity and timestamp verification data without relying on personal viewer identity data or PII. They are continuously refreshed as new pause events and verified QR interactions are processed through the iPause Performance Ledger.</p>
     </div>
   </GuideModal>
 );
