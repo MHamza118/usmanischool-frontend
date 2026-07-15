@@ -9,72 +9,57 @@ const printSections = [
   { heading: "Revenue Distribution", content: "Provides detailed transparency of Media & Tax Fees  and Distribution Allocation." },
 ];
 
+const compactH2 = "font-size:13px;font-weight:700;color:#112c4e";
+const compactLabel = "font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.05em";
+const compactValue = "font-size:10px;color:#1e293b";
+
 const printExtraContent = `
-  <style>
-    .revenue-print .section { margin-bottom: 10px; }
-    .revenue-print .section h2 { font-size: 13px; margin-bottom: 2px; }
-    .revenue-print .section p { font-size: 11px; line-height: 1.3; }
-    .revenue-print h1 { font-size: 20px; margin-bottom: 16px; padding-bottom: 8px; }
-    .revenue-print .fees-section { margin-top: 10px; }
-    .revenue-print .fees-section h2 { font-size: 13px; margin-bottom: 6px; }
-    .revenue-print .fees-grid { gap: 6px; }
-    .revenue-print .fee-label { font-size: 9px; }
-    .revenue-print .fee-value { font-size: 10px; }
-    .revenue-print .fee-item { margin-bottom: 2px; }
-    .revenue-print .principal-media { margin-top: 4px; }
-    .revenue-print .cpvc-section { margin-top: 8px; }
-    .revenue-print .cpvc-section h2 { font-size: 13px; margin-bottom: 2px; }
-    .revenue-print .cpvc-range { font-size: 11px; }
-    .revenue-print .wallet-heading img { height: 13px; width: auto; vertical-align: middle; margin-right: 4px; }
-  </style>
-  <div class="revenue-print">
-    <div class="section">
-      <h2 class="wallet-heading"><img src="/wallet1.png" alt="wallet" />Wallet</h2>
-      <p>Utilizes a two-step verification and 24-hour fraud holding process with JP Morgan Chase to control access funds from the brands wallet to Publisher iPause iVPP and Ad Agency. Initial beta settlement will operate under supervised reconciliation before automated treasury integration.</p>
-    </div>
-    <div class="fees-section">
-      <h2>FEES NOT APPLIED</h2>
-      <div class="fees-grid">
-        <div>
-          <div class="fee-item"><div class="fee-label">DSP FEES</div><div class="fee-value">No DSP Fees Applied</div></div>
-          <div class="fee-item"><div class="fee-label">SSP FEES</div><div class="fee-value">No SSP Fees Applied</div></div>
-          <div class="fee-item"><div class="fee-label">AD EXCHANGE FEES</div><div class="fee-value">No Ad Exchange Fees Applied</div></div>
-          <div class="fee-item"><div class="fee-label">AD SERVER FEES</div><div class="fee-value">No Ad Server Fees Applied</div></div>
-          <div class="fee-item"><div class="fee-label">AUDIENCE TARGETING FEES</div><div class="fee-value">No Audience Targeting Fees Applied</div></div>
-          <div class="fee-item"><div class="fee-label">DATA ONBOARDING FEES</div><div class="fee-value">No Onboarding Fees Applied</div></div>
-        </div>
-        <div>
-          <div class="fee-item"><div class="fee-label">MEASUREMENT FEES</div><div class="fee-value">No Measurement Fees Applied</div></div>
-          <div class="fee-item"><div class="fee-label">ATTRIBUTION FEES</div><div class="fee-value">No Attribution Fees Applied</div></div>
-          <div class="fee-item"><div class="fee-label">VIEWABILITY FEES</div><div class="fee-value">No Viewability Fees Applied</div></div>
-          <div class="fee-item"><div class="fee-label">PROGRAMMATIC FEES</div><div class="fee-value">No Programmatic Fees Applied</div></div>
-          <div class="fee-item"><div class="fee-label">AI OPTIMIZATION FEES</div><div class="fee-value">No AI Optimization Fees Applied</div></div>
-          <div class="fee-item"><div class="fee-label">VENDOR VERIFICATION FEES</div><div class="fee-value">No Vendor Verification Fees Applied</div></div>
-        </div>
+  <div class="section" style="margin-bottom:10px">
+    <h2 style="font-size:13px;margin-bottom:2px;display:flex;align-items:center;gap:6px"><span style="display:inline-block;width:16px;height:16px;background-image:url(/wallet1.png?print=1);background-size:contain;background-repeat:no-repeat;background-position:center"></span>Wallet</h2>
+    <p style="font-size:11px;line-height:1.3">Utilizes a two-step verification and 24-hour fraud holding process with JP Morgan Chase to control access funds from the brands wallet to Publisher iPause iVPP and Ad Agency. Initial beta settlement will operate under supervised reconciliation before automated treasury integration.</p>
+  </div>
+  <div style="margin-top:10px">
+    <h2 style="${compactH2};margin-bottom:6px">FEES NOT APPLIED</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <div>
+        <div style="margin-bottom:2px"><div style="${compactLabel}">DSP FEES</div><div style="${compactValue}">No DSP Fees Applied</div></div>
+        <div style="margin-bottom:2px"><div style="${compactLabel}">SSP FEES</div><div style="${compactValue}">No SSP Fees Applied</div></div>
+        <div style="margin-bottom:2px"><div style="${compactLabel}">AD EXCHANGE FEES</div><div style="${compactValue}">No Ad Exchange Fees Applied</div></div>
+        <div style="margin-bottom:2px"><div style="${compactLabel}">AD SERVER FEES</div><div style="${compactValue}">No Ad Server Fees Applied</div></div>
+        <div style="margin-bottom:2px"><div style="${compactLabel}">AUDIENCE TARGETING FEES</div><div style="${compactValue}">No Audience Targeting Fees Applied</div></div>
+        <div style="margin-bottom:2px"><div style="${compactLabel}">DATA ONBOARDING FEES</div><div style="${compactValue}">No Onboarding Fees Applied</div></div>
       </div>
-      <div class="principal-media">
-        <div class="fee-label">PRINCIPAL MEDIA</div>
-        <div class="fee-value">No Principal Media Markup Applied</div>
+      <div>
+        <div style="margin-bottom:2px"><div style="${compactLabel}">MEASUREMENT FEES</div><div style="${compactValue}">No Measurement Fees Applied</div></div>
+        <div style="margin-bottom:2px"><div style="${compactLabel}">ATTRIBUTION FEES</div><div style="${compactValue}">No Attribution Fees Applied</div></div>
+        <div style="margin-bottom:2px"><div style="${compactLabel}">VIEWABILITY FEES</div><div style="${compactValue}">No Viewability Fees Applied</div></div>
+        <div style="margin-bottom:2px"><div style="${compactLabel}">PROGRAMMATIC FEES</div><div style="${compactValue}">No Programmatic Fees Applied</div></div>
+        <div style="margin-bottom:2px"><div style="${compactLabel}">AI OPTIMIZATION FEES</div><div style="${compactValue}">No AI Optimization Fees Applied</div></div>
+        <div style="margin-bottom:2px"><div style="${compactLabel}">VENDOR VERIFICATION FEES</div><div style="${compactValue}">No Vendor Verification Fees Applied</div></div>
       </div>
     </div>
-    <div class="cpvc-section">
-      <h2>CPVC Transparent Distribution</h2>
-      <div class="cpvc-range">$5.00 – $8.00</div>
-      <svg width="180" height="152" viewBox="0 0 260 260">
-        <path d="M 130 130 L 130 20 A 110 110 0 0 1 194.66 218.99 Z" fill="#ffffff" stroke="#888" stroke-width="1.5" />
-        <text x="194.86" y="103.93" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">Publisher</text>
-        <text x="194.86" y="116.93" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">40%</text>
-        <path d="M 130 130 L 194.66 218.99 A 110 110 0 0 1 20 130 Z" fill="#c8d8e8" stroke="#888" stroke-width="1.5" />
-        <text x="99.04" y="185.77" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">iPause Platform</text>
-        <text x="99.04" y="198.77" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">35%</text>
-        <path d="M 130 130 L 20 130 A 110 110 0 0 1 65.34 41.01 Z" fill="#a0b8cc" stroke="#888" stroke-width="1.5" />
-        <text x="69.23" y="94.04" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">iVPP Creative</text>
-        <text x="69.23" y="107.04" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">15%</text>
-        <path d="M 130 130 L 65.34 41.01 A 110 110 0 0 1 130 20 Z" fill="#d8e4ec" stroke="#888" stroke-width="1.5" />
-        <text x="108.93" y="60.14" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">Ad Agency</text>
-        <text x="108.93" y="73.14" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">10%</text>
-      </svg>
+    <div style="margin-top:4px;text-align:center">
+      <div style="${compactLabel}">PRINCIPAL MEDIA</div>
+      <div style="${compactValue}">No Principal Media Markup Applied</div>
     </div>
+  </div>
+  <div style="margin-top:8px">
+    <h2 style="${compactH2};margin-bottom:2px">CPVC Transparent Distribution</h2>
+    <div style="font-size:11px;color:#64748b">$5.00 – $8.00</div>
+    <svg width="180" height="152" viewBox="0 0 260 260">
+      <path d="M 130 130 L 130 20 A 110 110 0 0 1 194.66 218.99 Z" fill="#ffffff" stroke="#888" stroke-width="1.5" />
+      <text x="194.86" y="103.93" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">Publisher</text>
+      <text x="194.86" y="116.93" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">40%</text>
+      <path d="M 130 130 L 194.66 218.99 A 110 110 0 0 1 20 130 Z" fill="#c8d8e8" stroke="#888" stroke-width="1.5" />
+      <text x="99.04" y="185.77" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">iPause Platform</text>
+      <text x="99.04" y="198.77" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">35%</text>
+      <path d="M 130 130 L 20 130 A 110 110 0 0 1 65.34 41.01 Z" fill="#a0b8cc" stroke="#888" stroke-width="1.5" />
+      <text x="69.23" y="94.04" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">iVPP Creative</text>
+      <text x="69.23" y="107.04" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">15%</text>
+      <path d="M 130 130 L 65.34 41.01 A 110 110 0 0 1 130 20 Z" fill="#d8e4ec" stroke="#888" stroke-width="1.5" />
+      <text x="108.93" y="60.14" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">Ad Agency</text>
+      <text x="108.93" y="73.14" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">10%</text>
+    </svg>
   </div>
 `;
 
@@ -140,7 +125,7 @@ const RevenueGuideModal = ({ show, onClose }) => (
     </div>
 
     <div style={{ marginBottom: "12px" }}>
-      <h3 style={s.h3}><span style={s.icon}>?</span><img src="/wallet1.png" alt="wallet" style={{ height: "13px", width: "auto" }} />Wallet</h3>
+      <h3 style={s.h3}><span style={s.icon}>?</span><span style={{ display: "inline-block", width: "24px", height: "24px", backgroundImage: "url(/wallet1.png)", backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", flexShrink: 0 }} /><span style={{ fontWeight: 700 }}>Wallet<span style={{ color: "#22c55e", fontSize: "16px" }}> +</span></span></h3>
       <p style={s.p}>Utilizes a two-step verification and 24-hour fraud holding process with JP Morgan Chase  to control access funds from the brands wallet to Publisher iPause iVPP and Ad Agency
         Initial beta settlement will operate under supervised reconciliation before automated treasury integration.
       </p>
