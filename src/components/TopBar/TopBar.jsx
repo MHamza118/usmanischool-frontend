@@ -19,7 +19,7 @@ const TopBar = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, hasUnreadNotifications, setHasUnreadNotifications } = useContext(QueueContext);
+  const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, hasUnreadNotifications, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages } = useContext(QueueContext);
   const isMessagesRoute = location.pathname === "/messages";
   const today = new Date();
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -196,7 +196,7 @@ const TopBar = ({
           </span>
           <div className="notification-bell" style={{ display: "flex", alignItems: "center", lineHeight: 0 }}>
             <svg width="32" height="32" viewBox="0 0 24 24" fill={isMessagesRoute ? "#2563eb" : hasUnreadNotifications ? "#dc2626" : "#2563eb"} stroke="none" style={{ cursor: 'pointer', display: "block" }} onClick={() => { setHasUnreadNotifications(false); navigate('/messages'); }}>
-              <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+              <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
             </svg>
           </div>
           <button
@@ -287,7 +287,7 @@ const TopBar = ({
           </div>
           <div
             style={{
-              fontSize: "clamp(14px, 3vw, 18px)",
+              fontSize: "clamp(11px, 1.8vw, 13px)",
               fontWeight: "700",
               color: "#ffffff",
               letterSpacing: "0.5px",
@@ -295,11 +295,56 @@ const TopBar = ({
               position: "absolute",
               left: "50%",
               transform: "translateX(-50%)",
+              top: "4px",
+              lineHeight: 1.2,
             }}
             className="breadcrumb-text"
           >
             {getBreadcrumbText()}
           </div>
+          {activeTab === "conversions" && (
+            <div
+              style={{
+                position: "absolute",
+                left: "50%",
+                transform: "translateX(-50%)",
+                top: "22px",
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+                fontSize: "11px",
+                fontWeight: "500",
+                color: "#000000",
+                whiteSpace: "nowrap",
+                lineHeight: 1,
+                padding: "0 24px",
+                fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+              }}
+            >
+              <span style={{ color: "#000000", letterSpacing: "1.5px", fontWeight: "bold" }}>last [{conversionsPage}] of [{conversionsTotalPages}]</span>
+              <button
+                onClick={() => {
+                  const next = conversionsPage < conversionsTotalPages ? conversionsPage + 1 : 1;
+                  setConversionsPage(next);
+                }}
+                style={{
+                  padding: "1px 10px",
+                  border: "none",
+                  borderRadius: "3px",
+                  background: "#112c4e",
+                  color: "#ffffff",
+                  fontSize: "10px",
+                  fontWeight: "600",
+                  letterSpacing: "2px",
+                  cursor: "pointer",
+                  outline: "none",
+                  lineHeight: 1.4,
+                }}
+              >
+                Search
+              </button>
+            </div>
+          )}
           <div
             className="breadcrumb-actions"
             style={{

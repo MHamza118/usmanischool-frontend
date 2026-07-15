@@ -124,6 +124,10 @@ function Dashboard() {
     setBreadcrumbOverride,
     showInlineMessages,
     setShowInlineMessages,
+    conversionsPage,
+    setConversionsPage,
+    conversionsTotalPages,
+    setConversionsTotalPages,
   } = useContext(QueueContext);
   const QUEUE_STORAGE_KEY = "ipauseads-queued-items";
 
@@ -1345,11 +1349,21 @@ function Dashboard() {
     return () => clearInterval(interval);
   }, []);
 
-  // Reset pagination when scans data changes
+  // Reset pagination when scans data or selected date changes
   useEffect(() => {
     setPage(1);
     setGoToPage("1");
-  }, [qrScansData]);
+    setConversionsPage(1);
+    const todayTable = new Date();
+    const filterDateTable = selectedDate || todayTable;
+    const filterKey = `${filterDateTable.getFullYear()}-${filterDateTable.getMonth()}-${filterDateTable.getDate()}`;
+    const filtered = (qrScansData || []).filter((scan) => {
+      if (!scan.timestamp) return false;
+      const d = new Date(scan.timestamp);
+      return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === filterKey;
+    });
+    setConversionsTotalPages(Math.max(1, Math.ceil(filtered.length / 10)));
+  }, [qrScansData, selectedDate]);
 
   // Filter states (still used for analytics summary)
 
@@ -3140,6 +3154,13 @@ function Dashboard() {
             const hasDataTable = uniqueScansTable.length > 0;
             const headerStyleTable = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B", textAlign: "center", padding: "10px 8px", textTransform: "uppercase", letterSpacing: "0.02em", borderBottom: "2px solid var(--border-color)", background: "#e8e8e8" };
             const tdStyleTable = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "13px", fontWeight: "normal", color: "#1e293b", padding: "10px 8px", textAlign: "center", background: "#e8e8e8" };
+            const conversionsItemsPerPage = 10;
+            const totalPages = Math.max(1, Math.ceil(uniqueScansTable.length / conversionsItemsPerPage));
+            const safePage = Math.max(1, Math.min(conversionsPage, totalPages));
+            const paginatedScansTable = uniqueScansTable.slice(
+              (safePage - 1) * conversionsItemsPerPage,
+              safePage * conversionsItemsPerPage
+            );
             return (
               <>
                 <div style={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
@@ -3176,7 +3197,7 @@ function Dashboard() {
                             </tr>
                           </thead>
                           <tbody>
-                            {uniqueScansTable.map((scan) => (
+                            {paginatedScansTable.map((scan) => (
                               <tr key={`${scan.timestamp}_${scan.qrCode}_${scan.publisher}`}>
                                 <td style={tdStyleTable}>{scan.date || "N/A"}</td>
                                 <td style={tdStyleTable}>{scan.time || "N/A"}</td>

@@ -126,7 +126,7 @@ const TopBar = ({
       <div className="yellow-accent-bar"></div>
       <div className="breadcrumb-bar" style={{ left: isSidebarOpen ? '260px' : '0' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', position: 'relative', gap: 'clamp(4px, 2vw, 24px)' }}>
-          <div style={{ fontSize: 'clamp(14px, 3vw, 18px)', fontWeight: '700', color: '#ffffff', letterSpacing: '0.5px', textAlign: 'center', flex: 1 }}>
+          <div style={{ fontSize: 'clamp(12px, 2.2vw, 15px)', fontWeight: '700', color: '#ffffff', letterSpacing: '0.5px', textAlign: 'center', flex: 1 }}>
             {getBreadcrumbText()}
           </div>
           <div
