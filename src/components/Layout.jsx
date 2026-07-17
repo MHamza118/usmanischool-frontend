@@ -454,7 +454,7 @@ const Layout = ({ children }) => {
           <body>
             <div class="header">
               <h1>Attention Assurance Report</h1>
-              <p>Generated on ${new Date().toLocaleString()}  <span style="color:#000000;font-weight:normal">Aggregate From [10] Verfied Conversions</span></p>
+              <p>Generated on ${new Date().toLocaleString()}  <span style="color:#000000;font-weight:normal">Aggregate From [${spotlightMetricInModal ? "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;" : "10"}] Verfied Conversions</span></p>
             </div>
 
             ${spotlightMetricInModal
@@ -1004,19 +1004,12 @@ const Layout = ({ children }) => {
                         ✕
                       </button>
                     </div>
-                    <div
-                      style={{
-                        borderBottom: "3px solid #3b82f6",
-                        width: "100%",
-                        marginBottom: "8px",
-                      }}
-                    ></div>
-                    <div style={{ marginBottom: "8px", textAlign: "center" }}>
+                    <div style={{ marginBottom: "4px", textAlign: "center" }}>
                       {activeTab === "pause" ? (
                         null
                       ) : activeTab === "spotlight" ? (
                         <span style={{ fontSize: "13px", color: "#000000", fontWeight: "normal" }}>
-                          Aggregate From [10] Verfied Conversions
+                          Aggregate From [{spotlightMetricInModal ? "\u00A0\u00A0\u00A0\u00A0\u00A0" : "10"}] Verfied Conversions
                         </span>
                       ) : activeTab === "wallet" ? (
                         <span
@@ -1033,6 +1026,12 @@ const Layout = ({ children }) => {
                         </span>
                       )}
                     </div>
+                    <div
+                      style={{
+                        borderBottom: "3px solid #fbbf24",
+                        marginBottom: "8px",
+                      }}
+                    ></div>
                   </div>
                 </header>
                 <div
@@ -2975,7 +2974,6 @@ const Layout = ({ children }) => {
                   </div>
                 </div>
               </div>
-
               {/* Right Sidebar */}
               <div
                 style={{
