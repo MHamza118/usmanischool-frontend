@@ -454,7 +454,7 @@ const Layout = ({ children }) => {
           <body>
             <div class="header">
               <h1>Attention Assurance Report</h1>
-              <p>Generated on ${new Date().toLocaleString()}</p>
+              <p>Generated on ${new Date().toLocaleString()}  <span style="color:#000000;font-weight:normal">Aggregate From [10] Verfied Conversions</span></p>
             </div>
 
             ${spotlightMetricInModal
@@ -1011,13 +1011,12 @@ const Layout = ({ children }) => {
                         marginBottom: "8px",
                       }}
                     ></div>
-                    <div style={{ marginBottom: "8px" }}>
+                    <div style={{ marginBottom: "8px", textAlign: "center" }}>
                       {activeTab === "pause" ? (
                         null
                       ) : activeTab === "spotlight" ? (
-                        <span style={{ fontSize: "13px", color: "#64748b" }}>
-                          Learnings are AGGREGATED from VERIFIED TIMESTAMP
-                          EVENTS and UPDATED in REAL TIME
+                        <span style={{ fontSize: "13px", color: "#000000", fontWeight: "normal" }}>
+                          Aggregate From [10] Verfied Conversions
                         </span>
                       ) : activeTab === "wallet" ? (
                         <span

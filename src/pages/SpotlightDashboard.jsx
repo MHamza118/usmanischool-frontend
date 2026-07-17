@@ -209,7 +209,7 @@ export default function SpotlightDashboard() {
       <div className="spotlight-dashboard">
         <header className="spotlight-header-tabs">
           <div className="tabs-container">
-            <span className="aggregation-text">Aggregated</span>
+            <span className="aggregation-text">Aggregate From [&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;] Verfied Conversions</span>
           </div>
         </header>
         <div className="metric-detail-view">
@@ -260,10 +260,9 @@ export default function SpotlightDashboard() {
     <div className="spotlight-dashboard">
       <header className="spotlight-header-tabs">
         <div className="tabs-container">
-          <span className="aggregation-text">Aggregated</span>
+          <span className="aggregation-text">Aggregate From [10] Verfied Conversions</span>
         </div>
       </header>
-
       {/* Attention Assurance Section */}
       <div className="a2ar-section">
         <table className="spotlight-table">
