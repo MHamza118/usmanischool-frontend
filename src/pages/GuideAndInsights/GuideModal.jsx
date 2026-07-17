@@ -168,7 +168,7 @@ const GuideModal = ({ show, onClose, title, printSections, printExtraContent, sc
               <img
                 src="/logo.png"
                 alt="iPause Ads"
-                style={{ height: "40px", width: "auto" }}
+                style={{ height: "80px", width: "auto" }}
               />
             </div>
             <div
@@ -262,7 +262,7 @@ const GuideModal = ({ show, onClose, title, printSections, printExtraContent, sc
               {/* Add to Report Button */}
               <button
                 className="btn-add-to-queue-modal"
-                onClick={() => {}}
+                onClick={() => { }}
                 style={{ marginBottom: "16px", marginTop: "0px" }}
               >
                 ADD TO REPORT

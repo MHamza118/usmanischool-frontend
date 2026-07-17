@@ -3643,7 +3643,7 @@ function Dashboard() {
                           src="/logo.png"
                           alt="iPause Ads Logo"
                           style={{
-                            height: "50px",
+                            height: "80px",
                             width: "auto",
                             maxWidth: "200px",
                             objectFit: "contain",
@@ -4383,7 +4383,7 @@ function Dashboard() {
                     <img
                       src="/logo.png"
                       alt="iPause Ads"
-                      style={{ height: "40px", width: "auto" }}
+                      style={{ height: "80px", width: "auto" }}
                     />
                   </div>
 
@@ -4849,7 +4849,7 @@ function Dashboard() {
                           src="/logo.png"
                           alt="iPause Ads Logo"
                           style={{
-                            height: "50px",
+                            height: "80px",
                             width: "auto",
                             maxWidth: "200px",
                             objectFit: "contain",
@@ -5568,7 +5568,7 @@ function Dashboard() {
                     <img
                       src="/logo.png"
                       alt="iPause Ads"
-                      style={{ height: "40px", width: "auto" }}
+                      style={{ height: "80px", width: "auto" }}
                     />
                   </div>
 

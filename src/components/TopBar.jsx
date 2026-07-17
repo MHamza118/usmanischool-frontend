@@ -80,7 +80,7 @@ const TopBar = ({
             <img
               src="/logo.png"
               alt="iPause Ads"
-              style={{ height: "36px", width: "auto" }}
+              style={{ height: "80px", width: "auto" }}
             />
           </div>
         </div>

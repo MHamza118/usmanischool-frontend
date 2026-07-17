@@ -987,7 +987,7 @@ export default function WalletActivity() {
                   <img
                     src="/logo.png"
                     alt="iPause Ads"
-                    style={{ height: "40px", width: "auto" }}
+                    style={{ height: "80px", width: "auto" }}
                   />
                 </div>
 

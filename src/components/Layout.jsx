@@ -787,7 +787,7 @@ const Layout = ({ children }) => {
 
                   <!-- Logo -->
                   <div style="background: transparent; padding: 12px 20px; display: flex; align-items: center; justify-content: center; gap: 12px;">
-                    <img src="/logo.png" alt="iPause Ads" style="height: 40px; width: auto;" onerror="this.style.display='none'" />
+                    <img src="/logo.png" alt="iPause Ads" style="height: 80px; width: auto;" onerror="this.style.display='none'" />
                   </div>
 
                   <!-- Report Builder Title -->
@@ -3043,7 +3043,7 @@ const Layout = ({ children }) => {
                     <img
                       src="/logo.png"
                       alt="iPause Ads"
-                      style={{ height: "40px", width: "auto" }}
+                      style={{ height: "80px", width: "auto" }}
                     />
                   </div>
 
