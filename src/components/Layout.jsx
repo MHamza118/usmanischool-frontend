@@ -1026,12 +1026,6 @@ const Layout = ({ children }) => {
                         </span>
                       )}
                     </div>
-                    <div
-                      style={{
-                        borderBottom: "3px solid #fbbf24",
-                        marginBottom: "8px",
-                      }}
-                    ></div>
                   </div>
                 </header>
                 <div
