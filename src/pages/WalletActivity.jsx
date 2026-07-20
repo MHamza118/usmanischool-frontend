@@ -623,7 +623,6 @@ export default function WalletActivity() {
                 <th>Pause Opportunities</th>
                 <th>Verified QR Conversions</th>
                 <th>Conversion Rate</th>
-                <th>Range Spend</th>
                 <th>CPVC</th>
                 <th>Revenue Distribution</th>
                 <th>Pending</th>
@@ -667,13 +666,6 @@ export default function WalletActivity() {
                   <td>
                     {walletAccessVerified && pub.name
                       ? pub.conversionRate
-                      : pub.name
-                        ? "[ ]"
-                        : ""}
-                  </td>
-                  <td>
-                    {walletAccessVerified && pub.name
-                      ? pub.spend
                       : pub.name
                         ? "[ ]"
                         : ""}

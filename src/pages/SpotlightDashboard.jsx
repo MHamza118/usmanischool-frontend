@@ -5,7 +5,7 @@ import './SpotlightDashboard.css';
 import { QueueContext } from '../context/QueueContext';
 
 export default function SpotlightDashboard() {
-  const { setActiveTab, setSpotlightReportData, setOnBackCallback, setSelectedMetric: setContextSelectedMetric, selectedDate, totalScansCount } = useContext(QueueContext);
+  const { setActiveTab, setSpotlightReportData, setOnBackCallback, setSelectedMetric: setContextSelectedMetric, selectedDate, totalScansCount, setTotalScansCount } = useContext(QueueContext);
   const [pauseMoments, setPauseMoments] = useState([]);
   const [a2arMetrics, setA2arMetrics] = useState(null);
   const [selectedMoment, setSelectedMoment] = useState(null);
@@ -102,9 +102,20 @@ export default function SpotlightDashboard() {
     setSpotlightReportData(a2arMetrics);
   }, [a2arMetrics]);
 
+  const fetchTotalScans = async () => {
+    try {
+      const res = await api.get('/analytics/scans?limit=1&sortBy=timestamp&sortOrder=desc');
+      const total = res.data?.pagination?.total || 0;
+      setTotalScansCount(total);
+    } catch (err) {
+      console.error('Error fetching total scans count:', err);
+    }
+  };
+
   useEffect(() => {
     fetchSpotlightData();
     fetchPublishers();
+    fetchTotalScans();
 
     const refreshId = setInterval(() => {
       fetchSpotlightData();
