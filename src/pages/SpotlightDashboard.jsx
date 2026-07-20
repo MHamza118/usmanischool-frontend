@@ -5,7 +5,7 @@ import './SpotlightDashboard.css';
 import { QueueContext } from '../context/QueueContext';
 
 export default function SpotlightDashboard() {
-  const { setActiveTab, setSpotlightReportData, setOnBackCallback, setSelectedMetric: setContextSelectedMetric, selectedDate } = useContext(QueueContext);
+  const { setActiveTab, setSpotlightReportData, setOnBackCallback, setSelectedMetric: setContextSelectedMetric, selectedDate, totalScansCount } = useContext(QueueContext);
   const [pauseMoments, setPauseMoments] = useState([]);
   const [a2arMetrics, setA2arMetrics] = useState(null);
   const [selectedMoment, setSelectedMoment] = useState(null);
@@ -209,7 +209,7 @@ export default function SpotlightDashboard() {
       <div className="spotlight-dashboard">
         <header className="spotlight-header-tabs">
           <div className="tabs-container">
-            <span className="aggregation-text">Aggregate From [&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;] Verfied Conversions</span>
+            <span className="aggregation-text">Aggregate From [{totalScansCount}] Verified Conversions</span>
           </div>
         </header>
         <div className="metric-detail-view">
@@ -260,7 +260,7 @@ export default function SpotlightDashboard() {
     <div className="spotlight-dashboard">
       <header className="spotlight-header-tabs">
         <div className="tabs-container">
-          <span className="aggregation-text">Aggregate From [10] Verfied Conversions</span>
+          <span className="aggregation-text">Aggregate From [{totalScansCount}] Verified Conversions</span>
         </div>
       </header>
       {/* Attention Assurance Section */}

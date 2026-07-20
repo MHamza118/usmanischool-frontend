@@ -2625,7 +2625,7 @@ function Dashboard() {
                             }}
                           >
                             {/* Date Picker */}
-                            <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "0 0 auto" }}>
+                            <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1" }}>
                               <div
                                 style={{
                                   display: "flex",
@@ -2669,7 +2669,7 @@ function Dashboard() {
                             </div>
 
                             {/* From + To row wrapper */}
-                            <div style={{ display: "flex", gap: "6px", alignItems: "flex-end", flex: "0 1 auto" }}>
+                            <div style={{ display: "flex", gap: "6px", alignItems: "flex-end", flex: "1" }}>
                               {/* From Time */}
                               <div style={{ display: "flex", flexDirection: "column", gap: "2px", flex: "0 1 auto" }}>
                                 <div
@@ -2714,7 +2714,7 @@ function Dashboard() {
                             {(!isMobileFilters || showMoreFilters) && (
                               <>
                                 {/* Program Selector */}
-                                <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "0 1 auto" }}>
+                                <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1" }}>
                                   <div
                                     style={{
                                       fontSize: "12px",
@@ -2758,7 +2758,7 @@ function Dashboard() {
                                 </div>
 
                                 {/* QR Code ID Input */}
-                                <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1 1 auto", minWidth: "100px" }}>
+                                <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1" }}>
                                   <div
                                     style={{
                                       fontSize: "12px",
@@ -2785,12 +2785,13 @@ function Dashboard() {
                                       color: "#1E293B",
                                       outline: "none",
                                       background: "#fff",
+                                      width: "100%",
                                     }}
                                   />
                                 </div>
 
                                 {/* Status Selector */}
-                                <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "0 1 auto" }}>
+                                <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1" }}>
                                   <div
                                     style={{
                                       fontSize: "12px",
