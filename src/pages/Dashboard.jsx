@@ -128,6 +128,8 @@ function Dashboard() {
     setConversionsPage,
     conversionsTotalPages,
     setConversionsTotalPages,
+    setConversionsPageCount,
+    setTotalScansCount,
   } = useContext(QueueContext);
   const QUEUE_STORAGE_KEY = "ipauseads-queued-items";
 
@@ -1178,6 +1180,8 @@ function Dashboard() {
       try {
         const response = await api.get('/analytics/scans?limit=1000&sortBy=timestamp&sortOrder=desc');
         const rawScans = response.data?.scans || [];
+        const totalSystemScans = response.data?.pagination?.total || rawScans.length;
+        setTotalScansCount(totalSystemScans);
 
         const conversions = rawScans.filter((s) => s.conversion).length;
         const uniqueIps = new Set(
@@ -2345,6 +2349,7 @@ function Dashboard() {
               const totalPages = 50;
               const safePage = Math.max(1, Math.min(page, totalPages));
               const paginatedScans = uniqueScans.slice((safePage - 1) * rowsPerPage, safePage * rowsPerPage);
+              setConversionsPageCount(paginatedScans.length);
               const getPageNumbers = () => {
                 const pgs = [];
                 if (safePage <= 5) {
@@ -3230,6 +3235,7 @@ function Dashboard() {
               (safePage - 1) * conversionsItemsPerPage,
               safePage * conversionsItemsPerPage
             );
+            setConversionsPageCount(paginatedScansTable.length);
             return (
               <>
                 <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
