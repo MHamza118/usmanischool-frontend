@@ -302,7 +302,7 @@ const TopBar = ({
           >
             {getBreadcrumbText()}
           </div>
-          {activeTab === "conversions" && (
+          {activeTab === "conversions" && !breadcrumbOverride && (
             <div
               style={{
                 position: "absolute",

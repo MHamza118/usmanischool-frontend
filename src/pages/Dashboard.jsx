@@ -129,6 +129,7 @@ function Dashboard() {
     conversionsTotalPages,
     setConversionsTotalPages,
     setConversionsPageCount,
+    totalScansCount,
     setTotalScansCount,
   } = useContext(QueueContext);
   const QUEUE_STORAGE_KEY = "ipauseads-queued-items";
@@ -596,7 +597,7 @@ function Dashboard() {
     invalidTraffic: "0",
   });
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const [rowsPerPage, setRowsPerPage] = useState(15);
   const [goToPage, setGoToPage] = useState("1");
 
   // DEPRECATED: Demo data for QR conversions summary (COMMENTED OUT - using real DB data instead)
@@ -2509,7 +2510,7 @@ function Dashboard() {
                                   fontWeight: "800",
                                 }}
                               >
-                                {qrConversionsSummary.totalConversions || "0"}
+                                {totalScansCount.toLocaleString() || "0"}
                               </div>
                             </div>
                             <div style={{ textAlign: "center" }}>
@@ -3065,7 +3066,7 @@ function Dashboard() {
                           outline: "none",
                         }}
                       >
-                        <option value={10}>10</option>
+                        <option value={15}>15</option>
                         <option value={25}>25</option>
                         <option value={50}>50</option>
                         <option value={100}>100</option>
