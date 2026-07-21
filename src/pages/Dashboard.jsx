@@ -131,6 +131,8 @@ function Dashboard() {
     setConversionsPageCount,
     totalScansCount,
     setTotalScansCount,
+    currentView,
+    setCurrentView,
   } = useContext(QueueContext);
   const QUEUE_STORAGE_KEY = "ipauseads-queued-items";
 
@@ -586,7 +588,6 @@ function Dashboard() {
   const [showVerifiedConversionsModal, setShowVerifiedConversionsModal] =
     useState(false);
   const [showConversionsDetails, setShowConversionsDetails] = useState(false);
-  const [currentView, setCurrentView] = useState('MAIN_TABLE');
   const [showArchiveModal, setShowArchiveModal] = useState(false);
 
   // State for real QR conversions summary data from API

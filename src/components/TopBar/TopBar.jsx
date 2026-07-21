@@ -19,7 +19,7 @@ const TopBar = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, hasUnreadNotifications, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount } = useContext(QueueContext);
+  const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, hasUnreadNotifications, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, setCurrentView } = useContext(QueueContext);
   const isMessagesRoute = location.pathname === "/messages";
   const today = new Date();
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -324,8 +324,7 @@ const TopBar = ({
               <span style={{ color: "#000000", letterSpacing: "1.5px", fontWeight: "bold" }}>last [{conversionsPageCount}] of [{totalScansCount.toLocaleString()}]</span>
               <button
                 onClick={() => {
-                  const next = conversionsPage < conversionsTotalPages ? conversionsPage + 1 : 1;
-                  setConversionsPage(next);
+                  setCurrentView('SETTLEMENT_DETAIL');
                 }}
                 style={{
                   padding: "1px 10px",
