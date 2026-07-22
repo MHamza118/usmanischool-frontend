@@ -54,6 +54,7 @@ const Layout = ({ children }) => {
   const setSpotlightMetricInModal =
     queueContext?.setSpotlightMetricInModal || (() => { });
   const totalScansCount = queueContext?.totalScansCount || 0;
+  const todayScansCount = queueContext?.todayScansCount || 0;
   const selectedDate = queueContext?.selectedDate || new Date();
   const setSelectedDate = queueContext?.setSelectedDate || (() => { });
   const pageContainerRef = useRef(null);
@@ -455,7 +456,7 @@ const Layout = ({ children }) => {
           <body>
             <div class="header">
               <h1>Attention Assurance Report</h1>
-              <p>Generated on ${new Date().toLocaleString()}  <span style="color:#000000;font-weight:normal">Aggregate From [${totalScansCount}] Verified Conversions</span></p>
+              <p>Generated on ${new Date().toLocaleString()}  <span style="color:#000000;font-weight:normal">Aggregate From [${todayScansCount}] Verified Conversions</span></p>
             </div>
 
             ${spotlightMetricInModal
@@ -1010,7 +1011,7 @@ const Layout = ({ children }) => {
                         null
                       ) : activeTab === "spotlight" ? (
                         <span style={{ fontSize: "13px", color: "#000000", fontWeight: "normal" }}>
-                          Aggregate From [{totalScansCount}] Verified Conversions
+                          Aggregate From [{todayScansCount}] Verified Conversions
                         </span>
                       ) : activeTab === "wallet" ? (
                         <span
