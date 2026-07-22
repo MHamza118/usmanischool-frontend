@@ -1398,6 +1398,7 @@ function Dashboard() {
   const [toMin, setToMin] = useState("");
   const [filterDateInput, setFilterDateInput] = useState("");
   const [filterQrInput, setFilterQrInput] = useState("");
+  const [filterStatus, setFilterStatus] = useState("All");
   const [openDropdown, setOpenDropdown] = useState(null);
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [isMobileFilters, setIsMobileFilters] = useState(window.innerWidth <= 480);
@@ -2128,7 +2129,7 @@ function Dashboard() {
   const triggerRefs = useRef({});
 
   const renderTimeDropdown = (id, value, setValue, options, label) => (
-    <div style={{ display: "flex", flexDirection: "column", gap: "2px", alignItems: "center" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "2px", width: "100%" }}>
       <div
         style={{
           fontSize: "9px",
@@ -2139,7 +2140,7 @@ function Dashboard() {
       >
         {label}
       </div>
-      <div style={{ position: "relative" }}>
+      <div style={{ position: "relative", width: "100%" }}>
         <div
           ref={(el) => { triggerRefs.current[id] = el; }}
           onClick={() => setOpenDropdown(openDropdown === id ? null : id)}
@@ -2155,6 +2156,7 @@ function Dashboard() {
             height: "36px",
             boxSizing: "border-box",
             cursor: "pointer",
+            width: "100%",
             minWidth: "55px",
           }}
         >
@@ -2334,6 +2336,8 @@ function Dashboard() {
                   const scanQr = (scan.qrCode || scan.qrId || "").toString().toLowerCase().trim();
                   if (!scanQr.includes(qrFilter)) return false;
                 }
+                if (filterStatus === "Verified" && !scan.conversion) return false;
+                if (filterStatus === "Pending" && scan.conversion) return false;
                 return true;
               });
 
@@ -2675,51 +2679,44 @@ function Dashboard() {
                               </div>
                             </div>
 
-                            {/* From + To row wrapper */}
-                            <div style={{ display: "flex", gap: "6px", alignItems: "flex-end", flex: "1" }}>
-                              {/* From Time */}
-                              <div style={{ display: "flex", flexDirection: "column", gap: "2px", flex: "0 1 auto" }}>
-                                <div
-                                  style={{
-                                    fontSize: "12px",
-                                    fontWeight: "700",
-                                    color: "#1E293B",
-                                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  }}
-                                >
-                                  From
-                                </div>
-                                <div style={{ display: "flex", gap: "4px", alignItems: "flex-end" }}>
-                                  {renderTimeDropdown("fromHour", fromHour, setFromHour, hours, "Hours(EST)")}
-                                  {renderTimeDropdown("fromMin", fromMin, setFromMin, minutes, "Min")}
-                                </div>
+                            {/* From Time */}
+                            <div style={{ display: "flex", flexDirection: "column", gap: "2px", flex: "1" }}>
+                              <div
+                                style={{
+                                  fontSize: "12px",
+                                  fontWeight: "700",
+                                  color: "#1E293B",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                }}
+                              >
+                                From
                               </div>
-
-                              {(!isMobileFilters || showMoreFilters) && (
-                                <>
-                                  {/* To Time */}
-                                  <div style={{ display: "flex", flexDirection: "column", gap: "2px", flex: "0 1 auto" }}>
-                                    <div
-                                      style={{
-                                        fontSize: "12px",
-                                        fontWeight: "700",
-                                        color: "#1E293B",
-                                        fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      }}
-                                    >
-                                      To
-                                    </div>
-                                    <div style={{ display: "flex", gap: "4px", alignItems: "flex-end" }}>
-                                      {renderTimeDropdown("toHour", toHour, setToHour, hours, "Hours(EST)")}
-                                      {renderTimeDropdown("toMin", toMin, setToMin, minutes, "Min")}
-                                    </div>
-                                  </div>
-                                </>
-                              )}
+                              <div style={{ display: "flex", gap: "4px", width: "100%" }}>
+                                <div style={{ flex: 1 }}>{renderTimeDropdown("fromHour", fromHour, setFromHour, hours, "Hours(EST)")}</div>
+                                <div style={{ flex: 1 }}>{renderTimeDropdown("fromMin", fromMin, setFromMin, minutes, "Min")}</div>
+                              </div>
                             </div>
 
                             {(!isMobileFilters || showMoreFilters) && (
                               <>
+                                {/* To Time */}
+                                <div style={{ display: "flex", flexDirection: "column", gap: "2px", flex: "1" }}>
+                                  <div
+                                    style={{
+                                      fontSize: "12px",
+                                      fontWeight: "700",
+                                      color: "#1E293B",
+                                      fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    }}
+                                  >
+                                    To
+                                  </div>
+                                  <div style={{ display: "flex", gap: "4px", width: "100%" }}>
+                                    <div style={{ flex: 1 }}>{renderTimeDropdown("toHour", toHour, setToHour, hours, "Hours(EST)")}</div>
+                                    <div style={{ flex: 1 }}>{renderTimeDropdown("toMin", toMin, setToMin, minutes, "Min")}</div>
+                                  </div>
+                                </div>
+
                                 {/* Program Selector */}
                                 <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1" }}>
                                   <div
@@ -2809,44 +2806,88 @@ function Dashboard() {
                                   >
                                     Status
                                   </div>
-                                  <div
-                                    style={{
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "space-between",
-                                      gap: "4px",
-                                      border: "1px solid #E2E8F0",
-                                      borderRadius: "4px",
-                                      padding: "4px 6px",
-                                      background: "#fff",
-                                      height: "36px",
-                                      boxSizing: "border-box",
-                                      cursor: "pointer",
-                                    }}
-                                  >
-                                    <span
+                                  <div style={{ position: "relative" }}>
+                                    <div
+                                      ref={(el) => { triggerRefs.current["statusDropdown"] = el; }}
+                                      onClick={() => setOpenDropdown(openDropdown === "statusDropdown" ? null : "statusDropdown")}
                                       style={{
-                                        fontSize: "12px",
-                                        fontWeight: "700",
-                                        color: "#1E293B",
-                                        fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                        flex: 1,
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "space-between",
+                                        gap: "4px",
+                                        border: "1px solid #E2E8F0",
+                                        borderRadius: "4px",
+                                        padding: "4px 6px",
+                                        background: "#fff",
+                                        height: "36px",
+                                        boxSizing: "border-box",
+                                        cursor: "pointer",
                                       }}
                                     >
-                                      Verified
-                                    </span>
-                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                      <polyline points="6 9 12 15 18 9" />
-                                    </svg>
+                                      <span
+                                        style={{
+                                          fontSize: "12px",
+                                          fontWeight: "700",
+                                          color: "#1E293B",
+                                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                          flex: 1,
+                                        }}
+                                      >
+                                        {filterStatus === "All" ? "All Statuses" : filterStatus}
+                                      </span>
+                                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <polyline points="6 9 12 15 18 9" />
+                                      </svg>
+                                    </div>
+                                    {openDropdown === "statusDropdown" && triggerRefs.current["statusDropdown"] && createPortal(
+                                      <div data-dropdown-portal="true"
+                                        style={{
+                                          position: "fixed",
+                                          top: (triggerRefs.current["statusDropdown"].getBoundingClientRect().bottom) + "px",
+                                          left: (triggerRefs.current["statusDropdown"].getBoundingClientRect().left) + "px",
+                                          zIndex: 99999,
+                                          background: "#fff",
+                                          border: "1px solid #E2E8F0",
+                                          borderRadius: "4px",
+                                          boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                                          overflow: "hidden",
+                                          minWidth: Math.max(triggerRefs.current["statusDropdown"].getBoundingClientRect().width, 120) + "px",
+                                        }}
+                                      >
+                                        {["All", "Verified", "Pending"].map((opt) => (
+                                          <div
+                                            key={opt}
+                                            onClick={() => {
+                                              setFilterStatus(opt);
+                                              setOpenDropdown(null);
+                                            }}
+                                            style={{
+                                              padding: "8px 12px",
+                                              fontSize: "12px",
+                                              fontWeight: opt === filterStatus ? "700" : "400",
+                                              color: "#1E293B",
+                                              fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                              cursor: "pointer",
+                                              background: opt === filterStatus ? "#F1F5F9" : "transparent",
+                                              borderBottom: opt !== "Pending" ? "1px solid #E2E8F0" : "none",
+                                            }}
+                                          >
+                                            {opt === "All" ? "All Statuses" : opt}
+                                          </div>
+                                        ))}
+                                      </div>,
+                                      document.body
+                                    )}
                                   </div>
                                 </div>
 
-                                <div style={{ display: "flex", flexDirection: "column", gap: "4px", justifyContent: "flex-end" }}>
+                                <div style={{ display: "flex", flexDirection: "column", gap: "8px", justifyContent: "flex-end", flex: "0.6" }}>
                                   {/* Clear Filters */}
                                   <button
                                     onClick={() => {
                                       setFilterDateInput("");
                                       setFilterQrInput("");
+                                      setFilterStatus("All");
                                       setFromHour("");
                                       setFromMin("");
                                       setToHour("");
@@ -2861,11 +2902,12 @@ function Dashboard() {
                                       cursor: "pointer",
                                       textDecoration: "underline",
                                       fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      padding: "0",
+                                      padding: "4px 0",
                                       whiteSpace: "nowrap",
                                       height: "auto",
                                       display: "flex",
                                       alignItems: "center",
+                                      justifyContent: "center",
                                       flexShrink: 0,
                                     }}
                                   >
@@ -2875,7 +2917,6 @@ function Dashboard() {
                                   {/* Search Button */}
                                   <button
                                     onClick={() => {
-                                      // Search triggers reactive filter — set filterTrigger to force re-evaluation
                                       setFilterDateInput(filterDateInput || "");
                                     }}
                                     style={{
@@ -2883,7 +2924,7 @@ function Dashboard() {
                                       color: "#fff",
                                       border: "none",
                                       borderRadius: "4px",
-                                      padding: "4px 8px",
+                                      padding: "6px 16px",
                                       fontSize: "11px",
                                       fontWeight: "700",
                                       cursor: "pointer",
@@ -2894,6 +2935,7 @@ function Dashboard() {
                                       gap: "4px",
                                       whiteSpace: "nowrap",
                                       height: "auto",
+                                      width: "100%",
                                       boxSizing: "border-box",
                                       flexShrink: 0,
                                     }}
