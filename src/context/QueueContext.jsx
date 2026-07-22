@@ -25,10 +25,11 @@ export const QueueProvider = ({ children }) => {
   const [conversionsTotalPages, setConversionsTotalPages] = useState(1);
   const [conversionsPageCount, setConversionsPageCount] = useState(0);
   const [totalScansCount, setTotalScansCount] = useState(0);
+  const [todayScansCount, setTodayScansCount] = useState(0);
   const [currentView, setCurrentView] = useState('MAIN_TABLE');
 
   return (
-    <QueueContext.Provider value={{ queueCount, setQueueCount, queuedItems, setQueuedItems, showLedger, setShowLedger, showQueueModal, setShowQueueModal, activeTab, setActiveTab, pauseReportData, setPauseReportData, spotlightReportData, setSpotlightReportData, walletReportData, setWalletReportData, walletSummaryData, setWalletSummaryData, onBackCallback, setOnBackCallback, selectedMetric, setSelectedMetric, showQRCodeVideoModal, setShowQRCodeVideoModal, selectedQRCodeId, setSelectedQRCodeId, spotlightMetricInModal, setSpotlightMetricInModal, selectedDate, setSelectedDate, breadcrumbOverride, setBreadcrumbOverride, hasUnreadNotifications, setHasUnreadNotifications, showInlineMessages, setShowInlineMessages, conversionsPage, setConversionsPage, conversionsTotalPages, setConversionsTotalPages, conversionsPageCount, setConversionsPageCount, totalScansCount, setTotalScansCount, currentView, setCurrentView }}>
+    <QueueContext.Provider value={{ queueCount, setQueueCount, queuedItems, setQueuedItems, showLedger, setShowLedger, showQueueModal, setShowQueueModal, activeTab, setActiveTab, pauseReportData, setPauseReportData, spotlightReportData, setSpotlightReportData, walletReportData, setWalletReportData, walletSummaryData, setWalletSummaryData, onBackCallback, setOnBackCallback, selectedMetric, setSelectedMetric, showQRCodeVideoModal, setShowQRCodeVideoModal, selectedQRCodeId, setSelectedQRCodeId, spotlightMetricInModal, setSpotlightMetricInModal, selectedDate, setSelectedDate, breadcrumbOverride, setBreadcrumbOverride, hasUnreadNotifications, setHasUnreadNotifications, showInlineMessages, setShowInlineMessages, conversionsPage, setConversionsPage, conversionsTotalPages, setConversionsTotalPages, conversionsPageCount, setConversionsPageCount, totalScansCount, setTotalScansCount, todayScansCount, setTodayScansCount, currentView, setCurrentView }}>
       {children}
     </QueueContext.Provider>
   );

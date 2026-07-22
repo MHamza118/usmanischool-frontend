@@ -19,7 +19,7 @@ const TopBar = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, hasUnreadNotifications, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, setCurrentView } = useContext(QueueContext);
+  const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, hasUnreadNotifications, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, todayScansCount, setCurrentView } = useContext(QueueContext);
   const isMessagesRoute = location.pathname === "/messages";
   const today = new Date();
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -321,7 +321,7 @@ const TopBar = ({
                 fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
               }}
             >
-              <span style={{ color: "#000000", letterSpacing: "1.5px", fontWeight: "bold" }}>last [{conversionsPageCount}] of [{totalScansCount.toLocaleString()}]</span>
+              <span style={{ color: "#000000", letterSpacing: "1.5px", fontWeight: "bold" }}>last [{conversionsPageCount}] of [{todayScansCount.toLocaleString()}]</span>
               <button
                 onClick={() => {
                   setCurrentView('SETTLEMENT_DETAIL');

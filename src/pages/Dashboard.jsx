@@ -131,6 +131,8 @@ function Dashboard() {
     setConversionsPageCount,
     totalScansCount,
     setTotalScansCount,
+    todayScansCount,
+    setTodayScansCount,
     currentView,
     setCurrentView,
   } = useContext(QueueContext);
@@ -600,6 +602,7 @@ function Dashboard() {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(15);
   const [goToPage, setGoToPage] = useState("1");
+  const [todayPendingCount, setTodayPendingCount] = useState(0);
 
   // DEPRECATED: Demo data for QR conversions summary (COMMENTED OUT - using real DB data instead)
   /*
@@ -1368,8 +1371,11 @@ function Dashboard() {
       const d = new Date(scan.timestamp);
       return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === filterKey;
     });
+    setTodayScansCount(filtered.length);
+    const pending = filtered.filter((s) => !s.conversion).length;
+    setTodayPendingCount(pending);
     setConversionsTotalPages(Math.max(1, Math.ceil(filtered.length / 10)));
-  }, [qrScansData, selectedDate]);
+  }, [qrScansData, selectedDate, setTodayScansCount]);
 
   // Filter states (still used for analytics summary)
 
@@ -2511,7 +2517,7 @@ function Dashboard() {
                                   fontWeight: "800",
                                 }}
                               >
-                                {totalScansCount.toLocaleString() || "0"}
+                                {todayScansCount.toLocaleString() || "0"}
                               </div>
                             </div>
                             <div style={{ textAlign: "center" }}>
@@ -2547,7 +2553,7 @@ function Dashboard() {
                                   fontWeight: "800",
                                 }}
                               >
-                                {(qrScansData && qrScansData.length) || 0}
+                                {todayPendingCount}
                               </div>
                             </div>
                             <div style={{ textAlign: "center" }}>
