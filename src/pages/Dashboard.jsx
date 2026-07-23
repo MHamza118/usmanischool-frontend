@@ -1399,8 +1399,10 @@ function Dashboard() {
   const [toMin, setToMin] = useState("");
   const [toAmPm, setToAmPm] = useState("");
   const [filterDateInput, setFilterDateInput] = useState("");
-  const [filterQrInput, setFilterQrInput] = useState("");
-  const [filterProgram, setFilterProgram] = useState("");
+  const [filterQrInput, setFilterQrInput] = useState("All QR Codes");
+  const [filterProgram, setFilterProgram] = useState("All Programs");
+  const [selectedPrograms, setSelectedPrograms] = useState(["All Programs"]);
+  const [selectedQrCodes, setSelectedQrCodes] = useState(["All QR Codes"]);
   const [qrCodesList, setQrCodesList] = useState([]);
   const [filterStatus, setFilterStatus] = useState("All");
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -2148,11 +2150,14 @@ function Dashboard() {
         style={{
           fontSize: "9px",
           fontWeight: "500",
-          color: "#94A3B8",
+          color: "#64748B",
           fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          height: "9px",
+          lineHeight: "9px",
+          visibility: label ? "visible" : "hidden",
         }}
       >
-        {label}
+        {label || "."}
       </div>
       <div style={{ position: "relative", width: "100%" }}>
         <div
@@ -2230,6 +2235,122 @@ function Dashboard() {
       </div>
     </div>
   );
+
+  const renderMultiSelectDropdown = (id, selectedValues, setSelectedValues, options, allLabel, label) => {
+    const allSelected = selectedValues.includes(allLabel);
+    const displayText = allSelected ? allLabel : `${selectedValues.length} selected`;
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: "2px", width: "100%" }}>
+        <div style={{ fontSize: "9px", fontWeight: "500", color: "#64748B", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", height: "9px", lineHeight: "9px", visibility: label ? "visible" : "hidden" }}>
+          {label || "."}
+        </div>
+        <div style={{ position: "relative", width: "100%" }}>
+          <div
+            ref={(el) => { triggerRefs.current[id] = el; }}
+            onClick={() => setOpenDropdown(openDropdown === id ? null : id)}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "4px",
+              border: "1px solid #E2E8F0",
+              borderRadius: "4px",
+              padding: "4px 6px",
+              background: "#fff",
+              height: "36px",
+              boxSizing: "border-box",
+              cursor: "pointer",
+              width: "100%",
+              minWidth: "55px",
+            }}
+          >
+            <span style={{ fontSize: "12px", fontWeight: "700", color: "#1E293B", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+              {displayText}
+            </span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </div>
+          {openDropdown === id && triggerRefs.current[id] && createPortal(
+            <div data-dropdown-portal="true" style={{
+              position: "fixed",
+              top: triggerRefs.current[id].getBoundingClientRect().bottom + "px",
+              left: triggerRefs.current[id].getBoundingClientRect().left + "px",
+              zIndex: 99999,
+              background: "#fff",
+              border: "1px solid #E2E8F0",
+              borderRadius: "4px",
+              boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+              maxHeight: "200px",
+              overflowY: "auto",
+              minWidth: Math.max(triggerRefs.current[id].getBoundingClientRect().width, 140) + "px",
+            }}>
+              <div
+                key={allLabel}
+                onClick={() => {
+                  if (allSelected) {
+                    setSelectedValues([]);
+                  } else {
+                    setSelectedValues([allLabel]);
+                  }
+                  setOpenDropdown(null);
+                }}
+                style={{
+                  padding: "6px 8px",
+                  fontSize: "12px",
+                  fontWeight: "700",
+                  color: "#1E293B",
+                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  background: allSelected ? "#F1F5F9" : "transparent",
+                  borderBottom: "1px solid #E2E8F0",
+                }}
+              >
+                <input type="checkbox" checked={allSelected} readOnly style={{ margin: 0, cursor: "pointer" }} />
+                {allLabel}
+              </div>
+              {options.filter(o => o !== allLabel).map((opt) => {
+                const checked = selectedValues.includes(opt);
+                return (
+                  <div
+                    key={opt}
+                    onClick={() => {
+                      if (allSelected) {
+                        setSelectedValues([opt]);
+                      } else {
+                        const next = checked ? selectedValues.filter(v => v !== opt) : [...selectedValues, opt];
+                        setSelectedValues(next.length === 0 ? [allLabel] : next);
+                      }
+                      setOpenDropdown(null);
+                    }}
+                    style={{
+                      padding: "6px 8px",
+                      fontSize: "12px",
+                      fontWeight: checked ? "700" : "400",
+                      color: "#1E293B",
+                      fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      background: checked && !allSelected ? "#F1F5F9" : "transparent",
+                    }}
+                  >
+                    <input type="checkbox" checked={checked && !allSelected} readOnly style={{ margin: 0, cursor: "pointer" }} />
+                    {opt}
+                  </div>
+                );
+              })}
+            </div>,
+            document.body
+          )}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div
@@ -2339,7 +2460,6 @@ function Dashboard() {
               const to24 = toHour ? (parseInt(toHour) % 12) + (toAmPm === "PM" ? 12 : 0) : null;
               const fromMinTotal = from24 !== null ? from24 * 60 + parseInt(fromMin || "0") : null;
               const toMinTotal = to24 !== null ? to24 * 60 + parseInt(toMin || "0") : null;
-              const qrFilter = (filterQrInput || "").toString().toLowerCase().trim();
               const filteredScans = allScans.filter((scan) => {
                 if (!scan.timestamp) return false;
                 const d = new Date(scan.timestamp);
@@ -2348,10 +2468,10 @@ function Dashboard() {
                 const scanMinTotal = d.getHours() * 60 + d.getMinutes();
                 if (fromMinTotal !== null && scanMinTotal < fromMinTotal) return false;
                 if (toMinTotal !== null && scanMinTotal > toMinTotal) return false;
-                if (qrFilter && qrFilter !== "all qr codes") {
-                  const scanQr = (scan.qrCode || scan.qrId || "").toString().toLowerCase().trim();
-                  if (scanQr !== qrFilter) return false;
-                }
+                const qrMatches = selectedQrCodes.includes("All QR Codes") || selectedQrCodes.includes(scan.qrCode || scan.qrId || "");
+                if (!qrMatches) return false;
+                const progMatches = selectedPrograms.includes("All Programs") || selectedPrograms.includes(scan.program || "");
+                if (!progMatches) return false;
                 if (filterStatus === "Verified" && !scan.conversion) return false;
                 if (filterStatus === "Pending" && scan.conversion) return false;
                 return true;
@@ -2647,111 +2767,121 @@ function Dashboard() {
                               </span>
                             </div>
 
-                            {/* From Time */}
-                            <div style={{ display: "flex", flexDirection: "column", gap: "2px", flex: "1" }}>
-                              <div
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: "700",
-                                  color: "#1E293B",
-                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                }}
-                              >
-                                From:
-                              </div>
-                              <div style={{ display: "flex", gap: "4px", width: "100%" }}>
-                                <div style={{ flex: 1 }}>{renderTimeDropdown("fromHour", fromHour, setFromHour, hours12, "Hours(EST)")}</div>
-                                <div style={{ flex: 1 }}>{renderTimeDropdown("fromMin", fromMin, setFromMin, minutes, "Min")}</div>
-                                <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("fromAmPm", fromAmPm, setFromAmPm, ampmOptions, "AM/PM")}</div>
-                              </div>
-                            </div>
-
-                            {(!isMobileFilters || showMoreFilters) && (
-                              <>
-                                {/* To Time */}
-                                <div style={{ display: "flex", flexDirection: "column", gap: "2px", flex: "1" }}>
-                                  <div
-                                    style={{
-                                      fontSize: "12px",
-                                      fontWeight: "700",
-                                      color: "#1E293B",
-                                      fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                    }}
-                                  >
-                                    To:
-                                  </div>
-                                  <div style={{ display: "flex", gap: "4px", width: "100%" }}>
-                                    <div style={{ flex: 1 }}>{renderTimeDropdown("toHour", toHour, setToHour, hours12, "Hours(EST)")}</div>
-                                <div style={{ flex: 1 }}>{renderTimeDropdown("toMin", toMin, setToMin, minutes, "Min")}</div>
-                                <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("toAmPm", toAmPm, setToAmPm, ampmOptions, "AM/PM")}</div>
-                                  </div>
+                            <div style={{ display: "flex", flex: "1", justifyContent: "space-evenly", alignItems: "flex-end", gap: "6px" }}>
+                              {/* From Time */}
+                              <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                                <div
+                                  style={{
+                                    fontSize: "12px",
+                                    fontWeight: "700",
+                                    color: "#1E293B",
+                                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  }}
+                                >
+                                  From:
                                 </div>
+                                <div style={{ display: "flex", gap: "4px" }}>
+                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("fromHour", fromHour, setFromHour, hours12, "Hours(EST)")}</div>
+                                  <div style={{ flex: "0 0 auto", minWidth: "45px" }}>{renderTimeDropdown("fromMin", fromMin, setFromMin, minutes, "Min")}</div>
+                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("fromAmPm", fromAmPm, setFromAmPm, ampmOptions, "AM/PM")}</div>
+                                </div>
+                              </div>
 
-                                {/* Program Selector */}
-                                <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1" }}>
-                                  <div
-                                    style={{
-                                      fontSize: "12px",
-                                      fontWeight: "700",
-                                      color: "#1E293B",
-                                      fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                    }}
-                                  >
-                                    Program
-                                  </div>
-                                  <div
-                                    style={{
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "space-between",
-                                      gap: "4px",
-                                      border: "1px solid #E2E8F0",
-                                      borderRadius: "4px",
-                                      padding: "4px 6px",
-                                      background: "#fff",
-                                      height: "36px",
-                                      boxSizing: "border-box",
-                                      cursor: "pointer",
-                                    }}
-                                  >
-                                    <span
+                              {(!isMobileFilters || showMoreFilters) && (
+                                <>
+                                  {/* To Time */}
+                                  <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                                    <div
                                       style={{
                                         fontSize: "12px",
                                         fontWeight: "700",
                                         color: "#1E293B",
                                         fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                        flex: 1,
                                       }}
                                     >
-                                      All Programs
-                                    </span>
-                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                      <polyline points="6 9 12 15 18 9" />
-                                    </svg>
+                                      To:
+                                    </div>
+                                    <div style={{ display: "flex", gap: "4px" }}>
+                                      <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("toHour", toHour, setToHour, hours12, "Hours(EST)")}</div>
+                                  <div style={{ flex: "0 0 auto", minWidth: "45px" }}>{renderTimeDropdown("toMin", toMin, setToMin, minutes, "Min")}</div>
+                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("toAmPm", toAmPm, setToAmPm, ampmOptions, "AM/PM")}</div>
+                                    </div>
                                   </div>
-                                </div>
 
-                                {/* QR Code ID Dropdown */}
-                                <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "1" }}>
-                                  <div
+                                  {/* Program Selector */}
+                                  <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                                    <div
+                                      style={{
+                                        fontSize: "12px",
+                                        fontWeight: "700",
+                                        color: "#1E293B",
+                                        fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      }}
+                                    >
+                                      Program
+                                    </div>
+                                    {renderMultiSelectDropdown("programDropdown", selectedPrograms, setSelectedPrograms, ["All Programs", "The Z Suite"], "All Programs", "")}
+                                  </div>
+
+                                  {/* QR Code ID Dropdown */}
+                                  <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                                    <div
+                                      style={{
+                                        fontSize: "12px",
+                                        fontWeight: "700",
+                                        color: "#1E293B",
+                                        fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      }}
+                                    >
+                                      QR Code ID
+                                    </div>
+                                    {renderMultiSelectDropdown("qrCodeDropdown", selectedQrCodes, setSelectedQrCodes, ["All QR Codes", ...qrCodesList], "All QR Codes", "")}
+                                  </div>
+                                </>
+                              )}
+                            </div>
+
+                            <div style={{ display: "flex", flexDirection: "column", gap: "4px", justifyContent: "center", alignSelf: "stretch", flex: "0 0 auto" }}>
+                                  {/* Search Button */}
+                                  <button
+                                    onClick={() => {
+                                      setFilterDateInput(filterDateInput || "");
+                                    }}
                                     style={{
-                                      fontSize: "12px",
+                                      background: "#112c4e",
+                                      color: "#fff",
+                                      border: "none",
+                                      borderRadius: "0px",
+                                      padding: "10px 10px",
+                                      fontSize: "10px",
                                       fontWeight: "700",
-                                      color: "#1E293B",
+                                      cursor: "pointer",
                                       fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                      gap: "3px",
+                                      whiteSpace: "nowrap",
+                                      width: "100%",
+                                      boxSizing: "border-box",
+                                      flexShrink: 0,
                                     }}
                                   >
-                                    QR Code ID
-                                  </div>
-                                  {renderTimeDropdown("qrCodeDropdown", filterQrInput, setFilterQrInput, ["All QR Codes", ...qrCodesList], "")}
-                                </div>
+                                    <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                      <circle cx="11" cy="11" r="8" />
+                                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                    </svg>
+                                    Search
+                                  </button>
 
-                                <div style={{ display: "flex", flexDirection: "column", gap: "8px", justifyContent: "flex-end", flex: "0.6" }}>
                                   {/* Clear Filters */}
                                   <button
                                     onClick={() => {
                                       setFilterDateInput("");
-                                      setFilterQrInput("");
+                                      setFilterQrInput("All QR Codes");
+                                      setFilterProgram("All Programs");
+                                      setSelectedPrograms(["All Programs"]);
+                                      setSelectedQrCodes(["All QR Codes"]);
                                       setFilterStatus("All");
                                       setFromHour("");
                                       setFromMin("");
@@ -2762,56 +2892,21 @@ function Dashboard() {
                                     }}
                                     style={{
                                       background: "none",
-                                      border: "none",
+                                      border: "2px dotted #000",
                                       color: "#2563EB",
-                                      fontSize: "11px",
+                                      fontSize: "10px",
                                       fontWeight: "700",
                                       cursor: "pointer",
-                                      textDecoration: "underline",
                                       fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      padding: "4px 0",
+                                      padding: "10px 6px",
                                       whiteSpace: "nowrap",
-                                      height: "auto",
                                       display: "flex",
                                       alignItems: "center",
                                       justifyContent: "center",
                                       flexShrink: 0,
                                     }}
                                   >
-                                    Clear Filters
-                                  </button>
-
-                                  {/* Search Button */}
-                                  <button
-                                    onClick={() => {
-                                      setFilterDateInput(filterDateInput || "");
-                                    }}
-                                    style={{
-                                      background: "#0047AB",
-                                      color: "#fff",
-                                      border: "none",
-                                      borderRadius: "4px",
-                                      padding: "6px 16px",
-                                      fontSize: "11px",
-                                      fontWeight: "700",
-                                      cursor: "pointer",
-                                      fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                      gap: "4px",
-                                      whiteSpace: "nowrap",
-                                      height: "auto",
-                                      width: "100%",
-                                      boxSizing: "border-box",
-                                      flexShrink: 0,
-                                    }}
-                                  >
-                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                      <circle cx="11" cy="11" r="8" />
-                                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                                    </svg>
-                                    Search
+                                    Clear
                                   </button>
                                 </div>
 
@@ -2834,8 +2929,6 @@ function Dashboard() {
                                     See Less ▲
                                   </button>
                                 )}
-                              </>
-                            )}
                           </div>
 
                           {isMobileFilters && !showMoreFilters && (
