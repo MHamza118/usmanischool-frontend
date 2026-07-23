@@ -287,15 +287,15 @@ const TopBar = ({
           </div>
           <div
             style={{
-              fontSize: "clamp(11px, 1.8vw, 13px)",
+              fontSize: breadcrumbOverride ? "clamp(16px, 2.5vw, 20px)" : "clamp(11px, 1.8vw, 13px)",
               fontWeight: "700",
               color: "#ffffff",
               letterSpacing: "0.5px",
               textAlign: "center",
               position: "absolute",
               left: "50%",
-              transform: "translateX(-50%)",
-              top: "4px",
+              top: "28%",
+              transform: "translate(-50%, -50%)",
               lineHeight: 1.2,
             }}
             className="breadcrumb-text"
@@ -308,7 +308,7 @@ const TopBar = ({
                 position: "absolute",
                 left: "50%",
                 transform: "translateX(-50%)",
-                top: "22px",
+                top: "28px",
                 display: "flex",
                 alignItems: "center",
                 gap: "6px",

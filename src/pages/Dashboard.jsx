@@ -128,6 +128,7 @@ function Dashboard() {
     setConversionsPage,
     conversionsTotalPages,
     setConversionsTotalPages,
+    conversionsPageCount,
     setConversionsPageCount,
     totalScansCount,
     setTotalScansCount,
@@ -943,6 +944,7 @@ function Dashboard() {
   const [selectedConversations, setSelectedConversations] = useState({});
   const [downloadedScanExports, setDownloadedScanExports] = useState({});
   const exportClickTimeoutRef = useRef({});
+  const conversionsPageCountRef = useRef(0);
   const [isConversationSelectionMode, setIsConversationSelectionMode] =
     useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -1030,6 +1032,12 @@ function Dashboard() {
     persistQueueItems(queuedItems);
     setQueueCount(queuedItems.length);
   }, [queuedItems]);
+
+  useEffect(() => {
+    if (conversionsPageCountRef.current !== conversionsPageCount) {
+      setConversionsPageCount(conversionsPageCountRef.current);
+    }
+  });
 
   // Update date in real-time
   useEffect(() => {
@@ -2497,7 +2505,7 @@ function Dashboard() {
               const totalPages = 50;
               const safePage = Math.max(1, Math.min(page, totalPages));
               const paginatedScans = uniqueScans.slice((safePage - 1) * rowsPerPage, safePage * rowsPerPage);
-              setConversionsPageCount(paginatedScans.length);
+              conversionsPageCountRef.current = paginatedScans.length;
               const getPageNumbers = () => {
                 const pgs = [];
                 if (safePage <= 5) {
@@ -3246,7 +3254,7 @@ function Dashboard() {
               (safePage - 1) * conversionsItemsPerPage,
               safePage * conversionsItemsPerPage
             );
-            setConversionsPageCount(paginatedScansTable.length);
+            conversionsPageCountRef.current = paginatedScansTable.length;
             return (
               <>
                 <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
