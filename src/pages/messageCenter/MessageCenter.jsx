@@ -76,7 +76,7 @@ export default function MessageCenter() {
 
   const statusItems = [
     "Timestamps Operations",
-    "QR Code Routing OPerational",
+    "QR Code Routing Operational",
     "Verified Conversions Operational",
     "Attention Spotlight Operational",
     "Your Wallet Operational",
@@ -93,7 +93,7 @@ export default function MessageCenter() {
 
           {/* Left Column: Status Info & Checklist */}
           <div className="status-section">
-            
+
             <div className="system-updates-heading">System updates</div>
             <hr className="system-updates-hr" />
             <ul className="checklist-items">

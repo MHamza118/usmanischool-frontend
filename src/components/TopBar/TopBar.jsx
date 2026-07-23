@@ -287,14 +287,14 @@ const TopBar = ({
           </div>
           <div
             style={{
-              fontSize: breadcrumbOverride ? "clamp(16px, 2.5vw, 20px)" : "clamp(11px, 1.8vw, 13px)",
+              fontSize: (breadcrumbOverride || activeTab !== "conversions") ? "clamp(16px, 2.5vw, 20px)" : "clamp(11px, 1.8vw, 13px)",
               fontWeight: "700",
               color: "#ffffff",
               letterSpacing: "0.5px",
               textAlign: "center",
               position: "absolute",
               left: "50%",
-              top: "28%",
+              top: (activeTab === "conversions" && !breadcrumbOverride) ? "28%" : "50%",
               transform: "translate(-50%, -50%)",
               lineHeight: 1.2,
             }}

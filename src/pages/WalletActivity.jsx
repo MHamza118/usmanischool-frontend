@@ -203,6 +203,7 @@ export default function WalletActivity() {
     setWalletReportData,
     setWalletSummaryData,
     setShowQueueModal,
+    setBreadcrumbOverride,
   } = useContext(QueueContext);
   const [wallet, setWallet] = useState({
     balance: 0,
@@ -224,8 +225,9 @@ export default function WalletActivity() {
 
   useEffect(() => {
     setActiveTab("wallet");
+    setBreadcrumbOverride(null);
     return () => setActiveTab(null);
-  }, [setActiveTab]);
+  }, [setActiveTab, setBreadcrumbOverride]);
 
   useEffect(() => {
     setWalletReportData({

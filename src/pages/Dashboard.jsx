@@ -2811,8 +2811,8 @@ function Dashboard() {
                                     </div>
                                     <div style={{ display: "flex", gap: "4px" }}>
                                       <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("toHour", toHour, setToHour, hours12, "Hours(EST)")}</div>
-                                  <div style={{ flex: "0 0 auto", minWidth: "45px" }}>{renderTimeDropdown("toMin", toMin, setToMin, minutes, "Min")}</div>
-                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("toAmPm", toAmPm, setToAmPm, ampmOptions, "AM/PM")}</div>
+                                      <div style={{ flex: "0 0 auto", minWidth: "45px" }}>{renderTimeDropdown("toMin", toMin, setToMin, minutes, "Min")}</div>
+                                      <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("toAmPm", toAmPm, setToAmPm, ampmOptions, "AM/PM")}</div>
                                     </div>
                                   </div>
 
@@ -2850,93 +2850,93 @@ function Dashboard() {
                             </div>
 
                             <div style={{ display: "flex", flexDirection: "column", gap: "4px", justifyContent: "center", alignSelf: "stretch", flex: "0 0 auto" }}>
-                                  {/* Search Button */}
-                                  <button
-                                    onClick={() => {
-                                      setFilterDateInput(filterDateInput || "");
-                                    }}
-                                    style={{
-                                      background: "#112c4e",
-                                      color: "#fff",
-                                      border: "none",
-                                      borderRadius: "0px",
-                                      padding: "10px 10px",
-                                      fontSize: "10px",
-                                      fontWeight: "700",
-                                      cursor: "pointer",
-                                      fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                      gap: "3px",
-                                      whiteSpace: "nowrap",
-                                      width: "100%",
-                                      boxSizing: "border-box",
-                                      flexShrink: 0,
-                                    }}
-                                  >
-                                    <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                      <circle cx="11" cy="11" r="8" />
-                                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                                    </svg>
-                                    Search
-                                  </button>
+                              {/* Search Button */}
+                              <button
+                                onClick={() => {
+                                  setFilterDateInput(filterDateInput || "");
+                                }}
+                                style={{
+                                  background: "#112c4e",
+                                  color: "#fff",
+                                  border: "none",
+                                  borderRadius: "0px",
+                                  padding: "10px 10px",
+                                  fontSize: "10px",
+                                  fontWeight: "700",
+                                  cursor: "pointer",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  gap: "3px",
+                                  whiteSpace: "nowrap",
+                                  width: "100%",
+                                  boxSizing: "border-box",
+                                  flexShrink: 0,
+                                }}
+                              >
+                                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                  <circle cx="11" cy="11" r="8" />
+                                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                </svg>
+                                Search
+                              </button>
 
-                                  {/* Clear Filters */}
-                                  <button
-                                    onClick={() => {
-                                      setFilterDateInput("");
-                                      setFilterQrInput("All QR Codes");
-                                      setFilterProgram("All Programs");
-                                      setSelectedPrograms(["All Programs"]);
-                                      setSelectedQrCodes(["All QR Codes"]);
-                                      setFilterStatus("All");
-                                      setFromHour("");
-                                      setFromMin("");
-                                      setFromAmPm("");
-                                      setToHour("");
-                                      setToMin("");
-                                      setToAmPm("");
-                                    }}
-                                    style={{
-                                      background: "none",
-                                      border: "2px dotted #000",
-                                      color: "#2563EB",
-                                      fontSize: "10px",
-                                      fontWeight: "700",
-                                      cursor: "pointer",
-                                      fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      padding: "10px 6px",
-                                      whiteSpace: "nowrap",
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                      flexShrink: 0,
-                                    }}
-                                  >
-                                    Clear
-                                  </button>
-                                </div>
+                              {/* Clear Filters */}
+                              <button
+                                onClick={() => {
+                                  setFilterDateInput("");
+                                  setFilterQrInput("All QR Codes");
+                                  setFilterProgram("All Programs");
+                                  setSelectedPrograms(["All Programs"]);
+                                  setSelectedQrCodes(["All QR Codes"]);
+                                  setFilterStatus("All");
+                                  setFromHour("");
+                                  setFromMin("");
+                                  setFromAmPm("");
+                                  setToHour("");
+                                  setToMin("");
+                                  setToAmPm("");
+                                }}
+                                style={{
+                                  background: "none",
+                                  border: "2px dotted #000",
+                                  color: "#2563EB",
+                                  fontSize: "10px",
+                                  fontWeight: "700",
+                                  cursor: "pointer",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  padding: "10px 6px",
+                                  whiteSpace: "nowrap",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  flexShrink: 0,
+                                }}
+                              >
+                                Clear
+                              </button>
+                            </div>
 
-                                {isMobileFilters && (
-                                  <button
-                                    onClick={() => setShowMoreFilters(false)}
-                                    style={{
-                                      background: "none",
-                                      border: "none",
-                                      color: "#2563EB",
-                                      fontSize: "11px",
-                                      fontWeight: "700",
-                                      cursor: "pointer",
-                                      fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      padding: "4px 8px",
-                                      whiteSpace: "nowrap",
-                                      flexShrink: 0,
-                                    }}
-                                  >
-                                    See Less ▲
-                                  </button>
-                                )}
+                            {isMobileFilters && (
+                              <button
+                                onClick={() => setShowMoreFilters(false)}
+                                style={{
+                                  background: "none",
+                                  border: "none",
+                                  color: "#2563EB",
+                                  fontSize: "11px",
+                                  fontWeight: "700",
+                                  cursor: "pointer",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  padding: "4px 8px",
+                                  whiteSpace: "nowrap",
+                                  flexShrink: 0,
+                                }}
+                              >
+                                See Less ▲
+                              </button>
+                            )}
                           </div>
 
                           {isMobileFilters && !showMoreFilters && (
@@ -4932,7 +4932,7 @@ function Dashboard() {
                           borderRadius: "2px",
                         }}
                       >
-                        {selectedLogRow?.publisher || "N/A"}
+                        {(selectedLogRow?.publisher || "N/A").split("/")[0].trim().toUpperCase()}
                       </span>
                       <CheckCircle size={20} style={{ color: "#1e293b" }} />
                       <span
@@ -5192,7 +5192,7 @@ function Dashboard() {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            TBD
+                            The Z Suite (s)1 (E)1
                           </div>
                         </div>
                         <div style={{ marginBottom: "28px" }}>
@@ -5793,7 +5793,7 @@ function Dashboard() {
                       <!DOCTYPE html>
                       <html>
                         <head>
-                          <title>Publisher Render Verification Details</title>
+                          <title>Verification Performance Record</title>
                           <style>
                             * { box-sizing: border-box; margin: 0; padding: 0; }
                             body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
@@ -5810,8 +5810,9 @@ function Dashboard() {
                             .section-title { font-size: 14px; font-weight: 700; color: #1e293b; text-transform: uppercase; margin-top: 20px; margin-bottom: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
                             .detail-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 60px; margin-bottom: 24px; }
                             .detail-item { }
-                            .detail-label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
-                            .detail-value { font-size: 14px; font-weight: 600; color: #1e293b; }
+                             .detail-label { font-size: 12px; font-weight: bold; color: #1e293b; text-transform: uppercase; margin-bottom: 6px; }
+                             .detail-label-blue { font-size: 12px; font-weight: bold; color: #0284c7; text-transform: uppercase; margin-bottom: 6px; }
+                             .detail-value { font-size: 14px; font-weight: 600; color: #1e293b; }
                             .detail-item.verified-col { text-align: center; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; }
                             .detail-item.verified-col .detail-label { text-align: center; width: 100%; }
                             .check-circle { width: 24px; height: 24px; border: 2px solid #1e293b; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; color: #1e293b; margin-top: 0px; }
@@ -5820,13 +5821,13 @@ function Dashboard() {
                         </head>
                         <body>
                           <div class="header">
-                            <h1>Publisher Render Verification Details</h1>
+                            <h1>Verification Performance Record</h1>
                             <p>Generated on ${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : new Date().toLocaleString()}</p>
                           </div>
 
                           <div class="verification-badge">
                             <span class="badge-icon">✓</span>
-                            <span class="badge-text">${selectedLogRow?.publisher || "N/A"} - Verified</span>
+                            <span class="badge-text">${(selectedLogRow?.publisher || "N/A").split("/")[0].trim().toUpperCase()} - Verified</span>
                           </div>
 
                           <div class="detail-grid">
@@ -5835,12 +5836,12 @@ function Dashboard() {
                               <div class="detail-value">${selectedLogRow?.date || "N/A"}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">Timestamp</div>
-                              <div class="detail-value">${selectedLogRow?.timestamp || "N/A"}</div>
+                              <div class="detail-label-blue">Timestamp</div>
+                              <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : "N/A"}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">Billing Integrity</div>
-                              <div class="detail-value">Zero Hidden Markups</div>
+                              <div class="detail-label">Bot Detection</div>
+                              <div class="detail-value">Cleared</div>
                             </div>
                             <div class="detail-item verified-col">
                               <div class="detail-label">Verified</div>
@@ -5854,8 +5855,8 @@ function Dashboard() {
                               <div class="detail-value">${selectedLogRow?.time || "N/A"}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">IP Region</div>
-                              <div class="detail-value">${selectedLogRow?.city || "N/A"}</div>
+                              <div class="detail-label">QR Code Timestamp Appearance</div>
+                              <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : "N/A"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Unique Conversion ID</div>
@@ -5873,8 +5874,8 @@ function Dashboard() {
                               <div class="detail-value">${deviceInfo.deviceType || "N/A"}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">Program</div>
-                              <div class="detail-value">${selectedLogRow?.program || "N/A"}</div>
+                              <div class="detail-label">IP Region</div>
+                              <div class="detail-value">${selectedLogRow?.city || "N/A"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Duplicate Scan</div>
@@ -5892,8 +5893,8 @@ function Dashboard() {
                               <div class="detail-value">${deviceInfo.os || "N/A"}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">Episode</div>
-                              <div class="detail-value">TBD</div>
+                              <div class="detail-label">Program - Episode</div>
+                              <div class="detail-value">The Z Suite (s)1 (E)1</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Invalid Traffic</div>
@@ -5925,7 +5926,7 @@ function Dashboard() {
                           </div>
 
                           <div class="footer">
-                            <p>iPause Ads — Publisher Render Verification Details</p>
+                            <p>iPause Ads — Verification Performance Record</p>
                             <p>Generated ${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : new Date().toLocaleString()}</p>
                           </div>
                         </body>

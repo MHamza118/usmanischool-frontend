@@ -277,7 +277,7 @@ const Layout = ({ children }) => {
       // Add detailed metric table if a specific metric is selected
       if (spotlightMetricInModal === "a2ar") {
         metricTableHTML = `
-          <div class="section-title">A2AR Attention to Action Rate</div>
+          <div class="section-title">Attention-to-Action Rate (A2AR)</div>
           <table>
             <thead>
               <tr>
@@ -327,7 +327,7 @@ const Layout = ({ children }) => {
         `;
       } else if (spotlightMetricInModal === "arv") {
         metricTableHTML = `
-          <div class="section-title">ARV Attention Response Velocity</div>
+          <div class="section-title">Attention Response Velocity (ARV)</div>
           <table>
             <thead>
               <tr>
@@ -377,7 +377,7 @@ const Layout = ({ children }) => {
         `;
       } else if (spotlightMetricInModal === "aci") {
         metricTableHTML = `
-          <div class="section-title">ACI Attention Composite Index</div>
+          <div class="section-title">Attention Composite Index (ACI)</div>
           <table>
             <thead>
               <tr>
@@ -978,9 +978,10 @@ const Layout = ({ children }) => {
                     <div
                       style={{
                         display: "flex",
-                        justifyContent: "space-between",
+                        justifyContent: "center",
                         alignItems: "center",
                         marginBottom: "8px",
+                        position: "relative",
                       }}
                     >
                       <h2
@@ -989,12 +990,19 @@ const Layout = ({ children }) => {
                           fontSize: "20px",
                           fontWeight: "700",
                           color: "#0f172a",
+                          textAlign: "center",
                         }}
                       >
                         {activeTab === "pause"
                           ? "Pause Opportunities"
                           : activeTab === "spotlight"
-                            ? "Attention Assurance"
+                            ? spotlightMetricInModal === "a2ar"
+                              ? "Attention-to-Action Rate (A2AR)"
+                              : spotlightMetricInModal === "arv"
+                                ? "Attention Response Velocity (ARV)"
+                                : spotlightMetricInModal === "aci"
+                                  ? "Attention Composite Index (ACI)"
+                                  : "Attention Assurance"
                             : activeTab === "wallet"
                               ? "Wallet Reconciliation"
                               : "Conversion Logs"}
@@ -1002,6 +1010,7 @@ const Layout = ({ children }) => {
                       <button
                         className="close-btn"
                         onClick={() => setShowQueueModal(false)}
+                        style={{ position: "absolute", right: "0" }}
                       >
                         ✕
                       </button>
