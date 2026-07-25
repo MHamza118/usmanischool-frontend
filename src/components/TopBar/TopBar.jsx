@@ -285,54 +285,50 @@ const TopBar = ({
               )}
             </div>
           </div>
-          <div
-            style={{
-              fontSize: (breadcrumbOverride || activeTab !== "conversions") ? "clamp(16px, 2.5vw, 20px)" : "clamp(11px, 1.8vw, 13px)",
-              fontWeight: "700",
-              color: "#ffffff",
-              letterSpacing: "0.5px",
-              textAlign: "center",
-              position: "absolute",
-              left: "50%",
-              top: (activeTab === "conversions" && !breadcrumbOverride) ? "28%" : "50%",
-              transform: "translate(-50%, -50%)",
-              lineHeight: 1.2,
-            }}
-            className="breadcrumb-text"
-          >
-            {getBreadcrumbText()}
-          </div>
-          {activeTab === "conversions" && !breadcrumbOverride && (
+          {activeTab === "conversions" && !breadcrumbOverride ? (
             <div
+              className="breadcrumb-text"
               style={{
                 position: "absolute",
-                left: "50%",
-                transform: "translateX(-50%)",
-                top: "28px",
+                left: "calc(50% + 30px)",
+                top: "50%",
+                transform: "translate(-50%, -50%)",
                 display: "flex",
                 alignItems: "center",
-                gap: "6px",
-                fontSize: "11px",
-                fontWeight: "500",
-                color: "#000000",
+                gap: "clamp(8px, 1.5vw, 18px)",
                 whiteSpace: "nowrap",
-                lineHeight: 1,
-                padding: "0 24px",
                 fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
               }}
             >
-              <span style={{ color: "#000000", letterSpacing: "1.5px", fontWeight: "bold" }}>last [{conversionsPageCount}] of [{todayScansCount.toLocaleString()}]</span>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0px", backgroundColor: "#a0a6ad", padding: "4px 10px" }}>
+                <div style={{
+                  fontSize: "clamp(11px, 1.8vw, 13px)",
+                  fontWeight: "700",
+                  color: "#ffffff",
+                  letterSpacing: "0.5px",
+                  lineHeight: 1.2,
+                }}>
+                  {getBreadcrumbText()}
+                </div>
+                <span style={{
+                  color: "#000000",
+                  letterSpacing: "1.5px",
+                  fontWeight: "bold",
+                  fontSize: "clamp(14px, 1.8vw, 18px)",
+                  lineHeight: 1.2,
+                }}>
+                  last [{conversionsPageCount}] of [{todayScansCount.toLocaleString()}]
+                </span>
+              </div>
               <button
-                onClick={() => {
-                  setCurrentView('SETTLEMENT_DETAIL');
-                }}
+                onClick={() => setCurrentView('SETTLEMENT_DETAIL')}
                 style={{
-                  padding: "1px 10px",
+                  padding: "4px 14px",
                   border: "none",
                   borderRadius: "3px",
                   background: "#112c4e",
                   color: "#ffffff",
-                  fontSize: "10px",
+                  fontSize: "clamp(11px, 1.2vw, 13px)",
                   fontWeight: "600",
                   letterSpacing: "2px",
                   cursor: "pointer",
@@ -342,6 +338,28 @@ const TopBar = ({
               >
                 Search
               </button>
+            </div>
+          ) : (
+            <div
+              className="breadcrumb-text"
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: "50%",
+                transform: "translate(-50%, -50%)",
+              }}
+            >
+              <span style={{
+                fontSize: (breadcrumbOverride || activeTab !== "conversions") ? "clamp(16px, 2.5vw, 20px)" : "clamp(11px, 1.8vw, 13px)",
+                fontWeight: "700",
+                color: "#ffffff",
+                letterSpacing: "0.5px",
+                lineHeight: 1.2,
+                backgroundColor: "#a0a6ad",
+                padding: "10px 22px",
+              }}>
+                {getBreadcrumbText()}
+              </span>
             </div>
           )}
           <div
