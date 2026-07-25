@@ -920,6 +920,7 @@ function Dashboard() {
     selectedQRCodeId,
     setSelectedQRCodeId,
     selectedDate,
+    setSelectedDate,
   } = useContext(QueueContext);
 
   // Initialize queuedItems from localStorage on mount
@@ -1417,6 +1418,62 @@ function Dashboard() {
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [isMobileFilters, setIsMobileFilters] = useState(window.innerWidth <= 480);
   const dropdownRef = useRef(null);
+
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [viewMonth, setViewMonth] = useState((selectedDate || new Date()).getMonth());
+  const [viewYear, setViewYear] = useState((selectedDate || new Date()).getFullYear());
+  const todayCalendar = new Date();
+
+  const calendarDays = (() => {
+    const first = new Date(viewYear, viewMonth, 1);
+    const startDay = first.getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const days = [];
+    for (let i = 0; i < startDay; i++) days.push(null);
+    for (let i = 1; i <= daysInMonth; i++) days.push(i);
+    return days;
+  })();
+
+  const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+  ];
+
+  const prevMonth = () => {
+    if (viewMonth === 0) {
+      setViewMonth(11);
+      setViewYear(viewYear - 1);
+    } else setViewMonth(viewMonth - 1);
+  };
+
+  const nextMonth = () => {
+    if (viewMonth === 11) {
+      setViewMonth(0);
+      setViewYear(viewYear + 1);
+    } else setViewMonth(viewMonth + 1);
+  };
+
+  const pickDate = (day) => {
+    const d = new Date(viewYear, viewMonth, day);
+    setSelectedDate(d);
+    setCalendarOpen(false);
+  };
+
+  const isSameDay = (day) =>
+    day &&
+    viewYear === (selectedDate || todayCalendar).getFullYear() &&
+    viewMonth === (selectedDate || todayCalendar).getMonth() &&
+    day === (selectedDate || todayCalendar).getDate();
+
+  const isToday = (day) => {
+    const t = new Date();
+    return (
+      day &&
+      viewYear === t.getFullYear() &&
+      viewMonth === t.getMonth() &&
+      day === t.getDate()
+    );
+  };
 
   useEffect(() => {
     const handleResize = () => setIsMobileFilters(window.innerWidth <= 480);
@@ -2768,14 +2825,76 @@ function Dashboard() {
                               justifyContent: isMobileFilters && !showMoreFilters ? "center" : "flex-start",
                             }}
                           >
-                            {/* Targeted Search label */}
-                            <div style={{ display: "flex", alignItems: "center", alignSelf: "center", flex: "0 0 auto" }}>
-                              <span style={{ fontSize: "14px", fontWeight: "700", color: "#1E293B", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", whiteSpace: "nowrap" }}>
-                                Targeted Search
-                              </span>
-                            </div>
-
                             <div style={{ display: "flex", flex: "1", justifyContent: "space-evenly", alignItems: "flex-end", gap: "6px" }}>
+                              {/* Targeted Search with calendar */}
+                              <div style={{ display: "flex", flexDirection: "column" }}>
+                                <div
+                                  style={{
+                                    fontSize: "12px",
+                                    fontWeight: "700",
+                                    color: "#000000",
+                                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    backgroundColor: "#c8cdd3",
+                                    padding: "4px 10px 10px",
+                                  }}
+                                >
+                                  Targeted Search
+                                </div>
+                                <div style={{ position: "relative" }}>
+                                  <img
+                                    src="/calendar.png"
+                                    alt="Calendar"
+                                    onClick={() => setCalendarOpen(!calendarOpen)}
+                                    style={{ height: "36px", width: "36px", cursor: "pointer" }}
+                                  />
+                                  {calendarOpen && (
+                                    <div style={{
+                                      position: "absolute",
+                                      top: "calc(100% + 6px)",
+                                      left: "50%",
+                                      transform: "translateX(-50%)",
+                                      background: "#ffffff",
+                                      border: "1px solid #cbd5e1",
+                                      borderRadius: "6px",
+                                      boxShadow: "0 8px 24px rgba(0, 0, 0, 0.25)",
+                                      padding: "12px",
+                                      width: "260px",
+                                      zIndex: 9999,
+                                    }}>
+                                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
+                                        <button onClick={prevMonth} style={{ background: "none", border: "none", fontSize: "20px", fontWeight: "700", color: "#112c4e", cursor: "pointer", padding: "2px 8px", borderRadius: "4px" }}>‹</button>
+                                        <span style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "14px", fontWeight: "700", color: "#112c4e" }}>{monthNames[viewMonth]} {viewYear}</span>
+                                        <button onClick={nextMonth} style={{ background: "none", border: "none", fontSize: "20px", fontWeight: "700", color: "#112c4e", cursor: "pointer", padding: "2px 8px", borderRadius: "4px" }}>›</button>
+                                      </div>
+                                      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "0", marginBottom: "4px" }}>
+                                        {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+                                          <div key={d} style={{ textAlign: "center", fontSize: "11px", fontWeight: "700", color: "#64748b", padding: "2px 0", textTransform: "uppercase" }}>{d}</div>
+                                        ))}
+                                      </div>
+                                      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "2px" }}>
+                                        {calendarDays.map((day, i) => (
+                                          <button
+                                            key={i}
+                                            disabled={!day}
+                                            onClick={() => day && pickDate(day)}
+                                            style={{
+                                              display: "flex", alignItems: "center", justifyContent: "center",
+                                              width: "32px", height: "32px", border: "none", borderRadius: "50%",
+                                              background: day && isSameDay(day) ? "#112c4e" : "none",
+                                              fontSize: "13px", fontWeight: day && isToday(day) ? "700" : "500",
+                                              color: day && isSameDay(day) ? "#ffffff" : day && isToday(day) ? "#0284c7" : "#1e293b",
+                                              cursor: day ? "pointer" : "default", margin: "0 auto",
+                                            }}
+                                          >
+                                            {day || ""}
+                                          </button>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+
                               {/* From Time */}
                               <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
                                 <div
@@ -2784,6 +2903,8 @@ function Dashboard() {
                                     fontWeight: "700",
                                     color: "#1E293B",
                                     fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    backgroundColor: "#c8cdd3",
+                                    padding: "2px 10px",
                                   }}
                                 >
                                   From:
@@ -2805,6 +2926,8 @@ function Dashboard() {
                                         fontWeight: "700",
                                         color: "#1E293B",
                                         fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                        backgroundColor: "#c8cdd3",
+                                        padding: "2px 10px",
                                       }}
                                     >
                                       To:
@@ -2824,6 +2947,8 @@ function Dashboard() {
                                         fontWeight: "700",
                                         color: "#1E293B",
                                         fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                        backgroundColor: "#c8cdd3",
+                                        padding: "2px 10px",
                                       }}
                                     >
                                       Program
@@ -2839,6 +2964,8 @@ function Dashboard() {
                                         fontWeight: "700",
                                         color: "#1E293B",
                                         fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                        backgroundColor: "#c8cdd3",
+                                        padding: "2px 10px",
                                       }}
                                     >
                                       QR Code ID
