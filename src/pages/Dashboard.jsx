@@ -1235,7 +1235,7 @@ function Dashboard() {
           campaign: scan.campaign || "N/A",
           program: scan.program || scan.campaign || "N/A",
           device: `${scan.deviceInfo?.os || "Unknown"} / ${scan.deviceInfo?.browser || "Unknown"}`,
-          publisher: scan.publisher || "Unknown",
+          publisher: (scan.publisher || "Unknown").split("/")[0].trim(),
           status: scan.conversion ? "Converted" : "Not Converted",
           browser: scan.deviceInfo?.browser || "Unknown",
           ip: scan.ip || scan.hashedIp,
@@ -1384,7 +1384,10 @@ function Dashboard() {
     setTodayScansCount(filtered.length);
     const pending = filtered.filter((s) => !s.conversion).length;
     setTodayPendingCount(pending);
-    const uniqueQr = new Set(filtered.map((s) => s.qrCode || s.qrId || s.qr_id || ""));
+    const uniqueQr = new Set(filtered.map((s) => {
+      const qrId = s.qrId || s.qrCode || s.qr_id || "";
+      return qrId;
+    }).filter(Boolean));
     setTodayUniqueQrCount(uniqueQr.size);
     setConversionsTotalPages(Math.max(1, Math.ceil(filtered.length / 10)));
   }, [qrScansData, selectedDate, setTodayScansCount]);
@@ -3423,7 +3426,7 @@ function Dashboard() {
                                 <td style={tdStyleTable}>{scan.date || "N/A"}</td>
                                 <td style={tdStyleTable}>{scan.time || "N/A"}</td>
                                 <td style={{ ...tdStyleTable, whiteSpace: "nowrap" }}>{scan.timestamp ? new Date(scan.timestamp).toLocaleString() : "N/A"}</td>
-                                <td style={tdStyleTable}>{scan.publisher || "N/A"}</td>
+                                <td style={tdStyleTable}>{(scan.publisher || "").split("/")[0].trim() || "N/A"}</td>
                                 <td style={tdStyleTable}>{scan.program || "N/A"}</td>
                                 <td style={{ ...tdStyleTable, color: (scan.qrCode || scan.qrId || "").toString().toLowerCase().trim() === "stbks-001(s)" ? "#1b5e20" : "#2563eb", textDecoration: "underline", cursor: "pointer", fontWeight: "700" }}
                                   onClick={(e) => {
@@ -3984,7 +3987,7 @@ function Dashboard() {
                             {selectedLogRow.city || "N/A"}
                           </div>
                         </div>
-                        {/* Row 1: Program */}
+                        {/* Row 1: Program Episode */}
                         <div>
                           <div
                             style={{
@@ -3998,18 +4001,18 @@ function Dashboard() {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            Program
+                            PROGRAM - EPISODE
                           </div>
                           <div
                             style={{
                               fontSize: "14px",
-                              fontWeight: "600",
-                              color: "#2563eb",
+                              fontWeight: "normal",
+                              color: "#1e293b",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            {selectedLogRow.program || "N/A"}
+                            The Z Suite (S)1 (E)1
                           </div>
                         </div>
                         {/* Row 1: CPVC */}
@@ -4068,7 +4071,7 @@ function Dashboard() {
                             {parseDeviceInfo(selectedLogRow.device).os || "N/A"}
                           </div>
                         </div>
-                        {/* Row 2: iVPP Micro-Com (placeholder) */}
+                        {/* Row 2: Included */}
                         <div>
                           <div
                             style={{
@@ -4082,7 +4085,7 @@ function Dashboard() {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            iVPP Micro-Com
+                            INCLUDED
                           </div>
                           <div
                             style={{
@@ -4093,7 +4096,18 @@ function Dashboard() {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            Included
+                            + IVPP VIDEO
+                          </div>
+                          <div
+                            style={{
+                              fontSize: "14px",
+                              fontWeight: "normal",
+                              color: "#1e293b",
+                              fontFamily:
+                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            }}
+                          >
+                            + Targeted Programs
                           </div>
                         </div>
                         {/* Row 2: Status */}
@@ -4810,8 +4824,8 @@ function Dashboard() {
                                 <div class="detail-value">${logRowToPrint?.city || "N/A"}</div>
                               </div>
                               <div class="detail-item">
-                                <div class="detail-label">Program</div>
-                                <div class="detail-value detail-value-program">${logRowToPrint?.program || "N/A"}</div>
+                                <div class="detail-label">PROGRAM - EPISODE</div>
+                                <div class="detail-value" style="color: #1e293b; font-weight: normal;">The Z Suite (S)1 (E)1</div>
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">CPVC</div>
@@ -4825,8 +4839,9 @@ function Dashboard() {
                                 <div class="detail-value">${logRowToPrint?.device ? (parseDeviceInfo ? parseDeviceInfo(logRowToPrint.device).os : logRowToPrint.device) : "N/A"}</div>
                               </div>
                               <div class="detail-item">
-                                <div class="detail-label">iVPP Micro-Com</div>
-                                <div class="detail-value">Included</div>
+                                <div class="detail-label">INCLUDED</div>
+                                <div class="detail-value">+ IVPP VIDEO</div>
+                                <div class="detail-value">+ Targeted Programs</div>
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">Status</div>
