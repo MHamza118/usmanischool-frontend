@@ -128,7 +128,8 @@ const WALLET_SUMMARY_VALUES = {
   averageCPVC: "[ 6.25 ]",
 };
 
-const EMPTY_SUMMARY_VALUE = "[ ]";
+const NBSP = '\u00A0';
+const EMPTY_SUMMARY_VALUE = '[' + NBSP + NBSP + NBSP + NBSP + NBSP + ']';
 
 const PUBLISHER_TABLE_DATA = [
   {
@@ -204,6 +205,9 @@ export default function WalletActivity() {
     setWalletSummaryData,
     setShowQueueModal,
     setBreadcrumbOverride,
+    todayScansCount,
+    setTodayScansCount,
+    selectedDate,
   } = useContext(QueueContext);
   const [wallet, setWallet] = useState({
     balance: 0,
@@ -239,6 +243,27 @@ export default function WalletActivity() {
   useEffect(() => {
     fetchWalletData();
   }, []);
+
+  useEffect(() => {
+    fetchTodayScanCount();
+  }, [selectedDate]);
+
+  const fetchTodayScanCount = async () => {
+    try {
+      const response = await api.get('/analytics/scans?limit=100000&sortBy=timestamp&sortOrder=desc');
+      const rawScans = response.data?.scans || [];
+      const filterDate = selectedDate || new Date();
+      const filterKey = `${filterDate.getFullYear()}-${filterDate.getMonth()}-${filterDate.getDate()}`;
+      const todayCount = rawScans.filter((s) => {
+        if (!s.timestamp) return false;
+        const d = new Date(s.timestamp);
+        return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === filterKey;
+      }).length;
+      setTodayScansCount(todayCount);
+    } catch (error) {
+      console.error("Error fetching scan count:", error);
+    }
+  };
 
   const fetchWalletData = async () => {
     try {
@@ -573,9 +598,7 @@ export default function WalletActivity() {
                 <div className="summary-item">
                   <div className="summary-label">Verified QR Conversions</div>
                   <div className="summary-value">
-                    {walletAccessVerified
-                      ? WALLET_SUMMARY_VALUES.totalVerifiedConversions
-                      : EMPTY_SUMMARY_VALUE}
+                    {`[ ${todayScansCount.toLocaleString()} ]`}
                   </div>
                 </div>
               </div>
@@ -588,14 +611,6 @@ export default function WalletActivity() {
                   <div className="summary-value">
                     {walletAccessVerified
                       ? WALLET_SUMMARY_VALUES.averageConversionRate
-                      : EMPTY_SUMMARY_VALUE}
-                  </div>
-                </div>
-                <div className="summary-item">
-                  <div className="summary-label">Range Spend</div>
-                  <div className="summary-value">
-                    {walletAccessVerified
-                      ? WALLET_SUMMARY_VALUES.averageRangeSpend
                       : EMPTY_SUMMARY_VALUE}
                   </div>
                 </div>
@@ -653,30 +668,30 @@ export default function WalletActivity() {
                   </td>
                   <td>
                     {walletAccessVerified && pub.name
-                      ? pub.opportunities
+                        ? pub.opportunities
                       : pub.name
-                        ? "[ ]"
+                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
                         : ""}
                   </td>
                   <td>
                     {walletAccessVerified && pub.name
                       ? pub.conversions
                       : pub.name
-                        ? "[ ]"
+                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
                         : ""}
                   </td>
                   <td>
                     {walletAccessVerified && pub.name
                       ? pub.conversionRate
                       : pub.name
-                        ? "[ ]"
+                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
                         : ""}
                   </td>
                   <td>
                     {walletAccessVerified && pub.name
                       ? pub.cpvc
                       : pub.name
-                        ? "[ ]"
+                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
                         : ""}
                   </td>
                   <td className="revenue-distribution-cell">
@@ -697,14 +712,14 @@ export default function WalletActivity() {
                     {walletAccessVerified && pub.name
                       ? pub.pending
                       : pub.name
-                        ? "[ ]"
+                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
                         : ""}
                   </td>
                   <td>
                     {walletAccessVerified && pub.name
                       ? pub.lastReconciled
                       : pub.name
-                        ? "[ ]"
+                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
                         : ""}
                   </td>
                 </tr>
