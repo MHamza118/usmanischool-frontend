@@ -604,6 +604,7 @@ function Dashboard() {
   const [rowsPerPage, setRowsPerPage] = useState(15);
   const [goToPage, setGoToPage] = useState("1");
   const [todayPendingCount, setTodayPendingCount] = useState(0);
+  const [todayUniqueQrCount, setTodayUniqueQrCount] = useState(0);
 
   // DEPRECATED: Demo data for QR conversions summary (COMMENTED OUT - using real DB data instead)
   /*
@@ -1383,6 +1384,8 @@ function Dashboard() {
     setTodayScansCount(filtered.length);
     const pending = filtered.filter((s) => !s.conversion).length;
     setTodayPendingCount(pending);
+    const uniqueQr = new Set(filtered.map((s) => s.qrCode || s.qrId || s.qr_id || ""));
+    setTodayUniqueQrCount(uniqueQr.size);
     setConversionsTotalPages(Math.max(1, Math.ceil(filtered.length / 10)));
   }, [qrScansData, selectedDate, setTodayScansCount]);
 
@@ -1418,6 +1421,7 @@ function Dashboard() {
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [isMobileFilters, setIsMobileFilters] = useState(window.innerWidth <= 480);
   const dropdownRef = useRef(null);
+  const calendarTriggerRef = useRef(null);
 
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [viewMonth, setViewMonth] = useState((selectedDate || new Date()).getMonth());
@@ -1485,6 +1489,7 @@ function Dashboard() {
     const handleClickOutside = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target) && !e.target.closest("[data-dropdown-portal]")) {
         setOpenDropdown(null);
+        setCalendarOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -2734,7 +2739,7 @@ function Dashboard() {
                                   fontWeight: "800",
                                 }}
                               >
-                                {qrCodesList.length || "0"}
+                                {todayUniqueQrCount.toLocaleString() || "0"}
                               </div>
                             </div>
                             <div style={{ textAlign: "center" }}>
@@ -2834,32 +2839,30 @@ function Dashboard() {
                                     fontWeight: "700",
                                     color: "#000000",
                                     fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                    backgroundColor: "#c8cdd3",
                                     padding: "4px 10px 10px",
                                   }}
                                 >
                                   Targeted Search
                                 </div>
-                                <div style={{ position: "relative" }}>
+                                <div ref={calendarTriggerRef} style={{ display: "flex", alignItems: "center", justifyContent: "center", flex: 1 }}>
                                   <img
                                     src="/calendar.png"
                                     alt="Calendar"
                                     onClick={() => setCalendarOpen(!calendarOpen)}
                                     style={{ height: "36px", width: "36px", cursor: "pointer" }}
                                   />
-                                  {calendarOpen && (
-                                    <div style={{
-                                      position: "absolute",
-                                      top: "calc(100% + 6px)",
-                                      left: "50%",
-                                      transform: "translateX(-50%)",
+                                  {calendarOpen && calendarTriggerRef.current && createPortal(
+                                    <div data-dropdown-portal="true" style={{
+                                      position: "fixed",
+                                      top: (calendarTriggerRef.current.getBoundingClientRect().bottom + 6) + "px",
+                                      left: (calendarTriggerRef.current.getBoundingClientRect().left + calendarTriggerRef.current.offsetWidth / 2 - 130) + "px",
                                       background: "#ffffff",
                                       border: "1px solid #cbd5e1",
                                       borderRadius: "6px",
                                       boxShadow: "0 8px 24px rgba(0, 0, 0, 0.25)",
                                       padding: "12px",
                                       width: "260px",
-                                      zIndex: 9999,
+                                      zIndex: 99999,
                                     }}>
                                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
                                         <button onClick={prevMonth} style={{ background: "none", border: "none", fontSize: "20px", fontWeight: "700", color: "#112c4e", cursor: "pointer", padding: "2px 8px", borderRadius: "4px" }}>‹</button>
@@ -2890,7 +2893,8 @@ function Dashboard() {
                                           </button>
                                         ))}
                                       </div>
-                                    </div>
+                                    </div>,
+                                    document.body
                                   )}
                                 </div>
                               </div>
@@ -2903,7 +2907,6 @@ function Dashboard() {
                                     fontWeight: "700",
                                     color: "#1E293B",
                                     fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                    backgroundColor: "#c8cdd3",
                                     padding: "2px 10px",
                                   }}
                                 >
@@ -2926,7 +2929,6 @@ function Dashboard() {
                                         fontWeight: "700",
                                         color: "#1E293B",
                                         fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                        backgroundColor: "#c8cdd3",
                                         padding: "2px 10px",
                                       }}
                                     >
@@ -2947,7 +2949,6 @@ function Dashboard() {
                                         fontWeight: "700",
                                         color: "#1E293B",
                                         fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                        backgroundColor: "#c8cdd3",
                                         padding: "2px 10px",
                                       }}
                                     >
@@ -2964,7 +2965,6 @@ function Dashboard() {
                                         fontWeight: "700",
                                         color: "#1E293B",
                                         fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                        backgroundColor: "#c8cdd3",
                                         padding: "2px 10px",
                                       }}
                                     >
