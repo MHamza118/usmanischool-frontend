@@ -2773,83 +2773,103 @@ function Dashboard() {
                             ref={dropdownRef}
                             style={{
                               display: "flex",
-                              alignItems: isMobileFilters && showMoreFilters ? "stretch" : "flex-end",
+                              alignItems: "flex-end",
                               flexWrap: "nowrap",
                               gap: "6px",
                               flexDirection: isMobileFilters && showMoreFilters ? "column" : "row",
-                              justifyContent: isMobileFilters && !showMoreFilters ? "center" : "flex-start",
+                              justifyContent: "space-evenly",
                             }}
                           >
-                            <div style={{ display: "flex", flex: "1", justifyContent: "space-evenly", alignItems: "flex-end", gap: "6px" }}>
-                              {/* Targeted Search with calendar */}
-                              <div style={{ display: "flex", flexDirection: "column" }}>
-                                <div
-                                  style={{
-                                    fontSize: "12px",
-                                    fontWeight: "700",
-                                    color: "#000000",
-                                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                    padding: "4px 10px 10px",
-                                  }}
-                                >
-                                  Targeted Search
-                                </div>
-                                <div ref={calendarTriggerRef} style={{ display: "flex", alignItems: "center", justifyContent: "center", flex: 1 }}>
-                                  <img
-                                    src="/calendar.png"
-                                    alt="Calendar"
-                                    onClick={() => setCalendarOpen(!calendarOpen)}
-                                    style={{ height: "36px", width: "36px", cursor: "pointer" }}
-                                  />
-                                  {calendarOpen && calendarTriggerRef.current && createPortal(
-                                    <div data-dropdown-portal="true" style={{
-                                      position: "fixed",
-                                      top: (calendarTriggerRef.current.getBoundingClientRect().bottom + 6) + "px",
-                                      left: (calendarTriggerRef.current.getBoundingClientRect().left + calendarTriggerRef.current.offsetWidth / 2 - 130) + "px",
-                                      background: "#ffffff",
-                                      border: "1px solid #cbd5e1",
-                                      borderRadius: "6px",
-                                      boxShadow: "0 8px 24px rgba(0, 0, 0, 0.25)",
-                                      padding: "12px",
-                                      width: "260px",
-                                      zIndex: 99999,
-                                    }}>
-                                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
-                                        <button onClick={prevMonth} style={{ background: "none", border: "none", fontSize: "20px", fontWeight: "700", color: "#112c4e", cursor: "pointer", padding: "2px 8px", borderRadius: "4px" }}>‹</button>
-                                        <span style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "14px", fontWeight: "700", color: "#112c4e" }}>{monthNames[viewMonth]} {viewYear}</span>
-                                        <button onClick={nextMonth} style={{ background: "none", border: "none", fontSize: "20px", fontWeight: "700", color: "#112c4e", cursor: "pointer", padding: "2px 8px", borderRadius: "4px" }}>›</button>
-                                      </div>
-                                      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "0", marginBottom: "4px" }}>
-                                        {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-                                          <div key={d} style={{ textAlign: "center", fontSize: "11px", fontWeight: "700", color: "#64748b", padding: "2px 0", textTransform: "uppercase" }}>{d}</div>
-                                        ))}
-                                      </div>
-                                      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "2px" }}>
-                                        {calendarDays.map((day, i) => (
-                                          <button
-                                            key={i}
-                                            disabled={!day}
-                                            onClick={() => day && pickDate(day)}
-                                            style={{
-                                              display: "flex", alignItems: "center", justifyContent: "center",
-                                              width: "32px", height: "32px", border: "none", borderRadius: "50%",
-                                              background: day && isSameDay(day) ? "#112c4e" : "none",
-                                              fontSize: "13px", fontWeight: day && isToday(day) ? "700" : "500",
-                                              color: day && isSameDay(day) ? "#ffffff" : day && isToday(day) ? "#0284c7" : "#1e293b",
-                                              cursor: day ? "pointer" : "default", margin: "0 auto",
-                                            }}
-                                          >
-                                            {day || ""}
-                                          </button>
-                                        ))}
-                                      </div>
-                                    </div>,
-                                    document.body
-                                  )}
-                                </div>
+                            {/* Targeted Search with calendar */}
+                            <div style={{ display: "flex", flexDirection: "column" }}>
+                              <div
+                                style={{
+                                  fontSize: "12px",
+                                  fontWeight: "700",
+                                  color: "#000000",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  padding: "4px 10px 10px",
+                                }}
+                              >
+                                Targeted Search
                               </div>
+                              <div ref={calendarTriggerRef} style={{ display: "flex", alignItems: "center", justifyContent: "center", flex: 1 }}>
+                                <img
+                                  src="/calendar.png"
+                                  alt="Calendar"
+                                  onClick={() => setCalendarOpen(!calendarOpen)}
+                                  style={{ height: "36px", width: "36px", cursor: "pointer" }}
+                                />
+                                {calendarOpen && calendarTriggerRef.current && createPortal(
+                                  <div data-dropdown-portal="true" style={{
+                                    position: "fixed",
+                                    top: (calendarTriggerRef.current.getBoundingClientRect().bottom + 6) + "px",
+                                    left: (calendarTriggerRef.current.getBoundingClientRect().left + calendarTriggerRef.current.offsetWidth / 2 - 130) + "px",
+                                    background: "#ffffff",
+                                    border: "1px solid #cbd5e1",
+                                    borderRadius: "6px",
+                                    boxShadow: "0 8px 24px rgba(0, 0, 0, 0.25)",
+                                    padding: "12px",
+                                    width: "260px",
+                                    zIndex: 99999,
+                                  }}>
+                                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
+                                      <button onClick={prevMonth} style={{ background: "none", border: "none", fontSize: "20px", fontWeight: "700", color: "#112c4e", cursor: "pointer", padding: "2px 8px", borderRadius: "4px" }}>‹</button>
+                                      <span style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "14px", fontWeight: "700", color: "#112c4e" }}>{monthNames[viewMonth]} {viewYear}</span>
+                                      <button onClick={nextMonth} style={{ background: "none", border: "none", fontSize: "20px", fontWeight: "700", color: "#112c4e", cursor: "pointer", padding: "2px 8px", borderRadius: "4px" }}>›</button>
+                                    </div>
+                                    <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "0", marginBottom: "4px" }}>
+                                      {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+                                        <div key={d} style={{ textAlign: "center", fontSize: "11px", fontWeight: "700", color: "#64748b", padding: "2px 0", textTransform: "uppercase" }}>{d}</div>
+                                      ))}
+                                    </div>
+                                    <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "2px" }}>
+                                      {calendarDays.map((day, i) => (
+                                        <button
+                                          key={i}
+                                          disabled={!day}
+                                          onClick={() => day && pickDate(day)}
+                                          style={{
+                                            display: "flex", alignItems: "center", justifyContent: "center",
+                                            width: "32px", height: "32px", border: "none", borderRadius: "50%",
+                                            background: day && isSameDay(day) ? "#112c4e" : "none",
+                                            fontSize: "13px", fontWeight: day && isToday(day) ? "700" : "500",
+                                            color: day && isSameDay(day) ? "#ffffff" : day && isToday(day) ? "#0284c7" : "#1e293b",
+                                            cursor: day ? "pointer" : "default", margin: "0 auto",
+                                          }}
+                                        >
+                                          {day || ""}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </div>,
+                                  document.body
+                                )}
+                              </div>
+                            </div>
 
-                              {/* From Time */}
+                            {/* From Time */}
+                            <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                              <div
+                                style={{
+                                  fontSize: "12px",
+                                  fontWeight: "700",
+                                  color: "#1E293B",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  padding: "2px 10px",
+                                }}
+                              >
+                                From:
+                              </div>
+                                <div style={{ display: "flex", gap: "10px" }}>
+                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("fromHour", fromHour, setFromHour, hours12, "Hours(EST)")}</div>
+                                  <div style={{ flex: "0 0 auto", minWidth: "45px" }}>{renderTimeDropdown("fromMin", fromMin, setFromMin, minutes, "Min")}</div>
+                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("fromAmPm", fromAmPm, setFromAmPm, ampmOptions, "AM/PM")}</div>
+                              </div>
+                            </div>
+
+                            {/* To Time */}
+                            {(!isMobileFilters || showMoreFilters) && (
                               <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
                                 <div
                                   style={{
@@ -2860,73 +2880,53 @@ function Dashboard() {
                                     padding: "2px 10px",
                                   }}
                                 >
-                                  From:
+                                  To:
                                 </div>
-                                <div style={{ display: "flex", gap: "4px" }}>
-                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("fromHour", fromHour, setFromHour, hours12, "Hours(EST)")}</div>
-                                  <div style={{ flex: "0 0 auto", minWidth: "45px" }}>{renderTimeDropdown("fromMin", fromMin, setFromMin, minutes, "Min")}</div>
-                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("fromAmPm", fromAmPm, setFromAmPm, ampmOptions, "AM/PM")}</div>
+                                <div style={{ display: "flex", gap: "10px" }}>
+                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("toHour", toHour, setToHour, hours12, "Hours(EST)")}</div>
+                                  <div style={{ flex: "0 0 auto", minWidth: "45px" }}>{renderTimeDropdown("toMin", toMin, setToMin, minutes, "Min")}</div>
+                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("toAmPm", toAmPm, setToAmPm, ampmOptions, "AM/PM")}</div>
                                 </div>
                               </div>
+                            )}
 
-                              {(!isMobileFilters || showMoreFilters) && (
-                                <>
-                                  {/* To Time */}
-                                  <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                                    <div
-                                      style={{
-                                        fontSize: "12px",
-                                        fontWeight: "700",
-                                        color: "#1E293B",
-                                        fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                        padding: "2px 10px",
-                                      }}
-                                    >
-                                      To:
-                                    </div>
-                                    <div style={{ display: "flex", gap: "4px" }}>
-                                      <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("toHour", toHour, setToHour, hours12, "Hours(EST)")}</div>
-                                      <div style={{ flex: "0 0 auto", minWidth: "45px" }}>{renderTimeDropdown("toMin", toMin, setToMin, minutes, "Min")}</div>
-                                      <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("toAmPm", toAmPm, setToAmPm, ampmOptions, "AM/PM")}</div>
-                                    </div>
-                                  </div>
+                            {/* Program Selector */}
+                            {(!isMobileFilters || showMoreFilters) && (
+                              <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                                <div
+                                  style={{
+                                    fontSize: "12px",
+                                    fontWeight: "700",
+                                    color: "#1E293B",
+                                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    padding: "2px 10px",
+                                  }}
+                                >
+                                  Program
+                                </div>
+                                {renderMultiSelectDropdown("programDropdown", selectedPrograms, setSelectedPrograms, ["All Programs", "The Z Suite"], "All Programs", "")}
+                              </div>
+                            )}
 
-                                  {/* Program Selector */}
-                                  <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                                    <div
-                                      style={{
-                                        fontSize: "12px",
-                                        fontWeight: "700",
-                                        color: "#1E293B",
-                                        fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                        padding: "2px 10px",
-                                      }}
-                                    >
-                                      Program
-                                    </div>
-                                    {renderMultiSelectDropdown("programDropdown", selectedPrograms, setSelectedPrograms, ["All Programs", "The Z Suite"], "All Programs", "")}
-                                  </div>
+                            {/* QR Code ID Dropdown */}
+                            {(!isMobileFilters || showMoreFilters) && (
+                              <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                                <div
+                                  style={{
+                                    fontSize: "12px",
+                                    fontWeight: "700",
+                                    color: "#1E293B",
+                                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    padding: "2px 10px",
+                                  }}
+                                >
+                                  QR Code ID
+                                </div>
+                                {renderMultiSelectDropdown("qrCodeDropdown", selectedQrCodes, setSelectedQrCodes, ["All QR Codes", ...qrCodesList], "All QR Codes", "")}
+                              </div>
+                            )}
 
-                                  {/* QR Code ID Dropdown */}
-                                  <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                                    <div
-                                      style={{
-                                        fontSize: "12px",
-                                        fontWeight: "700",
-                                        color: "#1E293B",
-                                        fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                        padding: "2px 10px",
-                                      }}
-                                    >
-                                      QR Code ID
-                                    </div>
-                                    {renderMultiSelectDropdown("qrCodeDropdown", selectedQrCodes, setSelectedQrCodes, ["All QR Codes", ...qrCodesList], "All QR Codes", "")}
-                                  </div>
-                                </>
-                              )}
-                            </div>
-
-                            <div style={{ display: "flex", flexDirection: "column", gap: "4px", justifyContent: "center", alignSelf: "stretch", flex: "0 0 auto" }}>
+                            <div style={{ display: "flex", flexDirection: "column", gap: "4px", justifyContent: "center" }}>
                               {/* Search Button */}
                               <button
                                 onClick={() => {
