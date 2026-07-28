@@ -1233,7 +1233,7 @@ function Dashboard() {
           timestamp: scan.timestamp,
           city: `${scan.deviceInfo?.geo?.city || "Unknown"}, ${scan.deviceInfo?.geo?.country || "Unknown"}`,
           campaign: scan.campaign || "N/A",
-          program: scan.program || scan.campaign || "N/A",
+          program: scan.program && scan.program !== "(TBD)" ? scan.program : (scan.campaign || "The Z Suite (S)1 (E)1"),
           device: `${scan.deviceInfo?.os || "Unknown"} / ${scan.deviceInfo?.browser || "Unknown"}`,
           publisher: (scan.publisher || "Unknown").split("/")[0].trim(),
           status: scan.conversion ? "Converted" : "Not Converted",
@@ -2567,6 +2567,7 @@ function Dashboard() {
                 return true;
               });
               const hasData = uniqueScans.length > 0;
+              const uniquePublishersCount = new Set(uniqueScans.map(s => (s.publisher || "").toLowerCase().trim()).filter(Boolean)).size;
               const totalPages = 50;
               const safePage = Math.max(1, Math.min(page, totalPages));
               const paginatedScans = uniqueScans.slice((safePage - 1) * rowsPerPage, safePage * rowsPerPage);
@@ -2608,11 +2609,26 @@ function Dashboard() {
                           <div
                             style={{
                               display: "grid",
-                              gridTemplateColumns: "repeat(6, 1fr)",
+                              gridTemplateColumns: "repeat(4, 1fr)",
                               gap: "12px",
                               marginBottom: "8px",
                             }}
                           >
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  color: "#000000",
+                                  fontWeight: "700",
+                                  letterSpacing: "0.6px",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                PUBLISHERS
+                              </div>
+                            </div>
                             <div style={{ textAlign: "center" }}>
                               <div
                                 style={{
@@ -2658,51 +2674,6 @@ function Dashboard() {
                                 INVALID TRAFFIC REMOVED
                               </div>
                             </div>
-                            <div style={{ textAlign: "center" }}>
-                              <div
-                                style={{
-                                  fontSize: "13px",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  color: "#000000",
-                                  fontWeight: "700",
-                                  letterSpacing: "0.6px",
-                                  whiteSpace: "nowrap",
-                                }}
-                              >
-                                PENDING VERIFICATION
-                              </div>
-                            </div>
-                            <div style={{ textAlign: "center" }}>
-                              <div
-                                style={{
-                                  fontSize: "13px",
-                                  color: "#000000",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  fontWeight: "700",
-                                  letterSpacing: "0.6px",
-                                  whiteSpace: "nowrap",
-                                }}
-                              >
-                                CLEARING DATE
-                              </div>
-                            </div>
-                            <div style={{ textAlign: "center" }}>
-                              <div
-                                style={{
-                                  fontSize: "13px",
-                                  color: "#000000",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  fontWeight: "700",
-                                  letterSpacing: "0.6px",
-                                  whiteSpace: "nowrap",
-                                }}
-                              >
-                                SETTLEMENTS
-                              </div>
-                            </div>
                           </div>
 
                           <div
@@ -2717,10 +2688,22 @@ function Dashboard() {
                           <div
                             style={{
                               display: "grid",
-                              gridTemplateColumns: "repeat(6, 1fr)",
+                              gridTemplateColumns: "repeat(4, 1fr)",
                               gap: "12px",
                             }}
                           >
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  fontWeight: "800",
+                                }}
+                              >
+                                {uniquePublishersCount}
+                              </div>
+                            </div>
                             <div style={{ textAlign: "center" }}>
                               <div
                                 style={{
@@ -2755,42 +2738,6 @@ function Dashboard() {
                                 }}
                               >
                                 {qualityControlData.invalidTraffic?.total || 0}
-                              </div>
-                            </div>
-                            <div style={{ textAlign: "center" }}>
-                              <div
-                                style={{
-                                  fontSize: "13px",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  fontWeight: "800",
-                                }}
-                              >
-                                {todayPendingCount}
-                              </div>
-                            </div>
-                            <div style={{ textAlign: "center" }}>
-                              <div
-                                style={{
-                                  fontSize: "13px",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  fontWeight: "700",
-                                }}
-                              >
-                                {new Date().toLocaleDateString("en-US")}
-                              </div>
-                            </div>
-                            <div style={{ textAlign: "center" }}>
-                              <div
-                                style={{
-                                  fontSize: "13px",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  fontWeight: "800",
-                                }}
-                              >
-                                {summary.total || 0}
                               </div>
                             </div>
                           </div>
