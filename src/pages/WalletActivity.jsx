@@ -640,10 +640,8 @@ export default function WalletActivity() {
                 <th>Pause Opportunities</th>
                 <th>Verified QR Conversions</th>
                 <th>Conversion Rate</th>
-                <th>CPVC</th>
-                <th>Revenue Distribution</th>
                 <th>Pending</th>
-                <th>Last Reconciled</th>
+                <th>Revenue Distribution</th>
               </tr>
             </thead>
             <tbody>
@@ -689,7 +687,7 @@ export default function WalletActivity() {
                   </td>
                   <td>
                     {walletAccessVerified && pub.name
-                      ? pub.cpvc
+                      ? pub.pending
                       : pub.name
                         ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
                         : ""}
@@ -707,20 +705,6 @@ export default function WalletActivity() {
                         View Details
                       </button>
                     )}
-                  </td>
-                  <td>
-                    {walletAccessVerified && pub.name
-                      ? pub.pending
-                      : pub.name
-                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
-                        : ""}
-                  </td>
-                  <td>
-                    {walletAccessVerified && pub.name
-                      ? pub.lastReconciled
-                      : pub.name
-                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
-                        : ""}
                   </td>
                 </tr>
               ))}
