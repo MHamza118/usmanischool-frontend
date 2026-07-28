@@ -1934,7 +1934,7 @@ body {
 
 .settlement-detail-table th {
     font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     color: #1E293B;
     text-align: center;
@@ -1957,18 +1957,15 @@ body {
 
 .settlement-detail-table .ts-col {
     text-align: left;
-    border-right: 4px solid #fff;
-    width: 48%;
+    width: 33.33%;
 }
 
 .settlement-detail-table .vc-col {
-    padding-right: 12px;
-    width: 22.5%;
+    width: 33.33%;
 }
 
 .settlement-detail-table .st-col {
-    padding-left: 0;
-    width: 22.5%;
+    width: 33.33%;
 }
 
 .ts-date,
@@ -2080,13 +2077,14 @@ body {
     background-color: var(--accent);
     color: white;
     border: none;
-    padding: 4px 8px;
+    padding: 8px 24px;
     border-radius: 4px;
     font-size: 10px;
     font-weight: 600;
     cursor: pointer;
     transition: opacity 0.2s;
     white-space: nowrap;
+    letter-spacing: 1px;
 }
 
 .btn-view-logs:hover {
