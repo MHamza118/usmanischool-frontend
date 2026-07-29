@@ -317,7 +317,7 @@ const TopBar = ({
                   fontSize: "clamp(14px, 1.8vw, 18px)",
                   lineHeight: 1.2,
                 }}>
-                  last [{conversionsPageCount}] of [{todayScansCount.toLocaleString()}]
+                  Last [{conversionsPageCount}] of [{todayScansCount.toLocaleString()}]
                 </span>
               </div>
               <button

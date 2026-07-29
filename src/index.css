@@ -1916,10 +1916,11 @@ body {
 
     .settlement-detail-table .ts-date,
     .settlement-detail-table .ts-time {
-        display: block;
+        display: inline;
+        font-size: 11px;
     }
     .settlement-detail-table .ts-sep {
-        display: none;
+        display: inline;
     }
 
 }
@@ -1938,7 +1939,7 @@ body {
     font-weight: 700;
     color: #1E293B;
     text-align: center;
-    padding: 10px 8px;
+    padding: 6px 8px;
     text-transform: uppercase;
     letter-spacing: 0.02em;
     border-bottom: 2px solid var(--border-color);
@@ -1950,7 +1951,7 @@ body {
     font-size: 13px;
     font-weight: normal;
     color: #1e293b;
-    padding: 10px 8px;
+    padding: 6px 8px;
     text-align: center;
     background: #e8e8e8;
 }
@@ -1960,8 +1961,15 @@ body {
     width: 33.33%;
 }
 
+@media (min-width: 1024px) {
+    .settlement-detail-table .ts-col {
+        white-space: nowrap;
+    }
+}
+
 .settlement-detail-table .vc-col {
     width: 33.33%;
+    padding-left: 8px;
 }
 
 .settlement-detail-table .st-col {
@@ -2077,9 +2085,9 @@ body {
     background-color: var(--accent);
     color: white;
     border: none;
-    padding: 8px 24px;
-    border-radius: 4px;
-    font-size: 10px;
+    padding: 10px 10px;
+    border-radius: 0;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     transition: opacity 0.2s;

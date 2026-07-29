@@ -3039,7 +3039,7 @@ function Dashboard() {
                       </div>
 
                       <div style={{ overflowY: "auto", padding: "0 20px", paddingBottom: "80px", flex: "1" }}>
-                        <div className="dashboard-table-container" style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                        <div className="dashboard-table-container" style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", width: "calc(100% + 40px)", marginLeft: "-20px", marginRight: "-20px", boxSizing: "border-box" }}>
                           {(() => {
                             if (!hasData) {
                               return (
@@ -3322,8 +3322,8 @@ function Dashboard() {
               return true;
             });
             const hasDataTable = uniqueScansTable.length > 0;
-            const headerStyleTable = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B", textAlign: "center", padding: "10px 8px", textTransform: "uppercase", letterSpacing: "0.02em", borderBottom: "2px solid var(--border-color)", background: "#e8e8e8" };
-            const tdStyleTable = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "13px", fontWeight: "normal", color: "#1e293b", padding: "10px 8px", textAlign: "center", background: "#e8e8e8" };
+            const headerStyleTable = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B", textAlign: "center", padding: "6px 8px", textTransform: "uppercase", letterSpacing: "0.02em", borderBottom: "2px solid var(--border-color)", background: "#e8e8e8" };
+            const tdStyleTable = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "13px", fontWeight: "normal", color: "#1e293b", padding: "6px 8px", textAlign: "center", background: "#e8e8e8" };
             const conversionsItemsPerPage = 10;
             const totalPages = Math.max(1, Math.ceil(uniqueScansTable.length / conversionsItemsPerPage));
             const safePage = Math.max(1, Math.min(conversionsPage, totalPages));
