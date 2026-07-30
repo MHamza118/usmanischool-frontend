@@ -2221,12 +2221,12 @@ function Dashboard() {
     <div style={{ display: "flex", flexDirection: "column", gap: "2px", width: "100%" }}>
       <div
         style={{
-          fontSize: "9px",
-          fontWeight: "500",
-          color: "#64748B",
+          fontSize: "12px",
+          fontWeight: "700",
+          color: "#1E293B",
           fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-          height: "9px",
-          lineHeight: "9px",
+          height: "12px",
+          lineHeight: "12px",
           visibility: label ? "visible" : "hidden",
         }}
       >
@@ -2241,7 +2241,7 @@ function Dashboard() {
             alignItems: "center",
             justifyContent: "space-between",
             gap: "4px",
-            border: "1px solid #E2E8F0",
+            border: "1px solid #94A3B8",
             borderRadius: "4px",
             padding: "4px 6px",
             background: "#fff",
@@ -2326,7 +2326,7 @@ function Dashboard() {
               alignItems: "center",
               justifyContent: "space-between",
               gap: "4px",
-              border: "1px solid #E2E8F0",
+              border: "1px solid #94A3B8",
               borderRadius: "4px",
               padding: "4px 6px",
               background: "#fff",
@@ -2952,10 +2952,6 @@ function Dashboard() {
                                   flexShrink: 0,
                                 }}
                               >
-                                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                  <circle cx="11" cy="11" r="8" />
-                                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                                </svg>
                                 Search
                               </button>
 
