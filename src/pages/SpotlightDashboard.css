@@ -1211,7 +1211,7 @@
 
 @media (min-width: 1024px) {
   .spotlight-dashboard .metric-detail-table {
-    table-layout: fixed;
+  table-layout: fixed;
   }
 
   .spotlight-dashboard .metric-detail-table thead th:nth-child(1),
