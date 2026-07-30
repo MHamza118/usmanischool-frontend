@@ -349,17 +349,19 @@ const TopBar = ({
                 transform: "translate(-50%, -50%)",
               }}
             >
-              <span style={{
-                fontSize: (breadcrumbOverride || activeTab !== "conversions") ? "clamp(16px, 2.5vw, 20px)" : "clamp(11px, 1.8vw, 13px)",
-                fontWeight: "700",
-                color: "#ffffff",
-                letterSpacing: "0.5px",
-                lineHeight: 1.2,
-                backgroundColor: "#a0a6ad",
-                padding: "10px 22px",
-              }}>
-                {getBreadcrumbText()}
-              </span>
+              {getBreadcrumbText() && (
+                <span style={{
+                  fontSize: (breadcrumbOverride || activeTab !== "conversions") ? "clamp(16px, 2.5vw, 20px)" : "clamp(11px, 1.8vw, 13px)",
+                  fontWeight: "700",
+                  color: "#ffffff",
+                  letterSpacing: "0.5px",
+                  lineHeight: 1.2,
+                  backgroundColor: "#a0a6ad",
+                  padding: "10px 22px",
+                }}>
+                  {getBreadcrumbText()}
+                </span>
+              )}
             </div>
           )}
           <div
