@@ -2695,7 +2695,7 @@ function Dashboard() {
                             <div style={{ textAlign: "center" }}>
                               <div
                                 style={{
-                                  fontSize: "13px",
+                                  fontSize: "20px",
                                   fontFamily:
                                     "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                                   fontWeight: "800",
@@ -2707,7 +2707,7 @@ function Dashboard() {
                             <div style={{ textAlign: "center" }}>
                               <div
                                 style={{
-                                  fontSize: "13px",
+                                  fontSize: "20px",
                                   fontFamily:
                                     "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                                   fontWeight: "800",
@@ -2719,7 +2719,7 @@ function Dashboard() {
                             <div style={{ textAlign: "center" }}>
                               <div
                                 style={{
-                                  fontSize: "13px",
+                                  fontSize: "20px",
                                   fontFamily:
                                     "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                                   fontWeight: "800",
@@ -2731,7 +2731,7 @@ function Dashboard() {
                             <div style={{ textAlign: "center" }}>
                               <div
                                 style={{
-                                  fontSize: "13px",
+                                  fontSize: "20px",
                                   fontFamily:
                                     "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                                   fontWeight: "800",
@@ -3369,7 +3369,7 @@ function Dashboard() {
                           </thead>
                           <tbody>
                             {paginatedScansTable.map((scan) => (
-                              <tr key={`${scan.timestamp}_${scan.qrCode}_${scan.publisher}`} onClick={() => setCurrentView('SETTLEMENT_DETAIL')} style={{ cursor: "pointer" }}>
+                              <tr key={`${scan.timestamp}_${scan.qrCode}_${scan.publisher}`}>
                                 <td style={tdStyleTable}>{scan.date || "N/A"}</td>
                                 <td style={tdStyleTable}>{scan.time || "N/A"}</td>
                                 <td style={{ ...tdStyleTable, whiteSpace: "nowrap" }}>{scan.timestamp ? new Date(scan.timestamp).toLocaleString() : "N/A"}</td>
