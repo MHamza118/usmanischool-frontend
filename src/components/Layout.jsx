@@ -469,27 +469,23 @@ const Layout = ({ children }) => {
                   <tr>
                     <th style="width: 15%;">Metric</th>
                     <th style="width: 35%;">Description of Metric</th>
-                    <th style="width: 25%;">Total Converted QR</th>
-                    <th style="width: 25%;">Performance Results</th>
+                    <th style="width: 50%;">Performance Results</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td>A2AR</td>
                     <td>Attention to Action Rate</td>
-                    <td>10</td>
                     <td><span class="performance-badge">Exceptional</span></td>
                   </tr>
                   <tr>
                     <td>ARV</td>
                     <td>Attention Response Velocity</td>
-                    <td>10</td>
                     <td><span class="performance-badge">Fast</span></td>
                   </tr>
                   <tr>
                     <td>ACI</td>
                     <td>Attention Composite Index</td>
-                    <td>10</td>
                     <td><span class="performance-badge">Above Benchmark</span></td>
                   </tr>
                 </tbody>
@@ -1903,21 +1899,7 @@ const Layout = ({ children }) => {
                                   >
                                     Description of Metric
                                   </th>
-                                  <th
-                                    style={{
-                                      padding: "8px 16px",
-                                      textAlign: "left",
-                                      fontWeight: "bold",
-                                      color: "#000000",
-                                      fontSize: "10px",
-                                      textTransform: "uppercase",
-                                      letterSpacing: "0.05em",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                    }}
-                                  >
-                                    Total Converted QR
-                                  </th>
+
                                   <th
                                     style={{
                                       padding: "8px 16px",
@@ -1960,18 +1942,7 @@ const Layout = ({ children }) => {
                                   >
                                     Attention to Action Rate
                                   </td>
-                                  <td
-                                    style={{
-                                      padding: "8px 16px",
-                                      color: "#1e293b",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      backgroundColor: "#e8e8e8",
-                                      whiteSpace: "nowrap",
-                                    }}
-                                  >
-                                    10
-                                  </td>
+
                                   <td
                                     style={{
                                       padding: "8px 16px",
@@ -2020,18 +1991,7 @@ const Layout = ({ children }) => {
                                   >
                                     Attention Response Velocity
                                   </td>
-                                  <td
-                                    style={{
-                                      padding: "8px 16px",
-                                      color: "#1e293b",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      backgroundColor: "#e8e8e8",
-                                      whiteSpace: "nowrap",
-                                    }}
-                                  >
-                                    10
-                                  </td>
+
                                   <td
                                     style={{
                                       padding: "8px 16px",
@@ -2080,18 +2040,7 @@ const Layout = ({ children }) => {
                                   >
                                     Attention Composite Index
                                   </td>
-                                  <td
-                                    style={{
-                                      padding: "8px 16px",
-                                      color: "#1e293b",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      backgroundColor: "#e8e8e8",
-                                      whiteSpace: "nowrap",
-                                    }}
-                                  >
-                                    10
-                                  </td>
+
                                   <td
                                     style={{
                                       padding: "8px 16px",

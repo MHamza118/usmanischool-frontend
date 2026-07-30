@@ -281,7 +281,6 @@ export default function SpotlightDashboard() {
             <tr>
               <th>Metric</th>
               <th>Description of Metric</th>
-              <th>Total Converted QR</th>
               <th>Performance Rating</th>
               <th>View Details</th>
             </tr>
@@ -290,11 +289,7 @@ export default function SpotlightDashboard() {
             <tr>
               <td className="metric-name">A2AR</td>
               <td className="metric-description">Attention to Action Rate</td>
-              <td className="metric-value">
-                <div className="value-with-period">
-                  <div className="value-period">{selectedDateText}</div>
-                </div>
-              </td>
+
               <td className="metric-performance">
                 <span className="performance-badge">
                   Exceptional
@@ -309,11 +304,7 @@ export default function SpotlightDashboard() {
             <tr>
               <td className="metric-name">ARV</td>
               <td className="metric-description">Attention Response Velocity</td>
-              <td className="metric-value">
-                <div className="value-with-period">
-                  <div className="value-period">{selectedDateText}</div>
-                </div>
-              </td>
+
               <td className="metric-performance">
                 <span className="performance-badge">
                   Fast
@@ -328,11 +319,7 @@ export default function SpotlightDashboard() {
             <tr>
               <td className="metric-name">ACI</td>
               <td className="metric-description">Attention Composite Index</td>
-              <td className="metric-value">
-                <div className="value-with-period">
-                  <div className="value-period">{selectedDateText}</div>
-                </div>
-              </td>
+
               <td className="metric-performance">
                 <span className="performance-badge">
                   Above Benchmark
