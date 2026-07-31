@@ -120,17 +120,6 @@ const rightFees = [
   },
 ];
 
-const WALLET_SUMMARY_VALUES = {
-  totalPauseOpportunities: "[ 1250 ]",
-  totalVerifiedConversions: "[ 72 ]",
-  averageConversionRate: "[ 5.8% ]",
-  averageRangeSpend: "[ 453.12 ]",
-  averageCPVC: "[ 6.25 ]",
-};
-
-const NBSP = '\u00A0';
-const EMPTY_SUMMARY_VALUE = '[' + NBSP + NBSP + NBSP + NBSP + NBSP + ']';
-
 const PUBLISHER_TABLE_DATA = [
   {
     name: "Tubi",
@@ -154,6 +143,50 @@ const PUBLISHER_TABLE_DATA = [
     pending: "17",
     lastReconciled: "6/15 26",
   },
+  {
+    name: "Samsung TV +",
+    img: "/samsung.png",
+    opportunities: "450",
+    conversions: "21",
+    conversionRate: "5.2",
+    spend: "468.00",
+    cpvc: "6.00",
+    pending: "12",
+    lastReconciled: "6/15 26",
+  },
+  {
+    name: "LG Channel",
+    img: "/lg.png",
+    opportunities: "380",
+    conversions: "18",
+    conversionRate: "4.8",
+    spend: "460.00",
+    cpvc: "6.00",
+    pending: "9",
+    lastReconciled: "6/15 26",
+  },
+  {
+    name: "Netflix",
+    img: "/netflix-logo-icon.svg",
+    opportunities: "520",
+    conversions: "26",
+    conversionRate: "5.0",
+    spend: "470.00",
+    cpvc: "6.00",
+    pending: "14",
+    lastReconciled: "6/15 26",
+  },
+  {
+    name: "Disney +",
+    img: "/disney.png",
+    opportunities: "410",
+    conversions: "20",
+    conversionRate: "4.9",
+    spend: "465.00",
+    cpvc: "6.00",
+    pending: "11",
+    lastReconciled: "6/15 26",
+  },
 ];
 
 const PublisherIcon = ({ name }) => {
@@ -168,11 +201,14 @@ const PublisherIcon = ({ name }) => {
   const iconMap = {
     Tubi: "/tubi.jpg",
     "Roku Channel": "/roku.png",
+    "Samsung TV +": "/samsung.png",
+    "LG Channel": "/lg.png",
+    Netflix: "/netflix-logo-icon.svg",
+    "Disney +": "/disney.png",
     Hulu: "/hulu.png",
     YouTube: "/youtube.png",
     "YouTube TV": "/youtube.png",
     "Prime Video": "/primeVideo.png",
-    Netflix: "/netflix-logo-icon.svg",
     Peacock: "/peacock-logo.svg",
     Betflix: "/netflix-logo-icon.svg",
   };
@@ -202,12 +238,7 @@ export default function WalletActivity() {
   const {
     setActiveTab,
     setWalletReportData,
-    setWalletSummaryData,
-    setShowQueueModal,
     setBreadcrumbOverride,
-    todayScansCount,
-    setTodayScansCount,
-    selectedDate,
   } = useContext(QueueContext);
   const [wallet, setWallet] = useState({
     balance: 0,
@@ -244,27 +275,6 @@ export default function WalletActivity() {
     fetchWalletData();
   }, []);
 
-  useEffect(() => {
-    fetchTodayScanCount();
-  }, [selectedDate]);
-
-  const fetchTodayScanCount = async () => {
-    try {
-      const response = await api.get('/analytics/scans?limit=100000&sortBy=timestamp&sortOrder=desc');
-      const rawScans = response.data?.scans || [];
-      const filterDate = selectedDate || new Date();
-      const filterKey = `${filterDate.getFullYear()}-${filterDate.getMonth()}-${filterDate.getDate()}`;
-      const todayCount = rawScans.filter((s) => {
-        if (!s.timestamp) return false;
-        const d = new Date(s.timestamp);
-        return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === filterKey;
-      }).length;
-      setTodayScansCount(todayCount);
-    } catch (error) {
-      console.error("Error fetching scan count:", error);
-    }
-  };
-
   const fetchWalletData = async () => {
     try {
       setLoading(true);
@@ -287,36 +297,6 @@ export default function WalletActivity() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleAddToReport = () => {
-    const summaryData = {
-      totalPauseOpportunities: walletAccessVerified
-        ? WALLET_SUMMARY_VALUES.totalPauseOpportunities
-        : EMPTY_SUMMARY_VALUE,
-      totalVerifiedConversions: walletAccessVerified
-        ? WALLET_SUMMARY_VALUES.totalVerifiedConversions
-        : EMPTY_SUMMARY_VALUE,
-      averageConversionRate: walletAccessVerified
-        ? WALLET_SUMMARY_VALUES.averageConversionRate
-        : EMPTY_SUMMARY_VALUE,
-      averageRangeSpend: walletAccessVerified
-        ? WALLET_SUMMARY_VALUES.averageRangeSpend
-        : EMPTY_SUMMARY_VALUE,
-      averageCPVC: walletAccessVerified
-        ? WALLET_SUMMARY_VALUES.averageCPVC
-        : EMPTY_SUMMARY_VALUE,
-      publishers: [
-        { name: "Tubi", img: "/tubi.jpg" },
-        { name: "Roku Channel", img: "/roku.png" },
-        { name: "" },
-        { name: "" },
-        { name: "" },
-      ],
-    };
-
-    setWalletSummaryData(summaryData);
-    setShowQueueModal(true);
   };
 
   const handleRevenuePrint = () => {
@@ -542,25 +522,160 @@ export default function WalletActivity() {
     <>
       {/* Transparency Section */}
       <div className="transparency-section">
-        <div className="transparency-title">
-          <span className="transparency-text">White - Box Transparency</span>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-evenly",
+            alignItems: "center",
+            gap: "12px",
+            width: "100%",
+          }}
+        >
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-evenly",
+            gap: "12px",
+            backgroundColor: "#f0f4f8",
+            padding: "20px",
+            fontFamily: "Arial, sans-serif",
+            alignItems: "center",
+            flex: "1 1 auto",
+          }}
+        >
+          {[
+            {
+              titleLine1: "BEGINNING",
+              titleLine2: "BALANCE",
+              value: "$ 200,000",
+              image: "/balance.png",
+            },
+            {
+              titleLine1: "VERRIFIED",
+              titleLine2: "CONVERSIONS",
+              value: "12",
+              image: "/vc.png",
+            },
+            {
+              titleLine1: "PENDING",
+              titleLine2: "CLEARENCE",
+              value: "9",
+              image: "/pendingclearance.png",
+            },
+            {
+              titleLine1: "CLEARED FOR",
+              titleLine2: "PAYMENT",
+              value: "7/31/26",
+              image: "/cfp.png",
+            },
+            {
+              titleLine1: "TODAY 'S",
+              titleLine2: "ACTIVITY",
+              value: "$ 45.00",
+              image: "/todayactivity.png",
+            },
+            {
+              titleLine1: "END",
+              titleLine2: "BALANCE",
+              value: "$199,055",
+              image: "/endbalance.png",
+            },
+          ].map((card, index) => (
+            <div
+              key={index}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+              }}
+            >
+              <div style={{ display: "flex", width: "100%", paddingLeft: "53px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "100%",
+                    minWidth: "90px",
+                    marginBottom: "6px",
+                  }}
+                >
+                <div
+                  style={{
+                    fontSize: "11px",
+                    fontWeight: "bold",
+                    color: "#000000",
+                    lineHeight: "1.2",
+                  }}
+                >
+                  {card.titleLine1}
+                </div>
+                <div
+                  style={{
+                    fontSize: "11px",
+                    fontWeight: "bold",
+                    color: "#000000",
+                    lineHeight: "1.2",
+                  }}
+                >
+                  {card.titleLine2}
+                </div>
+              </div>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "8px",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    minWidth: "45px",
+                    marginTop: "-4px",
+                  }}
+                >
+                  <img
+                    src={card.image}
+                    alt={card.titleLine2}
+                    style={{
+                      height: "40px",
+                      objectFit: "contain",
+                      display: "block",
+                    }}
+                  />
+                </div>
+                <div
+                  style={{
+                    border: "2px solid #000000",
+                    backgroundColor: "#ffffff",
+                    padding: "10px 14px",
+                    fontSize: "16px",
+                    fontWeight: "bold",
+                    color: "#000000",
+                    textAlign: "center",
+                    minWidth: "90px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {card.value}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
-        <div className="placeholder-box"></div>
 
         {/* Secured Access — moved up to sit parallel to the heading */}
-        <div className="secured-access secured-access-top">
-          <div className="wallet-icons">
-            <img src="/wallet.png" alt="wallet" className="wallet-icon" />
-            <img
-              src="/wallet1.png"
-              alt="wallet access badge"
-              className="wallet-icon wallet-icon-secondary"
-            />
-          </div>
+        <div style={{ display: "flex", flexShrink: 0, alignSelf: "center", marginTop: "5px" }}>
           <div className="secured-content">
-            <div className="secured-label">Viewing Access</div>
-            <button
-              className="secured-badge"
+            <div
               onClick={() => {
                 setOtpStep("phone");
                 setOtpPhone("");
@@ -568,66 +683,74 @@ export default function WalletActivity() {
                 setOtpError("");
                 setShowOtpModal(true);
               }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                backgroundColor: "#0a192f",
+                width: "fit-content",
+                fontFamily: "sans-serif",
+                cursor: "pointer",
+              }}
             >
-              Verified Access Required
-            </button>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: "#111",
+                }}
+              >
+                <img
+                  src="/managefunds.png"
+                  alt="Wallet with Red Padlock"
+                  style={{
+                    height: "60px",
+                    objectFit: "contain",
+                    display: "block",
+                  }}
+                />
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  backgroundColor: "#0c2238",
+                  padding: "0 20px",
+                }}
+              >
+                <div
+                  style={{
+                    color: "#ffffff",
+                    fontSize: "12px",
+                    fontWeight: "bold",
+                    textAlign: "center",
+                    paddingBottom: "4px",
+                  }}
+                >
+                  Manage Funds
+                </div>
+                <div
+                  style={{
+                    color: "#ffffff",
+                    fontSize: "13px",
+                    fontWeight: "bold",
+                    textAlign: "center",
+                    paddingTop: "4px",
+                  }}
+                >
+                  Access Verification
+                </div>
+              </div>
+            </div>
           </div>
+        </div>
         </div>
       </div>
 
       {/* Yellow Divider */}
       <div className="yellow-divider"></div>
-
-      {/* 7 Day Wallet Summary and Secured Access */}
-      <div className="wallet-summary-section">
-
-        <div className="summary-left">
-          <h3 className="summary-title">7 Day Wallet Summary</h3>
-          <div className="summary-grid">
-            <div className="summary-section total-section">
-              <div className="summary-section-header">TOTAL</div>
-              <div className="summary-items-container">
-                <div className="summary-item">
-                  <div className="summary-label">Pause Opportunities</div>
-                  <div className="summary-value">
-                    {walletAccessVerified
-                      ? WALLET_SUMMARY_VALUES.totalPauseOpportunities
-                      : EMPTY_SUMMARY_VALUE}
-                  </div>
-                </div>
-                <div className="summary-item">
-                  <div className="summary-label">Verified QR Conversions</div>
-                  <div className="summary-value">
-                    {`[ ${todayScansCount.toLocaleString()} ]`}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="summary-section average-section">
-              <div className="summary-section-header">AVERAGE</div>
-              <div className="summary-items-container">
-                <div className="summary-item">
-                  <div className="summary-label">Conversion Rate</div>
-                  <div className="summary-value">
-                    {walletAccessVerified
-                      ? WALLET_SUMMARY_VALUES.averageConversionRate
-                      : EMPTY_SUMMARY_VALUE}
-                  </div>
-                </div>
-                <div className="summary-item">
-                  <div className="summary-label">CPVC</div>
-                  <div className="summary-value">
-                    {walletAccessVerified
-                      ? WALLET_SUMMARY_VALUES.averageCPVC
-                      : EMPTY_SUMMARY_VALUE}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
 
       {/* Main Container */}
       <div className="wallet-activity-page">
@@ -650,9 +773,10 @@ export default function WalletActivity() {
                 : [
                   { name: "Tubi" },
                   { name: "Roku Channel" },
-                  { name: "" },
-                  { name: "" },
-                  { name: "" },
+                  { name: "Samsung TV +" },
+                  { name: "LG Channel" },
+                  { name: "Netflix" },
+                  { name: "Disney +" },
                 ]
               ).map((pub, idx) => (
                 <tr key={idx}>

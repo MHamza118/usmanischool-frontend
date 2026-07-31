@@ -161,7 +161,7 @@
 /* Yellow Divider */
 .yellow-divider {
     border-top: 4px solid #fbbf24;
-    margin-bottom: 20px;
+    margin-bottom: 0;
     margin-top: -7px;
     width: 100vw;
     position: relative;
