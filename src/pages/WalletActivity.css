@@ -1,3 +1,8 @@
+.page-container:has(.wallet-activity-page) {
+    margin-top: 0;
+    padding-top: 48px;
+}
+
 .wallet-activity-page {
     padding: 0;
     background: #ffffff;
@@ -666,6 +671,10 @@
 @media (max-width: 768px) {
     .wallet-activity-page {
         padding: 16px;
+    }
+
+    .transparency-section {
+        padding: 0 8px;
     }
 
     .wallet-header {

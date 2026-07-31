@@ -125,66 +125,78 @@ const PUBLISHER_TABLE_DATA = [
     name: "Tubi",
     img: "/tubi.jpg",
     opportunities: "750",
+    programs: "6",
+    qrCodeIds: "QR-0001 - QR-0012",
     conversions: "49",
     conversionRate: "6.2",
     spend: "432.68",
     cpvc: "6.00",
-    pending: "23",
+    fraud: "2",
     lastReconciled: "6/15 26",
   },
   {
     name: "Roku Channel",
     img: "/roku.png",
     opportunities: "500",
+    programs: "4",
+    qrCodeIds: "QR-0013 - QR-0021",
     conversions: "23",
     conversionRate: "5.45",
     spend: "472.80",
     cpvc: "6.00",
-    pending: "17",
+    fraud: "1",
     lastReconciled: "6/15 26",
   },
   {
     name: "Samsung TV +",
     img: "/samsung.png",
     opportunities: "450",
+    programs: "3",
+    qrCodeIds: "QR-0022 - QR-0028",
     conversions: "21",
     conversionRate: "5.2",
     spend: "468.00",
     cpvc: "6.00",
-    pending: "12",
+    fraud: "0",
     lastReconciled: "6/15 26",
   },
   {
     name: "LG Channel",
     img: "/lg.png",
     opportunities: "380",
+    programs: "2",
+    qrCodeIds: "QR-0029 - QR-0034",
     conversions: "18",
     conversionRate: "4.8",
     spend: "460.00",
     cpvc: "6.00",
-    pending: "9",
+    fraud: "1",
     lastReconciled: "6/15 26",
   },
   {
     name: "Netflix",
     img: "/netflix-logo-icon.svg",
     opportunities: "520",
+    programs: "6",
+    qrCodeIds: "QR-0035 - QR-0043",
     conversions: "26",
     conversionRate: "5.0",
     spend: "470.00",
     cpvc: "6.00",
-    pending: "14",
+    fraud: "0",
     lastReconciled: "6/15 26",
   },
   {
     name: "Disney +",
     img: "/disney.png",
     opportunities: "410",
+    programs: "4",
+    qrCodeIds: "QR-0044 - QR-0050",
     conversions: "20",
     conversionRate: "4.9",
     spend: "465.00",
     cpvc: "6.00",
-    pending: "11",
+    fraud: "0",
     lastReconciled: "6/15 26",
   },
 ];
@@ -257,6 +269,19 @@ export default function WalletActivity() {
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpError, setOtpError] = useState("");
   const [walletAccessVerified, setWalletAccessVerified] = useState(false);
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+
+  useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const isWideScreen = windowWidth >= 800;
+  const headingScale = Math.max(
+    0.5,
+    Math.min(1, (windowWidth - 800) / 400),
+  );
 
   useEffect(() => {
     setActiveTab("wallet");
@@ -525,22 +550,25 @@ export default function WalletActivity() {
         <div
           style={{
             display: "flex",
+            flexWrap: isWideScreen ? "nowrap" : "wrap",
             justifyContent: "space-evenly",
             alignItems: "center",
-            gap: "12px",
+            gap: `${12 * headingScale}px`,
             width: "100%",
           }}
         >
         <div
           style={{
             display: "flex",
+            flexWrap: isWideScreen ? "nowrap" : "wrap",
             justifyContent: "space-evenly",
-            gap: "12px",
+            gap: `${12 * headingScale}px`,
             backgroundColor: "#f0f4f8",
             padding: "20px",
             fontFamily: "Arial, sans-serif",
             alignItems: "center",
-            flex: "1 1 auto",
+            flex: "1 1 0",
+            minWidth: "0",
           }}
         >
           {[
@@ -587,9 +615,17 @@ export default function WalletActivity() {
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
+                flex: "1 1 auto",
+                minWidth: "0",
               }}
             >
-              <div style={{ display: "flex", width: "100%", paddingLeft: "53px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  width: "100%",
+                  paddingLeft: `${53 * headingScale}px`,
+                }}
+              >
                 <div
                   style={{
                     display: "flex",
@@ -597,13 +633,13 @@ export default function WalletActivity() {
                     alignItems: "center",
                     justifyContent: "center",
                     width: "100%",
-                    minWidth: "90px",
+                    minWidth: `${90 * headingScale}px`,
                     marginBottom: "6px",
                   }}
                 >
                 <div
                   style={{
-                    fontSize: "11px",
+                    fontSize: `${11 * headingScale}px`,
                     fontWeight: "bold",
                     color: "#000000",
                     lineHeight: "1.2",
@@ -613,7 +649,7 @@ export default function WalletActivity() {
                 </div>
                 <div
                   style={{
-                    fontSize: "11px",
+                    fontSize: `${11 * headingScale}px`,
                     fontWeight: "bold",
                     color: "#000000",
                     lineHeight: "1.2",
@@ -636,7 +672,7 @@ export default function WalletActivity() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    minWidth: "45px",
+                    minWidth: `${45 * headingScale}px`,
                     marginTop: "-4px",
                   }}
                 >
@@ -644,7 +680,7 @@ export default function WalletActivity() {
                     src={card.image}
                     alt={card.titleLine2}
                     style={{
-                      height: "40px",
+                      height: `${40 * headingScale}px`,
                       objectFit: "contain",
                       display: "block",
                     }}
@@ -654,12 +690,12 @@ export default function WalletActivity() {
                   style={{
                     border: "2px solid #000000",
                     backgroundColor: "#ffffff",
-                    padding: "10px 14px",
-                    fontSize: "16px",
+                    padding: `${10 * headingScale}px ${14 * headingScale}px`,
+                    fontSize: `${16 * headingScale}px`,
                     fontWeight: "bold",
                     color: "#000000",
                     textAlign: "center",
-                    minWidth: "90px",
+                    minWidth: `${90 * headingScale}px`,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -761,9 +797,12 @@ export default function WalletActivity() {
               <tr>
                 <th>Publisher</th>
                 <th>Pause Opportunities</th>
+                <th>Programs</th>
+                <th>QR CODE ID'S</th>
                 <th>Verified QR Conversions</th>
                 <th>Conversion Rate</th>
-                <th>Pending</th>
+                <th>AVG. CPVC</th>
+                <th>FRAUD</th>
                 <th>Revenue Distribution</th>
               </tr>
             </thead>
@@ -797,6 +836,20 @@ export default function WalletActivity() {
                   </td>
                   <td>
                     {walletAccessVerified && pub.name
+                      ? pub.programs
+                      : pub.name
+                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
+                        : ""}
+                  </td>
+                  <td>
+                    {walletAccessVerified && pub.name
+                      ? pub.qrCodeIds
+                      : pub.name
+                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
+                        : ""}
+                  </td>
+                  <td>
+                    {walletAccessVerified && pub.name
                       ? pub.conversions
                       : pub.name
                         ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
@@ -811,7 +864,14 @@ export default function WalletActivity() {
                   </td>
                   <td>
                     {walletAccessVerified && pub.name
-                      ? pub.pending
+                      ? pub.cpvc
+                      : pub.name
+                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
+                        : ""}
+                  </td>
+                  <td>
+                    {walletAccessVerified && pub.name
+                      ? pub.fraud
                       : pub.name
                         ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
                         : ""}
