@@ -138,6 +138,7 @@ function Dashboard() {
     setCurrentView,
   } = useContext(QueueContext);
   const QUEUE_STORAGE_KEY = "ipauseads-queued-items";
+  const VIEWED_BUTTONS_STORAGE_KEY = "ipauseads-viewed-buttons";
 
   // Helper function to parse device string and extract device type, OS, and browser
   const parseDeviceInfo = (deviceString) => {
@@ -945,6 +946,13 @@ function Dashboard() {
   const [scansError, setScansError] = useState(null);
   const [selectedConversations, setSelectedConversations] = useState({});
   const [downloadedScanExports, setDownloadedScanExports] = useState({});
+  const [viewedButtons, setViewedButtons] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(VIEWED_BUTTONS_STORAGE_KEY)) || {};
+    } catch (error) {
+      return {};
+    }
+  });
   const exportClickTimeoutRef = useRef({});
   const conversionsPageCountRef = useRef(0);
   const [isConversationSelectionMode, setIsConversationSelectionMode] =
@@ -1034,6 +1042,17 @@ function Dashboard() {
     persistQueueItems(queuedItems);
     setQueueCount(queuedItems.length);
   }, [queuedItems]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        VIEWED_BUTTONS_STORAGE_KEY,
+        JSON.stringify(viewedButtons),
+      );
+    } catch (error) {
+      console.error("Error saving viewed buttons to localStorage:", error);
+    }
+  }, [viewedButtons]);
 
   useEffect(() => {
     if (conversionsPageCountRef.current !== conversionsPageCount) {
@@ -3080,7 +3099,9 @@ function Dashboard() {
                                             <td className="vc-col">
                                               <button
                                                 className="btn-view-logs"
+                                                style={{ background: viewedButtons[`conversion_${getScanKey(scan)}`] ? "#b91c1c" : "var(--accent)" }}
                                                 onClick={() => {
+                                                  setViewedButtons((prev) => ({ ...prev, [`conversion_${getScanKey(scan)}`]: true }));
                                                   setSelectedLogRow(scan);
                                                   setShowVerifiedModal(true);
                                                 }}
@@ -3092,7 +3113,9 @@ function Dashboard() {
                                             <td className="st-col">
                                               <button
                                                 className="btn-view-logs"
+                                                style={{ background: viewedButtons[`settlement_${getScanKey(scan)}`] ? "#b91c1c" : "var(--accent)" }}
                                                 onClick={() => {
+                                                  setViewedButtons((prev) => ({ ...prev, [`settlement_${getScanKey(scan)}`]: true }));
                                                   setSelectedLogRow(scan);
                                                   setShowQueueModal(true);
                                                 }}
@@ -3393,9 +3416,10 @@ function Dashboard() {
                                   <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%" }}>
                                     <button
                                       className="action-btn dark"
-                                      style={{ padding: "4px 12px", fontSize: "11px", fontWeight: "700", whiteSpace: "nowrap", background: "#112c4e", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}
+                                      style={{ padding: "4px 12px", fontSize: "11px", fontWeight: "700", whiteSpace: "nowrap", background: viewedButtons[`conversion_${getScanKey(scan)}`] ? "#b91c1c" : "#112c4e", color: "#fff", border: "none", borderRadius: "0px", cursor: "pointer" }}
                                       onClick={(e) => {
                                         e.stopPropagation();
+                                        setViewedButtons((prev) => ({ ...prev, [`conversion_${getScanKey(scan)}`]: true }));
                                         setSelectedLogRow(scan);
                                         setShowVerifiedModal(true);
                                       }}
@@ -3408,9 +3432,10 @@ function Dashboard() {
                                   <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%" }}>
                                     <button
                                       className="action-btn dark"
-                                      style={{ padding: "4px 12px", fontSize: "11px", fontWeight: "700", whiteSpace: "nowrap", background: "#112c4e", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}
+                                      style={{ padding: "4px 12px", fontSize: "11px", fontWeight: "700", whiteSpace: "nowrap", background: viewedButtons[`settlement_${getScanKey(scan)}`] ? "#b91c1c" : "#112c4e", color: "#fff", border: "none", borderRadius: "0px", cursor: "pointer" }}
                                       onClick={(e) => {
                                         e.stopPropagation();
+                                        setViewedButtons((prev) => ({ ...prev, [`settlement_${getScanKey(scan)}`]: true }));
                                         setSelectedLogRow(scan);
                                         setShowQueueModal(true);
                                       }}
