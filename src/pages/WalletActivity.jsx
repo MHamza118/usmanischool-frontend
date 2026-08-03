@@ -120,85 +120,13 @@ const rightFees = [
   },
 ];
 
-const PUBLISHER_TABLE_DATA = [
-  {
-    name: "Tubi",
-    img: "/tubi.jpg",
-    opportunities: "750",
-    programs: "6",
-    qrCodeIds: "QR-0001 - QR-0012",
-    conversions: "49",
-    conversionRate: "6.2",
-    spend: "432.68",
-    cpvc: "6.00",
-    fraud: "2",
-    lastReconciled: "6/15 26",
-  },
-  {
-    name: "Roku Channel",
-    img: "/roku.png",
-    opportunities: "500",
-    programs: "4",
-    qrCodeIds: "QR-0013 - QR-0021",
-    conversions: "23",
-    conversionRate: "5.45",
-    spend: "472.80",
-    cpvc: "6.00",
-    fraud: "1",
-    lastReconciled: "6/15 26",
-  },
-  {
-    name: "Samsung TV +",
-    img: "/samsung.png",
-    opportunities: "450",
-    programs: "3",
-    qrCodeIds: "QR-0022 - QR-0028",
-    conversions: "21",
-    conversionRate: "5.2",
-    spend: "468.00",
-    cpvc: "6.00",
-    fraud: "0",
-    lastReconciled: "6/15 26",
-  },
-  {
-    name: "LG Channel",
-    img: "/lg.png",
-    opportunities: "380",
-    programs: "2",
-    qrCodeIds: "QR-0029 - QR-0034",
-    conversions: "18",
-    conversionRate: "4.8",
-    spend: "460.00",
-    cpvc: "6.00",
-    fraud: "1",
-    lastReconciled: "6/15 26",
-  },
-  {
-    name: "Netflix",
-    img: "/netflix-logo-icon.svg",
-    opportunities: "520",
-    programs: "6",
-    qrCodeIds: "QR-0035 - QR-0043",
-    conversions: "26",
-    conversionRate: "5.0",
-    spend: "470.00",
-    cpvc: "6.00",
-    fraud: "0",
-    lastReconciled: "6/15 26",
-  },
-  {
-    name: "Disney +",
-    img: "/disney.png",
-    opportunities: "410",
-    programs: "4",
-    qrCodeIds: "QR-0044 - QR-0050",
-    conversions: "20",
-    conversionRate: "4.9",
-    spend: "465.00",
-    cpvc: "6.00",
-    fraud: "0",
-    lastReconciled: "6/15 26",
-  },
+const PUBLISHERS = [
+  "Tubi",
+  "Roku Channel",
+  "Samsung TV +",
+  "LG Channel",
+  "Netflix",
+  "Disney +",
 ];
 
 const PublisherIcon = ({ name }) => {
@@ -557,114 +485,175 @@ export default function WalletActivity() {
             width: "100%",
           }}
         >
-        <div
-          style={{
-            display: "flex",
-            flexWrap: isWideScreen ? "nowrap" : "wrap",
-            justifyContent: "space-evenly",
-            gap: `${12 * headingScale}px`,
-            backgroundColor: "#f0f4f8",
-            padding: "20px",
-            fontFamily: "Arial, sans-serif",
-            alignItems: "center",
-            flex: "1 1 0",
-            minWidth: "0",
-          }}
-        >
+          <div
+            style={{
+              display: "flex",
+              flexWrap: isWideScreen ? "nowrap" : "wrap",
+              justifyContent: "space-evenly",
+              gap: `${12 * headingScale}px`,
+              backgroundColor: "#f0f4f8",
+              padding: "20px",
+              fontFamily: "Arial, sans-serif",
+              alignItems: "center",
+              flex: "1 1 0",
+              minWidth: "0",
+            }}
+          >
           {[
             {
               titleLine1: "BEGINNING",
               titleLine2: "BALANCE",
-              value: "$ 200,000",
+              value: "",
               image: "/balance.png",
             },
             {
               titleLine1: "VERRIFIED",
               titleLine2: "CONVERSIONS",
-              value: "12",
+              value: "",
               image: "/vc.png",
             },
             {
-              titleLine1: "PENDING",
-              titleLine2: "CLEARENCE",
-              value: "9",
-              image: "/pendingclearance.png",
+              titleLine1: "FRAUD",
+              titleLine2: "DETECTED",
+              value: "",
+              image: "/frauddetected.png",
             },
             {
               titleLine1: "CLEARED FOR",
               titleLine2: "PAYMENT",
-              value: "7/31/26",
+              value: "",
               image: "/cfp.png",
             },
             {
               titleLine1: "TODAY 'S",
               titleLine2: "ACTIVITY",
-              value: "$ 45.00",
+              value: "",
               image: "/todayactivity.png",
             },
             {
               titleLine1: "END",
               titleLine2: "BALANCE",
-              value: "$199,055",
+              value: "",
               image: "/endbalance.png",
             },
           ].map((card, index) => (
-            <div
-              key={index}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                flex: "1 1 auto",
-                minWidth: "0",
-              }}
-            >
               <div
+                key={index}
                 style={{
                   display: "flex",
-                  width: "100%",
-                  paddingLeft: `${53 * headingScale}px`,
+                  flexDirection: "column",
+                  alignItems: "center",
+                  flex: "1 1 auto",
+                  minWidth: "0",
                 }}
               >
                 <div
                   style={{
                     display: "flex",
-                    flexDirection: "column",
+                    width: "100%",
+                    paddingLeft: `${53 * headingScale}px`,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: "100%",
+                      minWidth: `${90 * headingScale}px`,
+                      marginBottom: "6px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: `${11 * headingScale}px`,
+                        fontWeight: "bold",
+                        color: "#000000",
+                        lineHeight: "1.2",
+                      }}
+                    >
+                      {card.titleLine1}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: `${11 * headingScale}px`,
+                        fontWeight: "bold",
+                        color: "#000000",
+                        lineHeight: "1.2",
+                      }}
+                    >
+                      {card.titleLine2}
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    width: "100%",
-                    minWidth: `${90 * headingScale}px`,
-                    marginBottom: "6px",
+                    gap: "8px",
                   }}
                 >
-                <div
-                  style={{
-                    fontSize: `${11 * headingScale}px`,
-                    fontWeight: "bold",
-                    color: "#000000",
-                    lineHeight: "1.2",
-                  }}
-                >
-                  {card.titleLine1}
-                </div>
-                <div
-                  style={{
-                    fontSize: `${11 * headingScale}px`,
-                    fontWeight: "bold",
-                    color: "#000000",
-                    lineHeight: "1.2",
-                  }}
-                >
-                  {card.titleLine2}
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      minWidth: `${45 * headingScale}px`,
+                      marginTop: "-4px",
+                    }}
+                  >
+                    <img
+                      src={card.image}
+                      alt={card.titleLine2}
+                      style={{
+                        height: `${40 * headingScale}px`,
+                        objectFit: "contain",
+                        display: "block",
+                      }}
+                    />
+                  </div>
+                  <div
+                    style={{
+                      border: "2px solid #000000",
+                      backgroundColor: "#ffffff",
+                      padding: `${10 * headingScale}px ${14 * headingScale}px`,
+                      fontSize: `${16 * headingScale}px`,
+                      fontWeight: "bold",
+                      color: "#000000",
+                      textAlign: "center",
+                      minWidth: `${90 * headingScale}px`,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {card.value}
+                  </div>
                 </div>
               </div>
-              </div>
+            ))}
+          </div>
+
+          {/* Secured Access — moved up to sit parallel to the heading */}
+          <div style={{ display: "flex", flexShrink: 0, alignSelf: "center", marginTop: "5px" }}>
+            <div className="secured-content">
               <div
+                onClick={() => {
+                  setOtpStep("phone");
+                  setOtpPhone("");
+                  setOtpCode("");
+                  setOtpError("");
+                  setShowOtpModal(true);
+                }}
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "center",
-                  gap: "8px",
+                  backgroundColor: "#0a192f",
+                  width: "fit-content",
+                  fontFamily: "sans-serif",
+                  cursor: "pointer",
                 }}
               >
                 <div
@@ -672,15 +661,14 @@ export default function WalletActivity() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    minWidth: `${45 * headingScale}px`,
-                    marginTop: "-4px",
+                    backgroundColor: "#111",
                   }}
                 >
                   <img
-                    src={card.image}
-                    alt={card.titleLine2}
+                    src="/managefunds.png"
+                    alt="Wallet with Red Padlock"
                     style={{
-                      height: `${40 * headingScale}px`,
+                      height: "60px",
                       objectFit: "contain",
                       display: "block",
                     }}
@@ -688,100 +676,40 @@ export default function WalletActivity() {
                 </div>
                 <div
                   style={{
-                    border: "2px solid #000000",
-                    backgroundColor: "#ffffff",
-                    padding: `${10 * headingScale}px ${14 * headingScale}px`,
-                    fontSize: `${16 * headingScale}px`,
-                    fontWeight: "bold",
-                    color: "#000000",
-                    textAlign: "center",
-                    minWidth: `${90 * headingScale}px`,
                     display: "flex",
-                    alignItems: "center",
+                    flexDirection: "column",
                     justifyContent: "center",
+                    alignItems: "center",
+                    backgroundColor: "#0c2238",
+                    padding: "0 20px",
                   }}
                 >
-                  {card.value}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Secured Access — moved up to sit parallel to the heading */}
-        <div style={{ display: "flex", flexShrink: 0, alignSelf: "center", marginTop: "5px" }}>
-          <div className="secured-content">
-            <div
-              onClick={() => {
-                setOtpStep("phone");
-                setOtpPhone("");
-                setOtpCode("");
-                setOtpError("");
-                setShowOtpModal(true);
-              }}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                backgroundColor: "#0a192f",
-                width: "fit-content",
-                fontFamily: "sans-serif",
-                cursor: "pointer",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: "#111",
-                }}
-              >
-                <img
-                  src="/managefunds.png"
-                  alt="Wallet with Red Padlock"
-                  style={{
-                    height: "60px",
-                    objectFit: "contain",
-                    display: "block",
-                  }}
-                />
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  backgroundColor: "#0c2238",
-                  padding: "0 20px",
-                }}
-              >
-                <div
-                  style={{
-                    color: "#ffffff",
-                    fontSize: "12px",
-                    fontWeight: "bold",
-                    textAlign: "center",
-                    paddingBottom: "4px",
-                  }}
-                >
-                  Manage Funds
-                </div>
-                <div
-                  style={{
-                    color: "#ffffff",
-                    fontSize: "13px",
-                    fontWeight: "bold",
-                    textAlign: "center",
-                    paddingTop: "4px",
-                  }}
-                >
-                  Access Verification
+                  <div
+                    style={{
+                      color: "#ffffff",
+                      fontSize: "12px",
+                      fontWeight: "bold",
+                      textAlign: "center",
+                      paddingBottom: "4px",
+                    }}
+                  >
+                    Manage Funds
+                  </div>
+                  <div
+                    style={{
+                      color: "#ffffff",
+                      fontSize: "13px",
+                      fontWeight: "bold",
+                      textAlign: "center",
+                      paddingTop: "4px",
+                    }}
+                  >
+                    Access Verification
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
         </div>
       </div>
 
@@ -802,93 +730,35 @@ export default function WalletActivity() {
                 <th>Verified QR Conversions</th>
                 <th>Conversion Rate</th>
                 <th>AVG. CPVC</th>
-                <th>FRAUD</th>
+                <th>FRAUD DETECTED</th>
                 <th>Revenue Distribution</th>
               </tr>
             </thead>
             <tbody>
-              {(walletAccessVerified
-                ? PUBLISHER_TABLE_DATA
-                : [
-                  { name: "Tubi" },
-                  { name: "Roku Channel" },
-                  { name: "Samsung TV +" },
-                  { name: "LG Channel" },
-                  { name: "Netflix" },
-                  { name: "Disney +" },
-                ]
-              ).map((pub, idx) => (
+              {PUBLISHERS.map((pubName, idx) => (
                 <tr key={idx}>
                   <td className="publisher-cell">
-                    {pub.name && (
-                      <>
-                        <PublisherIcon name={pub.name} />
-                        {pub.name}
-                      </>
-                    )}
+                    <PublisherIcon name={pubName} />
+                    {pubName}
                   </td>
-                  <td>
-                    {walletAccessVerified && pub.name
-                        ? pub.opportunities
-                      : pub.name
-                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
-                        : ""}
-                  </td>
-                  <td>
-                    {walletAccessVerified && pub.name
-                      ? pub.programs
-                      : pub.name
-                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
-                        : ""}
-                  </td>
-                  <td>
-                    {walletAccessVerified && pub.name
-                      ? pub.qrCodeIds
-                      : pub.name
-                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
-                        : ""}
-                  </td>
-                  <td>
-                    {walletAccessVerified && pub.name
-                      ? pub.conversions
-                      : pub.name
-                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
-                        : ""}
-                  </td>
-                  <td>
-                    {walletAccessVerified && pub.name
-                      ? pub.conversionRate
-                      : pub.name
-                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
-                        : ""}
-                  </td>
-                  <td>
-                    {walletAccessVerified && pub.name
-                      ? pub.cpvc
-                      : pub.name
-                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
-                        : ""}
-                  </td>
-                  <td>
-                    {walletAccessVerified && pub.name
-                      ? pub.fraud
-                      : pub.name
-                        ? <span style={{ fontSize: "12px" }}>[{'\u00A0\u00A0\u00A0\u00A0\u00A0'}]</span>
-                        : ""}
-                  </td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
                   <td className="revenue-distribution-cell">
-                    {pub.name && (
-                      <button
-                        className="btn-view-details"
-                        onClick={() => {
-                          setSelectedPublisher(pub.name);
-                          setShowRevenueModal(true);
-                        }}
-                      >
-                        <Eye size={9} strokeWidth={2} />
-                        View Details
-                      </button>
-                    )}
+                    <button
+                      className="btn-view-details"
+                      onClick={() => {
+                        setSelectedPublisher(pubName);
+                        setShowRevenueModal(true);
+                      }}
+                    >
+                      <Eye size={9} strokeWidth={2} />
+                      View Details
+                    </button>
                   </td>
                 </tr>
               ))}
