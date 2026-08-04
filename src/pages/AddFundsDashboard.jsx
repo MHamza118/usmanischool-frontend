@@ -30,7 +30,7 @@ export default function AddFundsDashboard() {
         <div className="top-header">
           <div className="brand-section">
             <span className="brand-logo">
-              <span className="logo-icon">🌿</span>
+              <img src="/starbucks.png" alt="Starbucks" className="brand-logo-img" />
               Starbucks
             </span>
             <ChevronDown className="icon-sm" />
@@ -84,7 +84,7 @@ export default function AddFundsDashboard() {
               {/* From Field */}
               <div className="input-group">
                 <label className="input-label">From</label>
-                <div className="dropdown-field">
+                <div className="dropdown-field dropdown-field-sm">
                   <div className="dropdown-left">
                     <Building2 className="icon-md" />
                     <div>
@@ -100,7 +100,7 @@ export default function AddFundsDashboard() {
               {/* To Field */}
               <div className="input-group">
                 <label className="input-label">To</label>
-                <div className="dropdown-field">
+                <div className="dropdown-field dropdown-field-sm">
                   <div className="dropdown-left">
                     <div className="mini-icon-wrapper">
                       <Wallet className="icon-xs" />
@@ -151,22 +151,21 @@ export default function AddFundsDashboard() {
             <div className="form-footer">
               <div className="security-banner">
                 <ShieldCheck className="icon-md security-icon" />
-                <div>
+                <div className="security-info">
                   <p className="security-title">SECURE & ENCRYPTED</p>
                   <p className="security-desc">
                     All transfers are encrypted and monitored. Your funds are always in your control.
                   </p>
                 </div>
-              </div>
-
-              <div className="action-buttons">
-                <button type="button" className="btn-cancel">
-                  CANCEL
-                </button>
-                <button type="button" className="btn-submit">
-                  <span>REVIEW & TRANSFER</span>
-                  <ArrowRight className="icon-sm" />
-                </button>
+                <div className="action-buttons">
+                  <button type="button" className="btn-cancel">
+                    CANCEL
+                  </button>
+                  <button type="button" className="btn-submit">
+                    <span>REVIEW & TRANSFER</span>
+                    <ArrowRight className="icon-sm" />
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -176,10 +175,10 @@ export default function AddFundsDashboard() {
           <div className="table-card">
             <div>
               {/* Header & Controls */}
-              <div className="table-header-controls">
-                <h3 className="section-title-sm">Recent Transfers</h3>
+              <div>
+                <h2 className="section-title">Recent Transfers</h2>
 
-                <div className="table-controls-right">
+                <div className="table-controls-row">
                   <div className="search-box">
                     <Search className="icon-xs search-icon" />
                     <input
