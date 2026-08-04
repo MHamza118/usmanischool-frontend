@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Eye, X, Printer, Lock, Smartphone, CheckCircle } from "lucide-react";
 import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
@@ -180,6 +180,8 @@ export default function WalletActivity() {
     setWalletReportData,
     setBreadcrumbOverride,
   } = useContext(QueueContext);
+  const navigate = useNavigate();
+  const WALLET_ACCESS_STORAGE_KEY = "ipauseads-wallet-access-verified";
   const [wallet, setWallet] = useState({
     balance: 0,
     brand: "",
@@ -196,7 +198,13 @@ export default function WalletActivity() {
   const [otpStep, setOtpStep] = useState("phone"); // 'phone' | 'code' | 'verified'
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpError, setOtpError] = useState("");
-  const [walletAccessVerified, setWalletAccessVerified] = useState(false);
+  const [walletAccessVerified, setWalletAccessVerified] = useState(() => {
+    try {
+      return localStorage.getItem(WALLET_ACCESS_STORAGE_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
   useEffect(() => {
@@ -455,6 +463,11 @@ export default function WalletActivity() {
       if (res.data.success) {
         setOtpStep("verified");
         setWalletAccessVerified(true);
+        try {
+          localStorage.setItem(WALLET_ACCESS_STORAGE_KEY, "true");
+        } catch {
+          // ignore storage errors
+        }
       } else {
         setOtpError(res.data.message || "Invalid code.");
       }
@@ -466,6 +479,13 @@ export default function WalletActivity() {
       setOtpLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (otpStep === "verified") {
+      const timer = setTimeout(() => setShowOtpModal(false), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [otpStep]);
 
   if (loading) {
     return <div className="loading">Loading wallet activity...</div>;
@@ -641,11 +661,15 @@ export default function WalletActivity() {
             <div className="secured-content">
               <div
                 onClick={() => {
-                  setOtpStep("phone");
-                  setOtpPhone("");
-                  setOtpCode("");
-                  setOtpError("");
-                  setShowOtpModal(true);
+                  if (walletAccessVerified) {
+                    navigate("/add-funds");
+                  } else {
+                    setOtpStep("phone");
+                    setOtpPhone("");
+                    setOtpCode("");
+                    setOtpError("");
+                    setShowOtpModal(true);
+                  }
                 }}
                 style={{
                   display: "flex",
@@ -704,7 +728,9 @@ export default function WalletActivity() {
                       paddingTop: "4px",
                     }}
                   >
-                    Access Verification
+                    {walletAccessVerified
+                      ? "Verified Successfully"
+                      : "Access Verification"}
                   </div>
                 </div>
               </div>
@@ -873,12 +899,6 @@ export default function WalletActivity() {
                   <p className="otp-modal-desc otp-success-text">
                     Wallet access verified successfully!
                   </p>
-                  <button
-                    className="otp-submit-btn"
-                    onClick={() => setShowOtpModal(false)}
-                  >
-                    Continue to Wallet
-                  </button>
                 </>
               )}
             </div>

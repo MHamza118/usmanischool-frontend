@@ -10,6 +10,7 @@ import Dashboard from "./pages/Dashboard";
 import UserManagement from "./pages/UserManagement";
 import BillingCenter from "./pages/BillingCenter";
 import WalletActivity from "./pages/WalletActivity";
+import AddFundsDashboard from "./pages/AddFundsDashboard";
 import SpotlightDashboard from "./pages/SpotlightDashboard";
 import PublisherOnboarding from "./pages/PublisherOnboarding";
 import QRLanding from "./pages/QRLanding";
@@ -65,6 +66,14 @@ function App() {
             <ProtectedRoute>
               <Layout>
                 <WalletActivity />
+              </Layout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/add-funds" element={
+            <ProtectedRoute>
+              <Layout>
+                <AddFundsDashboard />
               </Layout>
             </ProtectedRoute>
           } />
