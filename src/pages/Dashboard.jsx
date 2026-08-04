@@ -2690,7 +2690,7 @@ function Dashboard() {
                                   whiteSpace: "nowrap",
                                 }}
                               >
-                                INVALID TRAFFIC REMOVED
+                                INVALID TRAFFIC DETECTED
                               </div>
                             </div>
                           </div>
@@ -2717,7 +2717,7 @@ function Dashboard() {
                                   fontSize: "20px",
                                   fontFamily:
                                     "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  fontWeight: "800",
+                                  fontWeight: "400",
                                 }}
                               >
                                 {uniquePublishersCount}
@@ -2729,7 +2729,7 @@ function Dashboard() {
                                   fontSize: "20px",
                                   fontFamily:
                                     "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  fontWeight: "800",
+                                  fontWeight: "400",
                                 }}
                               >
                                 {todayScansCount.toLocaleString() || "0"}
@@ -2741,7 +2741,7 @@ function Dashboard() {
                                   fontSize: "20px",
                                   fontFamily:
                                     "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  fontWeight: "800",
+                                  fontWeight: "400",
                                 }}
                               >
                                 {todayUniqueQrCount.toLocaleString() || "0"}
@@ -2753,7 +2753,7 @@ function Dashboard() {
                                   fontSize: "20px",
                                   fontFamily:
                                     "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  fontWeight: "800",
+                                  fontWeight: "400",
                                 }}
                               >
                                 {qualityControlData.invalidTraffic?.total || 0}
@@ -3099,9 +3099,8 @@ function Dashboard() {
                                             <td className="vc-col">
                                               <button
                                                 className="btn-view-logs"
-                                                style={{ background: viewedButtons[`conversion_${getScanKey(scan)}`] ? "#b91c1c" : "var(--accent)" }}
+                                                style={{ background: scan.isDuplicate ? "#b91c1c" : "var(--accent)" }}
                                                 onClick={() => {
-                                                  setViewedButtons((prev) => ({ ...prev, [`conversion_${getScanKey(scan)}`]: true }));
                                                   setSelectedLogRow(scan);
                                                   setShowVerifiedModal(true);
                                                 }}
@@ -3113,9 +3112,8 @@ function Dashboard() {
                                             <td className="st-col">
                                               <button
                                                 className="btn-view-logs"
-                                                style={{ background: viewedButtons[`settlement_${getScanKey(scan)}`] ? "#b91c1c" : "var(--accent)" }}
+                                                style={{ background: scan.isDuplicate ? "#b91c1c" : "var(--accent)" }}
                                                 onClick={() => {
-                                                  setViewedButtons((prev) => ({ ...prev, [`settlement_${getScanKey(scan)}`]: true }));
                                                   setSelectedLogRow(scan);
                                                   setShowQueueModal(true);
                                                 }}
@@ -3416,10 +3414,9 @@ function Dashboard() {
                                   <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%" }}>
                                     <button
                                       className="action-btn dark"
-                                      style={{ padding: "4px 12px", fontSize: "11px", fontWeight: "700", whiteSpace: "nowrap", background: viewedButtons[`conversion_${getScanKey(scan)}`] ? "#b91c1c" : "#112c4e", color: "#fff", border: "none", borderRadius: "0px", cursor: "pointer" }}
+                                      style={{ padding: "4px 12px", fontSize: "11px", fontWeight: "700", whiteSpace: "nowrap", background: scan.isDuplicate ? "#b91c1c" : "#112c4e", color: "#fff", border: "none", borderRadius: "0px", cursor: "pointer" }}
                                       onClick={(e) => {
                                         e.stopPropagation();
-                                        setViewedButtons((prev) => ({ ...prev, [`conversion_${getScanKey(scan)}`]: true }));
                                         setSelectedLogRow(scan);
                                         setShowVerifiedModal(true);
                                       }}
@@ -3432,10 +3429,9 @@ function Dashboard() {
                                   <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%" }}>
                                     <button
                                       className="action-btn dark"
-                                      style={{ padding: "4px 12px", fontSize: "11px", fontWeight: "700", whiteSpace: "nowrap", background: viewedButtons[`settlement_${getScanKey(scan)}`] ? "#b91c1c" : "#112c4e", color: "#fff", border: "none", borderRadius: "0px", cursor: "pointer" }}
+                                      style={{ padding: "4px 12px", fontSize: "11px", fontWeight: "700", whiteSpace: "nowrap", background: scan.isDuplicate ? "#b91c1c" : "#112c4e", color: "#fff", border: "none", borderRadius: "0px", cursor: "pointer" }}
                                       onClick={(e) => {
                                         e.stopPropagation();
-                                        setViewedButtons((prev) => ({ ...prev, [`settlement_${getScanKey(scan)}`]: true }));
                                         setSelectedLogRow(scan);
                                         setShowQueueModal(true);
                                       }}
