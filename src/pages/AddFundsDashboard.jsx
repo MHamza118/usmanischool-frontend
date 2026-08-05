@@ -61,6 +61,31 @@ export default function AddFundsDashboard() {
               <p className="stat-label">Cleared</p>
               <p className="stat-value">$135,670.00</p>
             </div>
+
+            <div
+              style={{
+                borderLeft: "1px solid #e5e7eb",
+                alignSelf: "stretch",
+              }}
+            ></div>
+
+            <div
+              className="stat-item"
+              style={{
+                border: "2px solid #000000",
+                borderLeft: "2px solid #000000",
+                borderRadius: "0px",
+                padding: "6px 14px",
+              }}
+            >
+              <p
+                className="stat-label"
+                style={{ color: "#000000", marginBottom: "0px" }}
+              >
+                CMO (NAME)
+              </p>
+              <p className="stat-value">Procurement (Name)</p>
+            </div>
           </div>
         </div>
 
