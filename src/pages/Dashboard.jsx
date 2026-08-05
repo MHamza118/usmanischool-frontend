@@ -608,6 +608,7 @@ function Dashboard() {
   const [goToPage, setGoToPage] = useState("1");
   const [todayPendingCount, setTodayPendingCount] = useState(0);
   const [todayUniqueQrCount, setTodayUniqueQrCount] = useState(0);
+  const [invalidTrafficTotal, setInvalidTrafficTotal] = useState(0);
 
   // DEPRECATED: Demo data for QR conversions summary (COMMENTED OUT - using real DB data instead)
   /*
@@ -1411,6 +1412,15 @@ function Dashboard() {
     }).filter(Boolean));
     setTodayUniqueQrCount(uniqueQr.size);
     setConversionsTotalPages(Math.max(1, Math.ceil(filtered.length / 10)));
+
+    // Invalid traffic: duplicate scan rows for the selected date
+    // (same "same qrCode within same minute" rule the table uses for isDuplicate)
+    const invalidCount = filtered.filter((s) => s.isDuplicate).length;
+    setInvalidTrafficTotal(invalidCount);
+    setQualityControlData((prev) => ({
+      ...prev,
+      invalidTraffic: { total: invalidCount, categories: {}, logs: [] },
+    }));
   }, [qrScansData, selectedDate, setTodayScansCount]);
 
   // Filter states (still used for analytics summary)
@@ -2758,7 +2768,7 @@ function Dashboard() {
                                   fontWeight: "400",
                                 }}
                               >
-                                {qualityControlData.invalidTraffic?.total || 0}
+                                {invalidTrafficTotal.toLocaleString() || "0"}
                               </div>
                             </div>
                           </div>
