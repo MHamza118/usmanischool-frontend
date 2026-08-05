@@ -200,7 +200,7 @@ export default function WalletActivity() {
   const [otpError, setOtpError] = useState("");
   const [walletAccessVerified, setWalletAccessVerified] = useState(() => {
     try {
-      return localStorage.getItem(WALLET_ACCESS_STORAGE_KEY) === "true";
+      return sessionStorage.getItem(WALLET_ACCESS_STORAGE_KEY) === "true";
     } catch {
       return false;
     }
@@ -464,7 +464,7 @@ export default function WalletActivity() {
         setOtpStep("verified");
         setWalletAccessVerified(true);
         try {
-          localStorage.setItem(WALLET_ACCESS_STORAGE_KEY, "true");
+          sessionStorage.setItem(WALLET_ACCESS_STORAGE_KEY, "true");
         } catch {
           // ignore storage errors
         }

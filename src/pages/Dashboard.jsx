@@ -3111,7 +3111,7 @@ function Dashboard() {
                                             <td className="vc-col">
                                               <button
                                                 className="btn-view-logs"
-                                                style={{ background: scan.isDuplicate ? "#b91c1c" : "var(--accent)" }}
+                                                style={{ background: "var(--accent)" }}
                                                 onClick={() => {
                                                   setSelectedLogRow(scan);
                                                   setShowVerifiedModal(true);
@@ -3124,7 +3124,7 @@ function Dashboard() {
                                             <td className="st-col">
                                               <button
                                                 className="btn-view-logs"
-                                                style={{ background: scan.isDuplicate ? "#b91c1c" : "var(--accent)" }}
+                                                style={{ background: "var(--accent)" }}
                                                 onClick={() => {
                                                   setSelectedLogRow(scan);
                                                   setShowQueueModal(true);
