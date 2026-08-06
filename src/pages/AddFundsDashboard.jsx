@@ -112,6 +112,9 @@ export default function AddFundsDashboard() {
           </div>
         </div>
 
+        {/* Yellow Divider */}
+        <div className="yellow-divider"></div>
+
         {/* Main Content Grid */}
         <div className="main-grid">
 
