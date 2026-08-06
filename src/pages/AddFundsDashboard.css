@@ -300,7 +300,6 @@
 }
 
 .icon-wrapper {
-  padding: 8px;
   border-radius: 50%;
   color: #374151;
   display: flex;
@@ -342,12 +341,14 @@
   align-items: center;
   justify-content: space-between;
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: 0px;
   padding: 12px;
   background-color: #ffffff;
   cursor: pointer;
   transition: border-color 0.2s;
   flex: 1;
+  height: 46px;
+  box-sizing: border-box;
 }
 
 .afd-dropdown-row {
@@ -361,6 +362,68 @@
   height: 46px;
   flex-shrink: 0;
   object-fit: contain;
+}
+
+.afd-select {
+  position: relative;
+  flex: 1;
+}
+
+.afd-select .dropdown-left {
+  flex: 1;
+  justify-content: center;
+}
+
+.afd-select-options {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.afd-select-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.afd-select-option:hover {
+  background: #f9fafb;
+}
+
+.afd-select-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.afd-select-black,
+.afd-select-title-row .dropdown-sub.afd-select-black {
+  color: #000000;
+}
+
+.afd-select-title-row .dropdown-title {
+  font-weight: 400;
+}
+
+.dropdown-field-sm .afd-select-title-row .dropdown-sub,
+.afd-select-option .afd-select-title-row .dropdown-sub {
+  font-weight: 400;
+}
+
+.dropdown-field-sm .afd-select-title-row .dropdown-sub {
+  font-size: 12px;
+}
+
+.afd-select-option .afd-select-title-row .dropdown-sub {
+  font-size: 14px;
 }
 
 .afd-addfunds-icon {
@@ -424,9 +487,12 @@
 .custom-input-group {
   display: flex;
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: 0px;
   overflow: hidden;
   background-color: #ffffff;
+  flex: 1;
+  height: 46px;
+  box-sizing: border-box;
 }
 
 .custom-input-group:focus-within {
@@ -525,6 +591,13 @@
   color: #4b5563;
   flex-shrink: 0;
   margin-top: 2px;
+}
+
+.afd-security-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .security-title {

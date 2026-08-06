@@ -2,7 +2,6 @@ import {
   Eye,
   Search,
   Printer,
-  ShieldCheck,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -14,6 +13,13 @@ import { useState, useEffect } from "react";
 export default function AddFundsDashboard() {
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
   const [addFundsChecked, setAddFundsChecked] = useState(false);
+  const [fromOpen, setFromOpen] = useState(false);
+  const [fromAccount, setFromAccount] = useState("110-37-69428");
+
+  const fromOptions = [
+    { number: "110-37-69428", holding: "HOLDING 001" },
+    { number: "110-37-78943", holding: "HOLDING 001" },
+  ];
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
@@ -141,14 +147,43 @@ export default function AddFundsDashboard() {
                 <label className="input-label">From</label>
                 <div className="afd-dropdown-row">
                   <img src="/checkmark1.png" alt="Checkmark" className="icon-md afd-dropdown-icon" />
-                  <div className="dropdown-field dropdown-field-sm">
-                    <div className="dropdown-left">
-                      <div>
-                        <p className="dropdown-title">JPMorgan Chase Corporate Account</p>
-                        <p className="dropdown-sub">•••• 4567</p>
+                  <div className="afd-select">
+                    <div
+                      className="dropdown-field dropdown-field-sm"
+                      onClick={() => setFromOpen(!fromOpen)}
+                    >
+                      <div className="dropdown-left">
+                        <div className="afd-select-title-row">
+                          <p className="dropdown-title afd-select-black">{fromAccount}</p>
+                          <p className="dropdown-sub afd-select-black">HOLDING 001</p>
+                        </div>
                       </div>
+                      <ChevronDown className="icon-sm" />
                     </div>
-                    <ChevronDown className="icon-sm" />
+                    {fromOpen && (
+                      <div className="afd-select-options">
+                        {fromOptions.map((opt) => (
+                          <div
+                            key={opt.number}
+                            className="afd-select-option"
+                            onClick={() => {
+                              setFromAccount(opt.number);
+                              setFromOpen(false);
+                            }}
+                          >
+                            <img
+                              src={fromAccount === opt.number ? "/checkmark1.png" : "/checkmark.png"}
+                              alt="Checkmark"
+                              className="icon-md afd-dropdown-icon"
+                            />
+                            <div className="afd-select-title-row">
+                              <p className="dropdown-title afd-select-black">{opt.number}</p>
+                              <p className="dropdown-sub afd-select-black">{opt.holding}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
                 <p className="input-hint">Funds can only be transferred from your approved JPMorgan Chase corporate account.</p>
@@ -161,10 +196,7 @@ export default function AddFundsDashboard() {
                   <img src="/checkmark1.png" alt="Checkmark" className="icon-md afd-dropdown-icon" />
                   <div className="dropdown-field dropdown-field-sm">
                     <div className="dropdown-left">
-                      <div>
-                        <p className="dropdown-title">Starbucks iPause Brand Wallet</p>
-                        <p className="dropdown-sub">Wallet ID: STBX-1001</p>
-                      </div>
+                      <div></div>
                     </div>
                     <ChevronDown className="icon-sm" />
                   </div>
@@ -174,31 +206,32 @@ export default function AddFundsDashboard() {
               {/* Amount Input */}
               <div className="input-group">
                 <label className="input-label">Amount</label>
-                <div className="custom-input-group">
-                  <span className="currency-addon">USD</span>
-                  <input
-                    type="text"
-                    placeholder="Enter amount"
-                    className="text-input"
-                  />
+                <div className="afd-dropdown-row">
+                  <img src="/checkmark1.png" alt="Checkmark" className="icon-md afd-dropdown-icon" />
+                  <div className="dropdown-field dropdown-field-sm">
+                    <div className="dropdown-left">
+                      <div></div>
+                    </div>
+                    <ChevronDown className="icon-sm" />
+                  </div>
                 </div>
               </div>
 
               {/* Verification Access Code */}
               <div className="input-group">
                 <label className="input-label">Verification Access Code</label>
-                <div className="custom-input-group relative-input">
-                  <span className="input-icon-left">
-                    <img src="/checkmark1.png" alt="Checkmark" className="icon-sm" />
-                  </span>
-                  <input
-                    type="password"
-                    placeholder="Enter verification access code"
-                    className="text-input with-icon"
-                  />
-                  <button type="button" className="input-icon-right">
-                    <Eye className="icon-sm" />
-                  </button>
+                <div className="afd-dropdown-row">
+                  <img src="/checkmark1.png" alt="Checkmark" className="icon-md afd-dropdown-icon" />
+                  <div className="custom-input-group relative-input">
+                    <input
+                      type="password"
+                      placeholder="Enter verification access code"
+                      className="text-input"
+                    />
+                    <button type="button" className="input-icon-right">
+                      <Eye className="icon-sm" />
+                    </button>
+                  </div>
                 </div>
                 <p className="input-hint">A verification access code has been sent to your registered email.</p>
               </div>
@@ -207,7 +240,7 @@ export default function AddFundsDashboard() {
             {/* Bottom Security & Actions */}
             <div className="form-footer">
               <div className="security-banner">
-                <ShieldCheck className="icon-md security-icon" />
+                <img src="/checkmark1.png" alt="Checkmark" className="icon-md afd-security-icon" />
                 <div className="security-info">
                   <p className="security-title">SECURE & ENCRYPTED</p>
                   <p className="security-desc">
