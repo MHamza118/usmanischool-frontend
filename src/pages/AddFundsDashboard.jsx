@@ -18,7 +18,7 @@ export default function AddFundsDashboard() {
 
   const fromOptions = [
     { number: "110-37-69428", holding: "HOLDING 001" },
-    { number: "110-37-78943", holding: "HOLDING 001" },
+    { number: "110-37-78943", holding: "HOLDING 002" },
   ];
 
   useEffect(() => {

@@ -339,31 +339,31 @@ const Layout = ({ children }) => {
             </thead>
             <tbody>
               <tr>
-                <td>1-2 sec</td>
+                <td>1-4.9 sec</td>
                 <td>Exceptional</td>
                 <td>Immediate Reaction – very strong attention & curiosity</td>
                 <td></td>
               </tr>
               <tr>
-                <td>2.1-2.5 sec</td>
+                <td>5-7.4 sec</td>
                 <td>Fast</td>
                 <td>Highly Engaged Viewer – strong intent</td>
-                <td>2.3 sec</td>
+                <td>6.2 sec</td>
               </tr>
               <tr>
-                <td>4.6-6 sec</td>
+                <td>7.5-12.0 sec</td>
                 <td>At Benchmark</td>
                 <td>Average Response Velocity, needed moment to act</td>
                 <td></td>
               </tr>
               <tr>
-                <td>6.1-8 sec</td>
+                <td>12.1-16.0 sec</td>
                 <td>Delayed</td>
-                <td>Limited Engagement - hesitation before action</td>
+                <td>Slight hesitation before action</td>
                 <td></td>
               </tr>
               <tr>
-                <td>8.1 - 10 sec</td>
+                <td>16.1-20.0 sec</td>
                 <td>Slow</td>
                 <td>Last Second Engagement – as interest was fading</td>
                 <td></td>
@@ -1532,35 +1532,35 @@ const Layout = ({ children }) => {
                                   <tbody>
                                     {[
                                       {
-                                        range: "1-2 sec",
+                                        range: "1-4.9 sec",
                                         performance: "Exceptional",
                                         interpretation:
                                           "Immediate Reaction – very strong attention & curiosity",
                                         result: "",
                                       },
                                       {
-                                        range: "2.1-2.5 sec",
+                                        range: "5-7.4 sec",
                                         performance: "Fast",
                                         interpretation:
                                           "Highly Engaged Viewer – strong intent",
-                                        result: "2.3 sec",
+                                        result: "6.2 sec",
                                       },
                                       {
-                                        range: "4.6-6 sec",
+                                        range: "7.5-12.0 sec",
                                         performance: "At Benchmark",
                                         interpretation:
                                           "Average Response Velocity, needed moment to act",
                                         result: "",
                                       },
                                       {
-                                        range: "6.1-8 sec",
+                                        range: "12.1-16.0 sec",
                                         performance: "Delayed",
                                         interpretation:
-                                          "Limited Engagement - hesitation before action",
+                                          "Slight hesitation before action",
                                         result: "",
                                       },
                                       {
-                                        range: "8.1 - 10 sec",
+                                        range: "16.1-20.0 sec",
                                         performance: "Slow",
                                         interpretation:
                                           "Last Second Engagement – as interest was fading",

@@ -36,11 +36,11 @@ export default function SpotlightDashboard() {
       title: 'Attention Response Velocity (ARV)',
       description: 'Measures the immediacy of viewer response speed at which attention becomes action',
       data: [
-        { range: '1-2 sec', performance: 'Exceptional', interpretation: 'Immediate Reaction – very strong attention & curiosity' },
-        { range: '2.1-2.5 sec', performance: 'Fast', interpretation: 'Highly Engage Viewer – strong intent' },
-        { range: '4.6-6 sec', performance: 'At Benchmark', interpretation: 'Average Response Velocity , needed moment to act' },
-        { range: '6.1-8 sec', performance: 'Delayed', interpretation: 'Limited Engagement -hesitation before action' },
-        { range: '8.1 - 10 sec', performance: 'Slow', interpretation: 'Last Second Engagement – as interest was fading' }
+        { range: '1-4.9 sec', performance: 'Exceptional', interpretation: 'Immediate Reaction – very strong attention & curiosity' },
+        { range: '5-7.4 sec', performance: 'Fast', interpretation: 'Highly Engage Viewer – strong intent' },
+        { range: '7.5-12.0 sec', performance: 'At Benchmark', interpretation: 'Average Response Velocity , needed moment to act' },
+        { range: '12.1-16.0 sec', performance: 'Delayed', interpretation: 'Slight hesitation before action' },
+        { range: '16.1-20.0 sec', performance: 'Slow', interpretation: 'Last Second Engagement – as interest was fading' }
       ]
     },
     aci: {
@@ -240,7 +240,7 @@ export default function SpotlightDashboard() {
                   if (selectedMetric === 'a2ar' && idx === 0) {
                     resultValue = '5.34%';
                   } else if (selectedMetric === 'arv' && idx === 1) {
-                    resultValue = '2.3 sec';
+                    resultValue = '6.2 sec';
                   } else if (selectedMetric === 'aci' && idx === 1) {
                     resultValue = '4.5';
                   }
