@@ -12,8 +12,22 @@ import {
   ArrowRight,
 } from "lucide-react";
 import "./AddFundsDashboard.css";
+import { useState, useEffect } from "react";
 
 export default function AddFundsDashboard() {
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+
+  useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const headingScale = Math.max(
+    0.5,
+    Math.min(1, (windowWidth - 800) / 400),
+  );
+
   const transfers = [
     { date: "07/30/2025", time: "10:15 AM", amount: "$250,000.00", status: "Completed", ref: "TRF-78291" },
     { date: "07/24/2025", time: "02:45 PM", amount: "$100,000.00", status: "Completed", ref: "TRF-78102" },
@@ -26,65 +40,74 @@ export default function AddFundsDashboard() {
     <div className="dashboard-container">
       <div className="dashboard-wrapper">
 
-        {/* Top Header Bar */}
-        <div className="top-header">
-          <div className="brand-section">
-            <span className="brand-logo">
-              <img src="/starbucks.png" alt="Starbucks" className="brand-logo-img" />
-              Starbucks
-            </span>
-            <ChevronDown className="icon-sm" />
-          </div>
-
-          <div className="stats-group">
-            <div className="stat-item">
-              <p className="stat-label">Wallet Balance</p>
-              <p className="stat-value">$148,250.00</p>
+        {/* Transparency Section */}
+        <div className="afd-transparency-section" style={{ "--afd-hs": headingScale }}>
+          <div className="afd-transparency-outer">
+            <img src="/starbucks.png" alt="Starbucks" className="afd-brand-img" />
+            <div className="afd-transparency-inner">
+              {[
+                {
+                  titleLine1: "BEGINNING",
+                  titleLine2: "BALANCE",
+                  value: "",
+                  image: "/balance.png",
+                },
+                {
+                  titleLine1: "VERRIFIED",
+                  titleLine2: "CONVERSIONS",
+                  value: "",
+                  image: "/vc.png",
+                },
+                {
+                  titleLine1: "FRAUD",
+                  titleLine2: "DETECTED",
+                  value: "",
+                  image: "/frauddetected.png",
+                },
+                {
+                  titleLine1: "CLEARED FOR",
+                  titleLine2: "PAYMENT",
+                  value: "",
+                  image: "/cfp.png",
+                },
+                {
+                  titleLine1: "TODAY 'S",
+                  titleLine2: "ACTIVITY",
+                  value: "",
+                  image: "/todayactivity.png",
+                },
+                {
+                  titleLine1: "END",
+                  titleLine2: "BALANCE",
+                  value: "",
+                  image: "/endbalance.png",
+                },
+              ].map((card, index) => (
+                <div key={index} className="afd-card">
+                  <div className="afd-card-heading-row">
+                    <div className="afd-card-heading">
+                      <div className="afd-card-title">{card.titleLine1}</div>
+                      <div className="afd-card-title">{card.titleLine2}</div>
+                    </div>
+                  </div>
+                  <div className="afd-card-body">
+                    <div className="afd-card-img-wrap">
+                      <img
+                        src={card.image}
+                        alt={card.titleLine2}
+                        className="afd-card-img"
+                      />
+                    </div>
+                    <div className="afd-card-value">{card.value}</div>
+                  </div>
+                </div>
+              ))}
             </div>
-
-            <div className="stat-item status-box">
-              <span className="status-dot"></span>
-              <span className="status-text">Status: <strong>Active</strong></span>
-            </div>
-
-            <div className="stat-item">
-              <p className="stat-label">Today Verified</p>
-              <p className="stat-value">$5,120.00</p>
-            </div>
-
-            <div className="stat-item">
-              <p className="stat-label">Pending (24–48h)</p>
-              <p className="stat-value">$12,340.00</p>
-            </div>
-
-            <div className="stat-item">
-              <p className="stat-label">Cleared</p>
-              <p className="stat-value">$135,670.00</p>
-            </div>
-
-            <div
-              style={{
-                borderLeft: "1px solid #e5e7eb",
-                alignSelf: "stretch",
-              }}
-            ></div>
-
-            <div
-              className="stat-item"
-              style={{
-                border: "2px solid #000000",
-                borderLeft: "2px solid #000000",
-                borderRadius: "0px",
-                padding: "6px 14px",
-              }}
-            >
-              <p
-                className="stat-label"
-                style={{ color: "#000000", marginBottom: "0px" }}
-              >
-                CMO (NAME)
-              </p>
-              <p className="stat-value">Procurement (Name)</p>
+            <div className="afd-cmo-block">
+              <div className="afd-cmo-box"></div>
+              <div className="afd-cmo-label">Procurement</div>
+              <div className="afd-cmo-box"></div>
+              <div className="afd-cmo-label">CMO</div>
             </div>
           </div>
         </div>
