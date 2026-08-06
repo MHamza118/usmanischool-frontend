@@ -1,7 +1,4 @@
 import {
-  Building2,
-  Wallet,
-  Lock,
   Eye,
   Search,
   Printer,
@@ -16,6 +13,7 @@ import { useState, useEffect } from "react";
 
 export default function AddFundsDashboard() {
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  const [addFundsChecked, setAddFundsChecked] = useState(false);
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
@@ -124,7 +122,13 @@ export default function AddFundsDashboard() {
               {/* Section Header */}
               <div className="form-header">
                 <div className="icon-wrapper">
-                  <Wallet className="icon-md" />
+                  <img
+                    src={addFundsChecked ? "/checkmark1.png" : "/checkmark.png"}
+                    alt="Checkmark"
+                    className="icon-md afd-addfunds-icon"
+                    style={{ cursor: "pointer" }}
+                    onClick={() => setAddFundsChecked(!addFundsChecked)}
+                  />
                 </div>
                 <div>
                   <h2 className="section-title">ADD FUNDS</h2>
@@ -135,15 +139,17 @@ export default function AddFundsDashboard() {
               {/* From Field */}
               <div className="input-group">
                 <label className="input-label">From</label>
-                <div className="dropdown-field dropdown-field-sm">
-                  <div className="dropdown-left">
-                    <Building2 className="icon-md" />
-                    <div>
-                      <p className="dropdown-title">JPMorgan Chase Corporate Account</p>
-                      <p className="dropdown-sub">•••• 4567</p>
+                <div className="afd-dropdown-row">
+                  <img src="/checkmark1.png" alt="Checkmark" className="icon-md afd-dropdown-icon" />
+                  <div className="dropdown-field dropdown-field-sm">
+                    <div className="dropdown-left">
+                      <div>
+                        <p className="dropdown-title">JPMorgan Chase Corporate Account</p>
+                        <p className="dropdown-sub">•••• 4567</p>
+                      </div>
                     </div>
+                    <ChevronDown className="icon-sm" />
                   </div>
-                  <ChevronDown className="icon-sm" />
                 </div>
                 <p className="input-hint">Funds can only be transferred from your approved JPMorgan Chase corporate account.</p>
               </div>
@@ -151,17 +157,17 @@ export default function AddFundsDashboard() {
               {/* To Field */}
               <div className="input-group">
                 <label className="input-label">To</label>
-                <div className="dropdown-field dropdown-field-sm">
-                  <div className="dropdown-left">
-                    <div className="mini-icon-wrapper">
-                      <Wallet className="icon-xs" />
+                <div className="afd-dropdown-row">
+                  <img src="/checkmark1.png" alt="Checkmark" className="icon-md afd-dropdown-icon" />
+                  <div className="dropdown-field dropdown-field-sm">
+                    <div className="dropdown-left">
+                      <div>
+                        <p className="dropdown-title">Starbucks iPause Brand Wallet</p>
+                        <p className="dropdown-sub">Wallet ID: STBX-1001</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="dropdown-title">Starbucks iPause Brand Wallet</p>
-                      <p className="dropdown-sub">Wallet ID: STBX-1001</p>
-                    </div>
+                    <ChevronDown className="icon-sm" />
                   </div>
-                  <ChevronDown className="icon-sm" />
                 </div>
               </div>
 
@@ -183,7 +189,7 @@ export default function AddFundsDashboard() {
                 <label className="input-label">Verification Access Code</label>
                 <div className="custom-input-group relative-input">
                   <span className="input-icon-left">
-                    <Lock className="icon-sm" />
+                    <img src="/checkmark1.png" alt="Checkmark" className="icon-sm" />
                   </span>
                   <input
                     type="password"

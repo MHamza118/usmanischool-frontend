@@ -301,7 +301,6 @@
 
 .icon-wrapper {
   padding: 8px;
-  background-color: #f3f4f6;
   border-radius: 50%;
   color: #374151;
   display: flex;
@@ -348,6 +347,26 @@
   background-color: #ffffff;
   cursor: pointer;
   transition: border-color 0.2s;
+  flex: 1;
+}
+
+.afd-dropdown-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.afd-dropdown-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.afd-addfunds-icon {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
 }
 
 .dropdown-field:hover {
