@@ -374,6 +374,11 @@
   justify-content: center;
 }
 
+.dropdown-field-sm .dropdown-left {
+  flex: 1;
+  justify-content: center;
+}
+
 .afd-select-options {
   position: absolute;
   top: 100%;
