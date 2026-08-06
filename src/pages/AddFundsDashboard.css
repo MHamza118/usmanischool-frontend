@@ -694,29 +694,30 @@
   position: relative;
 }
 
-.search-icon {
-  color: #9ca3af;
-  position: absolute;
-  left: 10px;
-  top: 10px;
+.afd-search-row {
+  width: auto;
+  flex: none;
+}
+
+.afd-search-row .afd-dropdown-icon {
+  width: 30px;
+  height: 30px;
 }
 
 .search-input {
-  padding-left: 32px;
-  padding-right: 12px;
-  padding-top: 6px;
-  padding-bottom: 6px;
+  padding: 8px 12px;
   font-size: 12px;
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: 0px;
   outline: none;
-  width: 180px;
+  width: 140px;
+  height: 34px;
   box-sizing: border-box;
 }
 
 @media (min-width: 640px) {
   .search-input {
-    width: 220px;
+    width: 160px;
   }
 }
 
@@ -728,16 +729,25 @@
 .btn-print {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  justify-content: center;
+  padding: 8px 12px;
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: 0px;
   font-size: 12px;
   font-weight: 600;
   color: #374151;
   background-color: #ffffff;
   cursor: pointer;
   transition: background-color 0.2s;
+  height: 34px;
+  box-sizing: border-box;
+}
+
+.afd-print-icon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  color: #9ca3af;
 }
 
 .btn-print:hover {

@@ -1,6 +1,5 @@
 import {
   Eye,
-  Search,
   Printer,
   ChevronDown,
   ChevronLeft,
@@ -269,18 +268,20 @@ export default function AddFundsDashboard() {
                 <h2 className="section-title">Recent Transfers</h2>
 
                 <div className="table-controls-row">
-                  <div className="search-box">
-                    <Search className="icon-xs search-icon" />
+                  <div className="afd-dropdown-row afd-search-row">
+                    <img src="/search.png" alt="Search" className="afd-dropdown-icon" />
                     <input
                       type="text"
                       placeholder="Search transfers"
                       className="search-input"
                     />
                   </div>
-                  <button className="btn-print">
-                    <Printer className="icon-xs" />
-                    <span>PRINT</span>
-                  </button>
+                  <div className="afd-dropdown-row afd-search-row afd-print-row">
+                    <Printer className="afd-print-icon" />
+                    <button className="btn-print">
+                      <span>PRINT</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
