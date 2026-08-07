@@ -270,6 +270,8 @@ export default function AddFundsDashboard() {
                 </div>
               </div>
 
+              <p className="input-hint">Secured brand wallets are replenished and drawn down based on verified timestamps</p>
+
               {/* Amount Input */}
               <div className="input-group">
                 <label className="input-label">Amount</label>
