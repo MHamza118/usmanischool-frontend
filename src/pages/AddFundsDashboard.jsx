@@ -1,5 +1,4 @@
 import {
-  Eye,
   Printer,
   ChevronDown,
   ChevronLeft,
@@ -15,14 +14,20 @@ export default function AddFundsDashboard() {
   const [fromChecked, setFromChecked] = useState(false);
   const [toChecked, setToChecked] = useState(false);
   const [amountChecked, setAmountChecked] = useState(false);
-  const [codeChecked, setCodeChecked] = useState(false);
   const [secureChecked, setSecureChecked] = useState(false);
   const [fromOpen, setFromOpen] = useState(false);
   const [fromAccount, setFromAccount] = useState("");
+  const [toOpen, setToOpen] = useState(false);
+  const [toAccount, setToAccount] = useState("");
 
   const fromOptions = [
     { number: "110-37-69428", holding: "HOLDING 001" },
     { number: "110-37-78943", holding: "HOLDING 002" },
+  ];
+
+  const toOptions = [
+    { number: "110-37-7569", holding: "STBKS HOLDING 01" },
+    { number: "110-37-8273", holding: "STBKS HOLDING 02" },
   ];
 
   useEffect(() => {
@@ -142,7 +147,9 @@ export default function AddFundsDashboard() {
                 </div>
                 <div>
                   <h2 className="section-title">ADD FUNDS</h2>
-                  <p className="section-subtitle">Transfer funds from your corporate account to your iPause Brand Wallet.</p>
+                  {addFundsChecked && (
+                    <p className="section-subtitle">Transfer funds from your corporate account to your iPause Brand Wallet.</p>
+                  )}
                 </div>
               </div>
 
@@ -213,17 +220,52 @@ export default function AddFundsDashboard() {
                 </div>
                 <div className="afd-dropdown-row">
                   <img
-                    src={toChecked ? "/checkmark1.png" : "/checkmark.png"}
+                    src={toChecked || toAccount ? "/checkmark1.png" : "/checkmark.png"}
                     alt="Checkmark"
                     className="icon-md afd-dropdown-icon"
                     style={{ cursor: "pointer" }}
                     onClick={() => setToChecked(!toChecked)}
                   />
-                  <div className="dropdown-field dropdown-field-sm">
-                    <div className="dropdown-left">
-                      <div></div>
+                  <div className="afd-select">
+                    <div
+                      className="dropdown-field dropdown-field-sm"
+                      onClick={() => setToOpen(!toOpen)}
+                    >
+                      <div className="dropdown-left">
+                        <div className="afd-select-title-row">
+                          <p className="dropdown-title afd-select-black">{toAccount}</p>
+                          <p className="dropdown-sub afd-select-black">
+                            {toOptions.find((o) => o.number === toAccount)?.holding || ""}
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronDown className="icon-sm" />
                     </div>
-                    <ChevronDown className="icon-sm" />
+                    {toOpen && (
+                      <div className="afd-select-options">
+                        {toOptions.map((opt) => (
+                          <div
+                            key={opt.number}
+                            className="afd-select-option"
+                            onClick={() => {
+                              setToAccount(opt.number);
+                              setToChecked(true);
+                              setToOpen(false);
+                            }}
+                          >
+                            <img
+                              src={toAccount === opt.number ? "/checkmark1.png" : "/checkmark.png"}
+                              alt="Checkmark"
+                              className="icon-md afd-dropdown-icon"
+                            />
+                            <div className="afd-select-title-row">
+                              <p className="dropdown-title afd-select-black">{opt.number}</p>
+                              <p className="dropdown-sub afd-select-black">{opt.holding}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -248,31 +290,7 @@ export default function AddFundsDashboard() {
                 </div>
               </div>
 
-              {/* Verification Access Code */}
-              <div className="input-group">
-                <label className="input-label">Verification Access Code</label>
-                <div className="afd-dropdown-row">
-                  <img
-                    src={codeChecked ? "/checkmark1.png" : "/checkmark.png"}
-                    alt="Checkmark"
-                    className="icon-md afd-dropdown-icon"
-                    style={{ cursor: "pointer" }}
-                    onClick={() => setCodeChecked(!codeChecked)}
-                  />
-                  <div className="custom-input-group relative-input">
-                    <input
-                      type="password"
-                      placeholder="Enter verification access code"
-                      className="text-input"
-                    />
-                    <button type="button" className="input-icon-right">
-                      <Eye className="icon-sm" />
-                    </button>
-                  </div>
-                </div>
-                <p className="input-hint">A verification access code has been sent to your registered email.</p>
               </div>
-            </div>
 
             {/* Bottom Security & Actions */}
             <div className="form-footer">
