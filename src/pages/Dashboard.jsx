@@ -3413,7 +3413,7 @@ function Dashboard() {
                                     if (id.includes("wingstop")) src = wingstopVideo;
                                     else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
                                     else if (id.includes("axe")) src = axeVideo;
-                                    else if (id.includes("cambell") || id.includes("campbell")) src = campbellVideo;
+                                    else if (id.includes("campbells") || id.includes("cambells")) src = campbellVideo;
                                     else if (id.includes("taco")) src = tacobellVideo;
                                     else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
                                     else if (id.includes("stbks")) src = stbks001Video;
@@ -4195,7 +4195,7 @@ function Dashboard() {
                               if (id.includes("wingstop")) src = wingstopVideo;
                               else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
                               else if (id.includes("axe")) src = axeVideo;
-                              else if (id.includes("cambell") || id.includes("campbell")) src = campbellVideo;
+                              else if (id.includes("campbells") || id.includes("cambells")) src = campbellVideo;
                               else if (id.includes("taco")) src = tacobellVideo;
                               else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
                               else if (id.includes("stbks")) src = stbks001Video;
@@ -4399,7 +4399,7 @@ function Dashboard() {
                                   if (id.includes("wingstop")) src = wingstopVideo;
                                   else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
                                   else if (id.includes("axe")) src = axeVideo;
-                                  else if (id.includes("cambell") || id.includes("campbell")) src = campbellVideo;
+                                  else if (id.includes("campbells") || id.includes("cambells")) src = campbellVideo;
                                   else if (id.includes("taco")) src = tacobellVideo;
                                   else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
                                   else if (id.includes("stbks")) src = stbks001Video;
@@ -5362,7 +5362,7 @@ function Dashboard() {
                               if (id.includes("wingstop")) src = wingstopVideo;
                               else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
                               else if (id.includes("axe")) src = axeVideo;
-                              else if (id.includes("cambell") || id.includes("campbell")) src = campbellVideo;
+                              else if (id.includes("campbells") || id.includes("cambells")) src = campbellVideo;
                               else if (id.includes("taco")) src = tacobellVideo;
                               else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
                               else if (id.includes("stbks")) src = stbks001Video;
