@@ -336,6 +336,28 @@
   margin-bottom: 6px;
 }
 
+.afd-label-row {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 6px;
+  position: relative;
+}
+
+.afd-label-row .input-label {
+  margin-bottom: 0;
+}
+
+.afd-label-row .afd-sub-label {
+  position: absolute;
+  left: 58px;
+}
+
+.afd-sub-label {
+  font-size: 11px;
+  color: #111827;
+  font-weight: 600;
+}
+
 .dropdown-field {
   display: flex;
   align-items: center;

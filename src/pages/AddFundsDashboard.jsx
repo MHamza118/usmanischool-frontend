@@ -18,7 +18,7 @@ export default function AddFundsDashboard() {
   const [codeChecked, setCodeChecked] = useState(false);
   const [secureChecked, setSecureChecked] = useState(false);
   const [fromOpen, setFromOpen] = useState(false);
-  const [fromAccount, setFromAccount] = useState("110-37-69428");
+  const [fromAccount, setFromAccount] = useState("");
 
   const fromOptions = [
     { number: "110-37-69428", holding: "HOLDING 001" },
@@ -148,10 +148,13 @@ export default function AddFundsDashboard() {
 
               {/* From Field */}
               <div className="input-group">
-                <label className="input-label">From</label>
+                <div className="afd-label-row">
+                  <label className="input-label">From</label>
+                  <span className="afd-sub-label">JPMorgan Chase Corporate Account</span>
+                </div>
                 <div className="afd-dropdown-row">
                   <img
-                    src={fromChecked ? "/checkmark1.png" : "/checkmark.png"}
+                    src={fromChecked || fromAccount ? "/checkmark1.png" : "/checkmark.png"}
                     alt="Checkmark"
                     className="icon-md afd-dropdown-icon"
                     style={{ cursor: "pointer" }}
@@ -166,7 +169,7 @@ export default function AddFundsDashboard() {
                         <div className="afd-select-title-row">
                           <p className="dropdown-title afd-select-black">{fromAccount}</p>
                           <p className="dropdown-sub afd-select-black">
-                            {fromOptions.find((o) => o.number === fromAccount)?.holding || "HOLDING 001"}
+                            {fromOptions.find((o) => o.number === fromAccount)?.holding || ""}
                           </p>
                         </div>
                       </div>
@@ -180,6 +183,7 @@ export default function AddFundsDashboard() {
                             className="afd-select-option"
                             onClick={() => {
                               setFromAccount(opt.number);
+                              setFromChecked(true);
                               setFromOpen(false);
                             }}
                           >
@@ -203,7 +207,10 @@ export default function AddFundsDashboard() {
 
               {/* To Field */}
               <div className="input-group">
-                <label className="input-label">To</label>
+                <div className="afd-label-row">
+                  <label className="input-label">To</label>
+                  <span className="afd-sub-label">Starbuck iPause Brand Wallet</span>
+                </div>
                 <div className="afd-dropdown-row">
                   <img
                     src={toChecked ? "/checkmark1.png" : "/checkmark.png"}
