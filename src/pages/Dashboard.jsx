@@ -1274,18 +1274,36 @@ function Dashboard() {
 
         const formatted = uniqueRaw.map((s) => formatScan(s));
 
-        // Mark duplicate scans: same qrCode within the same minute
-        const dupCount = new Map();
-        uniqueRaw.forEach(s => {
+        // Mark duplicate scans: same qrCode scanned by the SAME USER within the same minute (60s window).
+        // The first scan of each window is NOT a duplicate (blue); subsequent scans in that window ARE (red).
+        // Example: 3:57:56 then 3:58:46 by the same user => 3:57:56 blue, 3:58:46 red.
+        const minuteGroupMap = new Map();
+        uniqueRaw.forEach((s, idx) => {
+          const user = s.hashedIp || s.ip || "unknown";
           const qr = s.qrId || "Unknown";
-          const d = new Date(s.timestamp);
-          const key = `${qr}|${d.getFullYear()}-${d.getMonth()}-${d.getDate()} ${d.getHours()}:${d.getMinutes()}`;
-          dupCount.set(key, (dupCount.get(key) || 0) + 1);
+          const key = `${user}|${qr}`;
+          if (!minuteGroupMap.has(key)) minuteGroupMap.set(key, []);
+          minuteGroupMap.get(key).push(idx);
         });
-        formatted.forEach(s => {
-          const d = new Date(s.timestamp);
-          const key = `${s.qrCode}|${d.getFullYear()}-${d.getMonth()}-${d.getDate()} ${d.getHours()}:${d.getMinutes()}`;
-          s.isDuplicate = (dupCount.get(key) || 0) > 1;
+        const minuteDupIdx = new Set();
+        minuteGroupMap.forEach((idxs) => {
+          if (idxs.length <= 1) return;
+          idxs.sort(
+            (a, b) => new Date(uniqueRaw[a].timestamp) - new Date(uniqueRaw[b].timestamp),
+          );
+          let anchorTime = new Date(uniqueRaw[idxs[0]].timestamp).getTime();
+          for (let i = 1; i < idxs.length; i++) {
+            const t = new Date(uniqueRaw[idxs[i]].timestamp).getTime();
+            if (!Number.isFinite(t)) continue;
+            if (t - anchorTime < 60000) {
+              minuteDupIdx.add(idxs[i]);
+            } else {
+              anchorTime = t;
+            }
+          }
+        });
+        formatted.forEach((s, idx) => {
+          s.isDuplicate = minuteDupIdx.has(idx);
         });
 
         const normalizeDevice = (d) => {
