@@ -1261,6 +1261,7 @@ function Dashboard() {
           status: scan.conversion ? "Converted" : "Not Converted",
           browser: scan.deviceInfo?.browser || "Unknown",
           ip: scan.ip || scan.hashedIp,
+          duplicate: !!scan.duplicate,
         });
 
         // Dedup at raw level by _id (MongoDB ObjectId) before formatting
@@ -1303,7 +1304,7 @@ function Dashboard() {
           }
         });
         formatted.forEach((s, idx) => {
-          s.isDuplicate = minuteDupIdx.has(idx);
+          s.isDuplicate = minuteDupIdx.has(idx) || s.duplicate;
         });
 
         const normalizeDevice = (d) => {
@@ -1325,8 +1326,11 @@ function Dashboard() {
           } catch {
             tsStr = '';
           }
-          const roundedSec = tsStr.slice(0, 19);
-          return `${roundedSec}|${s.qrCode || ''}|${s.publisher || ''}|${s.program || ''}|${normalizeDevice(s.device)}`;
+          const roundedSec = tsStr.length >= 19 ? tsStr.slice(0, 19) : tsStr;
+          // Keep full timestamp (ms precision) when this is a duplicate scan so genuine
+          // same-minute duplicates are preserved in the table instead of being collapsed.
+          const keyTs = (s.duplicate || s.isDuplicate) ? tsStr : roundedSec;
+          return `${keyTs}|${s.qrCode || ''}|${s.publisher || ''}|${s.program || ''}|${normalizeDevice(s.device)}`;
         };
         const dataKeySeen = new Set();
         const dataDeduped = formatted.filter((s) => {
