@@ -165,7 +165,10 @@ export default function AddFundsDashboard() {
                     alt="Checkmark"
                     className="icon-md afd-dropdown-icon"
                     style={{ cursor: "pointer" }}
-                    onClick={() => setFromChecked(!fromChecked)}
+                    onClick={() => {
+                      setFromChecked(!fromChecked);
+                      if (fromChecked) setFromAccount("");
+                    }}
                   />
                   <div className="afd-select">
                     <div
@@ -209,7 +212,9 @@ export default function AddFundsDashboard() {
                     )}
                   </div>
                 </div>
-                <p className="input-hint">Funds can only be transferred from your approved JPMorgan Chase corporate account.</p>
+                {fromChecked && (
+                  <p className="input-hint">Funds can only be transferred from your approved JPMorgan Chase corporate account.</p>
+                )}
               </div>
 
               {/* To Field */}
@@ -224,7 +229,10 @@ export default function AddFundsDashboard() {
                     alt="Checkmark"
                     className="icon-md afd-dropdown-icon"
                     style={{ cursor: "pointer" }}
-                    onClick={() => setToChecked(!toChecked)}
+                    onClick={() => {
+                      setToChecked(!toChecked);
+                      if (toChecked) setToAccount("");
+                    }}
                   />
                   <div className="afd-select">
                     <div
@@ -270,7 +278,9 @@ export default function AddFundsDashboard() {
                 </div>
               </div>
 
-              <p className="input-hint">Secured brand wallets are replenished and drawn down based on verified timestamps</p>
+              {toChecked && (
+                <p className="input-hint">Secured brand wallets are replenished and drawn down based on verified timestamps</p>
+              )}
 
               {/* Amount Input */}
               <div className="input-group">
