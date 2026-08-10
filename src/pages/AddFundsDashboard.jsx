@@ -19,6 +19,8 @@ export default function AddFundsDashboard() {
   const [fromAccount, setFromAccount] = useState("");
   const [toOpen, setToOpen] = useState(false);
   const [toAccount, setToAccount] = useState("");
+  const [amountOpen, setAmountOpen] = useState(false);
+  const [amountValue, setAmountValue] = useState("");
 
   const fromOptions = [
     { number: "110-37-69428", holding: "HOLDING 001" },
@@ -28,6 +30,11 @@ export default function AddFundsDashboard() {
   const toOptions = [
     { number: "110-37-7569", holding: "STBKS HOLDING 01" },
     { number: "110-37-8273", holding: "STBKS HOLDING 02" },
+  ];
+
+  const amountOptions = [
+    { value: "$200,000", label: "Minimum" },
+    { value: "$300,000", label: "Recommended" },
   ];
 
   useEffect(() => {
@@ -287,19 +294,60 @@ export default function AddFundsDashboard() {
                 <label className="input-label">Amount</label>
                 <div className="afd-dropdown-row">
                   <img
-                    src={amountChecked ? "/checkmark1.png" : "/checkmark.png"}
+                    src={amountChecked || amountValue ? "/checkmark1.png" : "/checkmark.png"}
                     alt="Checkmark"
                     className="icon-md afd-dropdown-icon"
                     style={{ cursor: "pointer" }}
-                    onClick={() => setAmountChecked(!amountChecked)}
+                    onClick={() => {
+                      setAmountChecked(!amountChecked);
+                      if (amountChecked) setAmountValue("");
+                    }}
                   />
-                  <div className="dropdown-field dropdown-field-sm">
-                    <div className="dropdown-left">
-                      <div></div>
+                  <div className="afd-select">
+                    <div
+                      className="dropdown-field dropdown-field-sm"
+                      onClick={() => setAmountOpen(!amountOpen)}
+                    >
+                      <div className="dropdown-left">
+                        <div className="afd-select-title-row">
+                          <p className="dropdown-title afd-select-black">{amountValue}</p>
+                          <p className="dropdown-sub afd-select-black">
+                            {amountOptions.find((o) => o.value === amountValue)?.label || ""}
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronDown className="icon-sm" />
                     </div>
-                    <ChevronDown className="icon-sm" />
+                    {amountOpen && (
+                      <div className="afd-select-options">
+                        {amountOptions.map((opt) => (
+                          <div
+                            key={opt.value}
+                            className="afd-select-option"
+                            onClick={() => {
+                              setAmountValue(opt.value);
+                              setAmountChecked(true);
+                              setAmountOpen(false);
+                            }}
+                          >
+                            <img
+                              src={amountValue === opt.value ? "/checkmark1.png" : "/checkmark.png"}
+                              alt="Checkmark"
+                              className="icon-md afd-dropdown-icon"
+                            />
+                            <div className="afd-select-title-row">
+                              <p className="dropdown-title afd-select-black">{opt.value}</p>
+                              <p className="dropdown-sub afd-select-black">{opt.label}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
+                {amountChecked && (
+                  <p className="input-hint">Recommended transfer based on verified conversions activity</p>
+                )}
               </div>
 
               </div>
@@ -339,7 +387,7 @@ export default function AddFundsDashboard() {
             <div>
               {/* Header & Controls */}
               <div>
-                <h2 className="section-title">Recent Transfers</h2>
+                <h2 className="section-title">Search Transfers</h2>
 
                 <div className="table-controls-row">
                   <div className="afd-dropdown-row afd-search-row">
