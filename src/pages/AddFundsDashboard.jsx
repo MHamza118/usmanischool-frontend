@@ -3,7 +3,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ArrowRight,
 } from "lucide-react";
 import "./AddFundsDashboard.css";
 import { useState, useEffect } from "react";
@@ -15,6 +14,7 @@ export default function AddFundsDashboard() {
   const [toChecked, setToChecked] = useState(false);
   const [amountChecked, setAmountChecked] = useState(false);
   const [secureChecked, setSecureChecked] = useState(false);
+  const [transferDone, setTransferDone] = useState(false);
   const [fromOpen, setFromOpen] = useState(false);
   const [fromAccount, setFromAccount] = useState("");
   const [toOpen, setToOpen] = useState(false);
@@ -153,7 +153,7 @@ export default function AddFundsDashboard() {
                   />
                 </div>
                 <div>
-                  <h2 className="section-title">ADD FUNDS</h2>
+                  <h2 className="section-title">Ad Funds</h2>
                   {addFundsChecked && (
                     <p className="section-subtitle">Transfer funds from your corporate account to your iPause Brand Wallet.</p>
                   )}
@@ -350,32 +350,29 @@ export default function AddFundsDashboard() {
                 )}
               </div>
 
-              </div>
+            </div>
 
             {/* Bottom Security & Actions */}
             <div className="form-footer">
-              <div className="security-banner">
+              <div className="afd-dropdown-row">
                 <img
-                  src={secureChecked ? "/checkmark1.png" : "/checkmark.png"}
+                  src={secureChecked || transferDone ? "/checkmark1.png" : "/checkmark.png"}
                   alt="Checkmark"
-                  className="icon-md afd-security-icon"
+                  className="icon-md afd-dropdown-icon"
                   style={{ cursor: "pointer" }}
                   onClick={() => setSecureChecked(!secureChecked)}
                 />
-                <div className="security-info">
-                  <p className="security-title">SECURE & ENCRYPTED</p>
-                  <p className="security-desc">
-                    All transfers are encrypted and monitored. Your funds are always in your control.
-                  </p>
-                </div>
-                <div className="action-buttons">
-                  <button type="button" className="btn-cancel">
-                    CANCEL
-                  </button>
-                  <button type="button" className="btn-submit">
-                    <span>REVIEW & TRANSFER</span>
-                    <ArrowRight className="icon-sm" />
-                  </button>
+                <div className="security-banner">
+                  <div className="action-buttons">
+                    <button
+                      type="button"
+                      className="btn-submit"
+                      style={{ color: transferDone ? "#147542" : "#1f2937" }}
+                      onClick={() => setTransferDone(!transferDone)}
+                    >
+                      <span>REVIEW & TRANSFER</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
