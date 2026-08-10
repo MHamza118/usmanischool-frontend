@@ -5,7 +5,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import "./AddFundsDashboard.css";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export default function AddFundsDashboard() {
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
@@ -21,6 +21,9 @@ export default function AddFundsDashboard() {
   const [toAccount, setToAccount] = useState("");
   const [amountOpen, setAmountOpen] = useState(false);
   const [amountValue, setAmountValue] = useState("");
+  const fromRef = useRef(null);
+  const toRef = useRef(null);
+  const amountRef = useRef(null);
 
   const fromOptions = [
     { number: "110-37-69428", holding: "HOLDING 001" },
@@ -41,6 +44,22 @@ export default function AddFundsDashboard() {
     const handleResize = () => setWindowWidth(window.innerWidth);
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (
+        fromRef.current && !fromRef.current.contains(e.target) &&
+        toRef.current && !toRef.current.contains(e.target) &&
+        amountRef.current && !amountRef.current.contains(e.target)
+      ) {
+        setFromOpen(false);
+        setToOpen(false);
+        setAmountOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const headingScale = Math.max(
@@ -177,7 +196,7 @@ export default function AddFundsDashboard() {
                       if (fromChecked) setFromAccount("");
                     }}
                   />
-                  <div className="afd-select">
+                  <div className="afd-select" ref={fromRef}>
                     <div
                       className="dropdown-field dropdown-field-sm"
                       onClick={() => setFromOpen(!fromOpen)}
@@ -241,7 +260,7 @@ export default function AddFundsDashboard() {
                       if (toChecked) setToAccount("");
                     }}
                   />
-                  <div className="afd-select">
+                  <div className="afd-select" ref={toRef}>
                     <div
                       className="dropdown-field dropdown-field-sm"
                       onClick={() => setToOpen(!toOpen)}
@@ -303,7 +322,7 @@ export default function AddFundsDashboard() {
                       if (amountChecked) setAmountValue("");
                     }}
                   />
-                  <div className="afd-select">
+                  <div className="afd-select" ref={amountRef}>
                     <div
                       className="dropdown-field dropdown-field-sm"
                       onClick={() => setAmountOpen(!amountOpen)}

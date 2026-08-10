@@ -329,12 +329,13 @@
 
 .input-label {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: #6b7280;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: 6px;
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 .afd-label-row {
@@ -354,9 +355,10 @@
 }
 
 .afd-sub-label {
-  font-size: 11px;
+  font-size: 12px;
   color: #111827;
   font-weight: 600;
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 .dropdown-field {
@@ -609,7 +611,7 @@
   align-items: center;
   gap: 12px;
   background-color: #f9fafb;
-  padding: 12px;
+  padding: 9px 12px;
   border-radius: 0;
   border: 1px solid #e5e7eb;
   margin-bottom: 0;
@@ -640,13 +642,14 @@
 
 .btn-submit {
   flex: none;
-  padding: 6px 10px;
+  padding: 9px 10px;
   background-color: #b9b8b8;
   color: #1f2937;
   border: none;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   display: flex;
   align-items: center;
   justify-content: center;
