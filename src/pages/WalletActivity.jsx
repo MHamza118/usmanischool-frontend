@@ -689,7 +689,7 @@ export default function WalletActivity() {
                   }}
                 >
                   <img
-                    src="/managefunds.png"
+                    src={walletAccessVerified ? "/managefunds1.png" : "/managefunds.png"}
                     alt="Wallet with Red Padlock"
                     style={{
                       height: "60px",
@@ -708,30 +708,30 @@ export default function WalletActivity() {
                     padding: "0 20px",
                   }}
                 >
-                  <div
-                    style={{
-                      color: "#ffffff",
-                      fontSize: "12px",
-                      fontWeight: "bold",
-                      textAlign: "center",
-                      paddingBottom: "4px",
-                    }}
-                  >
-                    Manage Funds
-                  </div>
-                  <div
-                    style={{
-                      color: "#ffffff",
-                      fontSize: "13px",
-                      fontWeight: "bold",
-                      textAlign: "center",
-                      paddingTop: "4px",
-                    }}
-                  >
-                    {walletAccessVerified
-                      ? "Verified Successfully"
-                      : "Access Verification"}
-                  </div>
+<div
+                  style={{
+                    color: walletAccessVerified ? "#63cc27" : "#ffffff",
+                    fontSize: "12px",
+                    fontWeight: "bold",
+                    textAlign: "center",
+                    paddingBottom: "4px",
+                  }}
+                >
+                  {walletAccessVerified
+                    ? "Verification Successful"
+                    : "Access Verification"}
+                </div>
+                <div
+                  style={{
+                    color: walletAccessVerified ? "#63cc27" : "#ffffff",
+                    fontSize: "10px",
+                    fontWeight: "bold",
+                    textAlign: "center",
+                    paddingTop: "4px",
+                  }}
+                >
+                  click
+                </div>
                 </div>
               </div>
             </div>
