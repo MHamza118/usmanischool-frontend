@@ -751,10 +751,10 @@
 .rd-modal {
     display: flex;
     flex-direction: row;
-    width: 92%;
-    max-width: 1050px;
+    width: 90%;
+    max-width: 1180px;
     height: fit-content;
-    max-height: 90vh;
+    max-height: 96vh;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
     border-radius: 4px;
     overflow: hidden;

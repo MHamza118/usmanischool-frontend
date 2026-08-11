@@ -106,6 +106,7 @@ const leftFees = [
     value: "No Audience Targeting Fees Applied",
   },
   { label: "DATA ONBOARDING FEES", value: "No Onboarding Fees Applied" },
+  { label: "FRAUD DETECTION FEES", value: "No Fraud Detection Fees Applied" },
 ];
 
 const rightFees = [
@@ -118,6 +119,7 @@ const rightFees = [
     label: "VENDOR VERIFICATION FEES",
     value: "No Vendor Verification Fees Applied",
   },
+  { label: "CREATIVE AD TECH FEES", value: "No Creative Ad Fees Applied" },
 ];
 
 const PUBLISHERS = [
@@ -376,8 +378,8 @@ export default function WalletActivity() {
                 </div>
               </div>
               <div style="margin-top: 18px; text-align: center;">
-                <div class="fee-label">PRINCIPAL MEDIA</div>
-                <div class="fee-value">No Principal Media Markup Applied</div>
+                <div class="fee-label">PRINCIPAL MEDIA APPLIED</div>
+                <div class="fee-value">No Principal Media Applied</div>
               </div>
             </div>
 
@@ -968,9 +970,9 @@ export default function WalletActivity() {
                   </div>
                   {/* Principal Media - centered at bottom */}
                   <div className="rd-principal-media">
-                    <div className="rd-fee-label">PRINCIPAL MEDIA</div>
+                    <div className="rd-fee-label">PRINCIPAL MEDIA APPLIED</div>
                     <div className="rd-fee-value">
-                      No Principal Media Markup Applied
+                      No Principal Media Applied
                     </div>
                   </div>
                 </div>
