@@ -1,5 +1,5 @@
 // src/App.js
-import React, { useState } from "react";
+import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -17,7 +17,6 @@ import QRLanding from "./pages/QRLanding";
 import AccountProfile from "./pages/AccountProfile";
 import Messages from "./pages/messageCenter/MessageCenter";
 import PauseOpportunities from "./pages/PauseOpportunities/PauseOpportunities";
-import Splash from "./splashscreen/splash";
 import Navbar from "./components/Navbar";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -25,12 +24,9 @@ import { QueueProvider } from "./context/QueueContext";
 import "./App.css";
 
 function App() {
-  const [showSplash, setShowSplash] = useState(true);
-
   return (
     <BrowserRouter>
       <QueueProvider>
-        {showSplash && <Splash onComplete={() => setShowSplash(false)} />}
         <ToastContainer
           containerId="app-toast"
           position="top-left"
