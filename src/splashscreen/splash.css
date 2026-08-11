@@ -1,0 +1,97 @@
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #112c4e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+}
+
+.splash-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.splash-overlay {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(17, 44, 78, 0.35);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.splash-logo-container {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.splash-logo {
+  width: 520px;
+  max-width: 85vw;
+  animation: splashLogoIn 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes splashLogoIn {
+  0% {
+    transform: translateX(-140vw) scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.splash-finger {
+  position: absolute;
+  left: 0;
+  top: 40px;
+  width: 74px;
+  max-width: 16vw;
+  opacity: 0;
+  animation: splashFingerIn 1.5s ease-out forwards;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    black 70%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+@keyframes splashFingerIn {
+  0% {
+    transform: translateX(60vw);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.splash-finger-hide {
+  animation: splashFingerHide 0.6s ease-in forwards;
+}
+
+@keyframes splashFingerHide {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
