@@ -28,6 +28,7 @@ const printExtraContent = `
         <div style="margin-bottom:2px"><div style="${compactLabel}">AD SERVER FEES</div><div style="${compactValue}">No Ad Server Fees Applied</div></div>
         <div style="margin-bottom:2px"><div style="${compactLabel}">AUDIENCE TARGETING FEES</div><div style="${compactValue}">No Audience Targeting Fees Applied</div></div>
         <div style="margin-bottom:2px"><div style="${compactLabel}">DATA ONBOARDING FEES</div><div style="${compactValue}">No Onboarding Fees Applied</div></div>
+        <div style="margin-bottom:2px"><div style="${compactLabel}">FRAUD DETECTION FEES</div><div style="${compactValue}">No Fraud Detection Fees Applied</div></div>
       </div>
       <div>
         <div style="margin-bottom:2px"><div style="${compactLabel}">MEASUREMENT FEES</div><div style="${compactValue}">No Measurement Fees Applied</div></div>
@@ -36,11 +37,12 @@ const printExtraContent = `
         <div style="margin-bottom:2px"><div style="${compactLabel}">PROGRAMMATIC FEES</div><div style="${compactValue}">No Programmatic Fees Applied</div></div>
         <div style="margin-bottom:2px"><div style="${compactLabel}">AI OPTIMIZATION FEES</div><div style="${compactValue}">No AI Optimization Fees Applied</div></div>
         <div style="margin-bottom:2px"><div style="${compactLabel}">VENDOR VERIFICATION FEES</div><div style="${compactValue}">No Vendor Verification Fees Applied</div></div>
+        <div style="margin-bottom:2px"><div style="${compactLabel}">CREATIVE AD TECH FEES</div><div style="${compactValue}">No Creative Ad Fees Applied</div></div>
       </div>
     </div>
     <div style="margin-top:4px;text-align:center">
-      <div style="${compactLabel}">PRINCIPAL MEDIA</div>
-      <div style="${compactValue}">No Principal Media Markup Applied</div>
+      <div style="${compactLabel}">PRINCIPAL MEDIA APPLIED</div>
+      <div style="${compactValue}">No Principal Media Applied</div>
     </div>
   </div>
   <div style="margin-top:8px">
@@ -149,6 +151,7 @@ const RevenueGuideModal = ({ show, onClose }) => (
               { label: "AD SERVER FEES", value: "No Ad Server Fees Applied" },
               { label: "AUDIENCE TARGETING FEES", value: "No Audience Targeting Fees Applied" },
               { label: "DATA ONBOARDING FEES", value: "No Onboarding Fees Applied" },
+              { label: "FRAUD DETECTION FEES", value: "No Fraud Detection Fees Applied" },
             ].map((fee) => (
               <div key={fee.label} style={{ marginBottom: "4px" }}>
                 <div style={s.feeLabel}>{fee.label}</div>
@@ -164,6 +167,7 @@ const RevenueGuideModal = ({ show, onClose }) => (
               { label: "PROGRAMMATIC FEES", value: "No Programmatic Fees Applied" },
               { label: "AI OPTIMIZATION FEES", value: "No AI Optimization Fees Applied" },
               { label: "VENDOR VERIFICATION FEES", value: "No Vendor Verification Fees Applied" },
+              { label: "CREATIVE AD TECH FEES", value: "No Creative Ad Fees Applied" },
             ].map((fee) => (
               <div key={fee.label} style={{ marginBottom: "4px" }}>
                 <div style={s.feeLabel}>{fee.label}</div>
@@ -173,8 +177,8 @@ const RevenueGuideModal = ({ show, onClose }) => (
           </div>
         </div>
         <div style={{ marginTop: "8px", textAlign: "center" }}>
-          <div style={s.feeLabel}>PRINCIPAL MEDIA</div>
-          <div style={s.feeValue}>No Principal Media Markup Applied</div>
+          <div style={s.feeLabel}>PRINCIPAL MEDIA APPLIED</div>
+          <div style={s.feeValue}>No Principal Media Applied</div>
         </div>
       </div>
       <div style={{ flex: "0 0 auto" }}>
