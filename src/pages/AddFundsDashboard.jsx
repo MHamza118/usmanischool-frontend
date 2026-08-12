@@ -379,15 +379,20 @@ export default function AddFundsDashboard() {
                   alt="Checkmark"
                   className="icon-md afd-dropdown-icon"
                   style={{ cursor: "pointer" }}
-                  onClick={() => setSecureChecked(!secureChecked)}
+                  onClick={() => {
+                    setSecureChecked(!secureChecked);
+                    if (secureChecked) setTransferDone(false);
+                  }}
                 />
                 <div className="security-banner">
                   <div className="action-buttons">
                     <button
                       type="button"
                       className="btn-submit"
-                      style={{ color: transferDone ? "#147542" : "#1f2937" }}
-                      onClick={() => setTransferDone(!transferDone)}
+                      style={{ color: secureChecked || transferDone ? "#147542" : "#1f2937" }}
+                      onClick={() => {
+                        if (secureChecked) setTransferDone(!transferDone);
+                      }}
                     >
                       <span>REVIEW & TRANSFER</span>
                     </button>
