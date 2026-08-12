@@ -10,7 +10,8 @@ import Dashboard from "./pages/Dashboard";
 import UserManagement from "./pages/UserManagement";
 import BillingCenter from "./pages/BillingCenter";
 import WalletActivity from "./pages/WalletActivity";
-import AddFundsDashboard from "./pages/AddFundsDashboard";
+import AddFundsDashboard from "./addfunds/AddFundsDashboard";
+import ReviewTransfer from "./reviewtransfer/ReviewTransfer";
 import SpotlightDashboard from "./pages/SpotlightDashboard";
 import PublisherOnboarding from "./pages/PublisherOnboarding";
 import QRLanding from "./pages/QRLanding";
@@ -74,6 +75,14 @@ function App() {
             <ProtectedRoute>
               <Layout>
                 <AddFundsDashboard />
+              </Layout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/review-transfer" element={
+            <ProtectedRoute>
+              <Layout>
+                <ReviewTransfer />
               </Layout>
             </ProtectedRoute>
           } />

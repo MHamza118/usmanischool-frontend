@@ -6,8 +6,10 @@ import {
 } from "lucide-react";
 import "./AddFundsDashboard.css";
 import { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function AddFundsDashboard() {
+  const navigate = useNavigate();
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
   const [addFundsChecked, setAddFundsChecked] = useState(false);
   const [fromChecked, setFromChecked] = useState(false);
@@ -391,7 +393,7 @@ export default function AddFundsDashboard() {
                       className="btn-submit"
                       style={{ color: secureChecked || transferDone ? "#147542" : "#1f2937" }}
                       onClick={() => {
-                        if (secureChecked) setTransferDone(!transferDone);
+                        if (secureChecked) navigate("/review-transfer");
                       }}
                     >
                       <span>REVIEW & TRANSFER</span>
