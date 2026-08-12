@@ -1,0 +1,140 @@
+/* Starbucks Brand */
+.afd-brand-img {
+  height: calc(40px * var(--afd-hs));
+  object-fit: contain;
+  align-self: center;
+  flex-shrink: 0;
+}
+
+/* Transparency Section */
+.afd-transparency-section {
+  width: 100%;
+}
+
+.afd-transparency-outer {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: calc(12px * var(--afd-hs));
+  width: 100%;
+}
+
+.afd-transparency-inner {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-evenly;
+  gap: calc(12px * var(--afd-hs));
+  background-color: #f0f4f8;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.afd-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.afd-card-heading-row {
+  display: flex;
+  width: 100%;
+  padding-left: calc(53px * var(--afd-hs));
+}
+
+.afd-card-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: calc(90px * var(--afd-hs));
+  margin-bottom: 6px;
+}
+
+.afd-card-title {
+  font-size: calc(11px * var(--afd-hs));
+  font-weight: bold;
+  color: #000000;
+  line-height: 1.2;
+}
+
+.afd-card-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.afd-card-img-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(45px * var(--afd-hs));
+  margin-top: -4px;
+}
+
+.afd-card-img {
+  height: calc(40px * var(--afd-hs));
+  object-fit: contain;
+  display: block;
+}
+
+.afd-card-value {
+  border: 2px solid #000000;
+  background-color: #ffffff;
+  padding: calc(10px * var(--afd-hs)) calc(14px * var(--afd-hs));
+  font-size: calc(16px * var(--afd-hs));
+  font-weight: bold;
+  color: #000000;
+  text-align: center;
+  min-width: calc(90px * var(--afd-hs));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* CMO / Procurement Blocks */
+.afd-cmo-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.afd-cmo-box {
+  background-color: #ffffff;
+  min-width: calc(90px * var(--afd-hs));
+  min-height: calc(24px * var(--afd-hs));
+}
+
+.afd-cmo-label {
+  font-size: calc(11px * var(--afd-hs));
+  font-weight: bold;
+  color: #000000;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.afd-cmo-label:first-of-type {
+  margin-bottom: 16px;
+}
+
+/* Yellow Divider */
+.yellow-divider {
+  border-top: 4px solid #fbbf24;
+  margin-bottom: 0;
+  margin-top: -7px;
+  width: 100vw;
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+}

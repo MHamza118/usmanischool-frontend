@@ -1,68 +1,199 @@
-import React, { useEffect, useState } from 'react';
-import './ReviewTransfer.css';
+import React, { useEffect, useRef, useState } from "react";
+import PhoneInput from "react-phone-number-input";
+import "react-phone-number-input/style.css";
+import api from "../services/api";
+import "./ReviewTransfer.css";
+import TransparencyHeader from "../components/TransparencyHeader/TransparencyHeader";
+
+const WALLET_ACCESS_STORAGE_KEY = "ipauseads-review-transfer-verified";
+
+const AccessVerificationButton = ({ verified, onClick }) => (
+  <div
+    onClick={onClick}
+    style={{
+      display: "flex",
+      alignItems: "center",
+      backgroundColor: "#0a192f",
+      width: "fit-content",
+      fontFamily: "sans-serif",
+      cursor: verified ? "default" : "pointer",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "#111",
+      }}
+    >
+      <img
+        src={verified ? "/managefunds1.png" : "/managefunds.png"}
+        alt="Wallet with Red Padlock"
+        style={{
+          height: "60px",
+          objectFit: "contain",
+          display: "block",
+        }}
+      />
+    </div>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: "#0c2238",
+        padding: "0 20px",
+      }}
+    >
+      <div
+        style={{
+          color: verified ? "#63cc27" : "#ffffff",
+          fontSize: "12px",
+          fontWeight: "bold",
+          textAlign: "center",
+          paddingBottom: "4px",
+        }}
+      >
+        {verified ? "Verification Successful" : "Access Verification"}
+      </div>
+      <div
+        style={{
+          color: verified ? "#63cc27" : "#ffffff",
+          fontSize: "10px",
+          fontWeight: "bold",
+          textAlign: "center",
+          paddingTop: "4px",
+        }}
+      >
+        click
+      </div>
+    </div>
+  </div>
+);
 
 export default function ReviewTransfer() {
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  const [showForm, setShowForm] = useState(false);
+  const [otpPhone, setOtpPhone] = useState("");
+  const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);
+  const [otpStep, setOtpStep] = useState("phone");
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [otpError, setOtpError] = useState("");
+  const [walletAccessVerified, setWalletAccessVerified] = useState(() => {
+    try {
+      return sessionStorage.getItem(WALLET_ACCESS_STORAGE_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
+  const otpRefs = useRef([]);
 
-  useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  const resetOtp = () => {
+    setOtpPhone("");
+    setOtpDigits(["", "", "", "", "", ""]);
+    setOtpError("");
+    setOtpStep("phone");
+  };
 
-  const headingScale = Math.max(
-    0.5,
-    Math.min(1, (windowWidth - 800) / 400),
-  );
+  const openForm = () => {
+    resetOtp();
+    setShowForm(true);
+  };
 
-  const cards = [
-    { titleLine1: "BEGINNING", titleLine2: "BALANCE", value: "", image: "/balance.png" },
-    { titleLine1: "VERRIFIED", titleLine2: "CONVERSIONS", value: "", image: "/vc.png" },
-    { titleLine1: "FRAUD", titleLine2: "DETECTED", value: "", image: "/frauddetected.png" },
-    { titleLine1: "CLEARED FOR", titleLine2: "PAYMENT", value: "", image: "/cfp.png" },
-    { titleLine1: "TODAY 'S", titleLine2: "ACTIVITY", value: "", image: "/todayactivity.png" },
-    { titleLine1: "END", titleLine2: "BALANCE", value: "", image: "/endbalance.png" },
-  ];
+  const handleSendOtp = async () => {
+    setOtpError("");
+    if (!otpPhone.trim()) {
+      setOtpError("Please enter a phone number.");
+      return;
+    }
+    setOtpLoading(true);
+    try {
+      const res = await api.post("/api/otp/send", {
+        phoneNumber: otpPhone.trim(),
+      });
+      if (res.data.success) {
+        setOtpStep("code");
+      } else {
+        setOtpError(res.data.message || "Failed to send OTP.");
+      }
+    } catch (err) {
+      setOtpError(
+        err.response?.data?.message || "Failed to send OTP. Please try again.",
+      );
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
+  const handleVerifyCode = async () => {
+    setOtpError("");
+    const code = otpDigits.join("");
+    if (code.length !== 6) {
+      setOtpError("Please enter the 6-digit verification code.");
+      return;
+    }
+    setOtpLoading(true);
+    try {
+      const res = await api.post("/api/otp/verify", {
+        phoneNumber: otpPhone.trim(),
+        code: code.trim(),
+      });
+      if (res.data.success) {
+        setOtpStep("verified");
+        setWalletAccessVerified(true);
+        try {
+          sessionStorage.setItem(WALLET_ACCESS_STORAGE_KEY, "true");
+        } catch {
+          // ignore storage errors
+        }
+      } else {
+        setOtpError(res.data.message || "Invalid code.");
+      }
+    } catch (err) {
+      setOtpError(
+        err.response?.data?.message || "Verification failed. Please try again.",
+      );
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
+  const handleOtpDigitChange = (index, value) => {
+    const digit = value.replace(/\D/g, "").slice(-1);
+    setOtpDigits((prev) => {
+      const next = [...prev];
+      next[index] = digit;
+      return next;
+    });
+    if (digit && index < 5) {
+      otpRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (index, e) => {
+    if (e.key === "Backspace" && !otpDigits[index] && index > 0) {
+      otpRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handleOtpPaste = (index, e) => {
+    const text = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    if (!text) return;
+    e.preventDefault();
+    setOtpDigits((prev) => {
+      const next = [...prev];
+      text.split("").forEach((ch, j) => {
+        next[j] = ch;
+      });
+      return next;
+    });
+    otpRefs.current[Math.min(text.length, 5)]?.focus();
+  };
 
   return (
     <div>
-      {/* Transparency Section */}
-      <div className="afd-transparency-section" style={{ "--afd-hs": headingScale }}>
-        <div className="afd-transparency-outer">
-          <img src="/starbucks.png" alt="Starbucks" className="afd-brand-img" />
-          <div className="afd-transparency-inner">
-            {cards.map((card, index) => (
-              <div key={index} className="afd-card">
-                <div className="afd-card-heading-row">
-                  <div className="afd-card-heading">
-                    <div className="afd-card-title">{card.titleLine1}</div>
-                    <div className="afd-card-title">{card.titleLine2}</div>
-                  </div>
-                </div>
-                <div className="afd-card-body">
-                  <div className="afd-card-img-wrap">
-                    <img
-                      src={card.image}
-                      alt={card.titleLine2}
-                      className="afd-card-img"
-                    />
-                  </div>
-                  <div className="afd-card-value">{card.value}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="afd-cmo-block">
-            <div className="afd-cmo-box"></div>
-            <div className="afd-cmo-label">Procurement</div>
-            <div className="afd-cmo-box"></div>
-            <div className="afd-cmo-label">CMO</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Yellow Divider */}
-      <div className="yellow-divider"></div>
+      <TransparencyHeader />
 
       <div className="review-container">
         <div className="review-card">
@@ -113,13 +244,78 @@ export default function ReviewTransfer() {
                 Second Authorized Verification For Transfer
               </h3>
 
-              <button className="verification-btn">
-                <img
-                  src="/managefunds.png"
-                  alt="Manage Funds"
-                  className="verification-img"
-                />
-              </button>
+              {otpStep === "verified" ? (
+                <AccessVerificationButton verified />
+              ) : !showForm ? (
+                <AccessVerificationButton verified={false} onClick={openForm} />
+              ) : otpStep === "phone" ? (
+                <div className="review-otp-form">
+                  <label className="otp-label">Phone Number</label>
+                  <PhoneInput
+                    international
+                    countryCallingCodeEditable={false}
+                    defaultCountry="US"
+                    value={otpPhone}
+                    onChange={setOtpPhone}
+                    disabled={otpLoading}
+                  />
+                  <p className="otp-hint">
+                    Select your country and enter your phone number
+                  </p>
+                  {otpError && <div className="otp-error">{otpError}</div>}
+                  <button
+                    className="otp-submit-btn"
+                    onClick={handleSendOtp}
+                    disabled={otpLoading}
+                  >
+                    {otpLoading ? "Sending..." : "Send Verification Code"}
+                  </button>
+                </div>
+              ) : (
+                <div className="review-otp-form">
+                  <p className="otp-modal-desc">
+                    A 6-digit code was sent to <strong>{otpPhone}</strong>.
+                    Enter it below.
+                  </p>
+                  <label className="otp-label">Verification Code</label>
+                  <div className="otp-box-group">
+                    {otpDigits.map((digit, i) => (
+                      <input
+                        key={i}
+                        ref={(el) => (otpRefs.current[i] = el)}
+                        className="otp-box"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={1}
+                        value={digit}
+                        onChange={(e) => handleOtpDigitChange(i, e.target.value)}
+                        onKeyDown={(e) => handleOtpKeyDown(i, e)}
+                        onPaste={(e) => handleOtpPaste(i, e)}
+                        disabled={otpLoading}
+                        autoFocus={i === 0}
+                      />
+                    ))}
+                  </div>
+                  {otpError && <div className="otp-error">{otpError}</div>}
+                  <button
+                    className="otp-submit-btn"
+                    onClick={handleVerifyCode}
+                    disabled={otpLoading}
+                  >
+                    {otpLoading ? "Verifying..." : "Verify Code"}
+                  </button>
+                  <button
+                    className="otp-resend-btn"
+                    onClick={() => {
+                      setOtpStep("phone");
+                      setOtpDigits(["", "", "", "", "", ""]);
+                      setOtpError("");
+                    }}
+                  >
+                    ← Change number / Resend
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 

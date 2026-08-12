@@ -1,150 +1,8 @@
-/* Starbucks Brand */
-.afd-brand-img {
-  height: calc(40px * var(--afd-hs));
-  object-fit: contain;
-  align-self: center;
-  flex-shrink: 0;
-}
-
-/* Transparency Section */
-.afd-transparency-section {
-  width: 100%;
-}
-
-.afd-transparency-outer {
-  display: flex;
-  flex-wrap: nowrap;
-  justify-content: space-evenly;
-  align-items: center;
-  gap: calc(12px * var(--afd-hs));
-  width: 100%;
-}
-
-.afd-transparency-inner {
-  display: flex;
-  flex-wrap: nowrap;
-  justify-content: space-evenly;
-  gap: calc(12px * var(--afd-hs));
-  background-color: #f0f4f8;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  align-items: center;
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-.afd-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.afd-card-heading-row {
-  display: flex;
-  width: 100%;
-  padding-left: calc(53px * var(--afd-hs));
-}
-
-.afd-card-heading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-width: calc(90px * var(--afd-hs));
-  margin-bottom: 6px;
-}
-
-.afd-card-title {
-  font-size: calc(11px * var(--afd-hs));
-  font-weight: bold;
-  color: #000000;
-  line-height: 1.2;
-}
-
-.afd-card-body {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.afd-card-img-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: calc(45px * var(--afd-hs));
-  margin-top: -4px;
-}
-
-.afd-card-img {
-  height: calc(40px * var(--afd-hs));
-  object-fit: contain;
-  display: block;
-}
-
-.afd-card-value {
-  border: 2px solid #000000;
-  background-color: #ffffff;
-  padding: calc(10px * var(--afd-hs)) calc(14px * var(--afd-hs));
-  font-size: calc(16px * var(--afd-hs));
-  font-weight: bold;
-  color: #000000;
-  text-align: center;
-  min-width: calc(90px * var(--afd-hs));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* CMO / Procurement Blocks */
-.afd-cmo-block {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.afd-cmo-box {
-  background-color: #ffffff;
-  min-width: calc(90px * var(--afd-hs));
-  min-height: calc(24px * var(--afd-hs));
-}
-
-.afd-cmo-label {
-  font-size: calc(11px * var(--afd-hs));
-  font-weight: bold;
-  color: #000000;
-  line-height: 1.2;
-  text-align: center;
-}
-
-.afd-cmo-label:first-of-type {
-  margin-bottom: 16px;
-}
-
-/* Yellow Divider */
-.yellow-divider {
-  border-top: 4px solid #fbbf24;
-  margin-bottom: 0;
-  margin-top: -7px;
-  width: 100vw;
-  position: relative;
-  left: 50%;
-  right: 50%;
-  margin-left: -50vw;
-  margin-right: -50vw;
-}
-
 .review-container,
 .review-container * {
   box-sizing: border-box;
 }
 
-.review-container,
 .review-card,
 .review-header,
 .review-content,
@@ -152,35 +10,33 @@
 .verification-card,
 .action-buttons,
 .verification-btn,
-.btn {
+.review-container .btn {
   margin: 0;
   padding: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 .review-container {
-  background-color: #f0f4f8;
+  background-color: #ffffff;
   display: flex;
   justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  padding: 20px;
+  padding: 24px;
   width: 100%;
 }
 
 .review-card {
   background: #ffffff;
+  border: 1px solid #e5e7eb;
   border-radius: 8px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   width: 100%;
-  max-width: 820px;
-  padding: 28px 36px 36px 36px;
+  max-width: 920px;
+  padding: 20px;
 }
 
 /* Header */
 .review-header {
   text-align: center;
-  margin-bottom: 28px;
+  margin-bottom: 16px;
 }
 
 .review-title {
@@ -188,11 +44,13 @@
   font-size: 22px;
   font-weight: 700;
   margin-bottom: 6px;
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 .review-subtitle {
   color: #718096;
   font-size: 13.5px;
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 /* Main Grid Layout */
@@ -200,7 +58,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
 /* Left Details Panel */
@@ -209,55 +67,59 @@
   flex-direction: column;
 }
 
-.detail-row {
+.review-container .detail-row {
   display: grid;
   grid-template-columns: 140px 1fr;
-  padding: 12px 0;
+  padding: 8px 0;
   border-bottom: 1px solid #edf2f7;
   align-items: flex-start;
 }
 
-.detail-row:last-child {
+.review-container .detail-row:last-child {
   border-bottom: none;
 }
 
-.detail-label {
-  font-size: 11px;
+.review-container .detail-label {
+  font-size: 12px;
   font-weight: 700;
   color: #4a5568;
   letter-spacing: 0.5px;
   text-transform: uppercase;
   padding-top: 2px;
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-.detail-value {
+.review-container .detail-value {
   display: flex;
   flex-direction: column;
-  font-size: 13px;
+  font-size: 12px;
   color: #2d3748;
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-.account-title {
+.review-container .account-title {
   font-weight: 600;
-  color: #2b6cb0;
+  color: #4a5568;
   margin-bottom: 2px;
+  font-size: 12px;
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-.account-sub {
+.review-container .account-sub {
   font-size: 12px;
   color: #4a5568;
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-.detail-value.amount {
-  font-weight: 700;
+.review-container .detail-value.amount {
   color: #2d3748;
-  font-size: 13.5px;
+  font-size: 12px;
 }
 
-.detail-value.reason {
+.review-container .detail-value.reason {
   color: #4a5568;
   line-height: 1.4;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 /* Right Verification Card */
@@ -275,11 +137,12 @@
 
 .verification-title {
   color: #1a365d;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   margin-bottom: 20px;
-  max-width: 240px;
+  white-space: nowrap;
   line-height: 1.35;
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 .verification-btn {
@@ -304,13 +167,13 @@
 }
 
 /* Action Buttons */
-.action-buttons {
+.review-container .action-buttons {
   display: flex;
   justify-content: center;
   gap: 16px;
 }
 
-.btn {
+.review-container .btn {
   padding: 8px 36px;
   font-size: 13px;
   font-weight: 700;
@@ -320,23 +183,148 @@
   transition: all 0.2s ease;
 }
 
-.btn-cancel {
+.review-container .btn-cancel {
   background: #e2e8f0;
   color: #4a5568;
   border: 1px solid #cbd5e0;
 }
 
-.btn-cancel:hover {
+.review-container .btn-cancel:hover {
   background: #cbd5e0;
 }
 
-.btn-transfer {
+.review-container .btn-transfer {
   background: #cbd5e0;
   color: #1a365d;
   border: 1px solid #38a169;
   box-shadow: -3px 0 0 #38a169;
 }
 
-.btn-transfer:hover {
+.review-container .btn-transfer:hover {
   background: #b8c2cc;
+}
+
+.review-otp-form {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  text-align: left;
+}
+
+.otp-box-group {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.review-container .otp-box {
+  width: 42px;
+  height: 48px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  color: #1e293b;
+  outline: none;
+  box-sizing: border-box;
+  font-family:
+    "Aptos",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  transition: border-color 0.2s;
+}
+
+.review-container .otp-box:focus {
+  border-color: #112c4e;
+}
+
+/* Phone Input — compact, matching inline card */
+.review-container .PhoneInput {
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  height: 40px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+  --PhoneInputCountryFlag-height: 16px;
+}
+
+.review-container .PhoneInput:focus-within {
+  border-color: #112c4e;
+}
+
+.review-container .PhoneInput .PhoneInputCountry {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  margin: 0;
+  padding: 0 10px;
+  border: none;
+  border-right: 1.5px solid #cbd5e1;
+  background-color: #f8fafc;
+  gap: 6px;
+  font-family:
+    'Aptos',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+}
+
+.review-container .PhoneInput .PhoneInputCountrySelect {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100% !important;
+  max-height: none !important;
+  size: auto !important;
+  z-index: 1;
+  border: none;
+  background: transparent;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.review-container .PhoneInput .PhoneInputCountryIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.review-container .PhoneInput .PhoneInputInput {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px;
+  border: none;
+  font-size: 12px;
+  color: #1e293b;
+  outline: none;
+  box-sizing: border-box;
+  font-family:
+    'Aptos',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
 }
