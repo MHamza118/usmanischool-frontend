@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Printer } from "lucide-react";
 import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import api from "../services/api";
@@ -6,6 +8,17 @@ import "./ReviewTransfer.css";
 import TransparencyHeader from "../components/TransparencyHeader/TransparencyHeader";
 
 const WALLET_ACCESS_STORAGE_KEY = "ipauseads-review-transfer-verified";
+const ADFUNDS_SELECTION_KEY = "ipauseads-addfunds-selection";
+
+const FROM_OPTIONS = [
+  { number: "110-37-69428", holding: "HOLDING 001" },
+  { number: "110-37-78943", holding: "HOLDING 002" },
+];
+
+const TO_OPTIONS = [
+  { number: "110-37-7569", holding: "STBKS HOLDING 01" },
+  { number: "110-37-8273", holding: "STBKS HOLDING 02" },
+];
 
 const AccessVerificationButton = ({ verified, onClick }) => (
   <div
@@ -74,6 +87,7 @@ const AccessVerificationButton = ({ verified, onClick }) => (
 );
 
 export default function ReviewTransfer() {
+  const navigate = useNavigate();
   const [showForm, setShowForm] = useState(false);
   const [otpPhone, setOtpPhone] = useState("");
   const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);
@@ -88,6 +102,31 @@ export default function ReviewTransfer() {
     }
   });
   const otpRefs = useRef([]);
+
+  const [selection] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(ADFUNDS_SELECTION_KEY)) || {};
+    } catch {
+      return {};
+    }
+  });
+
+  const fromSelection = FROM_OPTIONS.find((o) => o.number === selection.fromAccount);
+  const toSelection = TO_OPTIONS.find((o) => o.number === selection.toAccount);
+
+  const detailFrom = fromSelection
+    ? `${fromSelection.number} ${fromSelection.holding}`
+    : "110-37-69428 HOLDING 001";
+
+  const detailTo = toSelection
+    ? `${toSelection.number} ${toSelection.holding}`
+    : "110-37-7569 STBKS HOLDING 01";
+
+  const detailAmount = (() => {
+    if (!selection.amountValue) return "$300,000.00";
+    const clean = selection.amountValue.replace(/^\$/, "");
+    return `$${clean}${clean.includes(".") ? "" : ".00"}`;
+  })();
 
   const resetOtp = () => {
     setOtpPhone("");
@@ -199,10 +238,22 @@ export default function ReviewTransfer() {
         <div className="review-card">
           {/* Header Section */}
           <div className="review-header">
-            <h2 className="review-title">Review & Authorize Transfer</h2>
-            <p className="review-subtitle">
-              Confirm the transfer details before funds are moved.
-            </p>
+            <button className="review-back-btn" onClick={() => navigate(-1)}>
+              Back
+            </button>
+            <div className="review-header-center">
+              <h2 className="review-title">Review & Authorize Transfer</h2>
+              <p className="review-subtitle">
+                Confirm the transfer details before funds are moved.
+              </p>
+            </div>
+            <button
+              className="review-print-btn"
+              onClick={() => window.print()}
+              title="Print"
+            >
+              <Printer size={20} />
+            </button>
           </div>
 
           {/* Content Layout */}
@@ -213,7 +264,7 @@ export default function ReviewTransfer() {
                 <div className="detail-label">FROM</div>
                 <div className="detail-value">
                   <span className="account-title">JPMorgan Chase Corporate Account</span>
-                  <span className="account-sub">110-37-69428 HOLDING 001</span>
+                  <span className="account-sub">{detailFrom}</span>
                 </div>
               </div>
 
@@ -221,13 +272,13 @@ export default function ReviewTransfer() {
                 <div className="detail-label">TO</div>
                 <div className="detail-value">
                   <span className="account-title">Starbucks iPause Brand Wallet</span>
-                  <span className="account-sub">110-37-7569 STBKS HOLDING 01</span>
+                  <span className="account-sub">{detailTo}</span>
                 </div>
               </div>
 
               <div className="detail-row">
                 <div className="detail-label">TRANSFER AMOUNT</div>
-                <div className="detail-value amount">$300,000.00</div>
+                <div className="detail-value amount">{detailAmount}</div>
               </div>
 
               <div className="detail-row">

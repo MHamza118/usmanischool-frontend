@@ -9,20 +9,30 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import TransparencyHeader from "../components/TransparencyHeader/TransparencyHeader";
 
+const ADFUNDS_STORAGE_KEY = "ipauseads-addfunds-selection";
+
+const loadAdFundsSelection = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(ADFUNDS_STORAGE_KEY)) || {};
+  } catch {
+    return {};
+  }
+};
+
 export default function AddFundsDashboard() {
   const navigate = useNavigate();
-  const [addFundsChecked, setAddFundsChecked] = useState(false);
-  const [fromChecked, setFromChecked] = useState(false);
-  const [toChecked, setToChecked] = useState(false);
-  const [amountChecked, setAmountChecked] = useState(false);
-  const [secureChecked, setSecureChecked] = useState(false);
-  const [transferDone, setTransferDone] = useState(false);
+  const [addFundsChecked, setAddFundsChecked] = useState(() => loadAdFundsSelection().addFundsChecked || false);
+  const [fromChecked, setFromChecked] = useState(() => loadAdFundsSelection().fromChecked || false);
+  const [toChecked, setToChecked] = useState(() => loadAdFundsSelection().toChecked || false);
+  const [amountChecked, setAmountChecked] = useState(() => loadAdFundsSelection().amountChecked || false);
+  const [secureChecked, setSecureChecked] = useState(() => loadAdFundsSelection().secureChecked || false);
+  const [transferDone, setTransferDone] = useState(() => loadAdFundsSelection().transferDone || false);
   const [fromOpen, setFromOpen] = useState(false);
-  const [fromAccount, setFromAccount] = useState("");
   const [toOpen, setToOpen] = useState(false);
-  const [toAccount, setToAccount] = useState("");
   const [amountOpen, setAmountOpen] = useState(false);
-  const [amountValue, setAmountValue] = useState("");
+  const [fromAccount, setFromAccount] = useState(() => loadAdFundsSelection().fromAccount || "");
+  const [toAccount, setToAccount] = useState(() => loadAdFundsSelection().toAccount || "");
+  const [amountValue, setAmountValue] = useState(() => loadAdFundsSelection().amountValue || "");
   const fromRef = useRef(null);
   const toRef = useRef(null);
   const amountRef = useRef(null);
@@ -57,6 +67,37 @@ export default function AddFundsDashboard() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        ADFUNDS_STORAGE_KEY,
+        JSON.stringify({
+          addFundsChecked,
+          fromChecked,
+          toChecked,
+          amountChecked,
+          secureChecked,
+          transferDone,
+          fromAccount,
+          toAccount,
+          amountValue,
+        })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [
+    addFundsChecked,
+    fromChecked,
+    toChecked,
+    amountChecked,
+    secureChecked,
+    transferDone,
+    fromAccount,
+    toAccount,
+    amountValue,
+  ]);
 
   const transfers = [
     { date: "07/30/2025", time: "10:15 AM", amount: "$250,000.00", status: "Completed", ref: "TRF-78291" },
