@@ -219,6 +219,131 @@ export default function ReviewTransfer() {
     otpRefs.current[Math.min(text.length, 5)]?.focus();
   };
 
+  const escapeHtml = (v) =>
+    String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  const handlePrint = () => {
+    const fromTitle = escapeHtml(detailFromTitle);
+    const fromSub = escapeHtml(detailFromSub);
+    const toTitle = escapeHtml(detailToTitle);
+    const toSub = escapeHtml(detailToSub);
+    const amount = escapeHtml(detailAmount);
+    const verified = walletAccessVerified;
+    const imgSrc = verified ? "/managefunds1.png" : "/managefunds.png";
+
+    const leftPanel = capturedImage
+      ? `<img src="${capturedImage}" alt="Add Funds Snapshot" style="width:100%;height:auto;display:block;border:1px solid #e5e7eb;border-radius:8px;" />`
+      : `
+        <div style="border-bottom:1px solid #edf2f7;padding:8px 0;display:grid;grid-template-columns:140px 1fr;align-items:flex-start;">
+          <div style="font-size:12px;font-weight:700;color:#4a5568;letter-spacing:0.5px;text-transform:uppercase;padding-top:2px;font-family:'Aptos',sans-serif;">FROM</div>
+          <div style="font-size:12px;color:#2d3748;font-family:'Aptos',sans-serif;">
+            <div style="font-weight:600;color:#4a5568;margin-bottom:2px;">${fromTitle}</div>
+            <div>${fromSub}</div>
+          </div>
+        </div>
+        <div style="border-bottom:1px solid #edf2f7;padding:8px 0;display:grid;grid-template-columns:140px 1fr;align-items:flex-start;">
+          <div style="font-size:12px;font-weight:700;color:#4a5568;letter-spacing:0.5px;text-transform:uppercase;padding-top:2px;font-family:'Aptos',sans-serif;">TO</div>
+          <div style="font-size:12px;color:#2d3748;font-family:'Aptos',sans-serif;">
+            <div style="font-weight:600;color:#4a5568;margin-bottom:2px;">${toTitle}</div>
+            <div>${toSub}</div>
+          </div>
+        </div>
+        <div style="padding:8px 0;display:grid;grid-template-columns:140px 1fr;align-items:flex-start;">
+          <div style="font-size:12px;font-weight:700;color:#4a5568;letter-spacing:0.5px;text-transform:uppercase;padding-top:2px;font-family:'Aptos',sans-serif;">TRANSFER AMOUNT</div>
+          <div style="font-size:12px;color:#2d3748;font-family:'Aptos',sans-serif;">${amount}</div>
+        </div>
+      `;
+
+    const printHTML = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Review &amp; Authorize Transfer</title>
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body { background: #ffffff; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+            @page { margin: 10mm; size: A4; }
+            @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+            .card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; max-width: 920px; margin: 0 auto; padding: 20px; }
+            .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+            .header-center { flex: 1; text-align: center; }
+            .title { color: #1a365d; font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+            .subtitle { color: #718096; font-size: 13.5px; }
+            .content { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+            .panel { display: flex; flex-direction: column; }
+            .verify { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+            .verify-title { color: #1a365d; font-size: 12px; font-weight: 600; margin-bottom: 20px; white-space: nowrap; }
+            .btn-row { display: flex; justify-content: center; gap: 16px; }
+            .btn { padding: 8px 36px; font-size: 13px; font-weight: 700; border-radius: 4px; letter-spacing: 0.5px; }
+            .btn-cancel { background: #e2e8f0; color: #4a5568; border: 1px solid #cbd5e0; }
+            .btn-transfer { background: #cbd5e0; color: #1a365d; border: 1px solid #38a169; box-shadow: -3px 0 0 #38a169; }
+          </style>
+        </head>
+        <body>
+          <div class="card">
+            <div class="header">
+              <div class="header-center">
+                <div class="title">Review &amp; Authorize Transfer</div>
+                <div class="subtitle">Confirm the transfer details before funds are moved.</div>
+              </div>
+            </div>
+            <div class="content">
+              <div class="panel">${leftPanel}</div>
+              <div class="verify">
+                <div class="verify-title">Second Authorized Verification For Transfer</div>
+                <div style="display:block;width:fit-content;margin:0 auto;">
+                  <div style="display:flex;align-items:center;background-color:#0a192f;width:fit-content;font-family:sans-serif;">
+                    <div style="display:flex;align-items:center;justify-content:center;background-color:#111;">
+                      <img src="${window.location.origin + imgSrc}" alt="Wallet" style="height:60px;object-fit:contain;display:block;" />
+                    </div>
+                    <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;background-color:#0c2238;padding:0 20px;">
+                      <div style="color:${verified ? "#63cc27" : "#ffffff"};font-size:12px;font-weight:bold;text-align:center;padding-bottom:4px;">${verified ? "Verification Successful" : "Access Verification"}</div>
+                      <div style="color:${verified ? "#63cc27" : "#ffffff"};font-size:10px;font-weight:bold;text-align:center;padding-top:4px;">click</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <span class="btn btn-cancel">CANCEL</span>
+              <span class="btn btn-transfer">TRANSFER</span>
+            </div>
+          </div>
+        </body>
+      </html>
+    `;
+
+    const existingIframe = document.getElementById("print-iframe");
+    if (existingIframe) existingIframe.remove();
+
+    const iframe = document.createElement("iframe");
+    iframe.id = "print-iframe";
+    iframe.style.position = "fixed";
+    iframe.style.top = "-9999px";
+    iframe.style.left = "-9999px";
+    iframe.style.width = "1px";
+    iframe.style.height = "1px";
+    iframe.style.border = "none";
+    iframe.style.opacity = "0";
+    document.body.appendChild(iframe);
+
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(printHTML);
+    iframe.contentDocument.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => {
+        iframe.remove();
+      }, 1000);
+    }, 500);
+  };
+
   return (
     <div>
       <TransparencyHeader />
@@ -238,7 +363,7 @@ export default function ReviewTransfer() {
             </div>
             <button
               className="review-print-btn"
-              onClick={() => window.print()}
+              onClick={handlePrint}
               title="Print"
             >
               <Printer size={20} />
