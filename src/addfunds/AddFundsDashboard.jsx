@@ -7,7 +7,9 @@ import {
 import "./AddFundsDashboard.css";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import html2canvas from "html2canvas";
 import TransparencyHeader from "../components/TransparencyHeader/TransparencyHeader";
+import { setCapturedSnapshot } from "../services/captureStore";
 
 const ADFUNDS_STORAGE_KEY = "ipauseads-addfunds-selection";
 
@@ -36,6 +38,7 @@ export default function AddFundsDashboard() {
   const fromRef = useRef(null);
   const toRef = useRef(null);
   const amountRef = useRef(null);
+  const formCardRef = useRef(null);
 
   const fromOptions = [
     { number: "110-37-69428", holding: "HOLDING 001" },
@@ -70,6 +73,10 @@ export default function AddFundsDashboard() {
 
   useEffect(() => {
     try {
+      const fromOption = fromOptions.find((o) => o.number === fromAccount);
+      const toOption = toOptions.find((o) => o.number === toAccount);
+      const amountOption = amountOptions.find((o) => o.value === amountValue);
+
       sessionStorage.setItem(
         ADFUNDS_STORAGE_KEY,
         JSON.stringify({
@@ -82,6 +89,13 @@ export default function AddFundsDashboard() {
           fromAccount,
           toAccount,
           amountValue,
+          snapshot: {
+            fromLabel: "JPMorgan Chase Corporate Account",
+            toLabel: "Starbuck iPause Brand Wallet",
+            fromText: fromOption ? `${fromOption.number} ${fromOption.holding}` : "",
+            toText: toOption ? `${toOption.number} ${toOption.holding}` : "",
+            amountText: amountOption ? amountOption.value : "",
+          },
         })
       );
     } catch {
@@ -107,6 +121,24 @@ export default function AddFundsDashboard() {
     { date: "07/05/2025", time: "03:22 PM", amount: "$200,000.00", status: "Completed", ref: "TRF-77504" },
   ];
 
+  const handleReviewTransfer = async () => {
+    if (!secureChecked) return;
+    const el = formCardRef.current;
+    if (el) {
+      try {
+        const canvas = await html2canvas(el, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+        });
+        setCapturedSnapshot(canvas.toDataURL("image/png"));
+      } catch (err) {
+        console.error("Failed to capture Add Funds card:", err);
+      }
+    }
+    navigate("/review-transfer");
+  };
+
   return (
     <div className="dashboard-container">
       <div className="dashboard-wrapper">
@@ -118,7 +150,7 @@ export default function AddFundsDashboard() {
 
           {/* Left Column: Add Funds Form */}
           <div className="form-card">
-            <div>
+            <div ref={formCardRef}>
               {/* Section Header */}
               <div className="form-header">
                 <div className="icon-wrapper">
@@ -349,9 +381,7 @@ export default function AddFundsDashboard() {
                       type="button"
                       className="btn-submit"
                       style={{ color: secureChecked || transferDone ? "#147542" : "#1f2937" }}
-                      onClick={() => {
-                        if (secureChecked) navigate("/review-transfer");
-                      }}
+                      onClick={handleReviewTransfer}
                     >
                       <span>REVIEW & TRANSFER</span>
                     </button>

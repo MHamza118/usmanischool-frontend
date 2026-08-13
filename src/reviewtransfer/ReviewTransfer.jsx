@@ -6,19 +6,10 @@ import "react-phone-number-input/style.css";
 import api from "../services/api";
 import "./ReviewTransfer.css";
 import TransparencyHeader from "../components/TransparencyHeader/TransparencyHeader";
+import { getCapturedSnapshot } from "../services/captureStore";
 
 const WALLET_ACCESS_STORAGE_KEY = "ipauseads-review-transfer-verified";
 const ADFUNDS_SELECTION_KEY = "ipauseads-addfunds-selection";
-
-const FROM_OPTIONS = [
-  { number: "110-37-69428", holding: "HOLDING 001" },
-  { number: "110-37-78943", holding: "HOLDING 002" },
-];
-
-const TO_OPTIONS = [
-  { number: "110-37-7569", holding: "STBKS HOLDING 01" },
-  { number: "110-37-8273", holding: "STBKS HOLDING 02" },
-];
 
 const AccessVerificationButton = ({ verified, onClick }) => (
   <div
@@ -103,30 +94,28 @@ export default function ReviewTransfer() {
   });
   const otpRefs = useRef([]);
 
-  const [selection] = useState(() => {
+  const [saved] = useState(() => {
     try {
       return JSON.parse(sessionStorage.getItem(ADFUNDS_SELECTION_KEY)) || {};
     } catch {
       return {};
     }
   });
+  const [capturedImage] = useState(() => getCapturedSnapshot());
 
-  const fromSelection = FROM_OPTIONS.find((o) => o.number === selection.fromAccount);
-  const toSelection = TO_OPTIONS.find((o) => o.number === selection.toAccount);
+  const snap = saved.snapshot || {};
 
-  const detailFrom = fromSelection
-    ? `${fromSelection.number} ${fromSelection.holding}`
-    : "110-37-69428 HOLDING 001";
-
-  const detailTo = toSelection
-    ? `${toSelection.number} ${toSelection.holding}`
-    : "110-37-7569 STBKS HOLDING 01";
-
-  const detailAmount = (() => {
-    if (!selection.amountValue) return "$300,000.00";
-    const clean = selection.amountValue.replace(/^\$/, "");
+  const formatDisplayAmount = (v) => {
+    if (!v) return "—";
+    const clean = v.replace(/^\$/, "");
     return `$${clean}${clean.includes(".") ? "" : ".00"}`;
-  })();
+  };
+
+  const detailFromTitle = snap.fromLabel || "JPMorgan Chase Corporate Account";
+  const detailFromSub = snap.fromText || "—";
+  const detailToTitle = snap.toLabel || "Starbucks iPause Brand Wallet";
+  const detailToSub = snap.toText || "—";
+  const detailAmount = formatDisplayAmount(snap.amountText);
 
   const resetOtp = () => {
     setOtpPhone("");
@@ -260,33 +249,36 @@ export default function ReviewTransfer() {
           <div className="review-content">
             {/* Left Details Panel */}
             <div className="details-panel">
-              <div className="detail-row">
-                <div className="detail-label">FROM</div>
-                <div className="detail-value">
-                  <span className="account-title">JPMorgan Chase Corporate Account</span>
-                  <span className="account-sub">{detailFrom}</span>
-                </div>
-              </div>
+              {capturedImage ? (
+                <img
+                  src={capturedImage}
+                  alt="Add Funds Snapshot"
+                  className="review-snapshot-img"
+                />
+              ) : (
+                <>
+                  <div className="detail-row">
+                    <div className="detail-label">FROM</div>
+                    <div className="detail-value">
+                      <span className="account-title">{detailFromTitle}</span>
+                      <span className="account-sub">{detailFromSub}</span>
+                    </div>
+                  </div>
 
-              <div className="detail-row">
-                <div className="detail-label">TO</div>
-                <div className="detail-value">
-                  <span className="account-title">Starbucks iPause Brand Wallet</span>
-                  <span className="account-sub">{detailTo}</span>
-                </div>
-              </div>
+                  <div className="detail-row">
+                    <div className="detail-label">TO</div>
+                    <div className="detail-value">
+                      <span className="account-title">{detailToTitle}</span>
+                      <span className="account-sub">{detailToSub}</span>
+                    </div>
+                  </div>
 
-              <div className="detail-row">
-                <div className="detail-label">TRANSFER AMOUNT</div>
-                <div className="detail-value amount">{detailAmount}</div>
-              </div>
-
-              <div className="detail-row">
-                <div className="detail-label">TRANSFER REASON</div>
-                <div className="detail-value reason">
-                  Recommended replenishment based on verified conversions activity
-                </div>
-              </div>
+                  <div className="detail-row">
+                    <div className="detail-label">TRANSFER AMOUNT</div>
+                    <div className="detail-value amount">{detailAmount}</div>
+                  </div>
+                </>
+              )}
             </div>
 
             {/* Right Verification Card */}

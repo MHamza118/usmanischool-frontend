@@ -159,10 +159,12 @@
   font-size: 12px;
 }
 
-.review-container .detail-value.reason {
-  color: #4a5568;
-  line-height: 1.4;
-  font-size: 12px;
+.review-snapshot-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
 }
 
 /* Right Verification Card */
