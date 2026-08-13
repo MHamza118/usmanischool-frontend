@@ -125,6 +125,8 @@ export default function AddFundsDashboard() {
     if (!secureChecked) return;
     const el = formCardRef.current;
     if (el) {
+      const prevPadding = el.style.padding;
+      el.style.padding = "16px";
       try {
         const canvas = await html2canvas(el, {
           scale: 2,
@@ -134,6 +136,8 @@ export default function AddFundsDashboard() {
         setCapturedSnapshot(canvas.toDataURL("image/png"));
       } catch (err) {
         console.error("Failed to capture Add Funds card:", err);
+      } finally {
+        el.style.padding = prevPadding;
       }
     }
     navigate("/review-transfer");
