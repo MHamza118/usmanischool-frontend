@@ -92,7 +92,13 @@ export default function ReviewTransfer() {
       return false;
     }
   });
+  const [showPrintMsg, setShowPrintMsg] = useState(false);
+  const printMsgTimer = useRef(null);
   const otpRefs = useRef([]);
+
+  useEffect(() => {
+    return () => clearTimeout(printMsgTimer.current);
+  }, []);
 
   const [saved] = useState(() => {
     try {
@@ -170,6 +176,7 @@ export default function ReviewTransfer() {
       if (res.data.success) {
         setOtpStep("verified");
         setWalletAccessVerified(true);
+        setShowPrintMsg(false);
         try {
           sessionStorage.setItem(WALLET_ACCESS_STORAGE_KEY, "true");
         } catch {
@@ -227,6 +234,12 @@ export default function ReviewTransfer() {
       .replace(/"/g, "&quot;");
 
   const handlePrint = () => {
+    if (!walletAccessVerified) {
+      setShowPrintMsg(true);
+      clearTimeout(printMsgTimer.current);
+      printMsgTimer.current = setTimeout(() => setShowPrintMsg(false), 4000);
+      return;
+    }
     const fromTitle = escapeHtml(detailFromTitle);
     const fromSub = escapeHtml(detailFromSub);
     const toTitle = escapeHtml(detailToTitle);
@@ -353,13 +366,20 @@ export default function ReviewTransfer() {
                 Confirm the transfer details before funds are moved.
               </p>
             </div>
-            <button
-              className="review-print-btn"
-              onClick={handlePrint}
-              title="Print"
-            >
-              <Printer size={20} />
-            </button>
+            <div className="review-header-right">
+              <button
+                className={`review-print-btn${walletAccessVerified ? "" : " disabled"}`}
+                onClick={handlePrint}
+                title={walletAccessVerified ? "Print" : "Verify first to print"}
+              >
+                <Printer size={20} />
+              </button>
+              {showPrintMsg && !walletAccessVerified && (
+                <p className="review-print-msg">
+                  Please complete Access Verification before printing.
+                </p>
+              )}
+            </div>
           </div>
 
           {/* Content Layout */}
@@ -404,7 +424,7 @@ export default function ReviewTransfer() {
                 Second Authorized Verification For Transfer
               </h3>
 
-              {otpStep === "verified" ? (
+              {walletAccessVerified ? (
                 <AccessVerificationButton verified />
               ) : !showForm ? (
                 <AccessVerificationButton verified={false} onClick={openForm} />

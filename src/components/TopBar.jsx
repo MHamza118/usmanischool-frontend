@@ -34,6 +34,8 @@ const TopBar = ({
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+    sessionStorage.removeItem("ipauseads-wallet-access-verified");
+    sessionStorage.removeItem("ipauseads-review-transfer-verified");
     navigate("/login");
   };
 

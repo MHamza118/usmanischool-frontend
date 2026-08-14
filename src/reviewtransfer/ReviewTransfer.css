@@ -82,6 +82,40 @@
   background: #f1f5f9;
 }
 
+.review-print-btn.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: none;
+}
+
+.review-print-btn.disabled:hover {
+  background: none;
+}
+
+.review-header-right {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+}
+
+.review-print-msg {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  z-index: 10;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
 .review-title {
   color: #1a365d;
   font-size: 22px;
