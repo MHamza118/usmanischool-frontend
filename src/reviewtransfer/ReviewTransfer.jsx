@@ -234,6 +234,7 @@ export default function ReviewTransfer() {
     const amount = escapeHtml(detailAmount);
     const verified = walletAccessVerified;
     const imgSrc = verified ? "/managefunds1.png" : "/managefunds.png";
+    const printDate = escapeHtml(new Date().toLocaleString());
 
     const leftPanel = capturedImage
       ? `<img src="${capturedImage}" alt="Add Funds Snapshot" style="width:100%;height:auto;display:block;border:1px solid #e5e7eb;border-radius:8px;" />`
@@ -265,32 +266,27 @@ export default function ReviewTransfer() {
           <title>Review &amp; Authorize Transfer</title>
           <style>
             * { box-sizing: border-box; margin: 0; padding: 0; }
-            body { background: #ffffff; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-            @page { margin: 10mm; size: A4; }
+            body { background: #ffffff; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding: 20px; }
+            @page { margin: 0; size: A4; }
             @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
             .card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; max-width: 920px; margin: 0 auto; padding: 20px; }
-            .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-            .header-center { flex: 1; text-align: center; }
-            .title { color: #1a365d; font-size: 22px; font-weight: 700; margin-bottom: 6px; }
-            .subtitle { color: #718096; font-size: 13.5px; }
+            .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+            .timestamp { font-size: 12px; color: #718096; white-space: nowrap; }
+            .doc-title { font-size: 22px; font-weight: 700; color: #1a365d; text-align: center; margin-bottom: 6px; }
+            .subtitle { color: #718096; font-size: 13.5px; text-align: center; margin-bottom: 16px; }
             .content { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
             .panel { display: flex; flex-direction: column; }
             .verify { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
             .verify-title { color: #1a365d; font-size: 12px; font-weight: 600; margin-bottom: 20px; white-space: nowrap; }
-            .btn-row { display: flex; justify-content: center; gap: 16px; }
-            .btn { padding: 8px 36px; font-size: 13px; font-weight: 700; border-radius: 4px; letter-spacing: 0.5px; }
-            .btn-cancel { background: #e2e8f0; color: #4a5568; border: 1px solid #cbd5e0; }
-            .btn-transfer { background: #cbd5e0; color: #1a365d; border: 1px solid #38a169; box-shadow: -3px 0 0 #38a169; }
           </style>
         </head>
         <body>
           <div class="card">
-            <div class="header">
-              <div class="header-center">
-                <div class="title">Review &amp; Authorize Transfer</div>
-                <div class="subtitle">Confirm the transfer details before funds are moved.</div>
-              </div>
+            <div class="topbar">
+              <div class="timestamp">${printDate}</div>
             </div>
+            <div class="doc-title">Review &amp; Authorize Transfer</div>
+            <div class="subtitle">Confirm the transfer details before funds are moved.</div>
             <div class="content">
               <div class="panel">${leftPanel}</div>
               <div class="verify">
@@ -307,10 +303,6 @@ export default function ReviewTransfer() {
                   </div>
                 </div>
               </div>
-            </div>
-            <div class="btn-row">
-              <span class="btn btn-cancel">CANCEL</span>
-              <span class="btn btn-transfer">TRANSFER</span>
             </div>
           </div>
         </body>
