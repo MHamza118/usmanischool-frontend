@@ -1997,6 +1997,43 @@ body {
     }
 }
 
+#layout-queue-modal-exec-summary .settlement-grid {
+    gap: 8px;
+}
+
+#layout-queue-modal-exec-summary .settlement-detail-table {
+    border-spacing: 0 4px;
+    font-size: 11px;
+}
+
+#layout-queue-modal-exec-summary .settlement-detail-table th,
+#layout-queue-modal-exec-summary .settlement-detail-table td {
+    font-size: 10px;
+    padding: 4px 4px;
+    letter-spacing: 0.02em;
+}
+
+#layout-queue-modal-exec-summary .settlement-detail-table .ts-col {
+    white-space: normal;
+}
+
+#layout-queue-modal-exec-summary .settlement-detail-table .ts-date,
+#layout-queue-modal-exec-summary .settlement-detail-table .ts-time {
+    font-size: 10px;
+}
+
+#layout-queue-modal-exec-summary .btn-view-logs {
+    font-size: 8px;
+    padding: 3px 4px;
+    min-width: 36px;
+}
+
+@media (max-width: 700px) {
+    #layout-queue-modal-exec-summary .settlement-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 @media (max-width: 480px) {
     .dashboard-table th {
         font-size: 11px;

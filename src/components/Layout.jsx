@@ -57,6 +57,7 @@ const Layout = ({ children }) => {
   const todayScansCount = queueContext?.todayScansCount || 0;
   const selectedDate = queueContext?.selectedDate || new Date();
   const setSelectedDate = queueContext?.setSelectedDate || (() => { });
+  const currentView = queueContext?.currentView || "MAIN_TABLE";
   const pageContainerRef = useRef(null);
   const location = useLocation();
 
@@ -959,7 +960,7 @@ const Layout = ({ children }) => {
               className="modal-large"
               onClick={(e) => e.stopPropagation()}
               style={{
-                maxWidth: "1000px",
+                maxWidth: currentView === "SETTLEMENT_DETAIL" ? "min(1350px, 96vw)" : "1000px",
                 display: "flex",
                 height: "auto",
                 maxHeight: "70vh",
@@ -1001,7 +1002,9 @@ const Layout = ({ children }) => {
                                   : "Attention Assurance"
                             : activeTab === "wallet"
                               ? "Wallet Reconciliation"
-                              : "Conversion Logs"}
+                              : currentView === "SETTLEMENT_DETAIL"
+                                ? "Executive Summary"
+                                : "Conversion Logs"}
                       </h2>
                       <button
                         className="close-btn"
@@ -1022,6 +1025,8 @@ const Layout = ({ children }) => {
                         <span
                           style={{ fontSize: "13px", color: "#64748b" }}
                         ></span>
+                      ) : currentView === "SETTLEMENT_DETAIL" ? (
+                        null
                       ) : (
                         <span style={{ fontSize: "13px", color: "#64748b" }}>
                           Details for{" "}
@@ -1037,7 +1042,7 @@ const Layout = ({ children }) => {
                 </header>
                 <div
                   className="modal-body"
-                  style={{ flex: 1, overflowY: "auto" }}
+                  style={{ flex: 1, overflowY: "auto", position: "relative" }}
                 >
                   <div style={{ padding: "12px" }}>
                     {/* PAUSE OPPORTUNITIES CONTENT */}
@@ -2626,6 +2631,15 @@ const Layout = ({ children }) => {
                           </table>
                         </div>
                       </div>
+                    ) : currentView === "SETTLEMENT_DETAIL" ? (
+                      <div
+                        id="layout-queue-modal-exec-summary"
+                        style={{
+                          padding: "0 20px",
+                          marginLeft: "-12px",
+                          marginRight: "-12px",
+                        }}
+                      ></div>
                     ) : /* CONVERSION LOGS CONTENT */
                       queuedItems.length === 0 ? (
                         <div

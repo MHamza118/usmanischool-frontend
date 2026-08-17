@@ -1,6 +1,6 @@
 // src/pages/Dashboard.jsx
 /* eslint-disable no-unused-vars, react-hooks/exhaustive-deps */
-import React, { useEffect, useState, useRef, useContext } from "react";
+import React, { useEffect, useLayoutEffect, useState, useRef, useContext } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -920,6 +920,7 @@ function Dashboard() {
     queuedItems,
     setQueuedItems,
     setShowQueueModal: openQueueModal,
+    showQueueModal: layoutQueueModalOpen,
     showQRCodeVideoModal,
     setShowQRCodeVideoModal,
     selectedQRCodeId,
@@ -940,6 +941,21 @@ function Dashboard() {
   }, []);
 
   const [showQueueModal, setShowQueueModal] = useState(false);
+  const [execSummaryModalTarget, setExecSummaryModalTarget] = useState(null);
+  useLayoutEffect(() => {
+    const shouldPortal =
+      layoutQueueModalOpen &&
+      activeTab === "conversions" &&
+      currentView === "SETTLEMENT_DETAIL";
+    if (!shouldPortal) {
+      if (execSummaryModalTarget) setExecSummaryModalTarget(null);
+      return;
+    }
+    const el = document.getElementById("layout-queue-modal-exec-summary");
+    if (el !== execSummaryModalTarget) {
+      setExecSummaryModalTarget(el || null);
+    }
+  }, [layoutQueueModalOpen, activeTab, currentView, execSummaryModalTarget]);
   const [showVerifiedModal, setShowVerifiedModal] = useState(false);
   const [modalVideoSrc, setModalVideoSrc] = useState(null);
   const [currentQueueIndex, setCurrentQueueIndex] = useState(0);
@@ -2478,6 +2494,776 @@ function Dashboard() {
     );
   };
 
+  const renderExecutiveSummaryContent = (opts = {}) => {
+    const inModal = !!opts.inModal;
+
+              const allScans = qrScansData || [];
+              const today = new Date();
+              const dateParts = filterDateInput ? filterDateInput.split('-') : null;
+              const filterDate = dateParts ? new Date(parseInt(dateParts[0]), parseInt(dateParts[1]) - 1, parseInt(dateParts[2])) : (selectedDate || today);
+              const filterKey = `${filterDate.getFullYear()}-${filterDate.getMonth()}-${filterDate.getDate()}`;
+              const from24 = fromHour ? (parseInt(fromHour) % 12) + (fromAmPm === "PM" ? 12 : 0) : null;
+              const to24 = toHour ? (parseInt(toHour) % 12) + (toAmPm === "PM" ? 12 : 0) : null;
+              const fromMinTotal = from24 !== null ? from24 * 60 + parseInt(fromMin || "0") : null;
+              const toMinTotal = to24 !== null ? to24 * 60 + parseInt(toMin || "0") : null;
+              const filteredScans = allScans.filter((scan) => {
+                if (!scan.timestamp) return false;
+                const d = new Date(scan.timestamp);
+                const sk = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+                if (sk !== filterKey) return false;
+                const scanMinTotal = d.getHours() * 60 + d.getMinutes();
+                if (fromMinTotal !== null && scanMinTotal < fromMinTotal) return false;
+                if (toMinTotal !== null && scanMinTotal > toMinTotal) return false;
+                const qrMatches = selectedQrCodes.includes("All QR Codes") || selectedQrCodes.includes(scan.qrCode || scan.qrId || "");
+                if (!qrMatches) return false;
+                const progMatches = selectedPrograms.includes("All Programs") || selectedPrograms.includes(scan.program || "");
+                if (!progMatches) return false;
+                if (filterStatus === "Verified" && !scan.conversion) return false;
+                if (filterStatus === "Pending" && scan.conversion) return false;
+                return true;
+              });
+
+              const renderNormDevice = (d) => {
+                if (!d) return '';
+                const p = d.split('/').map(x => x.trim());
+                let os = p[0], br = p[1];
+                if (os && os.toLowerCase() === 'mobile') { os = p[1]; br = p[2]; }
+                br = br ? br.replace(/^Mobile\s+/, '') : '';
+                return `${os || ''}/${br || ''}`;
+              };
+              const renderSeen = new Set();
+              const uniqueScans = filteredScans.filter((scan) => {
+                const ts = typeof scan.timestamp === 'string' ? scan.timestamp : new Date(scan.timestamp).toISOString();
+                const k = `${ts.slice(0, 19)}|${scan.qrCode}|${scan.publisher}|${scan.program}|${renderNormDevice(scan.device)}`;
+                if (renderSeen.has(k)) return false;
+                renderSeen.add(k);
+                return true;
+              });
+              const hasData = uniqueScans.length > 0;
+              const uniquePublishersCount = new Set(uniqueScans.map(s => (s.publisher || "").toLowerCase().trim()).filter(Boolean)).size;
+              const totalPages = 50;
+              const safePage = Math.max(1, Math.min(page, totalPages));
+              const paginatedScans = uniqueScans.slice((safePage - 1) * rowsPerPage, safePage * rowsPerPage);
+              conversionsPageCountRef.current = paginatedScans.length;
+              const getPageNumbers = () => {
+                const pgs = [];
+                if (safePage <= 5) {
+                  for (let i = 1; i <= Math.min(5, totalPages); i++) pgs.push(i);
+                  if (totalPages > 5) pgs.push('...');
+                } else {
+                  pgs.push(1);
+                  pgs.push('...');
+                  const start = Math.max(2, safePage - 2);
+                  const end = Math.min(safePage + 2, totalPages);
+                  for (let i = start; i <= end; i++) {
+                    if (i < totalPages || i === safePage) pgs.push(i);
+                  }
+                  if (safePage < totalPages - 2) pgs.push('...');
+                }
+                return pgs;
+              };
+              const pageNumbers = getPageNumbers();
+              return (
+                <>
+                  <div style={{ height: inModal ? "auto" : "100%", display: "flex", flexDirection: "column", overflow: inModal ? "visible" : "hidden" }}>
+                    <div style={{ flexShrink: 0, padding: "0 20px" }}>
+                      <div style={{ padding: "8px 0 0 0" }}>
+                        <div
+                          style={{
+                            backgroundColor: "#e8e8e8",
+                            padding: inModal ? "8px 14px" : "12px 20px",
+                            borderRadius: 0,
+                            width: "calc(100% + 40px)",
+                            marginLeft: "-20px",
+                            marginRight: "-20px",
+                            boxSizing: "border-box",
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns: "repeat(4, 1fr)",
+                              gap: "12px",
+                              marginBottom: "8px",
+                            }}
+                          >
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: inModal ? "10px" : "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  color: "#000000",
+                                  fontWeight: "700",
+                                  letterSpacing: "0.6px",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                PUBLISHERS
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: inModal ? "10px" : "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  color: "#000000",
+                                  fontWeight: "700",
+                                  letterSpacing: "0.6px",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                VERIFIED TIMESTAMP CONVERSIONS
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: inModal ? "10px" : "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  color: "#000000",
+                                  fontWeight: "700",
+                                  letterSpacing: "0.6px",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                QR CODE ID
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: inModal ? "10px" : "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  color: "#000000",
+                                  fontWeight: "700",
+                                  letterSpacing: "0.6px",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                INVALID TRAFFIC DETECTED
+                              </div>
+                            </div>
+                          </div>
+
+                          <div
+                            style={{
+                              borderTop: "6px solid #ffffff",
+                              marginBottom: inModal ? "6px" : "12px",
+                              marginLeft: "-16px",
+                              marginRight: "-16px",
+                            }}
+                          ></div>
+
+                          <div
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns: "repeat(4, 1fr)",
+                              gap: "12px",
+                            }}
+                          >
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: inModal ? "14px" : "20px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  fontWeight: "400",
+                                }}
+                              >
+                                {uniquePublishersCount}
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: inModal ? "14px" : "20px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  fontWeight: "400",
+                                }}
+                              >
+                                {todayScansCount.toLocaleString() || "0"}
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: inModal ? "14px" : "20px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  fontWeight: "400",
+                                }}
+                              >
+                                {todayUniqueQrCount.toLocaleString() || "0"}
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: inModal ? "14px" : "20px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  fontWeight: "400",
+                                }}
+                              >
+                                {invalidTrafficTotal.toLocaleString() || "0"}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div
+                          style={{
+                            height: "6px",
+                            background: "#fbbf24",
+                            width: "calc(100% + 40px)",
+                            marginLeft: "-20px",
+                            marginRight: "-20px",
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <div style={{ flex: "1", display: "flex", flexDirection: "column" }}>
+                      <div style={{ flexShrink: 0, padding: "0 20px" }}>
+                        {/* TIMESTAMP FILTERS */}
+                        {!inModal && (
+                        <div
+                          style={{
+                            border: "2px solid #2563EB",
+                            borderRadius: "6px",
+                            background: "#fff",
+                            padding: "2px 12px",
+                            margin: "2px -20px",
+                            overflow: "visible",
+                            width: "calc(100% + 40px)",
+                            boxSizing: "border-box",
+                          }}
+                        >
+
+                          <div
+                            ref={dropdownRef}
+                            style={{
+                              display: "flex",
+                              alignItems: "flex-end",
+                              flexWrap: inModal ? "wrap" : "nowrap",
+                              gap: "6px",
+                              flexDirection: isMobileFilters && showMoreFilters ? "column" : "row",
+                              justifyContent: "space-evenly",
+                            }}
+                          >
+{!inModal && (
+                            <div style={{ display: "flex", flexDirection: "column" }}>
+                              <div
+                                style={{
+                                  fontSize: "12px",
+                                  fontWeight: "700",
+                                  color: "#000000",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  padding: "4px 10px 10px",
+                                }}
+                              >
+                                Targeted Search
+                              </div>
+                              <div ref={calendarTriggerRef} style={{ display: "flex", alignItems: "center", justifyContent: "center", flex: 1 }}>
+                                <img
+                                  src="/calendar.png"
+                                  alt="Calendar"
+                                  onClick={() => setCalendarOpen(!calendarOpen)}
+                                  style={{ height: "36px", width: "36px", cursor: "pointer" }}
+                                />
+                                {calendarOpen && calendarTriggerRef.current && createPortal(
+                                  <div data-dropdown-portal="true" style={{
+                                    position: "fixed",
+                                    top: (calendarTriggerRef.current.getBoundingClientRect().bottom + 6) + "px",
+                                    left: (calendarTriggerRef.current.getBoundingClientRect().left + calendarTriggerRef.current.offsetWidth / 2 - 130) + "px",
+                                    background: "#ffffff",
+                                    border: "1px solid #cbd5e1",
+                                    borderRadius: "6px",
+                                    boxShadow: "0 8px 24px rgba(0, 0, 0, 0.25)",
+                                    padding: "12px",
+                                    width: "260px",
+                                    zIndex: 99999,
+                                  }}>
+                                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
+                                      <button onClick={prevMonth} style={{ background: "none", border: "none", fontSize: "20px", fontWeight: "700", color: "#112c4e", cursor: "pointer", padding: "2px 8px", borderRadius: "4px" }}>‹</button>
+                                      <span style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "14px", fontWeight: "700", color: "#112c4e" }}>{monthNames[viewMonth]} {viewYear}</span>
+                                      <button onClick={nextMonth} style={{ background: "none", border: "none", fontSize: "20px", fontWeight: "700", color: "#112c4e", cursor: "pointer", padding: "2px 8px", borderRadius: "4px" }}>›</button>
+                                    </div>
+                                    <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "0", marginBottom: "4px" }}>
+                                      {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+                                        <div key={d} style={{ textAlign: "center", fontSize: "11px", fontWeight: "700", color: "#64748b", padding: "2px 0", textTransform: "uppercase" }}>{d}</div>
+                                      ))}
+                                    </div>
+                                    <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "2px" }}>
+                                      {calendarDays.map((day, i) => (
+                                        <button
+                                          key={i}
+                                          disabled={!day}
+                                          onClick={() => day && pickDate(day)}
+                                          style={{
+                                            display: "flex", alignItems: "center", justifyContent: "center",
+                                            width: "32px", height: "32px", border: "none", borderRadius: "50%",
+                                            background: day && isSameDay(day) ? "#112c4e" : "none",
+                                            fontSize: "13px", fontWeight: day && isToday(day) ? "700" : "500",
+                                            color: day && isSameDay(day) ? "#ffffff" : day && isToday(day) ? "#0284c7" : "#1e293b",
+                                            cursor: day ? "pointer" : "default", margin: "0 auto",
+                                          }}
+                                        >
+                                          {day || ""}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </div>,
+                                  document.body
+                                )}
+                              </div>
+                            </div>
+
+)}
+
+                            <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                              <div
+                                style={{
+                                  fontSize: "12px",
+                                  fontWeight: "700",
+                                  color: "#1E293B",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  padding: "2px 10px",
+                                }}
+                              >
+                                From:
+                              </div>
+                                <div style={{ display: "flex", gap: "10px" }}>
+                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("fromHour", fromHour, setFromHour, hours12, "Hours(EST)")}</div>
+                                  <div style={{ flex: "0 0 auto", minWidth: "45px" }}>{renderTimeDropdown("fromMin", fromMin, setFromMin, minutes, "Min")}</div>
+                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("fromAmPm", fromAmPm, setFromAmPm, ampmOptions, "AM/PM")}</div>
+                              </div>
+                            </div>
+
+                            {(!isMobileFilters || showMoreFilters) && (
+                              <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                                <div
+                                  style={{
+                                    fontSize: "12px",
+                                    fontWeight: "700",
+                                    color: "#1E293B",
+                                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    padding: "2px 10px",
+                                  }}
+                                >
+                                  To:
+                                </div>
+                                <div style={{ display: "flex", gap: "10px" }}>
+                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("toHour", toHour, setToHour, hours12, "Hours(EST)")}</div>
+                                  <div style={{ flex: "0 0 auto", minWidth: "45px" }}>{renderTimeDropdown("toMin", toMin, setToMin, minutes, "Min")}</div>
+                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("toAmPm", toAmPm, setToAmPm, ampmOptions, "AM/PM")}</div>
+                                </div>
+                              </div>
+                            )}
+
+                            {(!isMobileFilters || showMoreFilters) && (
+                              <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                                <div
+                                  style={{
+                                    fontSize: "12px",
+                                    fontWeight: "700",
+                                    color: "#1E293B",
+                                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    padding: "2px 10px",
+                                  }}
+                                >
+                                  Program
+                                </div>
+                                {renderMultiSelectDropdown("programDropdown", selectedPrograms, setSelectedPrograms, ["All Programs", "The Z Suite"], "All Programs", "")}
+                              </div>
+                            )}
+
+                            {(!isMobileFilters || showMoreFilters) && (
+                              <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                                <div
+                                  style={{
+                                    fontSize: "12px",
+                                    fontWeight: "700",
+                                    color: "#1E293B",
+                                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    padding: "2px 10px",
+                                  }}
+                                >
+                                  QR Code ID
+                                </div>
+                                {renderMultiSelectDropdown("qrCodeDropdown", selectedQrCodes, setSelectedQrCodes, ["All QR Codes", ...qrCodesList], "All QR Codes", "")}
+                              </div>
+                            )}
+
+                            <div style={{ display: "flex", flexDirection: "column", gap: "4px", justifyContent: "center" }}>
+                              <button
+                                onClick={() => {
+                                  setFilterDateInput(filterDateInput || "");
+                                }}
+                                style={{
+                                  background: "#112c4e",
+                                  color: "#fff",
+                                  border: "none",
+                                  borderRadius: "0px",
+                                  padding: "10px 10px",
+                                  fontSize: "10px",
+                                  fontWeight: "700",
+                                  cursor: "pointer",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  gap: "3px",
+                                  whiteSpace: "nowrap",
+                                  width: "100%",
+                                  boxSizing: "border-box",
+                                  flexShrink: 0,
+                                }}
+                              >
+                                Search
+                              </button>
+
+                              <button
+                                onClick={() => {
+                                  setFilterDateInput("");
+                                  setFilterQrInput("All QR Codes");
+                                  setFilterProgram("All Programs");
+                                  setSelectedPrograms(["All Programs"]);
+                                  setSelectedQrCodes(["All QR Codes"]);
+                                  setFilterStatus("All");
+                                  setFromHour("");
+                                  setFromMin("");
+                                  setFromAmPm("");
+                                  setToHour("");
+                                  setToMin("");
+                                  setToAmPm("");
+                                }}
+                                style={{
+                                  background: "none",
+                                  border: "2px dotted #000",
+                                  color: "#2563EB",
+                                  fontSize: "10px",
+                                  fontWeight: "700",
+                                  cursor: "pointer",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  padding: "10px 6px",
+                                  whiteSpace: "nowrap",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  flexShrink: 0,
+                                }}
+                              >
+                                Clear
+                              </button>
+                            </div>
+
+                            {isMobileFilters && (
+                              <button
+                                onClick={() => setShowMoreFilters(false)}
+                                style={{
+                                  background: "none",
+                                  border: "none",
+                                  color: "#2563EB",
+                                  fontSize: "11px",
+                                  fontWeight: "700",
+                                  cursor: "pointer",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  padding: "4px 8px",
+                                  whiteSpace: "nowrap",
+                                  flexShrink: 0,
+                                }}
+                              >
+                                See Less ▲
+                              </button>
+                            )}
+                          </div>
+
+                          {isMobileFilters && !showMoreFilters && (
+                            <div style={{ display: "flex", justifyContent: "center", marginTop: "4px" }}>
+                              <button
+                                onClick={() => setShowMoreFilters(true)}
+                                style={{
+                                  background: "none",
+                                  border: "none",
+                                  color: "#2563EB",
+                                  fontSize: "11px",
+                                  fontWeight: "700",
+                                  cursor: "pointer",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  padding: "4px 8px",
+                                }}
+                              >
+                                See More ▼
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                        )}
+                      </div>
+
+                      <div style={{ overflowY: inModal ? "visible" : "auto", padding: "0 20px", paddingBottom: inModal ? "44px" : "80px", flex: inModal ? "none" : "1" }}>
+                        <div className="dashboard-table-container" style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", width: "calc(100% + 40px)", marginLeft: "-20px", marginRight: "-20px", boxSizing: "border-box" }}>
+                          {(() => {
+                            if (!hasData) {
+                              return (
+                                <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                                  No verified engagements found for this period.
+                                </div>
+                              );
+                            }
+                            if (paginatedScans.length === 0) {
+                              return (
+                                <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                                  No data available for this page.
+                                </div>
+                              );
+                            }
+                            const rowsPerBlock = 5;
+                            const blocks = [
+                              paginatedScans.slice(0, rowsPerBlock),
+                              paginatedScans.slice(rowsPerBlock, rowsPerBlock * 2),
+                              paginatedScans.slice(rowsPerBlock * 2, rowsPerBlock * 3),
+                            ];
+                            return (
+                              <div className="settlement-grid">
+                                {blocks.map((block, blockIdx) => (
+                                  <div key={blockIdx}>
+                                    <table className="settlement-detail-table">
+                                      <thead>
+                                        <tr>
+                                          <th className="ts-col">TIMESTAMP</th>
+                                          <th className="vc-col"><span className="hdr-full">VERIFIED CONVERSIONS</span><span className="hdr-mobile">VC</span></th>
+                                          <th className="st-col"><span className="hdr-full">SETTLEMENT</span><span className="hdr-mobile">S</span></th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        {block.map((scan) => (
+                                          <tr key={`${scan.timestamp || ''}_${scan.qrCode || ''}_${scan.publisher || ''}`}>
+                                            <td className="ts-col">
+                                              {scan.timestamp
+                                                ? <span className="ts-wrap"><span className="ts-date">{new Date(scan.timestamp).toLocaleDateString()}</span><span className="ts-sep">, </span><span className="ts-time">{new Date(scan.timestamp).toLocaleTimeString()}</span></span>
+                                                : "N/A"}
+                                            </td>
+                                            <td className="vc-col">
+                                              <button
+                                                className="btn-view-logs"
+                                                style={{ background: scan.isDuplicate ? "#b91c1c" : "var(--accent)" }}
+                                                onClick={() => {
+                                                  setSelectedLogRow(scan);
+                                                  setShowVerifiedModal(true);
+                                                }}
+                                                title="View verification details"
+                                              >
+                                                VIEW
+                                              </button>
+                                            </td>
+                                            <td className="st-col">
+                                              <button
+                                                className="btn-view-logs"
+                                                style={{ background: scan.isDuplicate ? "#b91c1c" : "var(--accent)" }}
+                                                onClick={() => {
+                                                  setSelectedLogRow(scan);
+                                                  setShowQueueModal(true);
+                                                }}
+                                              >
+                                                VIEW
+                                              </button>
+                                            </td>
+                                          </tr>
+                                        ))}
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                ))}
+                              </div>
+                            );
+                          })()}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{
+                    position: inModal ? "absolute" : "fixed",
+                    bottom: inModal ? "0px" : "60px",
+                    zIndex: 40,
+                    left: 0,
+                    right: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    flexWrap: inModal ? "wrap" : "nowrap",
+                    padding: inModal ? "10px 8px" : "16px 24px",
+                    background: "#fff",
+                    borderTop: "1px solid #E2E8F0",
+                    borderBottom: "1px solid #E2E8F0",
+                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                    fontSize: "13px",
+                    color: "#1E293B",
+                    boxSizing: "border-box",
+                  }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <span style={{ fontWeight: "400" }}>Rows per page:</span>
+                      <select
+                        value={rowsPerPage}
+                        onChange={(e) => { setRowsPerPage(Number(e.target.value)); setPage(1); setGoToPage("1"); }}
+                        style={{
+                          border: "1px solid #E2E8F0",
+                          borderRadius: "4px",
+                          padding: "4px 24px 4px 8px",
+                          fontSize: "13px",
+                          fontWeight: "700",
+                          color: "#1E293B",
+                          background: "#fff",
+                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                          cursor: "pointer",
+                          appearance: "none",
+                          WebkitAppearance: "none",
+                          MozAppearance: "none",
+                          backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\")",
+                          backgroundRepeat: "no-repeat",
+                          backgroundPosition: "right 6px center",
+                          backgroundSize: "10px",
+                          outline: "none",
+                        }}
+                      >
+                        <option value={15}>15</option>
+                        <option value={25}>25</option>
+                        <option value={50}>50</option>
+                        <option value={100}>100</option>
+                      </select>
+                    </div>
+
+                    <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                      <button
+                        disabled={safePage === 1}
+                        onClick={() => { const np = Math.max(1, safePage - 1); setPage(np); setGoToPage(String(np)); }}
+                        style={{
+                          padding: "6px 12px",
+                          border: safePage === 1 ? "none" : "1px solid #E2E8F0",
+                          borderRadius: "4px",
+                          background: safePage === 1 ? "#E2E8F0" : "#fff",
+                          color: safePage === 1 ? "#94A3B8" : "#1E293B",
+                          fontSize: "12px",
+                          fontWeight: "600",
+                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                          cursor: safePage === 1 ? "default" : "pointer",
+                          outline: "none",
+                        }}
+                      >
+                        « Previous
+                      </button>
+                      {pageNumbers.map((p, idx) =>
+                        p === '...' ? (
+                          <span key={`ellipsis-${idx}`} style={{ padding: "0 4px", color: "#94A3B8", fontSize: "13px" }}>...</span>
+                        ) : (
+                          <button
+                            key={p}
+                            onClick={() => { setPage(p); setGoToPage(String(p)); }}
+                            style={{
+                              minWidth: inModal ? "28px" : "36px",
+                              height: inModal ? "28px" : "36px",
+                              padding: "0 8px",
+                              border: p === safePage ? "none" : "1px solid #E2E8F0",
+                              borderRadius: "4px",
+                              background: p === safePage ? "#0047AB" : "#fff",
+                              color: p === safePage ? "#fff" : "#1E293B",
+                              fontSize: "13px",
+                              fontWeight: p === safePage ? "700" : "500",
+                              fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              cursor: "pointer",
+                              outline: "none",
+                            }}
+                          >
+                            {p}
+                          </button>
+                        )
+                      )}
+                      <button
+                        disabled={safePage === totalPages}
+                        onClick={() => { const np = Math.min(totalPages, safePage + 1); setPage(np); setGoToPage(String(np)); }}
+                        style={{
+                          padding: "6px 12px",
+                          border: safePage === totalPages ? "none" : "1px solid #E2E8F0",
+                          borderRadius: "4px",
+                          background: safePage === totalPages ? "#E2E8F0" : "#fff",
+                          color: safePage === totalPages ? "#94A3B8" : "#1E293B",
+                          fontSize: "12px",
+                          fontWeight: "600",
+                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                          cursor: safePage === totalPages ? "default" : "pointer",
+                          outline: "none",
+                        }}
+                      >
+                        Next »
+                      </button>
+                    </div>
+
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <span style={{ fontWeight: "400" }}>Go to page:</span>
+                      <input
+                        type="text"
+                        value={goToPage}
+                        onChange={(e) => setGoToPage(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            const val = parseInt(goToPage, 10);
+                            if (!isNaN(val) && val >= 1 && val <= totalPages) {
+                              setPage(val);
+                            } else {
+                              setGoToPage(String(safePage));
+                            }
+                          }
+                        }}
+                        style={{
+                          width: "48px",
+                          height: inModal ? "28px" : "36px",
+                          textAlign: "center",
+                          border: "1px solid #E2E8F0",
+                          borderRadius: "4px",
+                          padding: "0 8px",
+                          fontSize: "13px",
+                          fontWeight: "700",
+                          color: "#1E293B",
+                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                          outline: "none",
+                          boxSizing: "border-box",
+                        }}
+                      />
+                      <button
+                        onClick={() => {
+                          const val = parseInt(goToPage, 10);
+                          if (!isNaN(val) && val >= 1 && val <= totalPages) {
+                            setPage(val);
+                          } else {
+                            setGoToPage(String(safePage));
+                          }
+                        }}
+                        style={{
+                          padding: "0 16px",
+                          height: inModal ? "28px" : "36px",
+                          border: "none",
+                          borderRadius: "4px",
+                          background: "#0047AB",
+                          color: "#fff",
+                          fontSize: "12px",
+                          fontWeight: "700",
+                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                          cursor: "pointer",
+                          outline: "none",
+                        }}
+                      >
+                        Go
+                      </button>
+                    </div>
+                  </div>
+                </>
+              );  };
+
   return (
     <div
       className="dashboard-main-content"
@@ -2577,773 +3363,7 @@ function Dashboard() {
         {activeTab === "conversions" &&
           (() => {
             if (currentView === 'SETTLEMENT_DETAIL') {
-              const allScans = qrScansData || [];
-              const today = new Date();
-              const dateParts = filterDateInput ? filterDateInput.split('-') : null;
-              const filterDate = dateParts ? new Date(parseInt(dateParts[0]), parseInt(dateParts[1]) - 1, parseInt(dateParts[2])) : (selectedDate || today);
-              const filterKey = `${filterDate.getFullYear()}-${filterDate.getMonth()}-${filterDate.getDate()}`;
-              const from24 = fromHour ? (parseInt(fromHour) % 12) + (fromAmPm === "PM" ? 12 : 0) : null;
-              const to24 = toHour ? (parseInt(toHour) % 12) + (toAmPm === "PM" ? 12 : 0) : null;
-              const fromMinTotal = from24 !== null ? from24 * 60 + parseInt(fromMin || "0") : null;
-              const toMinTotal = to24 !== null ? to24 * 60 + parseInt(toMin || "0") : null;
-              const filteredScans = allScans.filter((scan) => {
-                if (!scan.timestamp) return false;
-                const d = new Date(scan.timestamp);
-                const sk = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-                if (sk !== filterKey) return false;
-                const scanMinTotal = d.getHours() * 60 + d.getMinutes();
-                if (fromMinTotal !== null && scanMinTotal < fromMinTotal) return false;
-                if (toMinTotal !== null && scanMinTotal > toMinTotal) return false;
-                const qrMatches = selectedQrCodes.includes("All QR Codes") || selectedQrCodes.includes(scan.qrCode || scan.qrId || "");
-                if (!qrMatches) return false;
-                const progMatches = selectedPrograms.includes("All Programs") || selectedPrograms.includes(scan.program || "");
-                if (!progMatches) return false;
-                if (filterStatus === "Verified" && !scan.conversion) return false;
-                if (filterStatus === "Pending" && scan.conversion) return false;
-                return true;
-              });
-
-              const renderNormDevice = (d) => {
-                if (!d) return '';
-                const p = d.split('/').map(x => x.trim());
-                let os = p[0], br = p[1];
-                if (os && os.toLowerCase() === 'mobile') { os = p[1]; br = p[2]; }
-                br = br ? br.replace(/^Mobile\s+/, '') : '';
-                return `${os || ''}/${br || ''}`;
-              };
-              const renderSeen = new Set();
-              const uniqueScans = filteredScans.filter((scan) => {
-                const ts = typeof scan.timestamp === 'string' ? scan.timestamp : new Date(scan.timestamp).toISOString();
-                const k = `${ts.slice(0, 19)}|${scan.qrCode}|${scan.publisher}|${scan.program}|${renderNormDevice(scan.device)}`;
-                if (renderSeen.has(k)) return false;
-                renderSeen.add(k);
-                return true;
-              });
-              const hasData = uniqueScans.length > 0;
-              const uniquePublishersCount = new Set(uniqueScans.map(s => (s.publisher || "").toLowerCase().trim()).filter(Boolean)).size;
-              const totalPages = 50;
-              const safePage = Math.max(1, Math.min(page, totalPages));
-              const paginatedScans = uniqueScans.slice((safePage - 1) * rowsPerPage, safePage * rowsPerPage);
-              conversionsPageCountRef.current = paginatedScans.length;
-              const getPageNumbers = () => {
-                const pgs = [];
-                if (safePage <= 5) {
-                  for (let i = 1; i <= Math.min(5, totalPages); i++) pgs.push(i);
-                  if (totalPages > 5) pgs.push('...');
-                } else {
-                  pgs.push(1);
-                  pgs.push('...');
-                  const start = Math.max(2, safePage - 2);
-                  const end = Math.min(safePage + 2, totalPages);
-                  for (let i = start; i <= end; i++) {
-                    if (i < totalPages || i === safePage) pgs.push(i);
-                  }
-                  if (safePage < totalPages - 2) pgs.push('...');
-                }
-                return pgs;
-              };
-              const pageNumbers = getPageNumbers();
-              return (
-                <>
-                  <div style={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-                    <div style={{ flexShrink: 0, padding: "0 20px" }}>
-                      <div style={{ padding: "8px 0 0 0" }}>
-                        <div
-                          style={{
-                            backgroundColor: "#e8e8e8",
-                            padding: "12px 20px",
-                            borderRadius: 0,
-                            width: "calc(100% + 40px)",
-                            marginLeft: "-20px",
-                            marginRight: "-20px",
-                            boxSizing: "border-box",
-                          }}
-                        >
-                          <div
-                            style={{
-                              display: "grid",
-                              gridTemplateColumns: "repeat(4, 1fr)",
-                              gap: "12px",
-                              marginBottom: "8px",
-                            }}
-                          >
-                            <div style={{ textAlign: "center" }}>
-                              <div
-                                style={{
-                                  fontSize: "13px",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  color: "#000000",
-                                  fontWeight: "700",
-                                  letterSpacing: "0.6px",
-                                  whiteSpace: "nowrap",
-                                }}
-                              >
-                                PUBLISHERS
-                              </div>
-                            </div>
-                            <div style={{ textAlign: "center" }}>
-                              <div
-                                style={{
-                                  fontSize: "13px",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  color: "#000000",
-                                  fontWeight: "700",
-                                  letterSpacing: "0.6px",
-                                  whiteSpace: "nowrap",
-                                }}
-                              >
-                                VERIFIED TIMESTAMP CONVERSIONS
-                              </div>
-                            </div>
-                            <div style={{ textAlign: "center" }}>
-                              <div
-                                style={{
-                                  fontSize: "13px",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  color: "#000000",
-                                  fontWeight: "700",
-                                  letterSpacing: "0.6px",
-                                  whiteSpace: "nowrap",
-                                }}
-                              >
-                                QR CODE ID
-                              </div>
-                            </div>
-                            <div style={{ textAlign: "center" }}>
-                              <div
-                                style={{
-                                  fontSize: "13px",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  color: "#000000",
-                                  fontWeight: "700",
-                                  letterSpacing: "0.6px",
-                                  whiteSpace: "nowrap",
-                                }}
-                              >
-                                INVALID TRAFFIC DETECTED
-                              </div>
-                            </div>
-                          </div>
-
-                          <div
-                            style={{
-                              borderTop: "6px solid #ffffff",
-                              marginBottom: "12px",
-                              marginLeft: "-16px",
-                              marginRight: "-16px",
-                            }}
-                          ></div>
-
-                          <div
-                            style={{
-                              display: "grid",
-                              gridTemplateColumns: "repeat(4, 1fr)",
-                              gap: "12px",
-                            }}
-                          >
-                            <div style={{ textAlign: "center" }}>
-                              <div
-                                style={{
-                                  fontSize: "20px",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  fontWeight: "400",
-                                }}
-                              >
-                                {uniquePublishersCount}
-                              </div>
-                            </div>
-                            <div style={{ textAlign: "center" }}>
-                              <div
-                                style={{
-                                  fontSize: "20px",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  fontWeight: "400",
-                                }}
-                              >
-                                {todayScansCount.toLocaleString() || "0"}
-                              </div>
-                            </div>
-                            <div style={{ textAlign: "center" }}>
-                              <div
-                                style={{
-                                  fontSize: "20px",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  fontWeight: "400",
-                                }}
-                              >
-                                {todayUniqueQrCount.toLocaleString() || "0"}
-                              </div>
-                            </div>
-                            <div style={{ textAlign: "center" }}>
-                              <div
-                                style={{
-                                  fontSize: "20px",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  fontWeight: "400",
-                                }}
-                              >
-                                {invalidTrafficTotal.toLocaleString() || "0"}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div
-                          style={{
-                            height: "6px",
-                            background: "#fbbf24",
-                            width: "calc(100% + 40px)",
-                            marginLeft: "-20px",
-                            marginRight: "-20px",
-                          }}
-                        />
-                      </div>
-                    </div>
-                    <div style={{ flex: "1", display: "flex", flexDirection: "column" }}>
-                      <div style={{ flexShrink: 0, padding: "0 20px" }}>
-                        {/* TIMESTAMP FILTERS */}
-                        <div
-                          style={{
-                            border: "2px solid #2563EB",
-                            borderRadius: "6px",
-                            background: "#fff",
-                            padding: "2px 12px",
-                            margin: "2px -20px",
-                            overflow: "visible",
-                            width: "calc(100% + 40px)",
-                            boxSizing: "border-box",
-                          }}
-                        >
-
-                          <div
-                            ref={dropdownRef}
-                            style={{
-                              display: "flex",
-                              alignItems: "flex-end",
-                              flexWrap: "nowrap",
-                              gap: "6px",
-                              flexDirection: isMobileFilters && showMoreFilters ? "column" : "row",
-                              justifyContent: "space-evenly",
-                            }}
-                          >
-                            {/* Targeted Search with calendar */}
-                            <div style={{ display: "flex", flexDirection: "column" }}>
-                              <div
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: "700",
-                                  color: "#000000",
-                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  padding: "4px 10px 10px",
-                                }}
-                              >
-                                Targeted Search
-                              </div>
-                              <div ref={calendarTriggerRef} style={{ display: "flex", alignItems: "center", justifyContent: "center", flex: 1 }}>
-                                <img
-                                  src="/calendar.png"
-                                  alt="Calendar"
-                                  onClick={() => setCalendarOpen(!calendarOpen)}
-                                  style={{ height: "36px", width: "36px", cursor: "pointer" }}
-                                />
-                                {calendarOpen && calendarTriggerRef.current && createPortal(
-                                  <div data-dropdown-portal="true" style={{
-                                    position: "fixed",
-                                    top: (calendarTriggerRef.current.getBoundingClientRect().bottom + 6) + "px",
-                                    left: (calendarTriggerRef.current.getBoundingClientRect().left + calendarTriggerRef.current.offsetWidth / 2 - 130) + "px",
-                                    background: "#ffffff",
-                                    border: "1px solid #cbd5e1",
-                                    borderRadius: "6px",
-                                    boxShadow: "0 8px 24px rgba(0, 0, 0, 0.25)",
-                                    padding: "12px",
-                                    width: "260px",
-                                    zIndex: 99999,
-                                  }}>
-                                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
-                                      <button onClick={prevMonth} style={{ background: "none", border: "none", fontSize: "20px", fontWeight: "700", color: "#112c4e", cursor: "pointer", padding: "2px 8px", borderRadius: "4px" }}>‹</button>
-                                      <span style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "14px", fontWeight: "700", color: "#112c4e" }}>{monthNames[viewMonth]} {viewYear}</span>
-                                      <button onClick={nextMonth} style={{ background: "none", border: "none", fontSize: "20px", fontWeight: "700", color: "#112c4e", cursor: "pointer", padding: "2px 8px", borderRadius: "4px" }}>›</button>
-                                    </div>
-                                    <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "0", marginBottom: "4px" }}>
-                                      {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-                                        <div key={d} style={{ textAlign: "center", fontSize: "11px", fontWeight: "700", color: "#64748b", padding: "2px 0", textTransform: "uppercase" }}>{d}</div>
-                                      ))}
-                                    </div>
-                                    <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "2px" }}>
-                                      {calendarDays.map((day, i) => (
-                                        <button
-                                          key={i}
-                                          disabled={!day}
-                                          onClick={() => day && pickDate(day)}
-                                          style={{
-                                            display: "flex", alignItems: "center", justifyContent: "center",
-                                            width: "32px", height: "32px", border: "none", borderRadius: "50%",
-                                            background: day && isSameDay(day) ? "#112c4e" : "none",
-                                            fontSize: "13px", fontWeight: day && isToday(day) ? "700" : "500",
-                                            color: day && isSameDay(day) ? "#ffffff" : day && isToday(day) ? "#0284c7" : "#1e293b",
-                                            cursor: day ? "pointer" : "default", margin: "0 auto",
-                                          }}
-                                        >
-                                          {day || ""}
-                                        </button>
-                                      ))}
-                                    </div>
-                                  </div>,
-                                  document.body
-                                )}
-                              </div>
-                            </div>
-
-                            {/* From Time */}
-                            <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                              <div
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: "700",
-                                  color: "#1E293B",
-                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  padding: "2px 10px",
-                                }}
-                              >
-                                From:
-                              </div>
-                                <div style={{ display: "flex", gap: "10px" }}>
-                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("fromHour", fromHour, setFromHour, hours12, "Hours(EST)")}</div>
-                                  <div style={{ flex: "0 0 auto", minWidth: "45px" }}>{renderTimeDropdown("fromMin", fromMin, setFromMin, minutes, "Min")}</div>
-                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("fromAmPm", fromAmPm, setFromAmPm, ampmOptions, "AM/PM")}</div>
-                              </div>
-                            </div>
-
-                            {/* To Time */}
-                            {(!isMobileFilters || showMoreFilters) && (
-                              <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                                <div
-                                  style={{
-                                    fontSize: "12px",
-                                    fontWeight: "700",
-                                    color: "#1E293B",
-                                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                    padding: "2px 10px",
-                                  }}
-                                >
-                                  To:
-                                </div>
-                                <div style={{ display: "flex", gap: "10px" }}>
-                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("toHour", toHour, setToHour, hours12, "Hours(EST)")}</div>
-                                  <div style={{ flex: "0 0 auto", minWidth: "45px" }}>{renderTimeDropdown("toMin", toMin, setToMin, minutes, "Min")}</div>
-                                  <div style={{ flex: "0 0 auto", minWidth: "55px" }}>{renderTimeDropdown("toAmPm", toAmPm, setToAmPm, ampmOptions, "AM/PM")}</div>
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Program Selector */}
-                            {(!isMobileFilters || showMoreFilters) && (
-                              <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                                <div
-                                  style={{
-                                    fontSize: "12px",
-                                    fontWeight: "700",
-                                    color: "#1E293B",
-                                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                    padding: "2px 10px",
-                                  }}
-                                >
-                                  Program
-                                </div>
-                                {renderMultiSelectDropdown("programDropdown", selectedPrograms, setSelectedPrograms, ["All Programs", "The Z Suite"], "All Programs", "")}
-                              </div>
-                            )}
-
-                            {/* QR Code ID Dropdown */}
-                            {(!isMobileFilters || showMoreFilters) && (
-                              <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                                <div
-                                  style={{
-                                    fontSize: "12px",
-                                    fontWeight: "700",
-                                    color: "#1E293B",
-                                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                    padding: "2px 10px",
-                                  }}
-                                >
-                                  QR Code ID
-                                </div>
-                                {renderMultiSelectDropdown("qrCodeDropdown", selectedQrCodes, setSelectedQrCodes, ["All QR Codes", ...qrCodesList], "All QR Codes", "")}
-                              </div>
-                            )}
-
-                            <div style={{ display: "flex", flexDirection: "column", gap: "4px", justifyContent: "center" }}>
-                              {/* Search Button */}
-                              <button
-                                onClick={() => {
-                                  setFilterDateInput(filterDateInput || "");
-                                }}
-                                style={{
-                                  background: "#112c4e",
-                                  color: "#fff",
-                                  border: "none",
-                                  borderRadius: "0px",
-                                  padding: "10px 10px",
-                                  fontSize: "10px",
-                                  fontWeight: "700",
-                                  cursor: "pointer",
-                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  gap: "3px",
-                                  whiteSpace: "nowrap",
-                                  width: "100%",
-                                  boxSizing: "border-box",
-                                  flexShrink: 0,
-                                }}
-                              >
-                                Search
-                              </button>
-
-                              {/* Clear Filters */}
-                              <button
-                                onClick={() => {
-                                  setFilterDateInput("");
-                                  setFilterQrInput("All QR Codes");
-                                  setFilterProgram("All Programs");
-                                  setSelectedPrograms(["All Programs"]);
-                                  setSelectedQrCodes(["All QR Codes"]);
-                                  setFilterStatus("All");
-                                  setFromHour("");
-                                  setFromMin("");
-                                  setFromAmPm("");
-                                  setToHour("");
-                                  setToMin("");
-                                  setToAmPm("");
-                                }}
-                                style={{
-                                  background: "none",
-                                  border: "2px dotted #000",
-                                  color: "#2563EB",
-                                  fontSize: "10px",
-                                  fontWeight: "700",
-                                  cursor: "pointer",
-                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  padding: "10px 6px",
-                                  whiteSpace: "nowrap",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  flexShrink: 0,
-                                }}
-                              >
-                                Clear
-                              </button>
-                            </div>
-
-                            {isMobileFilters && (
-                              <button
-                                onClick={() => setShowMoreFilters(false)}
-                                style={{
-                                  background: "none",
-                                  border: "none",
-                                  color: "#2563EB",
-                                  fontSize: "11px",
-                                  fontWeight: "700",
-                                  cursor: "pointer",
-                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  padding: "4px 8px",
-                                  whiteSpace: "nowrap",
-                                  flexShrink: 0,
-                                }}
-                              >
-                                See Less ▲
-                              </button>
-                            )}
-                          </div>
-
-                          {isMobileFilters && !showMoreFilters && (
-                            <div style={{ display: "flex", justifyContent: "center", marginTop: "4px" }}>
-                              <button
-                                onClick={() => setShowMoreFilters(true)}
-                                style={{
-                                  background: "none",
-                                  border: "none",
-                                  color: "#2563EB",
-                                  fontSize: "11px",
-                                  fontWeight: "700",
-                                  cursor: "pointer",
-                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  padding: "4px 8px",
-                                }}
-                              >
-                                See More ▼
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      <div style={{ overflowY: "auto", padding: "0 20px", paddingBottom: "80px", flex: "1" }}>
-                        <div className="dashboard-table-container" style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", width: "calc(100% + 40px)", marginLeft: "-20px", marginRight: "-20px", boxSizing: "border-box" }}>
-                          {(() => {
-                            if (!hasData) {
-                              return (
-                                <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-                                  No verified engagements found for this period.
-                                </div>
-                              );
-                            }
-                            if (paginatedScans.length === 0) {
-                              return (
-                                <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-                                  No data available for this page.
-                                </div>
-                              );
-                            }
-                            const rowsPerBlock = 5;
-                            const blocks = [
-                              paginatedScans.slice(0, rowsPerBlock),
-                              paginatedScans.slice(rowsPerBlock, rowsPerBlock * 2),
-                              paginatedScans.slice(rowsPerBlock * 2, rowsPerBlock * 3),
-                            ];
-                            return (
-                              <div className="settlement-grid">
-                                {blocks.map((block, blockIdx) => (
-                                  <div key={blockIdx}>
-                                    <table className="settlement-detail-table">
-                                      <thead>
-                                        <tr>
-                                          <th className="ts-col">TIMESTAMP</th>
-                                          <th className="vc-col"><span className="hdr-full">VERIFIED CONVERSIONS</span><span className="hdr-mobile">VC</span></th>
-                                          <th className="st-col"><span className="hdr-full">SETTLEMENT</span><span className="hdr-mobile">S</span></th>
-                                        </tr>
-                                      </thead>
-                                      <tbody>
-                                        {block.map((scan) => (
-                                          <tr key={`${scan.timestamp || ''}_${scan.qrCode || ''}_${scan.publisher || ''}`}>
-                                            <td className="ts-col">
-                                              {scan.timestamp
-                                                ? <span className="ts-wrap"><span className="ts-date">{new Date(scan.timestamp).toLocaleDateString()}</span><span className="ts-sep">, </span><span className="ts-time">{new Date(scan.timestamp).toLocaleTimeString()}</span></span>
-                                                : "N/A"}
-                                            </td>
-                                            <td className="vc-col">
-                                              <button
-                                                className="btn-view-logs"
-                                                style={{ background: scan.isDuplicate ? "#b91c1c" : "var(--accent)" }}
-                                                onClick={() => {
-                                                  setSelectedLogRow(scan);
-                                                  setShowVerifiedModal(true);
-                                                }}
-                                                title="View verification details"
-                                              >
-                                                VIEW
-                                              </button>
-                                            </td>
-                                            <td className="st-col">
-                                              <button
-                                                className="btn-view-logs"
-                                                style={{ background: scan.isDuplicate ? "#b91c1c" : "var(--accent)" }}
-                                                onClick={() => {
-                                                  setSelectedLogRow(scan);
-                                                  setShowQueueModal(true);
-                                                }}
-                                              >
-                                                VIEW
-                                              </button>
-                                            </td>
-                                          </tr>
-                                        ))}
-                                      </tbody>
-                                    </table>
-                                  </div>
-                                ))}
-                              </div>
-                            );
-                          })()}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div style={{
-                    position: "fixed",
-                    bottom: "60px",
-                    zIndex: 40,
-                    left: 0,
-                    right: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    padding: "16px 24px",
-                    background: "#fff",
-                    borderTop: "1px solid #E2E8F0",
-                    borderBottom: "1px solid #E2E8F0",
-                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    fontSize: "13px",
-                    color: "#1E293B",
-                    boxSizing: "border-box",
-                  }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <span style={{ fontWeight: "400" }}>Rows per page:</span>
-                      <select
-                        value={rowsPerPage}
-                        onChange={(e) => { setRowsPerPage(Number(e.target.value)); setPage(1); setGoToPage("1"); }}
-                        style={{
-                          border: "1px solid #E2E8F0",
-                          borderRadius: "4px",
-                          padding: "4px 24px 4px 8px",
-                          fontSize: "13px",
-                          fontWeight: "700",
-                          color: "#1E293B",
-                          background: "#fff",
-                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          cursor: "pointer",
-                          appearance: "none",
-                          WebkitAppearance: "none",
-                          MozAppearance: "none",
-                          backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\")",
-                          backgroundRepeat: "no-repeat",
-                          backgroundPosition: "right 6px center",
-                          backgroundSize: "10px",
-                          outline: "none",
-                        }}
-                      >
-                        <option value={15}>15</option>
-                        <option value={25}>25</option>
-                        <option value={50}>50</option>
-                        <option value={100}>100</option>
-                      </select>
-                    </div>
-
-                    <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                      <button
-                        disabled={safePage === 1}
-                        onClick={() => { const np = Math.max(1, safePage - 1); setPage(np); setGoToPage(String(np)); }}
-                        style={{
-                          padding: "6px 12px",
-                          border: safePage === 1 ? "none" : "1px solid #E2E8F0",
-                          borderRadius: "4px",
-                          background: safePage === 1 ? "#E2E8F0" : "#fff",
-                          color: safePage === 1 ? "#94A3B8" : "#1E293B",
-                          fontSize: "12px",
-                          fontWeight: "600",
-                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          cursor: safePage === 1 ? "default" : "pointer",
-                          outline: "none",
-                        }}
-                      >
-                        « Previous
-                      </button>
-                      {pageNumbers.map((p, idx) =>
-                        p === '...' ? (
-                          <span key={`ellipsis-${idx}`} style={{ padding: "0 4px", color: "#94A3B8", fontSize: "13px" }}>...</span>
-                        ) : (
-                          <button
-                            key={p}
-                            onClick={() => { setPage(p); setGoToPage(String(p)); }}
-                            style={{
-                              minWidth: "36px",
-                              height: "36px",
-                              padding: "0 8px",
-                              border: p === safePage ? "none" : "1px solid #E2E8F0",
-                              borderRadius: "4px",
-                              background: p === safePage ? "#0047AB" : "#fff",
-                              color: p === safePage ? "#fff" : "#1E293B",
-                              fontSize: "13px",
-                              fontWeight: p === safePage ? "700" : "500",
-                              fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              cursor: "pointer",
-                              outline: "none",
-                            }}
-                          >
-                            {p}
-                          </button>
-                        )
-                      )}
-                      <button
-                        disabled={safePage === totalPages}
-                        onClick={() => { const np = Math.min(totalPages, safePage + 1); setPage(np); setGoToPage(String(np)); }}
-                        style={{
-                          padding: "6px 12px",
-                          border: safePage === totalPages ? "none" : "1px solid #E2E8F0",
-                          borderRadius: "4px",
-                          background: safePage === totalPages ? "#E2E8F0" : "#fff",
-                          color: safePage === totalPages ? "#94A3B8" : "#1E293B",
-                          fontSize: "12px",
-                          fontWeight: "600",
-                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          cursor: safePage === totalPages ? "default" : "pointer",
-                          outline: "none",
-                        }}
-                      >
-                        Next »
-                      </button>
-                    </div>
-
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <span style={{ fontWeight: "400" }}>Go to page:</span>
-                      <input
-                        type="text"
-                        value={goToPage}
-                        onChange={(e) => setGoToPage(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            const val = parseInt(goToPage, 10);
-                            if (!isNaN(val) && val >= 1 && val <= totalPages) {
-                              setPage(val);
-                            } else {
-                              setGoToPage(String(safePage));
-                            }
-                          }
-                        }}
-                        style={{
-                          width: "48px",
-                          height: "36px",
-                          textAlign: "center",
-                          border: "1px solid #E2E8F0",
-                          borderRadius: "4px",
-                          padding: "0 8px",
-                          fontSize: "13px",
-                          fontWeight: "700",
-                          color: "#1E293B",
-                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          outline: "none",
-                          boxSizing: "border-box",
-                        }}
-                      />
-                      <button
-                        onClick={() => {
-                          const val = parseInt(goToPage, 10);
-                          if (!isNaN(val) && val >= 1 && val <= totalPages) {
-                            setPage(val);
-                          } else {
-                            setGoToPage(String(safePage));
-                          }
-                        }}
-                        style={{
-                          padding: "0 16px",
-                          height: "36px",
-                          border: "none",
-                          borderRadius: "4px",
-                          background: "#0047AB",
-                          color: "#fff",
-                          fontSize: "12px",
-                          fontWeight: "700",
-                          fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          cursor: "pointer",
-                          outline: "none",
-                        }}
-                      >
-                        Go
-                      </button>
-                    </div>
-                  </div>
-                </>
-              );
+              return renderExecutiveSummaryContent();
             }
             // MAIN_TABLE default view - new wide data table
             const allScansTable = qrScansData || [];
@@ -3753,6 +3773,7 @@ function Dashboard() {
           <div
             className="modal-overlay"
             onClick={() => setShowQueueModal(false)}
+            style={{ zIndex: 3000 }}
           >
             <div
               className="modal-large"
@@ -4987,7 +5008,7 @@ function Dashboard() {
           <div
             className="modal-overlay"
             onClick={() => setShowVerifiedModal(false)}
-            style={{ padding: "10px" }}
+            style={{ padding: "10px", zIndex: 3000 }}
           >
             <div
               className="modal-large"
@@ -6138,6 +6159,12 @@ function Dashboard() {
             </div>
           </div>
         )}
+
+        {execSummaryModalTarget &&
+          createPortal(
+            <div>{renderExecutiveSummaryContent({ inModal: true })}</div>,
+            execSummaryModalTarget,
+          )}
 
       </div>
     </div>
