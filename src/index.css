@@ -1997,39 +1997,48 @@ body {
     }
 }
 
-#layout-queue-modal-exec-summary .settlement-grid {
+#layout-queue-modal-exec-summary .settlement-grid,
+#exec-summary-print-root .settlement-grid {
     gap: 8px;
 }
 
-#layout-queue-modal-exec-summary .settlement-detail-table {
+#layout-queue-modal-exec-summary .settlement-detail-table,
+#exec-summary-print-root .settlement-detail-table {
     border-spacing: 0 4px;
     font-size: 11px;
 }
 
 #layout-queue-modal-exec-summary .settlement-detail-table th,
-#layout-queue-modal-exec-summary .settlement-detail-table td {
+#layout-queue-modal-exec-summary .settlement-detail-table td,
+#exec-summary-print-root .settlement-detail-table th,
+#exec-summary-print-root .settlement-detail-table td {
     font-size: 10px;
     padding: 4px 4px;
     letter-spacing: 0.02em;
 }
 
-#layout-queue-modal-exec-summary .settlement-detail-table .ts-col {
+#layout-queue-modal-exec-summary .settlement-detail-table .ts-col,
+#exec-summary-print-root .settlement-detail-table .ts-col {
     white-space: normal;
 }
 
 #layout-queue-modal-exec-summary .settlement-detail-table .ts-date,
-#layout-queue-modal-exec-summary .settlement-detail-table .ts-time {
+#layout-queue-modal-exec-summary .settlement-detail-table .ts-time,
+#exec-summary-print-root .settlement-detail-table .ts-date,
+#exec-summary-print-root .settlement-detail-table .ts-time {
     font-size: 10px;
 }
 
-#layout-queue-modal-exec-summary .btn-view-logs {
+#layout-queue-modal-exec-summary .btn-view-logs,
+#exec-summary-print-root .btn-view-logs {
     font-size: 8px;
     padding: 3px 4px;
     min-width: 36px;
 }
 
 @media (max-width: 700px) {
-    #layout-queue-modal-exec-summary .settlement-grid {
+    #layout-queue-modal-exec-summary .settlement-grid,
+    #exec-summary-print-root .settlement-grid {
         grid-template-columns: 1fr;
     }
 }
@@ -2533,6 +2542,27 @@ body {
         height: calc(100vh - 78px) !important;
         visibility: visible !important;
         border: none !important;
+    }
+}
+
+#exec-summary-print-root {
+    display: none;
+}
+
+@media print {
+    body > #exec-summary-print-root {
+        display: block !important;
+    }
+    #exec-summary-print-root .dashboard-table-container {
+        overflow: visible !important;
+    }
+    body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    @page {
+        size: A4 landscape;
+        margin: 10mm;
     }
 }
 

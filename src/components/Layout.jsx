@@ -891,6 +891,92 @@ const Layout = ({ children }) => {
     }, 500);
   };
 
+  const handlePrintExecSummary = () => {
+    const root = document.getElementById("exec-summary-print-root");
+    if (!root || !root.innerHTML.trim()) {
+      alert("No Executive Summary data available to print");
+      return;
+    }
+
+    const existingIframe = document.getElementById("print-iframe");
+    if (existingIframe) existingIframe.remove();
+
+    const iframe = document.createElement("iframe");
+    iframe.id = "print-iframe";
+    iframe.style.position = "fixed";
+    iframe.style.top = "-9999px";
+    iframe.style.left = "-9999px";
+    iframe.style.width = "1400px";
+    iframe.style.height = "900px";
+    iframe.style.border = "none";
+    iframe.style.opacity = "0";
+    iframe.style.background = "#ffffff";
+    document.body.appendChild(iframe);
+
+    let cssText = "";
+    try {
+      for (let i = 0; i < document.styleSheets.length; i++) {
+        const sheet = document.styleSheets[i];
+        let rules;
+        try {
+          rules = sheet.cssRules;
+        } catch (e) {
+          continue;
+        }
+        if (!rules) continue;
+        for (let j = 0; j < rules.length; j++) {
+          const rule = rules[j];
+          if (rule.type === CSSRule.MEDIA_RULE) {
+            const condition = rule.conditionText || rule.media?.mediaText || "";
+            if (condition.indexOf("print") !== -1) continue;
+          }
+          const sel = rule.selectorText || "";
+          if (sel.indexOf("print-iframe") !== -1) continue;
+          if (sel.indexOf("exec-summary-print-root") !== -1) continue;
+          try {
+            cssText += rule.cssText + "\n";
+          } catch (e) {
+            // ignore unsupported rules
+          }
+        }
+      }
+    } catch (e) {
+      // fall through with whatever CSS we managed to collect
+    }
+
+    const printStyles = `
+      .exec-print-wrap { padding: 0 20px; box-sizing: border-box; }
+      body { margin: 0; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #ffffff; color: #0f172a; }
+      @media print {
+        @page { size: A4 landscape; margin: 10mm; }
+        body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .exec-print-wrap { padding: 0; }
+        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      }`;
+
+    const doc = iframe.contentDocument;
+    doc.open();
+    doc.write(`<!DOCTYPE html>
+      <html>
+        <head>
+          <meta charset="utf-8" />
+          <title>Executive Summary</title>
+          <style>${cssText}</style>
+          <style>${printStyles}</style>
+        </head>
+        <body><div class="exec-print-wrap">${root.innerHTML}</div></body>
+      </html>`);
+    doc.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => {
+        iframe.remove();
+      }, 1000);
+    }, 500);
+  };
+
   const handleExportAllSaved = () => {
     if (savedItems.length === 0) {
       alert("No saved items to export");
@@ -1006,6 +1092,16 @@ const Layout = ({ children }) => {
                                 ? "Executive Summary"
                                 : "Conversion Logs"}
                       </h2>
+                      {currentView === "SETTLEMENT_DETAIL" && (
+                        <button
+                          className="close-btn"
+                          title="Print Executive Summary"
+                          onClick={handlePrintExecSummary}
+                          style={{ position: "absolute", right: "48px" }}
+                        >
+                          <Printer size={20} />
+                        </button>
+                      )}
                       <button
                         className="close-btn"
                         onClick={() => setShowQueueModal(false)}
@@ -3226,7 +3322,17 @@ const Layout = ({ children }) => {
 
                     {/* Print Button */}
                     <button
-                      onClick={handlePrint}
+                      onClick={() => {
+                        if (
+                          activeTab === "pause" ||
+                          activeTab === "spotlight" ||
+                          activeTab === "wallet"
+                        ) {
+                          handlePrint();
+                        } else {
+                          handlePrintExecSummary();
+                        }
+                      }}
                       style={{
                         padding: "12px",
                         backgroundColor: "transparent",

@@ -2494,8 +2494,9 @@ function Dashboard() {
     );
   };
 
-  const renderExecutiveSummaryContent = (opts = {}) => {
+const renderExecutiveSummaryContent = (opts = {}) => {
     const inModal = !!opts.inModal;
+    const hidePagination = !!opts.hidePagination;
 
               const allScans = qrScansData || [];
               const today = new Date();
@@ -3087,6 +3088,7 @@ function Dashboard() {
                     </div>
                   </div>
 
+                  {!hidePagination && (
                   <div style={{
                     position: inModal ? "absolute" : "fixed",
                     bottom: inModal ? "0px" : "60px",
@@ -3258,12 +3260,13 @@ function Dashboard() {
                         }}
                       >
                         Go
-                      </button>
+</button>
                     </div>
                   </div>
+                  )}
                 </>
-              );  };
-
+              );
+  };
   return (
     <div
       className="dashboard-main-content"
@@ -6165,6 +6168,18 @@ function Dashboard() {
             <div>{renderExecutiveSummaryContent({ inModal: true })}</div>,
             execSummaryModalTarget,
           )}
+
+        {createPortal(
+          <div id="exec-summary-print-root">
+            {layoutQueueModalOpen &&
+              activeTab === "conversions" &&
+              renderExecutiveSummaryContent({
+                inModal: true,
+                hidePagination: true,
+              })}
+          </div>,
+          document.body,
+        )}
 
       </div>
     </div>
