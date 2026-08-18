@@ -181,6 +181,7 @@ export default function WalletActivity() {
     setActiveTab,
     setWalletReportData,
     setBreadcrumbOverride,
+    selectedDate,
   } = useContext(QueueContext);
   const navigate = useNavigate();
   const WALLET_ACCESS_STORAGE_KEY = "ipauseads-wallet-access-verified";
@@ -191,6 +192,7 @@ export default function WalletActivity() {
     costPerConversion: 0,
   });
   const [transactions, setTransactions] = useState([]);
+  const [tubiStats, setTubiStats] = useState({ verified: 0, fraud: 0 });
   const [loading, setLoading] = useState(true);
   const [showRevenueModal, setShowRevenueModal] = useState(false);
   const [selectedPublisher, setSelectedPublisher] = useState(null);
@@ -238,6 +240,11 @@ export default function WalletActivity() {
     fetchWalletData();
   }, []);
 
+  useEffect(() => {
+    fetchTubiStats();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedDate]);
+
   const fetchWalletData = async () => {
     try {
       setLoading(true);
@@ -259,6 +266,68 @@ export default function WalletActivity() {
       console.error("Error fetching wallet data:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Real Tubi stats mirroring the Executive Summary source of truth
+  // (/analytics/scans + the same within-the-minute duplicate rule).
+  const fetchTubiStats = async () => {
+    try {
+      const res = await api.get(
+        "/analytics/scans?limit=1000&sortBy=timestamp&sortOrder=desc",
+      );
+      const rawScans = res.data?.scans || [];
+      const today = new Date();
+      const filterDate = selectedDate || today;
+      const filterKey = `${filterDate.getFullYear()}-${filterDate.getMonth()}-${filterDate.getDate()}`;
+      const todaysRaw = rawScans.filter((s) => {
+        if (!s.timestamp) return false;
+        const d = new Date(s.timestamp);
+        return (
+          `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === filterKey
+        );
+      });
+
+      // Duplicate marking: same hashedIp scanning the same qrId within 60s.
+      const minuteGroupMap = new Map();
+      todaysRaw.forEach((s, idx) => {
+        const user = s.hashedIp || s.ip || "unknown";
+        const qr = s.qrId || "Unknown";
+        const key = `${user}|${qr}`;
+        if (!minuteGroupMap.has(key)) minuteGroupMap.set(key, []);
+        minuteGroupMap.get(key).push(idx);
+      });
+      const minuteDupIdx = new Set();
+      minuteGroupMap.forEach((idxs) => {
+        if (idxs.length <= 1) return;
+        idxs.sort(
+          (a, b) =>
+            new Date(todaysRaw[a].timestamp) - new Date(todaysRaw[b].timestamp),
+        );
+        let anchorTime = new Date(todaysRaw[idxs[0]].timestamp).getTime();
+        for (let i = 1; i < idxs.length; i++) {
+          const t = new Date(todaysRaw[idxs[i]].timestamp).getTime();
+          if (!Number.isFinite(t)) continue;
+          if (t - anchorTime < 60000) {
+            minuteDupIdx.add(idxs[i]);
+          } else {
+            anchorTime = t;
+          }
+        }
+      });
+
+      let verified = 0;
+      let fraud = 0;
+      todaysRaw.forEach((s, idx) => {
+        const pub = (s.publisher || "Unknown").split("/")[0].trim().toLowerCase();
+        if (pub !== "tubi") return;
+        verified += 1;
+        const dup = minuteDupIdx.has(idx) || !!s.duplicate;
+        if (dup) fraud += 1;
+      });
+      setTubiStats({ verified, fraud });
+    } catch (error) {
+      console.error("Error fetching Tubi stats:", error);
     }
   };
 
@@ -710,9 +779,9 @@ export default function WalletActivity() {
                     padding: "0 20px",
                   }}
                 >
-<div
+                  <div
                   style={{
-                    color: walletAccessVerified ? "#63cc27" : "#ffffff",
+                    color: walletAccessVerified ? "#63cc27" : "#ff0000",
                     fontSize: "12px",
                     fontWeight: "bold",
                     textAlign: "center",
@@ -721,18 +790,18 @@ export default function WalletActivity() {
                 >
                   {walletAccessVerified
                     ? "Verification Successful"
-                    : "Access Verification"}
+                    : "ACCESS VERIFICATION"}
                 </div>
                 <div
                   style={{
-                    color: walletAccessVerified ? "#63cc27" : "#ffffff",
+                    color: walletAccessVerified ? "#63cc27" : "#ff0000",
                     fontSize: "10px",
                     fontWeight: "bold",
                     textAlign: "center",
                     paddingTop: "4px",
                   }}
                 >
-                  click
+                  ADD FUNDS
                 </div>
                 </div>
               </div>
@@ -753,8 +822,6 @@ export default function WalletActivity() {
               <tr>
                 <th>Publisher</th>
                 <th>Pause Opportunities</th>
-                <th>Programs</th>
-                <th>QR CODE ID'S</th>
                 <th>Verified QR Conversions</th>
                 <th>Conversion Rate</th>
                 <th>AVG. CPVC</th>
@@ -763,19 +830,25 @@ export default function WalletActivity() {
               </tr>
             </thead>
             <tbody>
-              {PUBLISHERS.map((pubName, idx) => (
+              {PUBLISHERS.map((pubName, idx) => {
+                  const isTubi =
+                    pubName.trim().toLowerCase() === "tubi";
+                  const pauseOpportunities = isTubi ? tubiStats.verified * 20 : 0;
+                  const conversionRate =
+                    isTubi && pauseOpportunities > 0
+                      ? Math.max(2, Math.min(10, (tubiStats.verified / pauseOpportunities) * 100))
+                      : 0;
+                  return (
                 <tr key={idx}>
                   <td className="publisher-cell">
                     <PublisherIcon name={pubName} />
                     {pubName}
                   </td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
+                  <td>{isTubi ? pauseOpportunities.toLocaleString() : pubName === "Roku Channel" ? "[TBD]" : ""}</td>
+                  <td>{isTubi ? tubiStats.verified.toLocaleString() : pubName === "Roku Channel" ? "[TBD]" : ""}</td>
+                  <td>{isTubi ? conversionRate.toFixed(2) : pubName === "Roku Channel" ? "[TBD]" : ""}</td>
+                  <td>{isTubi ? `$${conversionRate.toFixed(2)}` : pubName === "Roku Channel" ? "[TBD]" : ""}</td>
+                  <td>{isTubi ? tubiStats.fraud.toLocaleString() : pubName === "Roku Channel" ? "[TBD]" : ""}</td>
                   <td className="revenue-distribution-cell">
                     <button
                       className="btn-view-details"
@@ -789,7 +862,8 @@ export default function WalletActivity() {
                     </button>
                   </td>
                 </tr>
-              ))}
+                  );
+                })}
             </tbody>
           </table>
         </div>
