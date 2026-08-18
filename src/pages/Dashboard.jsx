@@ -1278,6 +1278,11 @@ function Dashboard() {
           browser: scan.deviceInfo?.browser || "Unknown",
           ip: scan.ip || scan.hashedIp,
           duplicate: !!scan.duplicate,
+          security: scan.meta?.security || null,
+          botDetected: !!(scan.meta?.security?.botDetected),
+          botReason: scan.meta?.security?.botReason || null,
+          proxyDetected: !!(scan.meta?.security?.proxyDetected),
+          proxyReasons: scan.meta?.security?.proxyReasons || [],
         });
 
         // Dedup at raw level by _id (MongoDB ObjectId) before formatting
@@ -5441,13 +5446,19 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           <div
                             style={{
                               fontSize: "14px",
-                              fontWeight: "normal",
-                              color: "#1e293b",
+                              fontWeight: selectedLogRow?.botDetected
+                                ? "600"
+                                : "normal",
+                              color: selectedLogRow?.botDetected
+                                ? "#7f1d1d"
+                                : "#1e293b",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            Cleared
+                            {selectedLogRow?.botDetected
+                              ? selectedLogRow?.botReason || "Bot Detected"
+                              : "Cleared"}
                           </div>
                         </div>
                         <div style={{ marginBottom: "28px" }}>
@@ -5543,13 +5554,20 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           <div
                             style={{
                               fontSize: "14px",
-                              fontWeight: "normal",
-                              color: "#1e293b",
+                              fontWeight: selectedLogRow?.proxyDetected
+                                ? "600"
+                                : "normal",
+                              color: selectedLogRow?.proxyDetected
+                                ? "#7f1d1d"
+                                : "#1e293b",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            Geo Cleared
+                            {selectedLogRow?.proxyDetected
+                              ? selectedLogRow?.proxyReasons?.[0] ||
+                                "VPN/Proxy Detected"
+                              : "Geo Cleared"}
                           </div>
                         </div>
                       </div>
@@ -6019,7 +6037,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Bot Detection</div>
-                              <div class="detail-value">Cleared</div>
+                              <div class="detail-value" style="${selectedLogRow?.botDetected ? "color: #7f1d1d; font-weight: 600;" : "color: #1e293b; font-weight: 600;"}">${selectedLogRow?.botDetected ? (selectedLogRow?.botReason || "Bot Detected") : "Cleared"}</div>
                             </div>
                             <div class="detail-item verified-col">
                               <div class="detail-label">Verified</div>
@@ -6095,7 +6113,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">VPN/PROXY</div>
-                              <div class="detail-value">Geo Cleared</div>
+                              <div class="detail-value" style="${selectedLogRow?.proxyDetected ? "color: #7f1d1d; font-weight: 600;" : "color: #1e293b; font-weight: 600;"}">${selectedLogRow?.proxyDetected ? (selectedLogRow?.proxyReasons?.[0] || "VPN/Proxy Detected") : "Geo Cleared"}</div>
                             </div>
                             <div class="detail-item verified-col">
                               <div class="detail-label">&nbsp;</div>
