@@ -1278,11 +1278,13 @@ function Dashboard() {
           browser: scan.deviceInfo?.browser || "Unknown",
           ip: scan.ip || scan.hashedIp,
           duplicate: !!scan.duplicate,
-          security: scan.meta?.security || null,
-          botDetected: !!(scan.meta?.security?.botDetected),
-          botReason: scan.meta?.security?.botReason || null,
-          proxyDetected: !!(scan.meta?.security?.proxyDetected),
-          proxyReasons: scan.meta?.security?.proxyReasons || [],
+          // security comes from the API at top level (analytics /scans) with
+          // a meta.security fallback for other/embedded response shapes
+          security: scan.security || scan.meta?.security || null,
+          botDetected: !!(scan.security || scan.meta?.security)?.botDetected,
+          botReason: (scan.security || scan.meta?.security || null)?.botReason || null,
+          proxyDetected: !!(scan.security || scan.meta?.security)?.proxyDetected,
+          proxyReasons: (scan.security || scan.meta?.security || null)?.proxyReasons || [],
         });
 
         // Dedup at raw level by _id (MongoDB ObjectId) before formatting
