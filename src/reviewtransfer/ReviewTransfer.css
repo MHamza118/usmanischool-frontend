@@ -283,6 +283,17 @@
   background: #b8c2cc;
 }
 
+.review-container .btn-transfer.verified {
+  background: #63cc27;
+  color: #000000;
+  border: 1px solid #000000;
+  box-shadow: none;
+}
+
+.review-container .btn-transfer.verified:hover {
+  background: #55b820;
+}
+
 .review-otp-form {
   width: 100%;
   max-width: 320px;

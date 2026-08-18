@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { Printer } from "lucide-react";
 import PhoneInput from "react-phone-number-input";
@@ -7,6 +7,7 @@ import api from "../services/api";
 import "./ReviewTransfer.css";
 import TransparencyHeader from "../components/TransparencyHeader/TransparencyHeader";
 import { getCapturedSnapshot } from "../services/captureStore";
+import { QueueContext } from "../context/QueueContext";
 
 const WALLET_ACCESS_STORAGE_KEY = "ipauseads-review-transfer-verified";
 const ADFUNDS_SELECTION_KEY = "ipauseads-addfunds-selection";
@@ -79,6 +80,7 @@ const AccessVerificationButton = ({ verified, onClick }) => (
 
 export default function ReviewTransfer() {
   const navigate = useNavigate();
+  const { setOnBackCallback, setSelectedMetric } = useContext(QueueContext);
   const [showForm, setShowForm] = useState(false);
   const [otpPhone, setOtpPhone] = useState("");
   const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);
@@ -99,6 +101,11 @@ export default function ReviewTransfer() {
   useEffect(() => {
     return () => clearTimeout(printMsgTimer.current);
   }, []);
+
+  useEffect(() => {
+    setOnBackCallback(null);
+    setSelectedMetric(null);
+  }, [setOnBackCallback, setSelectedMetric]);
 
   const [saved] = useState(() => {
     try {
@@ -502,7 +509,7 @@ export default function ReviewTransfer() {
           {/* Action Buttons */}
           <div className="action-buttons">
             <button className="btn btn-cancel">CANCEL</button>
-            <button className="btn btn-transfer">TRANSFER</button>
+            <button className={`btn btn-transfer${walletAccessVerified ? " verified" : ""}`}>TRANSFER</button>
           </div>
         </div>
       </div>

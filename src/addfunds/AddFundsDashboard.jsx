@@ -5,11 +5,12 @@ import {
   ChevronRight,
 } from "lucide-react";
 import "./AddFundsDashboard.css";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import html2canvas from "html2canvas";
 import TransparencyHeader from "../components/TransparencyHeader/TransparencyHeader";
 import { setCapturedSnapshot } from "../services/captureStore";
+import { QueueContext } from "../context/QueueContext";
 
 const ADFUNDS_STORAGE_KEY = "ipauseads-addfunds-selection";
 
@@ -23,6 +24,7 @@ const loadAdFundsSelection = () => {
 
 export default function AddFundsDashboard() {
   const navigate = useNavigate();
+  const { setOnBackCallback, setSelectedMetric } = useContext(QueueContext);
   const [addFundsChecked, setAddFundsChecked] = useState(() => loadAdFundsSelection().addFundsChecked || false);
   const [fromChecked, setFromChecked] = useState(() => loadAdFundsSelection().fromChecked || false);
   const [toChecked, setToChecked] = useState(() => loadAdFundsSelection().toChecked || false);
@@ -54,6 +56,11 @@ export default function AddFundsDashboard() {
     { value: "$200,000", label: "Minimum" },
     { value: "$300,000", label: "Recommended" },
   ];
+
+  useEffect(() => {
+    setOnBackCallback(null);
+    setSelectedMetric(null);
+  }, [setOnBackCallback, setSelectedMetric]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
