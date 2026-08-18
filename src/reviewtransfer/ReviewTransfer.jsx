@@ -21,7 +21,7 @@ const AccessVerificationButton = ({ verified, onClick }) => (
       backgroundColor: "#0a192f",
       width: "fit-content",
       fontFamily: "sans-serif",
-      cursor: verified ? "default" : "pointer",
+      cursor: "pointer",
     }}
   >
     <div
@@ -432,7 +432,10 @@ export default function ReviewTransfer() {
               </h3>
 
               {walletAccessVerified ? (
-                <AccessVerificationButton verified />
+                <AccessVerificationButton
+                  verified
+                  onClick={() => navigate("/wallet-activity")}
+                />
               ) : !showForm ? (
                 <AccessVerificationButton verified={false} onClick={openForm} />
               ) : otpStep === "phone" ? (
