@@ -37,7 +37,7 @@ export default function SpotlightDashboard() {
       description: 'Measures the immediacy of viewer response speed at which attention becomes action',
       data: [
         { range: '1-4.9 sec', performance: 'Exceptional', interpretation: 'Immediate Reaction – very strong attention & curiosity' },
-        { range: '5-7.4 sec', performance: 'Fast', interpretation: 'Highly Engage Viewer – strong intent' },
+        { range: '5-7.4 sec', performance: 'Fast', interpretation: 'Highly Engaged Viewer – strong intent' },
         { range: '7.5-12.0 sec', performance: 'At Benchmark', interpretation: 'Average Response Velocity , needed moment to act' },
         { range: '12.1-16.0 sec', performance: 'Delayed', interpretation: 'Slight hesitation before action' },
         { range: '16.1-20.0 sec', performance: 'Slow', interpretation: 'Last Second Engagement – as interest was fading' }

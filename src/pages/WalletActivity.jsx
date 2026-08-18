@@ -185,6 +185,14 @@ export default function WalletActivity() {
   } = useContext(QueueContext);
   const navigate = useNavigate();
   const WALLET_ACCESS_STORAGE_KEY = "ipauseads-wallet-access-verified";
+  const ADFUNDS_STORAGE_KEY = "ipauseads-addfunds-selection";
+  const loadAdFundsSelection = () => {
+    try {
+      return JSON.parse(sessionStorage.getItem(ADFUNDS_STORAGE_KEY)) || {};
+    } catch {
+      return {};
+    }
+  };
   const [wallet, setWallet] = useState({
     balance: 0,
     brand: "",
@@ -192,7 +200,7 @@ export default function WalletActivity() {
     costPerConversion: 0,
   });
   const [transactions, setTransactions] = useState([]);
-  const [tubiStats, setTubiStats] = useState({ verified: 0, fraud: 0 });
+  const [tubiStats, setTubiStats] = useState({ verified: 0, fraud: 0, prevDayVerified: 0 });
   const [loading, setLoading] = useState(true);
   const [showRevenueModal, setShowRevenueModal] = useState(false);
   const [selectedPublisher, setSelectedPublisher] = useState(null);
@@ -279,53 +287,66 @@ export default function WalletActivity() {
       const rawScans = res.data?.scans || [];
       const today = new Date();
       const filterDate = selectedDate || today;
-      const filterKey = `${filterDate.getFullYear()}-${filterDate.getMonth()}-${filterDate.getDate()}`;
-      const todaysRaw = rawScans.filter((s) => {
-        if (!s.timestamp) return false;
-        const d = new Date(s.timestamp);
-        return (
-          `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === filterKey
-        );
-      });
 
       // Duplicate marking: same hashedIp scanning the same qrId within 60s.
-      const minuteGroupMap = new Map();
-      todaysRaw.forEach((s, idx) => {
-        const user = s.hashedIp || s.ip || "unknown";
-        const qr = s.qrId || "Unknown";
-        const key = `${user}|${qr}`;
-        if (!minuteGroupMap.has(key)) minuteGroupMap.set(key, []);
-        minuteGroupMap.get(key).push(idx);
-      });
-      const minuteDupIdx = new Set();
-      minuteGroupMap.forEach((idxs) => {
-        if (idxs.length <= 1) return;
-        idxs.sort(
-          (a, b) =>
-            new Date(todaysRaw[a].timestamp) - new Date(todaysRaw[b].timestamp),
-        );
-        let anchorTime = new Date(todaysRaw[idxs[0]].timestamp).getTime();
-        for (let i = 1; i < idxs.length; i++) {
-          const t = new Date(todaysRaw[idxs[i]].timestamp).getTime();
-          if (!Number.isFinite(t)) continue;
-          if (t - anchorTime < 60000) {
-            minuteDupIdx.add(idxs[i]);
-          } else {
-            anchorTime = t;
-          }
-        }
-      });
+      const countVerifiedForDate = (date) => {
+        const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+        const dayRaw = rawScans.filter((s) => {
+          if (!s.timestamp) return false;
+          const d = new Date(s.timestamp);
+          return (
+            `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === key
+          );
+        });
 
-      let verified = 0;
-      let fraud = 0;
-      todaysRaw.forEach((s, idx) => {
-        const pub = (s.publisher || "Unknown").split("/")[0].trim().toLowerCase();
-        if (pub !== "tubi") return;
-        verified += 1;
-        const dup = minuteDupIdx.has(idx) || !!s.duplicate;
-        if (dup) fraud += 1;
+        const minuteGroupMap = new Map();
+        dayRaw.forEach((s, idx) => {
+          const user = s.hashedIp || s.ip || "unknown";
+          const qr = s.qrId || "Unknown";
+          const groupKey = `${user}|${qr}`;
+          if (!minuteGroupMap.has(groupKey)) minuteGroupMap.set(groupKey, []);
+          minuteGroupMap.get(groupKey).push(idx);
+        });
+        const minuteDupIdx = new Set();
+        minuteGroupMap.forEach((idxs) => {
+          if (idxs.length <= 1) return;
+          idxs.sort(
+            (a, b) =>
+              new Date(dayRaw[a].timestamp) - new Date(dayRaw[b].timestamp),
+          );
+          let anchorTime = new Date(dayRaw[idxs[0]].timestamp).getTime();
+          for (let i = 1; i < idxs.length; i++) {
+            const t = new Date(dayRaw[idxs[i]].timestamp).getTime();
+            if (!Number.isFinite(t)) continue;
+            if (t - anchorTime < 60000) {
+              minuteDupIdx.add(idxs[i]);
+            } else {
+              anchorTime = t;
+            }
+          }
+        });
+
+        let verified = 0;
+        let fraud = 0;
+        dayRaw.forEach((s, idx) => {
+          const pub = (s.publisher || "Unknown").split("/")[0].trim().toLowerCase();
+          if (pub !== "tubi") return;
+          verified += 1;
+          const dup = minuteDupIdx.has(idx) || !!s.duplicate;
+          if (dup) fraud += 1;
+        });
+        return { verified, fraud };
+      };
+
+      const todayStats = countVerifiedForDate(filterDate);
+      const prevDate = new Date(filterDate);
+      prevDate.setDate(prevDate.getDate() - 1);
+      const prevDayStats = countVerifiedForDate(prevDate);
+      setTubiStats({
+        verified: todayStats.verified,
+        fraud: todayStats.fraud,
+        prevDayVerified: prevDayStats.verified,
       });
-      setTubiStats({ verified, fraud });
     } catch (error) {
       console.error("Error fetching Tubi stats:", error);
     }
@@ -558,6 +579,34 @@ export default function WalletActivity() {
     }
   }, [otpStep]);
 
+  const addFundsSelection = loadAdFundsSelection();
+  const beginningBalance =
+    walletAccessVerified && addFundsSelection.amountValue
+      ? addFundsSelection.amountValue
+      : "";
+  const headerPauseOpportunities = tubiStats.verified * 20;
+  const headerConversionRate =
+    headerPauseOpportunities > 0
+      ? Math.max(2, Math.min(10, (tubiStats.verified / headerPauseOpportunities) * 100))
+      : 0;
+  const todayActivity =
+    walletAccessVerified && tubiStats.verified > 0
+      ? `$${Math.round(tubiStats.verified * headerConversionRate).toLocaleString("en-US")}`
+      : "";
+  const clearedForPayment =
+    walletAccessVerified && tubiStats.prevDayVerified > 0
+      ? `$${Math.round(tubiStats.prevDayVerified * headerConversionRate).toLocaleString("en-US")}`
+      : "";
+  const parseMoney = (s) => {
+    if (!s) return 0;
+    const n = parseFloat(String(s).replace(/[^0-9.]/g, ""));
+    return Number.isFinite(n) ? n : 0;
+  };
+  const endBalance =
+    walletAccessVerified && beginningBalance
+      ? `$${Math.round(parseMoney(beginningBalance) - parseMoney(clearedForPayment)).toLocaleString("en-US")}`
+      : "";
+
   if (loading) {
     return <div className="loading">Loading wallet activity...</div>;
   }
@@ -594,37 +643,25 @@ export default function WalletActivity() {
             {
               titleLine1: "BEGINNING",
               titleLine2: "BALANCE",
-              value: "",
+              value: beginningBalance,
               image: "/balance.png",
-            },
-            {
-              titleLine1: "VERRIFIED",
-              titleLine2: "CONVERSIONS",
-              value: "",
-              image: "/vc.png",
-            },
-            {
-              titleLine1: "FRAUD",
-              titleLine2: "DETECTED",
-              value: "",
-              image: "/frauddetected.png",
-            },
-            {
-              titleLine1: "CLEARED FOR",
-              titleLine2: "PAYMENT",
-              value: "",
-              image: "/cfp.png",
             },
             {
               titleLine1: "TODAY 'S",
               titleLine2: "ACTIVITY",
-              value: "",
+              value: todayActivity,
               image: "/todayactivity.png",
+            },
+            {
+              titleLine1: "CLEARED FOR",
+              titleLine2: "PAYMENT",
+              value: clearedForPayment,
+              image: "/cfp.png",
             },
             {
               titleLine1: "END",
               titleLine2: "BALANCE",
-              value: "",
+              value: endBalance,
               image: "/endbalance.png",
             },
           ].map((card, index) => (
@@ -714,7 +751,11 @@ export default function WalletActivity() {
                       fontWeight: "bold",
                       color: "#000000",
                       textAlign: "center",
-                      minWidth: `${90 * headingScale}px`,
+                      width: `${120 * headingScale}px`,
+                      height: `${36 * headingScale}px`,
+                      boxSizing: "border-box",
+                      lineHeight: "1.2",
+                      whiteSpace: "nowrap",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
