@@ -132,19 +132,19 @@ export default function AddFundsDashboard() {
     if (!secureChecked) return;
     const el = formCardRef.current;
     if (el) {
-      const prevPadding = el.style.padding;
-      el.style.padding = "16px";
       try {
         const canvas = await html2canvas(el, {
           scale: 2,
           useCORS: true,
           backgroundColor: "#ffffff",
+          onclone: (clonedDoc) => {
+            const clonedEl = clonedDoc.getElementById("addfunds-capture");
+            if (clonedEl) clonedEl.style.padding = "16px";
+          },
         });
         setCapturedSnapshot(canvas.toDataURL("image/png"));
       } catch (err) {
         console.error("Failed to capture Add Funds card:", err);
-      } finally {
-        el.style.padding = prevPadding;
       }
     }
     navigate("/review-transfer");
@@ -161,7 +161,7 @@ export default function AddFundsDashboard() {
 
           {/* Left Column: Add Funds Form */}
           <div className="form-card">
-            <div ref={formCardRef}>
+            <div ref={formCardRef} id="addfunds-capture">
               {/* Section Header */}
               <div className="form-header">
                 <div className="icon-wrapper">

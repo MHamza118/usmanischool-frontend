@@ -93,7 +93,11 @@
   font-weight: bold;
   color: #000000;
   text-align: center;
-  min-width: calc(90px * var(--afd-hs));
+  width: calc(120px * var(--afd-hs));
+  height: calc(36px * var(--afd-hs));
+  box-sizing: border-box;
+  line-height: 1.2;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   justify-content: center;

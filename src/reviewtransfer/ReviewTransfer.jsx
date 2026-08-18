@@ -483,6 +483,7 @@ export default function ReviewTransfer() {
                       />
                     ))}
                   </div>
+                  <div className="otp-error">Please enter the 6-digit verification code.</div>
                   {otpError && <div className="otp-error">{otpError}</div>}
                   <button
                     className="otp-submit-btn"

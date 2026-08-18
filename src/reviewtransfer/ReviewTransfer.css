@@ -334,6 +334,17 @@
   border-color: #112c4e;
 }
 
+.review-container .otp-error {
+  width: 100%;
+  background: #fee2e2;
+  color: #dc2626;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+
 /* Phone Input — compact, matching inline card */
 .review-container .PhoneInput {
   width: 100%;
