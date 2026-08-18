@@ -5457,8 +5457,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             }}
                           >
                             {selectedLogRow?.botDetected
-                              ? selectedLogRow?.botReason || "Bot Detected"
-                              : "Cleared"}
+                              ? `\u2713 BOT DETECTED${selectedLogRow?.botReason ? ` \u2014 ${selectedLogRow?.botReason}` : ""}`
+                              : "NOT DETECTED"}
                           </div>
                         </div>
                         <div style={{ marginBottom: "28px" }}>
@@ -5565,9 +5565,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             }}
                           >
                             {selectedLogRow?.proxyDetected
-                              ? selectedLogRow?.proxyReasons?.[0] ||
-                                "VPN/Proxy Detected"
-                              : "Geo Cleared"}
+                              ? `\u2713 VPN/PROXY DETECTED${selectedLogRow?.proxyReasons?.[0] ? ` \u2014 ${selectedLogRow?.proxyReasons[0]}` : ""}`
+                              : "NOT DETECTED"}
                           </div>
                         </div>
                       </div>
@@ -6036,8 +6035,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : "N/A"}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">Bot Detection</div>
-                              <div class="detail-value" style="${selectedLogRow?.botDetected ? "color: #7f1d1d; font-weight: 600;" : "color: #1e293b; font-weight: 600;"}">${selectedLogRow?.botDetected ? (selectedLogRow?.botReason || "Bot Detected") : "Cleared"}</div>
+<div class="detail-label">Bot Detection</div>
+                             <div class="detail-value" style="${selectedLogRow?.botDetected ? "color: #7f1d1d; font-weight: 600;" : "color: #1e293b; font-weight: 600;"}">${selectedLogRow?.botDetected ? ("\u2713 BOT DETECTED" + (selectedLogRow?.botReason ? " \u2014 " + selectedLogRow?.botReason : "")) : "NOT DETECTED"}</div>
                             </div>
                             <div class="detail-item verified-col">
                               <div class="detail-label">Verified</div>
@@ -6112,8 +6111,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               <div class="detail-value">${selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || "N/A"}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">VPN/PROXY</div>
-                              <div class="detail-value" style="${selectedLogRow?.proxyDetected ? "color: #7f1d1d; font-weight: 600;" : "color: #1e293b; font-weight: 600;"}">${selectedLogRow?.proxyDetected ? (selectedLogRow?.proxyReasons?.[0] || "VPN/Proxy Detected") : "Geo Cleared"}</div>
+<div class="detail-label">VPN/PROXY</div>
+                             <div class="detail-value" style="${selectedLogRow?.proxyDetected ? "color: #7f1d1d; font-weight: 600;" : "color: #1e293b; font-weight: 600;"}">${selectedLogRow?.proxyDetected ? ("\u2713 VPN/PROXY DETECTED" + (selectedLogRow?.proxyReasons?.[0] ? " \u2014 " + selectedLogRow?.proxyReasons[0] : "")) : "NOT DETECTED"}</div>
                             </div>
                             <div class="detail-item verified-col">
                               <div class="detail-label">&nbsp;</div>
