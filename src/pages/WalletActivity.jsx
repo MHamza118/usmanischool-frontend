@@ -221,6 +221,20 @@ export default function WalletActivity() {
   const [editableRates, setEditableRates] = useState({});
   const [editableCpcv, setEditableCpcv] = useState({});
 
+  // Strings are clamped live to [2,10] so out-of-range values can never be
+  // displayed or persisted (empty string is allowed while clearing/typing).
+  const RATE_MIN = 2;
+  const RATE_MAX = 10;
+  const clampRateString = (raw) => {
+    const s = String(raw ?? "").replace(/[^\d.]/g, "").trim();
+    if (s === "") return "";
+    const n = Number(s);
+    if (Number.isNaN(n)) return s;
+    if (n > RATE_MAX) return String(RATE_MAX);
+    if (n < RATE_MIN && !s.endsWith(".")) return String(RATE_MIN);
+    return s;
+  };
+
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
     window.addEventListener("resize", handleResize);
@@ -593,7 +607,7 @@ export default function WalletActivity() {
     const raw = editableRates[tubiName];
     if (raw === undefined || raw === null || String(raw).trim() === "") return 5;
     const n = Number(raw);
-    return Number.isNaN(n) ? 5 : Math.max(2, Math.min(10, n));
+    return Number.isNaN(n) ? 5 : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
   };
   const headerConversionRate = getTubiRate();
   const todayActivity =
@@ -890,13 +904,13 @@ export default function WalletActivity() {
                     const raw = editableRates[pubName];
                     if (raw === undefined || raw === null || String(raw).trim() === "") return 5;
                     const n = Number(raw);
-                    return Number.isNaN(n) ? 5 : Math.max(2, Math.min(10, n));
+                    return Number.isNaN(n) ? 5 : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
                   })();
                   const appliedCpcv = (() => {
                     const raw = editableCpcv[pubName];
                     if (raw === undefined || raw === null || String(raw).trim() === "") return appliedRate;
                     const n = Number(raw);
-                    return Number.isNaN(n) ? appliedRate : Math.max(2, Math.min(10, n));
+                    return Number.isNaN(n) ? appliedRate : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
                   })();
                   const pauseOpportunities = isTubi
                     ? Math.round(verified / (appliedRate / 100))
@@ -916,12 +930,12 @@ export default function WalletActivity() {
                         type="text"
                         inputMode="decimal"
                         value={editableRates[pubName] !== undefined ? editableRates[pubName] : appliedRate.toFixed(2)}
-                        onChange={(e) => setEditableRates((prev) => ({ ...prev, [pubName]: e.target.value }))}
+                        onChange={(e) => setEditableRates((prev) => ({ ...prev, [pubName]: clampRateString(e.target.value) }))}
                         onBlur={() => {
                           const raw = editableRates[pubName];
                           let n = parseFloat(raw);
                           if (!Number.isFinite(n)) n = 5;
-                          n = Math.max(2, Math.min(10, n));
+                          n = Math.max(RATE_MIN, Math.min(RATE_MAX, n));
                           setEditableRates((prev) => ({ ...prev, [pubName]: n.toFixed(2) }));
                         }}
                       />
@@ -936,12 +950,12 @@ export default function WalletActivity() {
                           type="text"
                           inputMode="decimal"
                           value={editableCpcv[pubName] !== undefined ? editableCpcv[pubName] : appliedCpcv.toFixed(2)}
-                          onChange={(e) => setEditableCpcv((prev) => ({ ...prev, [pubName]: e.target.value.replace(/^\$/, "") }))}
+                          onChange={(e) => setEditableCpcv((prev) => ({ ...prev, [pubName]: clampRateString(e.target.value.replace(/^\$/, "")) }))}
                           onBlur={() => {
                             const raw = editableCpcv[pubName];
                             let n = parseFloat(raw);
                             if (!Number.isFinite(n)) n = appliedRate;
-                            n = Math.max(2, Math.min(10, n));
+                            n = Math.max(RATE_MIN, Math.min(RATE_MAX, n));
                             setEditableCpcv((prev) => ({ ...prev, [pubName]: n.toFixed(2) }));
                           }}
                         />
