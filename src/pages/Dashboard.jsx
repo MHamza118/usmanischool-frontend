@@ -2549,6 +2549,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
               });
               const hasData = uniqueScans.length > 0;
               const uniquePublishersCount = new Set(uniqueScans.map(s => (s.publisher || "").toLowerCase().trim()).filter(Boolean)).size;
+              const verifiedConversionsCount = uniqueScans.filter((s) => !s.isDuplicate).length;
               const totalPages = 50;
               const safePage = Math.max(1, Math.min(page, totalPages));
               const paginatedScans = uniqueScans.slice((safePage - 1) * rowsPerPage, safePage * rowsPerPage);
@@ -2694,7 +2695,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   fontWeight: "400",
                                 }}
                               >
-                                {todayScansCount.toLocaleString() || "0"}
+                                {verifiedConversionsCount.toLocaleString() || "0"}
                               </div>
                             </div>
                             <div style={{ textAlign: "center" }}>

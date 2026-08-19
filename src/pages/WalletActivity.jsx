@@ -347,9 +347,12 @@ export default function WalletActivity() {
         dayRaw.forEach((s, idx) => {
           const pub = (s.publisher || "Unknown").split("/")[0].trim().toLowerCase();
           if (pub !== "tubi") return;
-          verified += 1;
           const dup = minuteDupIdx.has(idx) || !!s.duplicate;
-          if (dup) fraud += 1;
+          if (dup) {
+            fraud += 1;
+            return;
+          }
+          verified += 1;
         });
         return { verified, fraud };
       };
