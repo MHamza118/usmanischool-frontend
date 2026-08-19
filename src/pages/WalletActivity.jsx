@@ -342,7 +342,7 @@ export default function WalletActivity() {
 
       const todayStats = countVerifiedForDate(filterDate);
       const prevDate = new Date(filterDate);
-      prevDate.setDate(prevDate.getDate() - 1);
+      prevDate.setDate(prevDate.getDate() - 2);
       const prevDayStats = countVerifiedForDate(prevDate);
       setTubiStats({
         verified: todayStats.verified,
@@ -600,9 +600,12 @@ export default function WalletActivity() {
     walletAccessVerified && tubiStats.verified > 0
       ? `$${Math.round(tubiStats.verified * headerConversionRate).toLocaleString("en-US")}`
       : "";
+  // CLEARED FOR PAYMENT uses the 48h-old day, so it must NOT depend on
+  // today's editable Conversion Rate — it uses the fixed base rate.
+  const CLEARED_BASE_RATE = 5;
   const clearedForPayment =
     walletAccessVerified && tubiStats.prevDayVerified > 0
-      ? `$${Math.round(tubiStats.prevDayVerified * headerConversionRate).toLocaleString("en-US")}`
+      ? `$${Math.round(tubiStats.prevDayVerified * CLEARED_BASE_RATE).toLocaleString("en-US")}`
       : "";
   const parseMoney = (s) => {
     if (!s) return 0;

@@ -19,6 +19,24 @@ export default function TransparencyHeader({ showDivider = true }) {
   const { selectedDate } = useContext(QueueContext);
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
   const [tubiStats, setTubiStats] = useState({ verified: 0, prevDayVerified: 0 });
+  // Mirrors the add-funds selection in sessionStorage so the header updates
+  // live when the user picks a value on the same page (no navigation needed).
+  const [storedSelection, setStoredSelection] = useState("");
+
+  useEffect(() => {
+    const read = () => {
+      let v = "";
+      try {
+        v = sessionStorage.getItem(ADFUNDS_STORAGE_KEY) || "";
+      } catch {
+        // ignore
+      }
+      setStoredSelection(v);
+    };
+    read();
+    const id = setInterval(read, 500);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
@@ -84,7 +102,7 @@ export default function TransparencyHeader({ showDivider = true }) {
 
         const todayVerified = countVerifiedForDate(filterDate);
         const prevDate = new Date(filterDate);
-        prevDate.setDate(prevDate.getDate() - 1);
+        prevDate.setDate(prevDate.getDate() - 2);
         const prevDayVerified = countVerifiedForDate(prevDate);
         if (!cancelled) {
           setTubiStats({ verified: todayVerified, prevDayVerified });
@@ -130,9 +148,12 @@ export default function TransparencyHeader({ showDivider = true }) {
     isVerified && tubiStats.verified > 0
       ? `$${Math.round(tubiStats.verified * headerConversionRate).toLocaleString("en-US")}`
       : "";
+  // CLEARED FOR PAYMENT uses the 48h-old day, so it must NOT depend on
+  // today's editable Conversion Rate — it uses the fixed base rate.
+  const CLEARED_BASE_RATE = 5;
   const clearedForPayment =
     isVerified && tubiStats.prevDayVerified > 0
-      ? `$${Math.round(tubiStats.prevDayVerified * headerConversionRate).toLocaleString("en-US")}`
+      ? `$${Math.round(tubiStats.prevDayVerified * CLEARED_BASE_RATE).toLocaleString("en-US")}`
       : "";
   const parseMoney = (s) => {
     if (!s) return 0;
