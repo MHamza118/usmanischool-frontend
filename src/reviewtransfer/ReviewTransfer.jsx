@@ -368,9 +368,18 @@ export default function ReviewTransfer() {
               Back
             </button>
             <div className="review-header-center">
-              <h2 className="review-title">Review & Authorize Transfer</h2>
+              <h2
+                className="review-title"
+                style={walletAccessVerified ? { color: "#63cc27" } : undefined}
+              >
+                {walletAccessVerified ? "Success" : "Review & Authorize Transfer"}
+              </h2>
               <p className="review-subtitle">
-                Confirm the transfer details before funds are moved.
+                {walletAccessVerified
+                  ? `${saved.amountValue || "—"} Transferred from ${
+                      saved.fromAccount || "—"
+                    } to ${saved.toAccount || "—"}`
+                  : "Confirm the transfer details before funds are moved."}
               </p>
             </div>
             <div className="review-header-right">
