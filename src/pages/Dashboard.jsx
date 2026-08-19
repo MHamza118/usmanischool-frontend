@@ -13,6 +13,7 @@ import stbks001SVideo from "../assets/stbsk-001(S).mp4";
 import stbks001Video from "../assets/stbks-001.mp4";
 import wingstopVideo from "../assets/wingstop.mp4";
 import pringlesVideo from "../assets/pringles.mp4";
+import tieinVideo from "../assets/tiein.mp4";
 import axeVideo from "../assets/axe.mp4";
 import campbellVideo from "../assets/campbell.mp4";
 import tacobellVideo from "../assets/tacobell.mp4";
@@ -3468,6 +3469,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                     else if (id.includes("axe")) src = axeVideo;
                                     else if (id.includes("campbells") || id.includes("cambells")) src = campbellVideo;
                                     else if (id.includes("taco")) src = tacobellVideo;
+                                    else if (id.includes("tie-in") || id.includes("tiein")) src = tieinVideo;
                                     else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
                                     else if (id.includes("stbks")) src = stbks001Video;
                                     else src = qrCodeIdVideo;
@@ -4251,6 +4253,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               else if (id.includes("axe")) src = axeVideo;
                               else if (id.includes("campbells") || id.includes("cambells")) src = campbellVideo;
                               else if (id.includes("taco")) src = tacobellVideo;
+                              else if (id.includes("tie-in") || id.includes("tiein")) src = tieinVideo;
                               else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
                               else if (id.includes("stbks")) src = stbks001Video;
                               else src = qrCodeIdVideo;
@@ -4455,6 +4458,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   else if (id.includes("axe")) src = axeVideo;
                                   else if (id.includes("campbells") || id.includes("cambells")) src = campbellVideo;
                                   else if (id.includes("taco")) src = tacobellVideo;
+                                  else if (id.includes("tie-in") || id.includes("tiein")) src = tieinVideo;
                                   else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
                                   else if (id.includes("stbks")) src = stbks001Video;
                                   else src = qrCodeIdVideo;
@@ -5418,6 +5422,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               else if (id.includes("axe")) src = axeVideo;
                               else if (id.includes("campbells") || id.includes("cambells")) src = campbellVideo;
                               else if (id.includes("taco")) src = tacobellVideo;
+                              else if (id.includes("tie-in") || id.includes("tiein")) src = tieinVideo;
                               else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
                               else if (id.includes("stbks")) src = stbks001Video;
                               else src = qrCodeIdVideo;
