@@ -218,6 +218,8 @@ export default function WalletActivity() {
     }
   });
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  const [editableRates, setEditableRates] = useState({});
+  const [editableCpcv, setEditableCpcv] = useState({});
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
@@ -584,11 +586,16 @@ export default function WalletActivity() {
     walletAccessVerified && addFundsSelection.amountValue
       ? addFundsSelection.amountValue
       : "";
-  const headerPauseOpportunities = tubiStats.verified * 20;
-  const headerConversionRate =
-    headerPauseOpportunities > 0
-      ? Math.max(2, Math.min(10, (tubiStats.verified / headerPauseOpportunities) * 100))
-      : 0;
+  // Header conversion rate now follows the editable tubi Conversion Rate.
+  const getTubiRate = () => {
+    const tubiName = PUBLISHERS.find((p) => p.trim().toLowerCase() === "tubi");
+    if (!tubiName) return 5;
+    const raw = editableRates[tubiName];
+    if (raw === undefined || raw === null || String(raw).trim() === "") return 5;
+    const n = Number(raw);
+    return Number.isNaN(n) ? 5 : Math.max(2, Math.min(10, n));
+  };
+  const headerConversionRate = getTubiRate();
   const todayActivity =
     walletAccessVerified && tubiStats.verified > 0
       ? `$${Math.round(tubiStats.verified * headerConversionRate).toLocaleString("en-US")}`
@@ -874,22 +881,71 @@ export default function WalletActivity() {
               {PUBLISHERS.map((pubName, idx) => {
                   const isTubi =
                     pubName.trim().toLowerCase() === "tubi";
-                  const pauseOpportunities = isTubi ? tubiStats.verified * 20 : 0;
-                  const conversionRate =
-                    isTubi && pauseOpportunities > 0
-                      ? Math.max(2, Math.min(10, (tubiStats.verified / pauseOpportunities) * 100))
-                      : 0;
+                  const isRoku = pubName.toLowerCase().includes("roku");
+                  const verified = isTubi ? tubiStats.verified : 0;
+                  const appliedRate = (() => {
+                    const raw = editableRates[pubName];
+                    if (raw === undefined || raw === null || String(raw).trim() === "") return 5;
+                    const n = Number(raw);
+                    return Number.isNaN(n) ? 5 : Math.max(2, Math.min(10, n));
+                  })();
+                  const appliedCpcv = (() => {
+                    const raw = editableCpcv[pubName];
+                    if (raw === undefined || raw === null || String(raw).trim() === "") return appliedRate;
+                    const n = Number(raw);
+                    return Number.isNaN(n) ? appliedRate : Math.max(2, Math.min(10, n));
+                  })();
+                  const pauseOpportunities = isTubi
+                    ? Math.round(verified / (appliedRate / 100))
+                    : 0;
                   return (
                 <tr key={idx}>
                   <td className="publisher-cell">
                     <PublisherIcon name={pubName} />
                     {pubName}
                   </td>
-                  <td>{isTubi ? pauseOpportunities.toLocaleString() : pubName === "Roku Channel" ? "[TBD]" : ""}</td>
-                  <td>{isTubi ? tubiStats.verified.toLocaleString() : pubName === "Roku Channel" ? "[TBD]" : ""}</td>
-                  <td>{isTubi ? conversionRate.toFixed(2) : pubName === "Roku Channel" ? "[TBD]" : ""}</td>
-                  <td>{isTubi ? `$${conversionRate.toFixed(2)}` : pubName === "Roku Channel" ? "[TBD]" : ""}</td>
-                  <td>{isTubi ? tubiStats.fraud.toLocaleString() : pubName === "Roku Channel" ? "[TBD]" : ""}</td>
+                  <td>{isTubi ? pauseOpportunities.toLocaleString() : isRoku ? "[TBD]" : ""}</td>
+                  <td>{isTubi ? verified.toLocaleString() : isRoku ? "[TBD]" : ""}</td>
+                  <td>
+                    {isTubi ? (
+                      <input
+                        className="wallet-rate-input"
+                        type="text"
+                        inputMode="decimal"
+                        value={editableRates[pubName] !== undefined ? editableRates[pubName] : appliedRate.toFixed(2)}
+                        onChange={(e) => setEditableRates((prev) => ({ ...prev, [pubName]: e.target.value }))}
+                        onBlur={() => {
+                          const raw = editableRates[pubName];
+                          let n = parseFloat(raw);
+                          if (!Number.isFinite(n)) n = 5;
+                          n = Math.max(2, Math.min(10, n));
+                          setEditableRates((prev) => ({ ...prev, [pubName]: n.toFixed(2) }));
+                        }}
+                      />
+                    ) : isRoku ? "[TBD]" : ""}
+                  </td>
+                  <td>
+                    {isTubi ? (
+                      <span className="wallet-cpcv-wrap">
+                        <span className="wallet-cpcv-prefix">$</span>
+                        <input
+                          className="wallet-rate-input"
+                          type="text"
+                          inputMode="decimal"
+                          value={editableCpcv[pubName] !== undefined ? editableCpcv[pubName] : appliedCpcv.toFixed(2)}
+                          onChange={(e) => setEditableCpcv((prev) => ({ ...prev, [pubName]: e.target.value.replace(/^\$/, "") }))}
+                          onBlur={() => {
+                            const raw = editableCpcv[pubName];
+                            let n = parseFloat(raw);
+                            if (!Number.isFinite(n)) n = appliedRate;
+                            n = Math.max(2, Math.min(10, n));
+                            setEditableCpcv((prev) => ({ ...prev, [pubName]: n.toFixed(2) }));
+                          }}
+                        />
+                      </span>
+                    ) : isRoku ? "[TBD]" : ""}
+                  </td>
+                  <td>{isTubi ? tubiStats.fraud.toLocaleString() : isRoku ? "[TBD]" : ""}</td>
                   <td className="revenue-distribution-cell">
                     <button
                       className="btn-view-details"
