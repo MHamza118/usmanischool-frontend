@@ -95,6 +95,7 @@ export default function ReviewTransfer() {
     }
   });
   const [showPrintMsg, setShowPrintMsg] = useState(false);
+  const [transferClicked, setTransferClicked] = useState(false);
   const printMsgTimer = useRef(null);
   const otpRefs = useRef([]);
 
@@ -253,6 +254,7 @@ export default function ReviewTransfer() {
     const toSub = escapeHtml(detailToSub);
     const amount = escapeHtml(detailAmount);
     const verified = walletAccessVerified;
+    const transferComplete = walletAccessVerified && transferClicked;
     const imgSrc = verified ? "/managefunds1.png" : "/managefunds.png";
     const printDate = escapeHtml(new Date().toLocaleString());
 
@@ -283,7 +285,7 @@ export default function ReviewTransfer() {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Review &amp; Authorize Transfer</title>
+          <title>${transferComplete ? "Success" : "Review & Authorize Transfer"}</title>
           <style>
             * { box-sizing: border-box; margin: 0; padding: 0; }
             body { background: #ffffff; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding: 20px; }
@@ -305,8 +307,12 @@ export default function ReviewTransfer() {
             <div class="topbar">
               <div class="timestamp">${printDate}</div>
             </div>
-            <div class="doc-title">Review &amp; Authorize Transfer</div>
-            <div class="subtitle">Confirm the transfer details before funds are moved.</div>
+            <div class="doc-title">${transferComplete ? "Success" : "Review & Authorize Transfer"}</div>
+            <div class="subtitle">${
+              transferComplete
+                ? `${amount} Transferred from ${fromTitle} to ${toTitle}`
+                : "Confirm the transfer details before funds are moved."
+            }</div>
             <div class="content">
               <div class="panel">${leftPanel}</div>
               <div class="verify">
@@ -370,12 +376,14 @@ export default function ReviewTransfer() {
             <div className="review-header-center">
               <h2
                 className="review-title"
-                style={walletAccessVerified ? { color: "#63cc27" } : undefined}
+                style={walletAccessVerified && transferClicked ? { color: "#63cc27" } : undefined}
               >
-                {walletAccessVerified ? "Success" : "Review & Authorize Transfer"}
+                {walletAccessVerified && transferClicked
+                  ? "Success"
+                  : "Review & Authorize Transfer"}
               </h2>
               <p className="review-subtitle">
-                {walletAccessVerified
+                {walletAccessVerified && transferClicked
                   ? `${saved.amountValue || "—"} Transferred from ${
                       saved.fromAccount || "—"
                     } to ${saved.toAccount || "—"}`
@@ -522,7 +530,12 @@ export default function ReviewTransfer() {
           {/* Action Buttons */}
           <div className="action-buttons">
             <button className="btn btn-cancel">CANCEL</button>
-            <button className={`btn btn-transfer${walletAccessVerified ? " verified" : ""}`}>TRANSFER</button>
+            <button
+              className={`btn btn-transfer${walletAccessVerified ? " verified" : ""}`}
+              onClick={() => setTransferClicked(true)}
+            >
+              TRANSFER
+            </button>
           </div>
         </div>
       </div>
