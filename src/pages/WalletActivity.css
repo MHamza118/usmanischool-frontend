@@ -515,6 +515,58 @@
     border-color: #112c4e;
 }
 
+.wallet-range-field {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #ffffff;
+    padding: 2px 4px;
+    box-sizing: border-box;
+    width: fit-content;
+}
+
+.wallet-range-field:focus-within {
+    outline: 2px solid #112c4e;
+    outline-offset: 0;
+    border-color: #112c4e;
+}
+
+.wallet-range-field .wallet-rate-input {
+    width: 48px;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    padding: 2px 1px;
+    outline-offset: 0;
+}
+
+.wallet-range-field .wallet-rate-input:focus {
+    outline: none;
+}
+
+.wallet-range-dash {
+    color: #64748b;
+    font-weight: 700;
+    font-size: 12px;
+    user-select: none;
+    flex-shrink: 0;
+    padding: 0 1px;
+}
+
+.wallet-rate-suffix {
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 700;
+    font-family:
+        "Aptos",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    margin-left: 8px;
+}
+
 .wallet-cpcv-wrap {
     display: inline-flex;
     align-items: center;

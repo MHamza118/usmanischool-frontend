@@ -219,11 +219,12 @@ export default function WalletActivity() {
   });
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
   const [editableRates, setEditableRates] = useState({});
+  const [editableRatesMax, setEditableRatesMax] = useState({});
   const [editableCpcv, setEditableCpcv] = useState({});
 
-  // Strings are clamped live to [2,10] so out-of-range values can never be
-  // displayed or persisted (empty string is allowed while clearing/typing).
-  const RATE_MIN = 2;
+  // Strings are clamped live to [0.05,10] so out-of-range values can never be
+  // displayed or persisted (empty/zero-prefix strings are allowed while typing).
+  const RATE_MIN = 0.05;
   const RATE_MAX = 10;
   const clampRateString = (raw) => {
     const s = String(raw ?? "").replace(/[^\d.]/g, "").trim();
@@ -231,7 +232,9 @@ export default function WalletActivity() {
     const n = Number(s);
     if (Number.isNaN(n)) return s;
     if (n > RATE_MAX) return String(RATE_MAX);
-    if (n < RATE_MIN && !s.endsWith(".")) return String(RATE_MIN);
+    const stillTypingLow =
+      s.endsWith(".") || /^0+\.?0*$/.test(s) || /^\.0*$/.test(s);
+    if (n < RATE_MIN && !stillTypingLow) return String(RATE_MIN);
     return s;
   };
 
@@ -903,45 +906,91 @@ export default function WalletActivity() {
                     pubName.trim().toLowerCase() === "tubi";
                   const isRoku = pubName.toLowerCase().includes("roku");
                   const verified = isTubi ? tubiStats.verified : 0;
-                  const appliedRate = (() => {
-                    const raw = editableRates[pubName];
+                  const appliedCpcv = (() => {
+                    const raw = editableCpcv[pubName];
                     if (raw === undefined || raw === null || String(raw).trim() === "") return 5;
                     const n = Number(raw);
                     return Number.isNaN(n) ? 5 : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
                   })();
-                  const appliedCpcv = (() => {
-                    const raw = editableCpcv[pubName];
-                    if (raw === undefined || raw === null || String(raw).trim() === "") return appliedRate;
+                  const minRate = (() => {
+                    const raw = editableRates[pubName];
+                    if (raw === undefined || raw === null || String(raw).trim() === "") return RATE_MIN;
                     const n = Number(raw);
-                    return Number.isNaN(n) ? appliedRate : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
+                    return Number.isNaN(n) ? RATE_MIN : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
                   })();
-                  const pauseOpportunities = isTubi
-                    ? Math.round(verified / (appliedRate / 100))
-                    : 0;
+                  const maxRate = (() => {
+                    const raw = editableRatesMax[pubName];
+                    if (raw === undefined || raw === null || String(raw).trim() === "") return RATE_MAX;
+                    const n = Number(raw);
+                    return Number.isNaN(n) ? RATE_MAX : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
+                  })();
+                  const pauseCell = isTubi
+                    ? `${Math.round(verified / (minRate / 100)).toLocaleString()} - ${Math.round(
+                        verified / (maxRate / 100)
+                      ).toLocaleString()}`
+                    : "";
                   return (
                 <tr key={idx}>
                   <td className="publisher-cell">
-                    <PublisherIcon name={pubName} />
-                    {pubName}
+                    {(isTubi || isRoku) && (
+                      <>
+                        <PublisherIcon name={pubName} />
+                        {pubName}
+                      </>
+                    )}
                   </td>
-                  <td>{isTubi ? pauseOpportunities.toLocaleString() : isRoku ? "[TBD]" : ""}</td>
+                  <td>{isTubi ? pauseCell : isRoku ? "[TBD]" : ""}</td>
                   <td>{isTubi ? verified.toLocaleString() : isRoku ? "[TBD]" : ""}</td>
                   <td>
-                    {isTubi ? (
-                      <input
-                        className="wallet-rate-input"
-                        type="text"
-                        inputMode="decimal"
-                        value={editableRates[pubName] !== undefined ? editableRates[pubName] : appliedRate.toFixed(2)}
-                        onChange={(e) => setEditableRates((prev) => ({ ...prev, [pubName]: clampRateString(e.target.value) }))}
-                        onBlur={() => {
-                          const raw = editableRates[pubName];
-                          let n = parseFloat(raw);
-                          if (!Number.isFinite(n)) n = 5;
-                          n = Math.max(RATE_MIN, Math.min(RATE_MAX, n));
-                          setEditableRates((prev) => ({ ...prev, [pubName]: n.toFixed(2) }));
-                        }}
-                      />
+{isTubi ? (
+                      <>
+                        <span className="wallet-range-field">
+                          <input
+                            className="wallet-rate-input"
+                            type="text"
+                            inputMode="decimal"
+                            value={editableRates[pubName] !== undefined ? editableRates[pubName] : "0.05"}
+                            onChange={(e) => setEditableRates((prev) => ({ ...prev, [pubName]: clampRateString(e.target.value) }))}
+                            onBlur={() => {
+                              const raw = editableRates[pubName];
+                              let n = parseFloat(raw);
+                              if (!Number.isFinite(n) || raw === undefined || raw === null || String(raw).trim() === "") {
+                                setEditableRates((prev) => {
+                                  const next = { ...prev };
+                                  delete next[pubName];
+                                  return next;
+                                });
+                                return;
+                              }
+                              n = Math.max(RATE_MIN, Math.min(RATE_MAX, Math.min(n, maxRate)));
+                              setEditableRates((prev) => ({ ...prev, [pubName]: n.toFixed(2) }));
+                            }}
+                          />
+                          <span className="wallet-range-dash">-</span>
+                          <input
+                            className="wallet-rate-input"
+                            type="text"
+                            inputMode="decimal"
+                            value={editableRatesMax[pubName] !== undefined ? editableRatesMax[pubName] : "10.00"}
+                            onChange={(e) => setEditableRatesMax((prev) => ({ ...prev, [pubName]: clampRateString(e.target.value) }))}
+                            onBlur={() => {
+                              const raw = editableRatesMax[pubName];
+                              let n = parseFloat(raw);
+                              if (!Number.isFinite(n) || raw === undefined || raw === null || String(raw).trim() === "") {
+                                setEditableRatesMax((prev) => {
+                                  const next = { ...prev };
+                                  delete next[pubName];
+                                  return next;
+                                });
+                                return;
+                              }
+                              n = Math.max(RATE_MIN, Math.max(minRate, Math.min(RATE_MAX, n)));
+                              setEditableRatesMax((prev) => ({ ...prev, [pubName]: n.toFixed(2) }));
+                            }}
+                          />
+                        </span>
+                        <span className="wallet-rate-suffix">%</span>
+                      </>
                     ) : isRoku ? "[TBD]" : ""}
                   </td>
                   <td>
@@ -956,8 +1005,9 @@ export default function WalletActivity() {
                           onChange={(e) => setEditableCpcv((prev) => ({ ...prev, [pubName]: clampRateString(e.target.value.replace(/^\$/, "")) }))}
                           onBlur={() => {
                             const raw = editableCpcv[pubName];
+                            if (raw === undefined || raw === null || String(raw).trim() === "") return;
                             let n = parseFloat(raw);
-                            if (!Number.isFinite(n)) n = appliedRate;
+                            if (!Number.isFinite(n)) return;
                             n = Math.max(RATE_MIN, Math.min(RATE_MAX, n));
                             setEditableCpcv((prev) => ({ ...prev, [pubName]: n.toFixed(2) }));
                           }}
