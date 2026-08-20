@@ -186,6 +186,16 @@ export default function WalletActivity() {
   const navigate = useNavigate();
   const WALLET_ACCESS_STORAGE_KEY = "ipauseads-wallet-access-verified";
   const ADFUNDS_STORAGE_KEY = "ipauseads-addfunds-selection";
+  const RATES_STORAGE_KEY = "ipauseads-wallet-rates";
+  const RATES_MAX_STORAGE_KEY = "ipauseads-wallet-ratesmax";
+  const CPVC_STORAGE_KEY = "ipauseads-wallet-cpcv";
+  const loadJson = (key) => {
+    try {
+      return JSON.parse(sessionStorage.getItem(key)) || {};
+    } catch {
+      return {};
+    }
+  };
   const loadAdFundsSelection = () => {
     try {
       return JSON.parse(sessionStorage.getItem(ADFUNDS_STORAGE_KEY)) || {};
@@ -218,9 +228,9 @@ export default function WalletActivity() {
     }
   });
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
-  const [editableRates, setEditableRates] = useState({});
-  const [editableRatesMax, setEditableRatesMax] = useState({});
-  const [editableCpcv, setEditableCpcv] = useState({});
+  const [editableRates, setEditableRates] = useState(() => loadJson(RATES_STORAGE_KEY));
+  const [editableRatesMax, setEditableRatesMax] = useState(() => loadJson(RATES_MAX_STORAGE_KEY));
+  const [editableCpcv, setEditableCpcv] = useState(() => loadJson(CPVC_STORAGE_KEY));
 
   // Strings are clamped live to [0.05,10] so out-of-range values can never be
   // displayed or persisted (empty/zero-prefix strings are allowed while typing).
@@ -243,6 +253,16 @@ export default function WalletActivity() {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(RATES_STORAGE_KEY, JSON.stringify(editableRates));
+      sessionStorage.setItem(RATES_MAX_STORAGE_KEY, JSON.stringify(editableRatesMax));
+      sessionStorage.setItem(CPVC_STORAGE_KEY, JSON.stringify(editableCpcv));
+    } catch {
+      // ignore storage errors
+    }
+  }, [editableRates, editableRatesMax, editableCpcv]);
 
   const isWideScreen = windowWidth >= 800;
   const headingScale = Math.max(
@@ -606,19 +626,18 @@ export default function WalletActivity() {
     walletAccessVerified && addFundsSelection.amountValue
       ? addFundsSelection.amountValue
       : "";
-  // Header conversion rate now follows the editable tubi Conversion Rate.
-  const getTubiRate = () => {
+  // Header Today's Activity now follows the editable tubi AVG. CPVC.
+  const headerCpcv = (() => {
     const tubiName = PUBLISHERS.find((p) => p.trim().toLowerCase() === "tubi");
     if (!tubiName) return 5;
-    const raw = editableRates[tubiName];
+    const raw = editableCpcv[tubiName];
     if (raw === undefined || raw === null || String(raw).trim() === "") return 5;
     const n = Number(raw);
     return Number.isNaN(n) ? 5 : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
-  };
-  const headerConversionRate = getTubiRate();
+  })();
   const todayActivity =
     walletAccessVerified && tubiStats.verified > 0
-      ? `$${Math.round(tubiStats.verified * headerConversionRate).toLocaleString("en-US")}`
+      ? `$${Math.round(tubiStats.verified * headerCpcv).toLocaleString("en-US")}`
       : "";
   // CLEARED FOR PAYMENT uses the 48h-old day, so it must NOT depend on
   // today's editable Conversion Rate — it uses the fixed base rate.
@@ -681,12 +700,6 @@ export default function WalletActivity() {
               titleLine2: "ACTIVITY",
               value: todayActivity,
               image: "/todayactivity.png",
-            },
-            {
-              titleLine1: "CLEARED FOR",
-              titleLine2: "PAYMENT",
-              value: clearedForPayment,
-              image: "/cfp.png",
             },
             {
               titleLine1: "END",

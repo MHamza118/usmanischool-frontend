@@ -6,6 +6,7 @@ import api from "../../services/api";
 const WALLET_ACCESS_STORAGE_KEY = "ipauseads-wallet-access-verified";
 const REVIEW_TRANSFER_STORAGE_KEY = "ipauseads-review-transfer-verified";
 const ADFUNDS_STORAGE_KEY = "ipauseads-addfunds-selection";
+const CPVC_STORAGE_KEY = "ipauseads-wallet-cpcv";
 
 const loadAdFundsSelection = () => {
   try {
@@ -22,6 +23,7 @@ export default function TransparencyHeader({ showDivider = true }) {
   // Mirrors the add-funds selection in sessionStorage so the header updates
   // live when the user picks a value on the same page (no navigation needed).
   const [storedSelection, setStoredSelection] = useState("");
+  const [storedCpcvRaw, setStoredCpcvRaw] = useState("");
 
   useEffect(() => {
     const read = () => {
@@ -32,6 +34,13 @@ export default function TransparencyHeader({ showDivider = true }) {
         // ignore
       }
       setStoredSelection(v);
+      let v2 = "";
+      try {
+        v2 = sessionStorage.getItem(CPVC_STORAGE_KEY) || "";
+      } catch {
+        // ignore
+      }
+      setStoredCpcvRaw(v2);
     };
     read();
     const id = setInterval(read, 500);
@@ -95,6 +104,8 @@ export default function TransparencyHeader({ showDivider = true }) {
           dayRaw.forEach((s, idx) => {
             const pub = (s.publisher || "Unknown").split("/")[0].trim().toLowerCase();
             if (pub !== "tubi") return;
+            const dup = minuteDupIdx.has(idx) || !!s.duplicate;
+            if (dup) return;
             verified += 1;
           });
           return verified;
@@ -139,14 +150,20 @@ export default function TransparencyHeader({ showDivider = true }) {
     isVerified && addFundsSelection.amountValue
       ? addFundsSelection.amountValue
       : "";
-  const headerPauseOpportunities = tubiStats.verified * 20;
-  const headerConversionRate =
-    headerPauseOpportunities > 0
-      ? Math.max(2, Math.min(10, (tubiStats.verified / headerPauseOpportunities) * 100))
-      : 0;
+  const headerCpcv = (() => {
+    let raw;
+    try {
+      raw = JSON.parse(storedCpcvRaw || "")?.Tubi;
+    } catch {
+      raw = undefined;
+    }
+    if (raw === undefined || raw === null || String(raw).trim() === "") return 5;
+    const n = Number(raw);
+    return Number.isNaN(n) ? 5 : Math.max(0.05, Math.min(10, n));
+  })();
   const todayActivity =
     isVerified && tubiStats.verified > 0
-      ? `$${Math.round(tubiStats.verified * headerConversionRate).toLocaleString("en-US")}`
+      ? `$${Math.round(tubiStats.verified * headerCpcv).toLocaleString("en-US")}`
       : "";
   // CLEARED FOR PAYMENT uses the 48h-old day, so it must NOT depend on
   // today's editable Conversion Rate — it uses the fixed base rate.
@@ -177,12 +194,6 @@ export default function TransparencyHeader({ showDivider = true }) {
       titleLine2: "ACTIVITY",
       value: todayActivity,
       image: "/todayactivity.png",
-    },
-    {
-      titleLine1: "CLEARED FOR",
-      titleLine2: "PAYMENT",
-      value: clearedForPayment,
-      image: "/cfp.png",
     },
     {
       titleLine1: "END",
