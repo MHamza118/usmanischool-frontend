@@ -17,6 +17,7 @@ import tieinVideo from "../assets/tiein.mp4";
 import axeVideo from "../assets/axe.mp4";
 import campbellVideo from "../assets/campbell.mp4";
 import tacobellVideo from "../assets/tacobell.mp4";
+import ConversionsMainTable from "../components/Conversions/ConversionsMainTable";
 import GuideAndInsights from "./GuideAndInsights/GuideAndInsights";
 import "./SpotlightDashboard.css";
 import {
@@ -123,6 +124,7 @@ function Dashboard() {
     activeTab,
     setPauseReportData,
     setSpotlightReportData,
+    setConversionsReportData,
     setOnBackCallback,
     setBreadcrumbOverride,
     showInlineMessages,
@@ -1435,6 +1437,11 @@ function Dashboard() {
     const interval = setInterval(fetchQRConversions, 30000);
     return () => clearInterval(interval);
   }, []);
+
+  // Sync conversions scan data to context so the report modal can access it
+  useEffect(() => {
+    setConversionsReportData(qrScansData);
+  }, [qrScansData]);
 
   // Reset pagination when scans data or selected date changes
   useEffect(() => {
@@ -3377,147 +3384,14 @@ const renderExecutiveSummaryContent = (opts = {}) => {
             if (currentView === 'SETTLEMENT_DETAIL') {
               return renderExecutiveSummaryContent();
             }
-            // MAIN_TABLE default view - new wide data table
-            const allScansTable = qrScansData || [];
-            const todayTable = new Date();
-            const filterDateTable = selectedDate || todayTable;
-            const filterKeyTable = `${filterDateTable.getFullYear()}-${filterDateTable.getMonth()}-${filterDateTable.getDate()}`;
-            const filteredScansTable = allScansTable.filter((scan) => {
-              if (!scan.timestamp) return false;
-              const d = new Date(scan.timestamp);
-              const sk = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-              return sk === filterKeyTable;
-            });
-            const renderNormDeviceTable = (d) => {
-              if (!d) return '';
-              const p = d.split('/').map(x => x.trim());
-              let os = p[0], br = p[1];
-              if (os && os.toLowerCase() === 'mobile') { os = p[1]; br = p[2]; }
-              br = br ? br.replace(/^Mobile\s+/, '') : '';
-              return `${os || ''}/${br || ''}`;
-            };
-            const renderSeenTable = new Set();
-            const uniqueScansTable = filteredScansTable.filter((scan) => {
-              const ts = typeof scan.timestamp === 'string' ? scan.timestamp : new Date(scan.timestamp).toISOString();
-              const k = `${ts.slice(0, 19)}|${scan.qrCode}|${scan.publisher}|${scan.program}|${renderNormDeviceTable(scan.device)}`;
-              if (renderSeenTable.has(k)) return false;
-              renderSeenTable.add(k);
-              return true;
-            });
-            const hasDataTable = uniqueScansTable.length > 0;
-            const headerStyleTable = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "12px", fontWeight: "700", color: "#1E293B", textAlign: "center", padding: "6px 8px", textTransform: "uppercase", letterSpacing: "0.02em", borderBottom: "2px solid var(--border-color)", background: "#e8e8e8" };
-            const tdStyleTable = { fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontSize: "13px", fontWeight: "normal", color: "#1e293b", padding: "6px 8px", textAlign: "center", background: "#e8e8e8" };
-            const conversionsItemsPerPage = 10;
-            const totalPages = Math.max(1, Math.ceil(uniqueScansTable.length / conversionsItemsPerPage));
-            const safePage = Math.max(1, Math.min(conversionsPage, totalPages));
-            const paginatedScansTable = uniqueScansTable.slice(
-              (safePage - 1) * conversionsItemsPerPage,
-              safePage * conversionsItemsPerPage
-            );
-            conversionsPageCountRef.current = paginatedScansTable.length;
+            // MAIN_TABLE default view - shared component
             return (
-              <>
-                <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
-                  <div style={{ flex: "1", overflowY: "auto", padding: "0 20px", paddingBottom: "80px" }}>
-                    <div className="dashboard-table-container" style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", overflowX: "auto", marginTop: "12px" }}>
-                      {!hasDataTable ? (
-                        <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
-                          No verified engagements found for this period.
-                        </div>
-                      ) : (
-                        <table className="dashboard-table main-conversions-table" style={{ borderCollapse: "separate", borderSpacing: "0 6px", fontSize: "14px", tableLayout: "fixed", width: "100%" }}>
-                          <colgroup>
-                            <col style={{ width: "10%" }} />
-                            <col style={{ width: "9%" }} />
-                            <col style={{ width: "17%" }} />
-                            <col style={{ width: "11%" }} />
-                            <col style={{ width: "13%" }} />
-                            <col style={{ width: "15%" }} />
-                            <col style={{ width: "13%" }} />
-                            <col style={{ width: "6%" }} />
-                            <col style={{ width: "6%" }} />
-                          </colgroup>
-                          <thead>
-                            <tr>
-                              <th style={headerStyleTable}>DATE</th>
-                              <th style={headerStyleTable}>TIME</th>
-                              <th style={headerStyleTable}>TIMESTAMP</th>
-                              <th style={headerStyleTable}>PUBLISHER</th>
-                              <th style={headerStyleTable}>PROGRAM</th>
-                              <th style={headerStyleTable}>QR CODE ID</th>
-                              <th style={headerStyleTable}>DEVICE</th>
-                              <th style={headerStyleTable}>VERIFIED CONVERSIONS</th>
-                              <th style={headerStyleTable}>SETTLEMENT</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {paginatedScansTable.map((scan) => (
-                              <tr key={`${scan.timestamp}_${scan.qrCode}_${scan.publisher}`}>
-                                <td style={tdStyleTable}>{scan.date || "N/A"}</td>
-                                <td style={tdStyleTable}>{scan.time || "N/A"}</td>
-                                <td style={{ ...tdStyleTable, whiteSpace: "nowrap" }}>{scan.timestamp ? new Date(scan.timestamp).toLocaleString() : "N/A"}</td>
-                                <td style={tdStyleTable}>{(scan.publisher || "").split("/")[0].trim() || "N/A"}</td>
-                                <td style={tdStyleTable}>{scan.program || "N/A"}</td>
-                                <td style={{ ...tdStyleTable, color: (scan.qrCode || scan.qrId || "").toString().toLowerCase().trim() === "stbks-001(s)" ? "#1b5e20" : "#2563eb", textDecoration: "underline", cursor: "pointer", fontWeight: "700" }}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    const val = scan.qrCode || scan.qrId;
-                                    const id = (val || "").toString().toLowerCase().trim();
-                                    let src;
-                                    if (id.includes("wingstop")) src = wingstopVideo;
-                                    else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
-                                    else if (id.includes("axe")) src = axeVideo;
-                                    else if (id.includes("campbells") || id.includes("cambells")) src = campbellVideo;
-                                    else if (id.includes("taco")) src = tacobellVideo;
-                                    else if (id.includes("tie-in") || id.includes("tiein")) src = tieinVideo;
-                                    else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
-                                    else if (id.includes("stbks")) src = stbks001Video;
-                                    else src = qrCodeIdVideo;
-                                    setModalVideoSrc(src);
-                                    setSelectedQRCodeId(val);
-                                    setShowQRCodeVideoModal(true);
-                                  }}
-                                >{scan.qrCode || "N/A"}</td>
-                                <td style={tdStyleTable}>{scan.device ? scan.device.replace(/\/\s*Mobile\s+/i, "/ ") : "N/A"}</td>
-                                <td style={{ ...tdStyleTable, padding: "10px 4px", verticalAlign: "middle" }}>
-                                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%" }}>
-                                    <button
-                                      className="action-btn dark"
-                                      style={{ padding: "4px 12px", fontSize: "11px", fontWeight: "700", whiteSpace: "nowrap", background: scan.isDuplicate ? "#b91c1c" : "#112c4e", color: "#fff", border: "none", borderRadius: "0px", cursor: "pointer" }}
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setSelectedLogRow(scan);
-                                        setShowVerifiedModal(true);
-                                      }}
-                                    >
-                                      VIEW
-                                    </button>
-                                  </div>
-                                </td>
-                                <td style={{ ...tdStyleTable, padding: "10px 4px", verticalAlign: "middle" }}>
-                                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%" }}>
-                                    <button
-                                      className="action-btn dark"
-                                      style={{ padding: "4px 12px", fontSize: "11px", fontWeight: "700", whiteSpace: "nowrap", background: scan.isDuplicate ? "#b91c1c" : "#112c4e", color: "#fff", border: "none", borderRadius: "0px", cursor: "pointer" }}
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setSelectedLogRow(scan);
-                                        setShowQueueModal(true);
-                                      }}
-                                    >
-                                      VIEW
-                                    </button>
-                                  </div>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </>
+              <ConversionsMainTable
+                scansData={qrScansData}
+                onPageCountChange={(count) => { conversionsPageCountRef.current = count; }}
+                onViewVerified={(scan) => { setSelectedLogRow(scan); setShowVerifiedModal(true); }}
+                onViewSettlement={(scan) => { setSelectedLogRow(scan); setShowQueueModal(true); }}
+              />
             );
           })()}
 

@@ -9,6 +9,7 @@ import WalletReconciliationContent, {
   PUBLISHERS,
   getPublisherRowData,
 } from "./Wallet/WalletReconciliationContent";
+import ConversionsMainTable from "./Conversions/ConversionsMainTable";
 
 const Layout = ({ children }) => {
   // Detect iPad Air (820x1180 resolution)
@@ -37,6 +38,7 @@ const Layout = ({ children }) => {
   const pauseReportData = queueContext?.pauseReportData || null;
   const spotlightReportData = queueContext?.spotlightReportData || null;
   const walletReportData = queueContext?.walletReportData || null;
+  const conversionsReportData = queueContext?.conversionsReportData || null;
   const onBackCallback = queueContext?.onBackCallback || null;
   const selectedMetric = queueContext?.selectedMetric || null;
   const showQRCodeVideoModal = queueContext?.showQRCodeVideoModal || false;
@@ -670,6 +672,113 @@ const Layout = ({ children }) => {
       return;
     }
 
+    if (activeTab === "conversions") {
+      const scans = conversionsReportData || [];
+      const todayT = new Date();
+      const filterDateT = selectedDate || todayT;
+      const filterKeyT = `${filterDateT.getFullYear()}-${filterDateT.getMonth()}-${filterDateT.getDate()}`;
+      const filteredScans = scans.filter((scan) => {
+        if (!scan.timestamp) return false;
+        const d = new Date(scan.timestamp);
+        const sk = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+        return sk === filterKeyT;
+      });
+      const seenT = new Set();
+      const uniqueScans = filteredScans.filter((scan) => {
+        const ts = typeof scan.timestamp === "string" ? scan.timestamp : new Date(scan.timestamp).toISOString();
+        const nd = (d) => { if (!d) return ""; const p = d.split("/").map(x => x.trim()); let os = p[0], br = p[1]; if (os && os.toLowerCase() === "mobile") { os = p[1]; br = p[2]; } br = br ? br.replace(/^Mobile\s+/, "") : ""; return `${os || ""}/${br || ""}`; };
+        const k = `${ts.slice(0, 19)}|${scan.qrCode}|${scan.publisher}|${scan.program}|${nd(scan.device)}`;
+        if (seenT.has(k)) return false; seenT.add(k); return true;
+      });
+
+      const rowsHTML = uniqueScans.map((scan) => `
+        <tr>
+          <td>${scan.date || "N/A"}</td>
+          <td>${scan.time || "N/A"}</td>
+          <td style="white-space:nowrap">${scan.timestamp ? new Date(scan.timestamp).toLocaleString() : "N/A"}</td>
+          <td>${(scan.publisher || "").split("/")[0].trim() || "N/A"}</td>
+          <td>${scan.program || "N/A"}</td>
+          <td>${scan.qrCode || "N/A"}</td>
+          <td>${scan.device ? scan.device.replace(/\/\s*Mobile\s+/i, "/ ") : "N/A"}</td>
+          <td>${scan.isDuplicate ? "Repeat" : "Verified"}</td>
+          <td>${scan.isDuplicate ? "Repeat" : "Pending"}</td>
+        </tr>
+      `).join("");
+
+      const conversionsPrintHTML = `
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <title>Verified QR Conversions Report</title>
+            <style>
+              * { box-sizing: border-box; margin: 0; padding: 0; }
+              body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+              @media print { @page { margin: 10mm; size: landscape; } body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+              .header { margin-bottom: 24px; text-align: center; }
+              .header h1 { font-size: 22px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+              .header p { font-size: 11px; color: #64748b; }
+              table { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin-bottom: 24px; table-layout: fixed; }
+              th { background: #e8e8e8; padding: 6px 4px; font-weight: 700; color: #1E293B; font-size: 10px; text-transform: uppercase; text-align: center; border-bottom: 2px solid #cbd5e1; }
+              td { padding: 5px 4px; color: #1e293b; background: #e8e8e8; font-size: 10px; text-align: center; }
+              .col-date { width: 9%; } .col-time { width: 8%; } .col-ts { width: 16%; } .col-pub { width: 10%; } .col-prog { width: 12%; } .col-qr { width: 14%; } .col-dev { width: 15%; } .col-vc { width: 8%; } .col-set { width: 8%; }
+              .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <h1>Verified QR Conversions</h1>
+              <p>Aggregate From [${todayScansCount}] Verified Conversions &mdash; Generated on ${new Date().toLocaleString()}</p>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-date">DATE</th>
+                  <th class="col-time">TIME</th>
+                  <th class="col-ts">TIMESTAMP</th>
+                  <th class="col-pub">PUBLISHER</th>
+                  <th class="col-prog">PROGRAM</th>
+                  <th class="col-qr">QR CODE ID</th>
+                  <th class="col-dev">DEVICE</th>
+                  <th class="col-vc">VERIFIED CONVERSIONS</th>
+                  <th class="col-set">SETTLEMENT</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHTML}</tbody>
+            </table>
+            <div class="footer">
+              <p>iPause Ads — Verified QR Conversions Report</p>
+              <p>Generated on ${new Date().toLocaleString()}</p>
+            </div>
+          </body>
+        </html>
+      `;
+
+      const existingIframe = document.getElementById("print-iframe");
+      if (existingIframe) existingIframe.remove();
+
+      const iframe = document.createElement("iframe");
+      iframe.id = "print-iframe";
+      iframe.style.position = "fixed";
+      iframe.style.top = "-9999px";
+      iframe.style.left = "-9999px";
+      iframe.style.width = "1px";
+      iframe.style.height = "1px";
+      iframe.style.border = "none";
+      iframe.style.opacity = "0";
+      document.body.appendChild(iframe);
+
+      iframe.contentDocument.open();
+      iframe.contentDocument.write(conversionsPrintHTML);
+      iframe.contentDocument.close();
+
+      setTimeout(() => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+        setTimeout(() => { iframe.remove(); }, 1000);
+      }, 500);
+      return;
+    }
+
     // Original conversion logs print
     const items = queuedItems;
 
@@ -1039,7 +1148,9 @@ const Layout = ({ children }) => {
                     ? "min(1350px, 96vw)"
                     : activeTab === "wallet"
                       ? "min(1250px, 96vw)"
-                      : "1000px",
+                      : activeTab === "conversions"
+                        ? "min(1250px, 96vw)"
+                        : "1000px",
                 display: "flex",
                 height: "auto",
                 maxHeight: "70vh",
@@ -1081,15 +1192,27 @@ const Layout = ({ children }) => {
                                   : "Attention Assurance"
                             : activeTab === "wallet"
                               ? "Wallet Reconciliation"
-                              : currentView === "SETTLEMENT_DETAIL"
-                                ? "Executive Summary"
-                                : "Conversion Logs"}
+                              : activeTab === "conversions"
+                                ? "Verified QR Conversions"
+                                : currentView === "SETTLEMENT_DETAIL"
+                                  ? "Executive Summary"
+                                  : "Conversion Logs"}
                       </h2>
                       {currentView === "SETTLEMENT_DETAIL" && (
                         <button
                           className="close-btn"
                           title="Print Executive Summary"
                           onClick={handlePrintExecSummary}
+                          style={{ position: "absolute", right: "48px" }}
+                        >
+                          <Printer size={20} />
+                        </button>
+                      )}
+                      {activeTab === "conversions" && currentView !== "SETTLEMENT_DETAIL" && (
+                        <button
+                          className="close-btn"
+                          title="Print Verified QR Conversions"
+                          onClick={handlePrint}
                           style={{ position: "absolute", right: "48px" }}
                         >
                           <Printer size={20} />
@@ -1114,6 +1237,12 @@ const Layout = ({ children }) => {
                         <span
                           style={{ fontSize: "13px", color: "#64748b" }}
                         ></span>
+                      ) : activeTab === "conversions" ? (
+                        <span
+                          style={{ fontSize: "13px", color: "#64748b" }}
+                        >
+                          Aggregate From [{todayScansCount}] Verified Conversions
+                        </span>
                       ) : currentView === "SETTLEMENT_DETAIL" ? (
                         null
                       ) : (
@@ -2228,6 +2357,24 @@ const Layout = ({ children }) => {
                           marginRight: "-12px",
                         }}
                       ></div>
+                    ) : activeTab === "conversions" ? (
+                      /* CONVERSIONS CONTENT — mirrors the main conversions table */
+                      conversionsReportData ? (
+                        <ConversionsMainTable
+                          scansData={conversionsReportData}
+                          inModal
+                        />
+                      ) : (
+                        <div
+                          style={{
+                            textAlign: "center",
+                            padding: "40px 20px",
+                            color: "#64748b",
+                          }}
+                        >
+                          No conversions data available
+                        </div>
+                      )
                     ) : /* CONVERSION LOGS CONTENT */
                       queuedItems.length === 0 ? (
                         <div
@@ -2818,7 +2965,8 @@ const Layout = ({ children }) => {
                         if (
                           activeTab === "pause" ||
                           activeTab === "spotlight" ||
-                          activeTab === "wallet"
+                          activeTab === "wallet" ||
+                          activeTab === "conversions"
                         ) {
                           handlePrint();
                         } else {
