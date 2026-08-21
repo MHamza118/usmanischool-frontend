@@ -1,11 +1,17 @@
 import React, { useEffect, useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, X, Printer, Lock, Smartphone, CheckCircle } from "lucide-react";
+import { Printer, Lock, Smartphone, CheckCircle } from "lucide-react";
 import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import api from "../services/api";
 import "./WalletActivity.css";
 import { QueueContext } from "../context/QueueContext";
+import WalletReconciliationContent, {
+  PUBLISHERS,
+  RATE_MIN,
+  RATE_MAX,
+  clampRateString,
+} from "../components/Wallet/WalletReconciliationContent";
 
 // Pie Chart using SVG
 const PieChart = () => {
@@ -122,60 +128,6 @@ const rightFees = [
   { label: "CREATIVE AD TECH FEES", value: "No Creative Ad Fees Applied" },
 ];
 
-const PUBLISHERS = [
-  "Tubi",
-  "Roku Channel",
-  "Samsung TV +",
-  "LG Channel",
-  "Netflix",
-  "Disney +",
-];
-
-const PublisherIcon = ({ name }) => {
-  const [broken, setBroken] = useState(false);
-
-  const normalizedName = (name || "").trim();
-  const normalizedPath = normalizedName
-    .toLowerCase()
-    .replace(/\s+/g, "")
-    .replace(/[^a-z0-9]/gi, "");
-
-  const iconMap = {
-    Tubi: "/tubi.jpg",
-    "Roku Channel": "/roku.png",
-    "Samsung TV +": "/samsung.png",
-    "LG Channel": "/lg.png",
-    Netflix: "/netflix-logo-icon.svg",
-    "Disney +": "/disney.png",
-    Hulu: "/hulu.png",
-    YouTube: "/youtube.png",
-    "YouTube TV": "/youtube.png",
-    "Prime Video": "/primeVideo.png",
-    Peacock: "/peacock-logo.svg",
-    Betflix: "/netflix-logo-icon.svg",
-  };
-
-  const src =
-    iconMap[normalizedName] ||
-    iconMap[normalizedName.toLowerCase()] ||
-    `/${normalizedPath}.png`;
-  const fallbackChar = normalizedName ? normalizedName[0].toUpperCase() : "?";
-
-  if (!src || broken) {
-    return <div className="publisher-icon-placeholder">{fallbackChar}</div>;
-  }
-
-  return (
-    <img
-      src={src}
-      alt={normalizedName || "Publisher"}
-      width="28"
-      height="28"
-      onError={() => setBroken(true)}
-    />
-  );
-};
-
 export default function WalletActivity() {
   const {
     setActiveTab,
@@ -226,31 +178,8 @@ export default function WalletActivity() {
       return false;
     }
   });
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
   const [editableRates, setEditableRates] = useState(() => loadJson(RATES_STORAGE_KEY));
   const [editableCpcv, setEditableCpcv] = useState(() => loadJson(CPVC_STORAGE_KEY));
-
-  // Strings are clamped live to [0.05,10] so out-of-range values can never be
-  // displayed or persisted (empty/zero-prefix strings are allowed while typing).
-  const RATE_MIN = 0.05;
-  const RATE_MAX = 10;
-  const clampRateString = (raw) => {
-    const s = String(raw ?? "").replace(/[^\d.]/g, "").trim();
-    if (s === "") return "";
-    const n = Number(s);
-    if (Number.isNaN(n)) return s;
-    if (n > RATE_MAX) return String(RATE_MAX);
-    const stillTypingLow =
-      s.endsWith(".") || /^0+\.?0*$/.test(s) || /^\.0*$/.test(s);
-    if (n < RATE_MIN && !stillTypingLow) return String(RATE_MIN);
-    return s;
-  };
-
-  useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
 
   useEffect(() => {
     try {
@@ -261,24 +190,11 @@ export default function WalletActivity() {
     }
   }, [editableRates, editableCpcv]);
 
-  const isWideScreen = windowWidth >= 800;
-  const headingScale = Math.max(
-    0.5,
-    Math.min(1, (windowWidth - 800) / 400),
-  );
-
   useEffect(() => {
     setActiveTab("wallet");
     setBreadcrumbOverride(null);
     return () => setActiveTab(null);
   }, [setActiveTab, setBreadcrumbOverride]);
-
-  useEffect(() => {
-    setWalletReportData({
-      wallet,
-      transactions,
-    });
-  }, [wallet, transactions, setWalletReportData]);
 
   useEffect(() => {
     fetchWalletData();
@@ -653,366 +569,99 @@ export default function WalletActivity() {
       ? `$${Math.round(parseMoney(beginningBalance) - parseMoney(todayActivity)).toLocaleString("en-US")}`
       : "";
 
+  useEffect(() => {
+    setWalletReportData({
+      wallet,
+      transactions,
+      walletAccessVerified,
+      beginningBalance,
+      todayActivity,
+      endBalance,
+      tubiStats,
+      editableRates,
+      editableCpcv,
+    });
+  }, [
+    wallet,
+    transactions,
+    walletAccessVerified,
+    beginningBalance,
+    todayActivity,
+    endBalance,
+    tubiStats,
+    editableRates,
+    editableCpcv,
+    setWalletReportData,
+  ]);
+
+  const handleRateChange = (pubName, value) =>
+    setEditableRates((prev) => ({ ...prev, [pubName]: clampRateString(value) }));
+
+  const handleRateBlur = (pubName) => {
+    const raw = editableRates[pubName];
+    let n = parseFloat(raw);
+    if (!Number.isFinite(n) || raw === undefined || raw === null || String(raw).trim() === "") {
+      setEditableRates((prev) => {
+        const next = { ...prev };
+        delete next[pubName];
+        return next;
+      });
+      return;
+    }
+    n = Math.max(RATE_MIN, Math.min(RATE_MAX, n));
+    setEditableRates((prev) => ({ ...prev, [pubName]: n.toFixed(2) }));
+  };
+
+  const handleCpcvChange = (pubName, value) =>
+    setEditableCpcv((prev) => ({ ...prev, [pubName]: clampRateString(value) }));
+
+  const handleCpcvBlur = (pubName) => {
+    const raw = editableCpcv[pubName];
+    if (raw === undefined || raw === null || String(raw).trim() === "") return;
+    let n = parseFloat(raw);
+    if (!Number.isFinite(n)) return;
+    n = Math.max(RATE_MIN, Math.min(RATE_MAX, n));
+    setEditableCpcv((prev) => ({ ...prev, [pubName]: n.toFixed(2) }));
+  };
+
+  const handleViewDetails = (pubName) => {
+    setSelectedPublisher(pubName);
+    setShowRevenueModal(true);
+  };
+
+  const handleSecuredAccessClick = () => {
+    if (walletAccessVerified) {
+      navigate("/add-funds");
+    } else {
+      setOtpStep("phone");
+      setOtpPhone("");
+      setOtpCode("");
+      setOtpError("");
+      setShowOtpModal(true);
+    }
+  };
+
   if (loading) {
     return <div className="loading">Loading wallet activity...</div>;
   }
 
   return (
     <>
-      {/* Transparency Section */}
-      <div className="transparency-section">
-        <div
-          style={{
-            display: "flex",
-            flexWrap: isWideScreen ? "nowrap" : "wrap",
-            justifyContent: "space-evenly",
-            alignItems: "center",
-            gap: `${12 * headingScale}px`,
-            width: "100%",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              flexWrap: isWideScreen ? "nowrap" : "wrap",
-              justifyContent: "space-evenly",
-              gap: `${12 * headingScale}px`,
-              backgroundColor: "#f0f4f8",
-              padding: "20px",
-              fontFamily: "Arial, sans-serif",
-              alignItems: "center",
-              flex: "1 1 0",
-              minWidth: "0",
-            }}
-          >
-          {[
-            {
-              titleLine1: "BEGINNING",
-              titleLine2: "BALANCE",
-              value: beginningBalance,
-              image: "/balance.png",
-            },
-            {
-              titleLine1: "TODAY 'S",
-              titleLine2: "ACTIVITY",
-              value: todayActivity,
-              image: "/todayactivity.png",
-            },
-            {
-              titleLine1: "END",
-              titleLine2: "BALANCE",
-              value: endBalance,
-              image: "/endbalance.png",
-            },
-          ].map((card, index) => (
-              <div
-                key={index}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  flex: "1 1 auto",
-                  minWidth: "0",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    width: "100%",
-                    paddingLeft: `${53 * headingScale}px`,
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      width: "100%",
-                      minWidth: `${90 * headingScale}px`,
-                      marginBottom: "6px",
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: `${11 * headingScale}px`,
-                        fontWeight: "bold",
-                        color: "#000000",
-                        lineHeight: "1.2",
-                      }}
-                    >
-                      {card.titleLine1}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: `${11 * headingScale}px`,
-                        fontWeight: "bold",
-                        color: "#000000",
-                        lineHeight: "1.2",
-                      }}
-                    >
-                      {card.titleLine2}
-                    </div>
-                  </div>
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "8px",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      minWidth: `${45 * headingScale}px`,
-                      marginTop: "-4px",
-                    }}
-                  >
-                    <img
-                      src={card.image}
-                      alt={card.titleLine2}
-                      style={{
-                        height: `${40 * headingScale}px`,
-                        objectFit: "contain",
-                        display: "block",
-                      }}
-                    />
-                  </div>
-                  <div
-                    style={{
-                      border: "2px solid #000000",
-                      backgroundColor: "#ffffff",
-                      padding: `${10 * headingScale}px ${14 * headingScale}px`,
-                      fontSize: `${16 * headingScale}px`,
-                      fontWeight: "bold",
-                      color: "#000000",
-                      textAlign: "center",
-                      width: `${120 * headingScale}px`,
-                      height: `${36 * headingScale}px`,
-                      boxSizing: "border-box",
-                      lineHeight: "1.2",
-                      whiteSpace: "nowrap",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    {card.value}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Secured Access — moved up to sit parallel to the heading */}
-          <div style={{ display: "flex", flexShrink: 0, alignSelf: "center", marginTop: "5px" }}>
-            <div className="secured-content">
-              <div
-                onClick={() => {
-                  if (walletAccessVerified) {
-                    navigate("/add-funds");
-                  } else {
-                    setOtpStep("phone");
-                    setOtpPhone("");
-                    setOtpCode("");
-                    setOtpError("");
-                    setShowOtpModal(true);
-                  }
-                }}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  backgroundColor: "#0a192f",
-                  width: "fit-content",
-                  fontFamily: "sans-serif",
-                  cursor: "pointer",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backgroundColor: "#111",
-                  }}
-                >
-                  <img
-                    src={walletAccessVerified ? "/managefunds1.png" : "/managefunds.png"}
-                    alt="Wallet with Red Padlock"
-                    style={{
-                      height: "60px",
-                      objectFit: "contain",
-                      display: "block",
-                    }}
-                  />
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    backgroundColor: "#0c2238",
-                    padding: "0 20px",
-                  }}
-                >
-                  <div
-                  style={{
-                    color: walletAccessVerified ? "#63cc27" : "#ff0000",
-                    fontSize: "12px",
-                    fontWeight: "bold",
-                    textAlign: "center",
-                    paddingBottom: "4px",
-                  }}
-                >
-                  {walletAccessVerified
-                    ? "Verification Successful"
-                    : "ACCESS VERIFICATION"}
-                </div>
-                <div
-                  style={{
-                    color: walletAccessVerified ? "#63cc27" : "#ff0000",
-                    fontSize: "10px",
-                    fontWeight: "bold",
-                    textAlign: "center",
-                    paddingTop: "4px",
-                  }}
-                >
-                  ADD FUNDS
-                </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Yellow Divider */}
-      <div className="yellow-divider"></div>
-
-      {/* Main Container */}
-      <div className="wallet-activity-page">
-        {/* Publisher Table */}
-        <div className="publisher-table-section">
-          <table className="publisher-table">
-            <thead>
-              <tr>
-                <th>Publisher</th>
-                <th>Pause Opportunities</th>
-                <th>Verified QR Conversions</th>
-                <th>Conversion Rate</th>
-                <th>AVG. CPVC</th>
-                <th>FRAUD DETECTED</th>
-                <th>Revenue Distribution</th>
-              </tr>
-            </thead>
-            <tbody>
-{PUBLISHERS.map((pubName, idx) => {
-                  const isTubi =
-                    pubName.trim().toLowerCase() === "tubi";
-                  const isRoku = pubName.toLowerCase().includes("roku");
-                  const verified = isTubi ? tubiStats.verified : 0;
-                  const appliedCpcv = (() => {
-                    const raw = editableCpcv[pubName];
-                    if (raw === undefined || raw === null || String(raw).trim() === "") return 5;
-                    const n = Number(raw);
-                    return Number.isNaN(n) ? 5 : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
-                  })();
-                  const conversionRate = (() => {
-                    const raw = editableRates[pubName];
-                    if (raw === undefined || raw === null || String(raw).trim() === "") return RATE_MIN;
-                    const n = Number(raw);
-                    return Number.isNaN(n) ? RATE_MIN : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
-                  })();
-                  const pauseCell = isTubi
-                    ? Math.round(verified / (conversionRate / 100)).toLocaleString()
-                    : "";
-                  return (
-                <tr key={idx}>
-                  <td className="publisher-cell">
-                    {(isTubi || isRoku) && (
-                      <>
-                        <PublisherIcon name={pubName} />
-                        {pubName}
-                      </>
-                    )}
-                  </td>
-                  <td>{isTubi ? pauseCell : isRoku ? "[TBD]" : ""}</td>
-                  <td>{isTubi ? verified.toLocaleString() : isRoku ? "[TBD]" : ""}</td>
-                  <td>
-                    {isTubi ? (
-                      <span className="wallet-cpcv-wrap">
-                        <input
-                          className="wallet-rate-input"
-                          type="text"
-                          inputMode="decimal"
-                          value={editableRates[pubName] !== undefined ? editableRates[pubName] : "0.05"}
-                          onChange={(e) => setEditableRates((prev) => ({ ...prev, [pubName]: clampRateString(e.target.value) }))}
-                          onBlur={() => {
-                            const raw = editableRates[pubName];
-                            let n = parseFloat(raw);
-                            if (!Number.isFinite(n) || raw === undefined || raw === null || String(raw).trim() === "") {
-                              setEditableRates((prev) => {
-                                const next = { ...prev };
-                                delete next[pubName];
-                                return next;
-                              });
-                              return;
-                            }
-                            n = Math.max(RATE_MIN, Math.min(RATE_MAX, n));
-                            setEditableRates((prev) => ({ ...prev, [pubName]: n.toFixed(2) }));
-                          }}
-                        />
-                        <span className="wallet-rate-suffix">%</span>
-                      </span>
-                    ) : isRoku ? "[TBD]" : ""}
-                  </td>
-                  <td>
-                    {isTubi ? (
-                      <span className="wallet-cpcv-wrap">
-                        <span className="wallet-cpcv-prefix">$</span>
-                        <input
-                          className="wallet-rate-input"
-                          type="text"
-                          inputMode="decimal"
-                          value={editableCpcv[pubName] !== undefined ? editableCpcv[pubName] : appliedCpcv.toFixed(2)}
-                          onChange={(e) => setEditableCpcv((prev) => ({ ...prev, [pubName]: clampRateString(e.target.value.replace(/^\$/, "")) }))}
-                          onBlur={() => {
-                            const raw = editableCpcv[pubName];
-                            if (raw === undefined || raw === null || String(raw).trim() === "") return;
-                            let n = parseFloat(raw);
-                            if (!Number.isFinite(n)) return;
-                            n = Math.max(RATE_MIN, Math.min(RATE_MAX, n));
-                            setEditableCpcv((prev) => ({ ...prev, [pubName]: n.toFixed(2) }));
-                          }}
-                        />
-                      </span>
-                    ) : isRoku ? "[TBD]" : ""}
-                  </td>
-                  <td>{isTubi ? tubiStats.fraud.toLocaleString() : isRoku ? "[TBD]" : ""}</td>
-                  <td className="revenue-distribution-cell">
-                    <button
-                      className="btn-view-details"
-                      onClick={() => {
-                        setSelectedPublisher(pubName);
-                        setShowRevenueModal(true);
-                      }}
-                    >
-                      <Eye size={9} strokeWidth={2} />
-                      View Details
-                    </button>
-                  </td>
-                </tr>
-                  );
-                })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <WalletReconciliationContent
+        walletAccessVerified={walletAccessVerified}
+        beginningBalance={beginningBalance}
+        todayActivity={todayActivity}
+        endBalance={endBalance}
+        tubiStats={tubiStats}
+        editableRates={editableRates}
+        editableCpcv={editableCpcv}
+        onRateChange={handleRateChange}
+        onRateBlur={handleRateBlur}
+        onCpcvChange={handleCpcvChange}
+        onCpcvBlur={handleCpcvBlur}
+        onViewDetails={handleViewDetails}
+        onSecuredAccessClick={handleSecuredAccessClick}
+      />
 
       {/* OTP / Wallet Verification Modal */}
       {showOtpModal && (

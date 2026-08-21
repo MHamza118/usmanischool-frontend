@@ -5,15 +5,10 @@ import "../styles/Layout.css";
 import { QueueContext } from "../context/QueueContext";
 import { useLocation } from "react-router-dom";
 import { CheckCircle, Printer } from "lucide-react";
-
-
-const DEFAULT_WALLET_PUBLISHERS = [
-  { name: "Tubi", img: "/tubi.jpg" },
-  { name: "Roku Channel", img: "/roku.png" },
-  { name: "" },
-  { name: "" },
-  { name: "" },
-];
+import WalletReconciliationContent, {
+  PUBLISHERS,
+  getPublisherRowData,
+} from "./Wallet/WalletReconciliationContent";
 
 const Layout = ({ children }) => {
   // Detect iPad Air (820x1180 resolution)
@@ -42,7 +37,6 @@ const Layout = ({ children }) => {
   const pauseReportData = queueContext?.pauseReportData || null;
   const spotlightReportData = queueContext?.spotlightReportData || null;
   const walletReportData = queueContext?.walletReportData || null;
-  const walletSummaryData = queueContext?.walletSummaryData || null;
   const onBackCallback = queueContext?.onBackCallback || null;
   const selectedMetric = queueContext?.selectedMetric || null;
   const showQRCodeVideoModal = queueContext?.showQRCodeVideoModal || false;
@@ -536,15 +530,62 @@ const Layout = ({ children }) => {
     }
 
     if (activeTab === "wallet") {
-      const walletPublishers =
-        walletSummaryData?.publishers || DEFAULT_WALLET_PUBLISHERS;
+      const wd = walletReportData || {};
 
-      // Print Wallet Reconciliation
+      // Print Wallet Reconciliation — mirrors the Wallet Activity page values
+      const balanceBoxesHTML = [
+        { label: "BEGINNING BALANCE", value: wd.beginningBalance || "" },
+        { label: "TODAY'S ACTIVITY", value: wd.todayActivity || "" },
+        { label: "END BALANCE", value: wd.endBalance || "" },
+      ]
+        .map(
+          (b) => `
+                <div class="balance-box">
+                  <div class="balance-label">${b.label}</div>
+                  <div class="balance-row">
+                    <div class="balance-value">${b.value}</div>
+                  </div>
+                </div>
+              `,
+        )
+        .join("");
+
+      const publisherRowsHTML = PUBLISHERS.map((pubName) => {
+        const r = getPublisherRowData(
+          pubName,
+          wd.tubiStats,
+          wd.editableRates,
+          wd.editableCpcv,
+        );
+        const cells = r.isTubi
+          ? [
+              r.pauseCell,
+              r.verified.toLocaleString(),
+              `${r.conversionRate.toFixed(2)}%`,
+              `$${r.appliedCpcv.toFixed(2)}`,
+              (wd.tubiStats?.fraud || 0).toLocaleString(),
+            ]
+          : r.isRoku
+            ? ["[TBD]", "[TBD]", "[TBD]", "[TBD]", "[TBD]"]
+            : ["", "", "", "", ""];
+        return `
+                  <tr>
+                    <td style="width: 13%; text-align: left; padding-left: 6px;">${pubName}</td>
+                    ${cells
+                      .map(
+                        (c) =>
+                          `<td style="width: 14.4%;">${c}</td>`,
+                      )
+                      .join("")}
+                  </tr>
+                `;
+      }).join("");
+
       const walletHTML = `
         <!DOCTYPE html>
         <html>
           <head>
-            <title>Wallet Reconciliation Report</title>
+            <title>Wallet Reconciliation</title>
             <style>
               * { box-sizing: border-box; margin: 0; padding: 0; }
               body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
@@ -552,64 +593,29 @@ const Layout = ({ children }) => {
                 @page { margin: 10mm; size: A4; }
                 body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
               }
-              .header { margin-bottom: 24px; }
-              .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+              .header { margin-bottom: 24px; text-align: center; }
+              .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; text-align: center; }
               .header p { font-size: 12px; color: #64748b; }
-              .summary-section { display: flex; gap: 80px; margin-bottom: 24px; }
-              .summary-category { flex: 1; }
-              .category-header { font-size: 14px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; text-align: center; display: flex; justify-content: center; }
-              .items-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-              .summary-category:nth-child(2) .items-grid { grid-template-columns: repeat(3, 1fr); }
-              .item { text-align: center; }
-              .item-label { font-size: 11px; font-weight: 600; color: #000000; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
-              .item-value { font-size: 14px; color: #64748b; font-weight: 500; }
+              .balances-row { display: flex; justify-content: space-evenly; align-items: center; gap: 24px; margin-bottom: 24px; }
+              .balance-box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+              .balance-label { font-size: 11px; font-weight: 700; color: #000000; text-align: center; line-height: 1.2; white-space: pre-line; }
+              .balance-value { border: 2px solid #000000; background: #ffffff; padding: 10px 14px; font-size: 16px; font-weight: 700; color: #000000; text-align: center; min-width: 120px; box-sizing: border-box; }
               .section-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 12px; margin-top: 24px; }
               table { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin-bottom: 24px; font-size: 11px; }
-              th { background: #e8e8e8; padding: 6px 2px; text-align: center; font-weight: 700; color: #000000; font-size: 6.5px; text-transform: uppercase; letter-spacing: 0.01em; }
+              th { background: #e8e8e8; padding: 6px 2px; text-align: center; font-weight: 700; color: #000000; font-size: 8px; text-transform: uppercase; letter-spacing: 0.01em; }
               th:first-child { text-align: left; width: 13%; }
-              td { padding: 6px 2px; color: #1e293b; background: #e8e8e8; text-align: center; font-size: 9px; }
-              td:first-child { text-align: left; width: 13%; }
-              tr td:not(:first-child) { letter-spacing: 0.5em; }
+              td { padding: 6px 2px; color: #1e293b; background: #e8e8e8; text-align: center; font-size: 10px; font-weight: 700; }
+              td:first-child { text-align: left; width: 13%; font-weight: 500; }
               .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
             </style>
           </head>
           <body>
             <div class="header">
-              <h1>Wallet Reconciliation Report</h1>
-              <p>Generated on ${new Date().toLocaleString()}</p>
+              <h1>Wallet Reconciliation</h1>
             </div>
 
-            <div class="summary-section">
-              <div class="summary-category">
-                <div class="category-header">TOTAL</div>
-                <div class="items-grid">
-                  <div class="item">
-                    <div class="item-label">Pause Opportunities</div>
-                    <div class="item-value">${walletSummaryData?.totalPauseOpportunities || "[ ]"}</div>
-                  </div>
-                  <div class="item">
-                    <div class="item-label">Verified QR Conversions</div>
-                    <div class="item-value">${walletSummaryData?.totalVerifiedConversions || "[ ]"}</div>
-                  </div>
-                </div>
-              </div>
-              <div class="summary-category">
-                <div class="category-header">AVERAGE</div>
-                <div class="items-grid">
-                  <div class="item">
-                    <div class="item-label">Conversion Rate</div>
-                    <div class="item-value">${walletSummaryData?.averageConversionRate || "[ ]"}</div>
-                  </div>
-                  <div class="item">
-                    <div class="item-label">Range Spend</div>
-                    <div class="item-value">${walletSummaryData?.averageRangeSpend || "[ ]"}</div>
-                  </div>
-                  <div class="item">
-                    <div class="item-label">CPVC</div>
-                    <div class="item-value">${walletSummaryData?.averageCPVC || "[ ]"}</div>
-                  </div>
-                </div>
-              </div>
+            <div class="balances-row">
+              ${balanceBoxesHTML}
             </div>
 
             <div class="section-title">Publishers</div>
@@ -617,38 +623,20 @@ const Layout = ({ children }) => {
               <thead>
                 <tr>
                   <th style="width: 13%; padding-left: 6px;">Publisher</th>
-                  <th style="width: 10.875%;">Pause Opportunities</th>
-                  <th style="width: 10.875%;">Verified QR Conversions</th>
-                  <th style="width: 10.875%;">Conversion Rate</th>
-                  <th style="width: 10.875%;">Range Spend</th>
-                  <th style="width: 10.875%;">CPVC</th>
-                  <th style="width: 10.875%;">Pending</th>
-                  <th style="width: 10.875%;">Last Reconciled</th>
+                  <th style="width: 14.4%;">Pause Opportunities</th>
+                  <th style="width: 14.4%;">Verified QR Conversions</th>
+                  <th style="width: 14.4%;">Conversion Rate</th>
+                  <th style="width: 14.4%;">AVG. CPVC</th>
+                  <th style="width: 14.4%;">Fraud Detected</th>
                 </tr>
               </thead>
               <tbody>
-                ${walletPublishers
-          .map(
-            (pub) => `
-                  <tr>
-                    <td style="width: 13%; text-align: left; padding-left: 6px;">${pub.name || ""}</td>
-                    <td style="width: 10.875%;">${pub.name ? "[ ]" : ""}</td>
-                    <td style="width: 10.875%;">${pub.name ? "[ ]" : ""}</td>
-                    <td style="width: 10.875%;">${pub.name ? "[ ]" : ""}</td>
-                    <td style="width: 10.875%;">${pub.name ? "[ ]" : ""}</td>
-                    <td style="width: 10.875%;">${pub.name ? "[ ]" : ""}</td>
-                    <td style="width: 10.875%;">${pub.name ? "[ ]" : ""}</td>
-                    <td style="width: 10.875%;">${pub.name ? "[ ]" : ""}</td>
-                  </tr>
-                `,
-          )
-          .join("")}
+                ${publisherRowsHTML}
               </tbody>
             </table>
 
             <div class="footer">
-              <p>iPause Ads — Wallet Reconciliation Report</p>
-              <p>Generated ${new Date().toLocaleString()}</p>
+              <p>iPause Ads — Wallet Reconciliation</p>
             </div>
           </body>
         </html>
@@ -1046,7 +1034,12 @@ const Layout = ({ children }) => {
               className="modal-large"
               onClick={(e) => e.stopPropagation()}
               style={{
-                maxWidth: currentView === "SETTLEMENT_DETAIL" ? "min(1350px, 96vw)" : "1000px",
+                maxWidth:
+                  currentView === "SETTLEMENT_DETAIL"
+                    ? "min(1350px, 96vw)"
+                    : activeTab === "wallet"
+                      ? "min(1250px, 96vw)"
+                      : "1000px",
                 display: "flex",
                 height: "auto",
                 maxHeight: "70vh",
@@ -2202,531 +2195,30 @@ const Layout = ({ children }) => {
                         )}
                       </div>
                     ) : activeTab === "wallet" ? (
-                      /* WALLET CONTENT */
-                      <div>
-                        {/* 7 Day Wallet Summary and Secured Wallet Access */}
+                      /* WALLET CONTENT — mirrors the Wallet Activity page */
+                      walletReportData ? (
+                        <WalletReconciliationContent
+                          walletAccessVerified={
+                            walletReportData.walletAccessVerified
+                          }
+                          beginningBalance={walletReportData.beginningBalance}
+                          todayActivity={walletReportData.todayActivity}
+                          endBalance={walletReportData.endBalance}
+                          tubiStats={walletReportData.tubiStats}
+                          editableRates={walletReportData.editableRates}
+                          editableCpcv={walletReportData.editableCpcv}
+                        />
+                      ) : (
                         <div
                           style={{
-                            display: "grid",
-                            gridTemplateColumns: "1fr auto",
-                            gap: "40px",
-                            marginBottom: "24px",
-                            alignItems: "flex-start",
+                            textAlign: "center",
+                            padding: "40px 20px",
+                            color: "#64748b",
                           }}
                         >
-                          {/* 7 Day Wallet Summary */}
-                          <div>
-                            <div
-                              style={{
-                                display: "flex",
-                                flexDirection: "row",
-                                width: "100%",
-                                gap: "80px",
-                              }}
-                            >
-                              {/* TOTAL SECTION */}
-                              <div
-                                style={{
-                                  flex: 1,
-                                  display: "flex",
-                                  flexDirection: "column",
-                                  alignItems: "center",
-                                  gap: "8px",
-                                }}
-                              >
-                                <div
-                                  style={{
-                                    fontSize: "14px",
-                                    fontWeight: "700",
-                                    color: "#0f172a",
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.05em",
-                                  }}
-                                >
-                                  TOTAL
-                                </div>
-                                <div
-                                  style={{
-                                    display: "flex",
-                                    flexDirection: "row",
-                                    gap: "16px",
-                                    width: "100%",
-                                    justifyContent: "space-between",
-                                  }}
-                                >
-                                  {[
-                                    {
-                                      label: "Pause Opportunities",
-                                      value:
-                                        walletSummaryData?.totalPauseOpportunities ||
-                                        "[ ]",
-                                    },
-                                    {
-                                      label: "Verified QR Conversions",
-                                      value:
-                                        walletSummaryData?.totalVerifiedConversions ||
-                                        "[ ]",
-                                    },
-                                  ].map((item) => (
-                                    <div
-                                      key={item.label}
-                                      style={{
-                                        textAlign: "center",
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        alignItems: "center",
-                                        gap: "2px",
-                                        flex: 1,
-                                      }}
-                                    >
-                                      <div
-                                        style={{
-                                          fontSize: "11px",
-                                          fontWeight: "600",
-                                          color: "#000000",
-                                          marginBottom: "0px",
-                                          textTransform: "uppercase",
-                                          letterSpacing: "0.05em",
-                                        }}
-                                      >
-                                        {item.label}
-                                      </div>
-                                      <div
-                                        style={{
-                                          fontSize: "14px",
-                                          color: "#64748b",
-                                          fontWeight: "500",
-                                        }}
-                                      >
-                                        {item.value}
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-
-                              {/* AVERAGE SECTION */}
-                              <div
-                                style={{
-                                  flex: 1,
-                                  display: "flex",
-                                  flexDirection: "column",
-                                  alignItems: "center",
-                                  gap: "8px",
-                                }}
-                              >
-                                <div
-                                  style={{
-                                    fontSize: "14px",
-                                    fontWeight: "700",
-                                    color: "#0f172a",
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.05em",
-                                  }}
-                                >
-                                  AVERAGE
-                                </div>
-                                <div
-                                  style={{
-                                    display: "flex",
-                                    flexDirection: "row",
-                                    gap: "16px",
-                                    width: "100%",
-                                    justifyContent: "space-between",
-                                  }}
-                                >
-                                  {[
-                                    {
-                                      label: "Conversion Rate",
-                                      value:
-                                        walletSummaryData?.averageConversionRate ||
-                                        "[ ]",
-                                    },
-                                    {
-                                      label: "Range Spend",
-                                      value:
-                                        walletSummaryData?.averageRangeSpend ||
-                                        "[ ]",
-                                    },
-                                    {
-                                      label: "CPVC",
-                                      value:
-                                        walletSummaryData?.averageCPVC || "[ ]",
-                                    },
-                                  ].map((item) => (
-                                    <div
-                                      key={item.label}
-                                      style={{
-                                        textAlign: "center",
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        alignItems: "center",
-                                        gap: "2px",
-                                        flex: 1,
-                                      }}
-                                    >
-                                      <div
-                                        style={{
-                                          fontSize: "11px",
-                                          fontWeight: "600",
-                                          color: "#000000",
-                                          marginBottom: "0px",
-                                          textTransform: "uppercase",
-                                          letterSpacing: "0.05em",
-                                        }}
-                                      >
-                                        {item.label}
-                                      </div>
-                                      <div
-                                        style={{
-                                          fontSize: "14px",
-                                          color: "#64748b",
-                                          fontWeight: "500",
-                                        }}
-                                      >
-                                        {item.value}
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Secured Wallet Access */}
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "12px",
-                            }}
-                          >
-                            <img
-                              src="/wallet.png"
-                              alt="wallet"
-                              style={{
-                                width: "48px",
-                                height: "48px",
-                                objectFit: "contain",
-                                flexShrink: 0,
-                              }}
-                            />
-                            <div>
-                              <div
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: "800",
-                                  color: "#64748b",
-                                  marginBottom: "4px",
-                                }}
-                              >
-                                Secured Wallet Access
-                              </div>
-                              <button
-                                style={{
-                                  backgroundColor: "#1e3a5f",
-                                  color: "#ffffff",
-                                  padding: "8px 12px",
-                                  borderRadius: "4px",
-                                  fontSize: "12px",
-                                  fontWeight: "600",
-                                  textAlign: "center",
-                                  whiteSpace: "nowrap",
-                                  border: "none",
-                                  cursor: "pointer",
-                                }}
-                              >
-                                Verified Access Required
-                              </button>
-                            </div>
-                          </div>
+                          No wallet data available
                         </div>
-
-                        {/* Publisher Table */}
-                        <div style={{ marginTop: "20px" }}>
-                          <table
-                            style={{
-                              width: "100%",
-                              borderCollapse: "separate",
-                              borderSpacing: "0 4px",
-                              fontSize: "11px",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              tableLayout: "fixed",
-                            }}
-                          >
-                            <thead>
-                              <tr style={{ backgroundColor: "#e8e8e8" }}>
-                                <th
-                                  style={{
-                                    padding: "6px 2px",
-                                    textAlign: "left",
-                                    fontWeight: "700",
-                                    color: "#000000",
-                                    fontSize: "6.5px",
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.01em",
-                                    width: "13%",
-                                    paddingLeft: "6px",
-                                  }}
-                                >
-                                  Publisher
-                                </th>
-                                <th
-                                  style={{
-                                    padding: "6px 2px",
-                                    textAlign: "center",
-                                    fontWeight: "700",
-                                    color: "#000000",
-                                    fontSize: "6.5px",
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.01em",
-                                    width: "10.875%",
-                                  }}
-                                >
-                                  Pause Opportunities
-                                </th>
-                                <th
-                                  style={{
-                                    padding: "6px 2px",
-                                    textAlign: "center",
-                                    fontWeight: "700",
-                                    color: "#000000",
-                                    fontSize: "6.5px",
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.01em",
-                                    width: "10.875%",
-                                  }}
-                                >
-                                  Verified QR Conversions
-                                </th>
-                                <th
-                                  style={{
-                                    padding: "6px 2px",
-                                    textAlign: "center",
-                                    fontWeight: "700",
-                                    color: "#000000",
-                                    fontSize: "6.5px",
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.01em",
-                                    width: "10.875%",
-                                  }}
-                                >
-                                  Conversion Rate
-                                </th>
-                                <th
-                                  style={{
-                                    padding: "6px 2px",
-                                    textAlign: "center",
-                                    fontWeight: "700",
-                                    color: "#000000",
-                                    fontSize: "6.5px",
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.01em",
-                                    width: "10.875%",
-                                  }}
-                                >
-                                  Range Spend
-                                </th>
-                                <th
-                                  style={{
-                                    padding: "6px 2px",
-                                    textAlign: "center",
-                                    fontWeight: "700",
-                                    color: "#000000",
-                                    fontSize: "6.5px",
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.01em",
-                                    width: "10.875%",
-                                  }}
-                                >
-                                  CPVC
-                                </th>
-                                <th
-                                  style={{
-                                    padding: "6px 2px",
-                                    textAlign: "center",
-                                    fontWeight: "700",
-                                    color: "#000000",
-                                    fontSize: "6.5px",
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.01em",
-                                    width: "10.875%",
-                                  }}
-                                >
-                                  Pending
-                                </th>
-                                <th
-                                  style={{
-                                    padding: "6px 2px",
-                                    textAlign: "center",
-                                    fontWeight: "700",
-                                    color: "#000000",
-                                    fontSize: "6.5px",
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.01em",
-                                    width: "10.875%",
-                                  }}
-                                >
-                                  Last Reconciled
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {(
-                                walletSummaryData?.publishers ||
-                                DEFAULT_WALLET_PUBLISHERS
-                              ).map((pub, idx) => (
-                                <tr
-                                  key={idx}
-                                  style={{ backgroundColor: "#e8e8e8" }}
-                                >
-                                  <td
-                                    style={{
-                                      padding: "6px 2px",
-                                      color: "#1e293b",
-                                      fontWeight: "500",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      backgroundColor: "#e8e8e8",
-                                      width: "13%",
-                                      paddingLeft: "6px",
-                                      textAlign: "left",
-                                      fontSize: "9px",
-                                      display: "flex",
-                                      alignItems: "center",
-                                      gap: "8px",
-                                    }}
-                                  >
-                                    {pub.name ? (
-                                      <>
-                                        <img
-                                          src={pub.img || "/logo.png"}
-                                          alt={pub.name}
-                                          style={{
-                                            width: "28px",
-                                            height: "28px",
-                                            objectFit: "contain",
-                                            borderRadius: "4px",
-                                            flexShrink: 0,
-                                          }}
-                                        />{" "}
-                                        {pub.name}
-                                      </>
-                                    ) : null}
-                                  </td>
-                                  <td
-                                    style={{
-                                      padding: "6px 2px",
-                                      color: "#1e293b",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      backgroundColor: "#e8e8e8",
-                                      width: "10.875%",
-                                      fontSize: "9px",
-                                      textAlign: "center",
-                                      letterSpacing: "0.5em",
-                                    }}
-                                  >
-                                    {pub.name ? "[ ]" : ""}
-                                  </td>
-                                  <td
-                                    style={{
-                                      padding: "6px 2px",
-                                      color: "#1e293b",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      backgroundColor: "#e8e8e8",
-                                      width: "10.875%",
-                                      fontSize: "9px",
-                                      textAlign: "center",
-                                      letterSpacing: "0.5em",
-                                    }}
-                                  >
-                                    {pub.name ? "[ ]" : ""}
-                                  </td>
-                                  <td
-                                    style={{
-                                      padding: "6px 2px",
-                                      color: "#1e293b",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      backgroundColor: "#e8e8e8",
-                                      width: "10.875%",
-                                      fontSize: "9px",
-                                      textAlign: "center",
-                                      letterSpacing: "0.5em",
-                                    }}
-                                  >
-                                    {pub.name ? "[ ]" : ""}
-                                  </td>
-                                  <td
-                                    style={{
-                                      padding: "6px 2px",
-                                      color: "#1e293b",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      backgroundColor: "#e8e8e8",
-                                      width: "10.875%",
-                                      fontSize: "9px",
-                                      textAlign: "center",
-                                      letterSpacing: "0.5em",
-                                    }}
-                                  >
-                                    {pub.name ? "[ ]" : ""}
-                                  </td>
-                                  <td
-                                    style={{
-                                      padding: "6px 2px",
-                                      color: "#1e293b",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      backgroundColor: "#e8e8e8",
-                                      width: "10.875%",
-                                      fontSize: "9px",
-                                      textAlign: "center",
-                                      letterSpacing: "0.5em",
-                                    }}
-                                  >
-                                    {pub.name ? "[ ]" : ""}
-                                  </td>
-                                  <td
-                                    style={{
-                                      padding: "6px 2px",
-                                      color: "#1e293b",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      backgroundColor: "#e8e8e8",
-                                      width: "10.875%",
-                                      fontSize: "9px",
-                                      textAlign: "center",
-                                      letterSpacing: "0.5em",
-                                    }}
-                                  >
-                                    {pub.name ? "[ ]" : ""}
-                                  </td>
-                                  <td
-                                    style={{
-                                      padding: "6px 2px",
-                                      color: "#1e293b",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      backgroundColor: "#e8e8e8",
-                                      width: "10.875%",
-                                      fontSize: "9px",
-                                      textAlign: "center",
-                                      letterSpacing: "0.5em",
-                                      height: "35px",
-                                    }}
-                                  >
-                                    {pub.name ? "[ ]" : ""}
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
+                      )
                     ) : currentView === "SETTLEMENT_DETAIL" ? (
                       <div
                         id="layout-queue-modal-exec-summary"
@@ -3042,6 +2534,7 @@ const Layout = ({ children }) => {
               <div
                 style={{
                   width: "280px",
+                  flexShrink: 0,
                   backgroundColor: "#112c4e",
                   color: "#1e3a5f",
                   padding: "0px",
@@ -3050,7 +2543,6 @@ const Layout = ({ children }) => {
                   alignItems: "stretch",
                   justifyContent: "center",
                   position: "relative",
-                  minHeight: "100%",
                   overflow: "hidden",
                 }}
               >
