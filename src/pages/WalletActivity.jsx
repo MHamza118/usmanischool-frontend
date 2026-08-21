@@ -187,7 +187,6 @@ export default function WalletActivity() {
   const WALLET_ACCESS_STORAGE_KEY = "ipauseads-wallet-access-verified";
   const ADFUNDS_STORAGE_KEY = "ipauseads-addfunds-selection";
   const RATES_STORAGE_KEY = "ipauseads-wallet-rates";
-  const RATES_MAX_STORAGE_KEY = "ipauseads-wallet-ratesmax";
   const CPVC_STORAGE_KEY = "ipauseads-wallet-cpcv";
   const loadJson = (key) => {
     try {
@@ -229,7 +228,6 @@ export default function WalletActivity() {
   });
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
   const [editableRates, setEditableRates] = useState(() => loadJson(RATES_STORAGE_KEY));
-  const [editableRatesMax, setEditableRatesMax] = useState(() => loadJson(RATES_MAX_STORAGE_KEY));
   const [editableCpcv, setEditableCpcv] = useState(() => loadJson(CPVC_STORAGE_KEY));
 
   // Strings are clamped live to [0.05,10] so out-of-range values can never be
@@ -257,12 +255,11 @@ export default function WalletActivity() {
   useEffect(() => {
     try {
       sessionStorage.setItem(RATES_STORAGE_KEY, JSON.stringify(editableRates));
-      sessionStorage.setItem(RATES_MAX_STORAGE_KEY, JSON.stringify(editableRatesMax));
       sessionStorage.setItem(CPVC_STORAGE_KEY, JSON.stringify(editableCpcv));
     } catch {
       // ignore storage errors
     }
-  }, [editableRates, editableRatesMax, editableCpcv]);
+  }, [editableRates, editableCpcv]);
 
   const isWideScreen = windowWidth >= 800;
   const headingScale = Math.max(
@@ -652,8 +649,8 @@ export default function WalletActivity() {
     return Number.isFinite(n) ? n : 0;
   };
   const endBalance =
-    walletAccessVerified && beginningBalance
-      ? `$${Math.round(parseMoney(beginningBalance) - parseMoney(clearedForPayment)).toLocaleString("en-US")}`
+    walletAccessVerified && beginningBalance && todayActivity
+      ? `$${Math.round(parseMoney(beginningBalance) - parseMoney(todayActivity)).toLocaleString("en-US")}`
       : "";
 
   if (loading) {
@@ -914,7 +911,7 @@ export default function WalletActivity() {
               </tr>
             </thead>
             <tbody>
-              {PUBLISHERS.map((pubName, idx) => {
+{PUBLISHERS.map((pubName, idx) => {
                   const isTubi =
                     pubName.trim().toLowerCase() === "tubi";
                   const isRoku = pubName.toLowerCase().includes("roku");
@@ -925,22 +922,14 @@ export default function WalletActivity() {
                     const n = Number(raw);
                     return Number.isNaN(n) ? 5 : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
                   })();
-                  const minRate = (() => {
+                  const conversionRate = (() => {
                     const raw = editableRates[pubName];
                     if (raw === undefined || raw === null || String(raw).trim() === "") return RATE_MIN;
                     const n = Number(raw);
                     return Number.isNaN(n) ? RATE_MIN : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
                   })();
-                  const maxRate = (() => {
-                    const raw = editableRatesMax[pubName];
-                    if (raw === undefined || raw === null || String(raw).trim() === "") return RATE_MAX;
-                    const n = Number(raw);
-                    return Number.isNaN(n) ? RATE_MAX : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
-                  })();
                   const pauseCell = isTubi
-                    ? `${Math.round(verified / (minRate / 100)).toLocaleString()} - ${Math.round(
-                        verified / (maxRate / 100)
-                      ).toLocaleString()}`
+                    ? Math.round(verified / (conversionRate / 100)).toLocaleString()
                     : "";
                   return (
                 <tr key={idx}>
@@ -955,55 +944,31 @@ export default function WalletActivity() {
                   <td>{isTubi ? pauseCell : isRoku ? "[TBD]" : ""}</td>
                   <td>{isTubi ? verified.toLocaleString() : isRoku ? "[TBD]" : ""}</td>
                   <td>
-{isTubi ? (
-                      <>
-                        <span className="wallet-range-field">
-                          <input
-                            className="wallet-rate-input"
-                            type="text"
-                            inputMode="decimal"
-                            value={editableRates[pubName] !== undefined ? editableRates[pubName] : "0.05"}
-                            onChange={(e) => setEditableRates((prev) => ({ ...prev, [pubName]: clampRateString(e.target.value) }))}
-                            onBlur={() => {
-                              const raw = editableRates[pubName];
-                              let n = parseFloat(raw);
-                              if (!Number.isFinite(n) || raw === undefined || raw === null || String(raw).trim() === "") {
-                                setEditableRates((prev) => {
-                                  const next = { ...prev };
-                                  delete next[pubName];
-                                  return next;
-                                });
-                                return;
-                              }
-                              n = Math.max(RATE_MIN, Math.min(RATE_MAX, Math.min(n, maxRate)));
-                              setEditableRates((prev) => ({ ...prev, [pubName]: n.toFixed(2) }));
-                            }}
-                          />
-                          <span className="wallet-range-dash">-</span>
-                          <input
-                            className="wallet-rate-input"
-                            type="text"
-                            inputMode="decimal"
-                            value={editableRatesMax[pubName] !== undefined ? editableRatesMax[pubName] : "10.00"}
-                            onChange={(e) => setEditableRatesMax((prev) => ({ ...prev, [pubName]: clampRateString(e.target.value) }))}
-                            onBlur={() => {
-                              const raw = editableRatesMax[pubName];
-                              let n = parseFloat(raw);
-                              if (!Number.isFinite(n) || raw === undefined || raw === null || String(raw).trim() === "") {
-                                setEditableRatesMax((prev) => {
-                                  const next = { ...prev };
-                                  delete next[pubName];
-                                  return next;
-                                });
-                                return;
-                              }
-                              n = Math.max(RATE_MIN, Math.max(minRate, Math.min(RATE_MAX, n)));
-                              setEditableRatesMax((prev) => ({ ...prev, [pubName]: n.toFixed(2) }));
-                            }}
-                          />
-                        </span>
+                    {isTubi ? (
+                      <span className="wallet-cpcv-wrap">
+                        <input
+                          className="wallet-rate-input"
+                          type="text"
+                          inputMode="decimal"
+                          value={editableRates[pubName] !== undefined ? editableRates[pubName] : "0.05"}
+                          onChange={(e) => setEditableRates((prev) => ({ ...prev, [pubName]: clampRateString(e.target.value) }))}
+                          onBlur={() => {
+                            const raw = editableRates[pubName];
+                            let n = parseFloat(raw);
+                            if (!Number.isFinite(n) || raw === undefined || raw === null || String(raw).trim() === "") {
+                              setEditableRates((prev) => {
+                                const next = { ...prev };
+                                delete next[pubName];
+                                return next;
+                              });
+                              return;
+                            }
+                            n = Math.max(RATE_MIN, Math.min(RATE_MAX, n));
+                            setEditableRates((prev) => ({ ...prev, [pubName]: n.toFixed(2) }));
+                          }}
+                        />
                         <span className="wallet-rate-suffix">%</span>
-                      </>
+                      </span>
                     ) : isRoku ? "[TBD]" : ""}
                   </td>
                   <td>

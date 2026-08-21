@@ -178,8 +178,8 @@ export default function TransparencyHeader({ showDivider = true }) {
     return Number.isFinite(n) ? n : 0;
   };
   const endBalance =
-    isVerified && beginningBalance
-      ? `$${Math.round(parseMoney(beginningBalance) - parseMoney(clearedForPayment)).toLocaleString("en-US")}`
+    isVerified && beginningBalance && todayActivity
+      ? `$${Math.round(parseMoney(beginningBalance) - parseMoney(todayActivity)).toLocaleString("en-US")}`
       : "";
 
   const CARDS = [
