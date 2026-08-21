@@ -672,7 +672,7 @@ const Layout = ({ children }) => {
       return;
     }
 
-    if (activeTab === "conversions") {
+    if (activeTab === "conversions" && currentView !== "SETTLEMENT_DETAIL") {
       const scans = conversionsReportData || [];
       const todayT = new Date();
       const filterDateT = selectedDate || todayT;
@@ -2962,7 +2962,9 @@ const Layout = ({ children }) => {
                     {/* Print Button */}
                     <button
                       onClick={() => {
-                        if (
+                        if (currentView === "SETTLEMENT_DETAIL") {
+                          handlePrintExecSummary();
+                        } else if (
                           activeTab === "pause" ||
                           activeTab === "spotlight" ||
                           activeTab === "wallet" ||

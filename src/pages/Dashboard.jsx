@@ -215,20 +215,25 @@ function Dashboard() {
     const path = location.pathname;
     if (path.includes("/dashboard")) {
       setContextActiveTab(null);
+      setCurrentView('MAIN_TABLE');
     } else if (path.includes("/queue")) {
       setContextActiveTab("queue");
     } else if (path.includes("/guide")) {
       setContextActiveTab("guide");
     } else if (path.includes("/spotlight")) {
       setContextActiveTab("spotlight");
+      setCurrentView('MAIN_TABLE');
     } else if (path.includes("/wallet-activity")) {
       setContextActiveTab("wallet");
+      setCurrentView('MAIN_TABLE');
     } else if (path.includes("/billing")) {
       setContextActiveTab("settings");
     } else if (path.includes("/pause-opportunities")) {
       setContextActiveTab("pause");
+      setCurrentView('MAIN_TABLE');
     } else if (path.includes("/verified-engagements")) {
       setContextActiveTab("conversions");
+      setCurrentView('MAIN_TABLE');
     }
   }, [location]);
 
@@ -1612,6 +1617,8 @@ function Dashboard() {
     if (activeTab !== 'conversions') {
       setCurrentView('MAIN_TABLE');
       setBreadcrumbOverride(null);
+    } else if (activeTab === 'conversions' && currentView !== 'SETTLEMENT_DETAIL') {
+      setCurrentView('MAIN_TABLE');
     }
   }, [activeTab, setBreadcrumbOverride]);
 
