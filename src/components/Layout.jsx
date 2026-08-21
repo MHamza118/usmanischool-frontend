@@ -151,6 +151,16 @@ const Layout = ({ children }) => {
     setIsSidebarOpen(false);
   }, [activeTab]);
 
+  // Lock background page scroll while the queue modal is open
+  useEffect(() => {
+    if (!showQueueModal) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [showQueueModal]);
+
   const handleSave = () => {
     if (queuedItems[currentQueueIndex]) {
       setSavedItems([...savedItems, queuedItems[currentQueueIndex]]);
@@ -1402,7 +1412,12 @@ const Layout = ({ children }) => {
                 </header>
                 <div
                   className="modal-body"
-                  style={{ flex: 1, overflowY: "auto", position: "relative" }}
+                  style={{
+                    flex: 1,
+                    overflowY: "auto",
+                    position: "relative",
+                    overscrollBehavior: "contain",
+                  }}
                 >
                   <div style={{ padding: "12px" }}>
                     {/* PAUSE OPPORTUNITIES CONTENT */}
