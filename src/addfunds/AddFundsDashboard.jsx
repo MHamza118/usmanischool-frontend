@@ -24,7 +24,7 @@ const loadAdFundsSelection = () => {
 
 export default function AddFundsDashboard() {
   const navigate = useNavigate();
-  const { setOnBackCallback, setSelectedMetric } = useContext(QueueContext);
+  const { setOnBackCallback, setSelectedMetric, setActiveTab } = useContext(QueueContext);
   const [addFundsChecked, setAddFundsChecked] = useState(() => loadAdFundsSelection().addFundsChecked || false);
   const [fromChecked, setFromChecked] = useState(() => loadAdFundsSelection().fromChecked || false);
   const [toChecked, setToChecked] = useState(() => loadAdFundsSelection().toChecked || false);
@@ -58,9 +58,11 @@ export default function AddFundsDashboard() {
   ];
 
   useEffect(() => {
+    setActiveTab("addfunds");
     setOnBackCallback(null);
     setSelectedMetric(null);
-  }, [setOnBackCallback, setSelectedMetric]);
+    return () => setActiveTab(null);
+  }, [setActiveTab, setOnBackCallback, setSelectedMetric]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {

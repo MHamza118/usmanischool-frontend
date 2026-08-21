@@ -11,6 +11,24 @@ import WalletReconciliationContent, {
 } from "./Wallet/WalletReconciliationContent";
 import ConversionsMainTable from "./Conversions/ConversionsMainTable";
 
+const ADFUNDS_STORAGE_KEY = "ipauseads-addfunds-selection";
+
+const ADD_FUNDS_TRANSFERS = [
+  { date: "07/30/2025", time: "10:15 AM", amount: "$250,000.00", status: "Completed", ref: "TRF-78291" },
+  { date: "07/24/2025", time: "02:45 PM", amount: "$100,000.00", status: "Completed", ref: "TRF-78102" },
+  { date: "07/18/2025", time: "09:32 AM", amount: "$150,000.00", status: "Completed", ref: "TRF-77911" },
+  { date: "07/11/2025", time: "11:05 AM", amount: "$75,000.00", status: "Completed", ref: "TRF-77733" },
+  { date: "07/05/2025", time: "03:22 PM", amount: "$200,000.00", status: "Completed", ref: "TRF-77504" },
+];
+
+const loadAdFundsSelection = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(ADFUNDS_STORAGE_KEY)) || {};
+  } catch {
+    return {};
+  }
+};
+
 const Layout = ({ children }) => {
   // Detect iPad Air (820x1180 resolution)
   const isIpadAir = () => {
@@ -1083,6 +1101,119 @@ const Layout = ({ children }) => {
     alert(`Exporting ${savedItems.length} saved items`);
   };
 
+  const handlePrintAddFunds = () => {
+    const af = loadAdFundsSelection();
+    const snap = af.snapshot || {};
+
+    const summaryRow = (label, sub, value) => `
+      <tr>
+        <td style="width: 30%; text-align: left; font-weight: 700;">
+          ${label}
+          ${sub ? `<div style="font-size: 9px; font-weight: normal; color: #64748b;">${sub}</div>` : ""}
+        </td>
+        <td style="text-align: left;">${value || "—"}</td>
+      </tr>
+    `;
+
+    const transfersRowsHTML = ADD_FUNDS_TRANSFERS.map(
+      (t) => `
+        <tr>
+          <td style="text-align: left;">${t.date} ${t.time}</td>
+          <td style="text-align: center;">${t.amount}</td>
+          <td style="text-align: center;">${t.status}</td>
+          <td style="text-align: center;">${t.ref}</td>
+        </tr>
+      `,
+    ).join("");
+
+    const addFundsHTML = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Add Funds Report</title>
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+            @media print {
+              @page { margin: 10mm; size: A4; }
+              body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            }
+            .header { margin-bottom: 24px; text-align: center; }
+            .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; text-align: center; }
+            .header p { font-size: 12px; color: #64748b; }
+            .section-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 12px; margin-top: 24px; }
+            table { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin-bottom: 24px; font-size: 11px; }
+            th { background: #e8e8e8; padding: 10px 14px; text-align: center; font-weight: 700; color: #000000; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+            td { padding: 10px 14px; color: #1e293b; background: #e8e8e8; text-align: center; font-size: 11px; }
+            .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>Add Funds</h1>
+            <p>Generated on ${new Date().toLocaleString()}</p>
+          </div>
+
+          <div class="section-title">Ad Funds Transfer</div>
+          <table>
+            <tbody>
+              ${summaryRow("From", snap.fromLabel || "", (af.fromChecked || af.fromAccount) ? snap.fromText || af.fromAccount || "" : "")}
+              ${summaryRow("To", snap.toLabel || "", (af.toChecked || af.toAccount) ? snap.toText || af.toAccount || "" : "")}
+              ${summaryRow("Amount", "", (af.amountChecked || af.amountValue) ? snap.amountText || af.amountValue || "" : "")}
+            </tbody>
+          </table>
+
+          <div class="section-title">Search Transfers</div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 28%; text-align: left;">Date &amp; Time</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Reference</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${transfersRowsHTML}
+            </tbody>
+          </table>
+
+          <div class="footer">
+            <p>iPause Ads — Add Funds Report</p>
+            <p>Generated ${new Date().toLocaleString()}</p>
+          </div>
+        </body>
+      </html>
+    `;
+
+    const existingIframe = document.getElementById("print-iframe");
+    if (existingIframe) existingIframe.remove();
+
+    const iframe = document.createElement("iframe");
+    iframe.id = "print-iframe";
+    iframe.style.position = "fixed";
+    iframe.style.top = "-9999px";
+    iframe.style.left = "-9999px";
+    iframe.style.width = "1px";
+    iframe.style.height = "1px";
+    iframe.style.border = "none";
+    iframe.style.opacity = "0";
+    document.body.appendChild(iframe);
+
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(addFundsHTML);
+    iframe.contentDocument.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => {
+        iframe.remove();
+      }, 1000);
+    }, 500);
+  };
+
+
   const closeSidebarOnNavigation = () => {
     setIsSidebarOpen(false);
   };
@@ -1148,18 +1279,25 @@ const Layout = ({ children }) => {
                     ? "min(1350px, 96vw)"
                     : activeTab === "wallet"
                       ? "min(1250px, 96vw)"
-                      : activeTab === "conversions"
+                      : activeTab === "addfunds"
                         ? "min(1250px, 96vw)"
-                        : "1000px",
+                        : activeTab === "conversions"
+                          ? "min(1250px, 96vw)"
+                          : "1000px",
                 display: "flex",
                 height: "auto",
                 maxHeight: "70vh",
               }}
             >
               {/* Main Content */}
-              <div
-                style={{ flex: 1, display: "flex", flexDirection: "column" }}
-              >
+                <div
+                  style={{
+                    flex: 1,
+                    display: "flex",
+                    flexDirection: "column",
+                    minHeight: 0,
+                  }}
+                >
                 <header className="modal-header-simple">
                   <div style={{ width: "100%" }}>
                     <div
@@ -1192,7 +1330,9 @@ const Layout = ({ children }) => {
                                   : "Attention Assurance"
                             : activeTab === "wallet"
                               ? "Wallet Reconciliation"
-                              : activeTab === "conversions"
+                              : activeTab === "addfunds"
+                                ? "Add Funds"
+                                : activeTab === "conversions"
                                 ? "Verified QR Conversions"
                                 : currentView === "SETTLEMENT_DETAIL"
                                   ? "Executive Summary"
@@ -1237,6 +1377,8 @@ const Layout = ({ children }) => {
                         <span
                           style={{ fontSize: "13px", color: "#64748b" }}
                         ></span>
+                      ) : activeTab === "addfunds" ? (
+                        null
                       ) : activeTab === "conversions" ? (
                         <span
                           style={{ fontSize: "13px", color: "#64748b" }}
@@ -2348,6 +2490,470 @@ const Layout = ({ children }) => {
                           No wallet data available
                         </div>
                       )
+                    ) : activeTab === "addfunds" ? (
+                      /* ADD FUNDS CONTENT — mirrors the Add Funds page form */
+                      (() => {
+                        const af = loadAdFundsSelection();
+                        const snap = af.snapshot || {};
+                        const fields = [
+                          {
+                            key: "from",
+                            label: "From",
+                            sub: snap.fromLabel || "",
+                            checked: !!af.fromChecked || !!af.fromAccount,
+                            value: snap.fromText || af.fromAccount || "",
+                          },
+                          {
+                            key: "to",
+                            label: "To",
+                            sub: snap.toLabel || "",
+                            checked: !!af.toChecked || !!af.toAccount,
+                            value: snap.toText || af.toAccount || "",
+                          },
+                          {
+                            key: "amount",
+                            label: "Amount",
+                            sub: "",
+                            checked: !!af.amountChecked || !!af.amountValue,
+                            value: snap.amountText || af.amountValue || "",
+                          },
+                        ];
+                        return (
+                          <div
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns: "1fr 1fr",
+                              gap: "20px",
+                              alignItems: "start",
+                            }}
+                          >
+                            {/* LEFT: Ad Funds form card */}
+                            <div
+                              style={{
+                                border: "1px solid #e2e8f0",
+                                borderRadius: "8px",
+                                padding: "24px",
+                                background: "#ffffff",
+                              }}
+                            >
+                              {/* Section Header */}
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "flex-start",
+                                  gap: "12px",
+                                  marginBottom: "20px",
+                                }}
+                              >
+                                <img
+                                  src={
+                                    af.addFundsChecked
+                                      ? "/checkmark1.png"
+                                      : "/checkmark.png"
+                                  }
+                                  alt="Checkmark"
+                                  style={{
+                                    width: "20px",
+                                    height: "20px",
+                                    marginTop: "2px",
+                                  }}
+                                />
+                                <div>
+                                  <div
+                                    style={{
+                                      fontSize: "18px",
+                                      fontWeight: "700",
+                                      color: "#0f172a",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    }}
+                                  >
+                                    Ad Funds
+                                  </div>
+                                  {af.addFundsChecked && (
+                                    <div
+                                      style={{
+                                        fontSize: "12px",
+                                        color: "#64748b",
+                                        fontFamily:
+                                          "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      }}
+                                    >
+                                      Transfer funds from your corporate
+                                      account to your iPause Brand Wallet.
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* From / To / Amount fields */}
+                              {fields.map((f) => (
+                                <div
+                                  key={f.key}
+                                  style={{ marginBottom: "18px" }}
+                                >
+                                  <div
+                                    style={{
+                                      display: "flex",
+                                      justifyContent: "space-between",
+                                      alignItems: "baseline",
+                                      marginBottom: "6px",
+                                    }}
+                                  >
+                                    <span
+                                      style={{
+                                        fontSize: "12px",
+                                        fontWeight: "700",
+                                        color: "#1f2937",
+                                        textTransform: "uppercase",
+                                        letterSpacing: "0.05em",
+                                        fontFamily:
+                                          "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      }}
+                                    >
+                                      {f.label}
+                                    </span>
+                                    {f.sub && (
+                                      <span
+                                        style={{
+                                          fontSize: "11px",
+                                          color: "#64748b",
+                                          fontFamily:
+                                            "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                        }}
+                                      >
+                                        {f.sub}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div
+                                    style={{
+                                      display: "flex",
+                                      alignItems: "center",
+                                      gap: "10px",
+                                    }}
+                                  >
+                                    <img
+                                      src={
+                                        f.checked
+                                          ? "/checkmark1.png"
+                                          : "/checkmark.png"
+                                      }
+                                      alt="Checkmark"
+                                      style={{
+                                        width: "18px",
+                                        height: "18px",
+                                      }}
+                                    />
+                                    <div
+                                      style={{
+                                        flex: 1,
+                                        border: "1px solid #d1d5db",
+                                        borderRadius: "6px",
+                                        padding: "10px 14px",
+                                        backgroundColor: "#ffffff",
+                                        display: "flex",
+                                        justifyContent: "space-between",
+                                        alignItems: "center",
+                                      }}
+                                    >
+                                      <span
+                                        style={{
+                                          fontSize: "13px",
+                                          fontWeight: "600",
+                                          color: "#111827",
+                                          fontFamily:
+                                            "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                        }}
+                                      >
+                                        {f.value || "—"}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+
+                              {/* Security & Action */}
+                              <div
+                                style={{
+                                  marginTop: "20px",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "10px",
+                                }}
+                              >
+                                <img
+                                  src={
+                                    af.secureChecked || af.transferDone
+                                      ? "/checkmark1.png"
+                                      : "/checkmark.png"
+                                  }
+                                  alt="Checkmark"
+                                  style={{
+                                    width: "18px",
+                                    height: "18px",
+                                  }}
+                                />
+                                <button
+                                  type="button"
+                                  style={{
+                                    padding: "10px 18px",
+                                    borderRadius: "6px",
+                                    border: "1px solid #d1d5db",
+                                    background: "#ffffff",
+                                    fontSize: "12px",
+                                    fontWeight: "700",
+                                    letterSpacing: "0.03em",
+                                    cursor: "default",
+                                    color:
+                                      af.secureChecked || af.transferDone
+                                        ? "#147542"
+                                        : "#1f2937",
+                                    fontFamily:
+                                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  }}
+                                >
+                                  REVIEW &amp; TRANSFER
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* RIGHT: Recent transfers — mirrors the Add Funds page */}
+                            <div
+                              style={{
+                                border: "1px solid #e2e8f0",
+                                borderRadius: "8px",
+                                padding: "20px",
+                                background: "#ffffff",
+                              }}
+                            >
+                              <h2
+                                style={{
+                                  margin: "0 0 16px 0",
+                                  fontSize: "18px",
+                                  fontWeight: "700",
+                                  color: "#0f172a",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                }}
+                              >
+                                Search Transfers
+                              </h2>
+
+                              {/* Header & controls */}
+                              <div
+                                style={{
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  alignItems: "center",
+                                  gap: "12px",
+                                  marginBottom: "16px",
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    flex: 1,
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: "8px",
+                                    border: "1px solid #d1d5db",
+                                    borderRadius: "6px",
+                                    padding: "8px 12px",
+                                    backgroundColor: "#ffffff",
+                                  }}
+                                >
+                                  <img
+                                    src="/search.png"
+                                    alt="Search"
+                                    style={{ width: "14px", height: "14px" }}
+                                  />
+                                  <input
+                                    type="text"
+                                    placeholder="Search transfers"
+                                    style={{
+                                      border: "none",
+                                      outline: "none",
+                                      fontSize: "12px",
+                                      color: "#1f2937",
+                                      width: "100%",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    }}
+                                  />
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={handlePrintAddFunds}
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: "6px",
+                                    padding: "8px 14px",
+                                    border: "1px solid #d1d5db",
+                                    borderRadius: "6px",
+                                    background: "#ffffff",
+                                    cursor: "pointer",
+                                    fontSize: "12px",
+                                    fontWeight: "700",
+                                    letterSpacing: "0.03em",
+                                    color: "#1f2937",
+                                    fontFamily:
+                                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  }}
+                                >
+                                  <Printer size={14} />
+                                  PRINT
+                                </button>
+                              </div>
+
+                              {/* Transfers table */}
+                              <table
+                                style={{
+                                  width: "100%",
+                                  borderCollapse: "separate",
+                                  borderSpacing: "0 4px",
+                                  fontSize: "12px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                }}
+                              >
+                                <thead>
+                                  <tr style={{ backgroundColor: "#e8e8e8" }}>
+                                    <th
+                                      style={{
+                                        padding: "10px 12px",
+                                        textAlign: "left",
+                                        fontWeight: "bold",
+                                        color: "#1e293b",
+                                        fontSize: "11px",
+                                        textTransform: "uppercase",
+                                      }}
+                                    >
+                                      Date &amp; Time
+                                    </th>
+                                    <th
+                                      style={{
+                                        padding: "10px 12px",
+                                        textAlign: "center",
+                                        fontWeight: "bold",
+                                        color: "#1e293b",
+                                        fontSize: "11px",
+                                        textTransform: "uppercase",
+                                      }}
+                                    >
+                                      Amount
+                                    </th>
+                                    <th
+                                      style={{
+                                        padding: "10px 12px",
+                                        textAlign: "center",
+                                        fontWeight: "bold",
+                                        color: "#1e293b",
+                                        fontSize: "11px",
+                                        textTransform: "uppercase",
+                                      }}
+                                    >
+                                      Status
+                                    </th>
+                                    <th
+                                      style={{
+                                        padding: "10px 12px",
+                                        textAlign: "center",
+                                        fontWeight: "bold",
+                                        color: "#1e293b",
+                                        fontSize: "11px",
+                                        textTransform: "uppercase",
+                                      }}
+                                    >
+                                      Reference
+                                    </th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {ADD_FUNDS_TRANSFERS.map((t) => (
+                                    <tr
+                                      key={t.ref}
+                                      style={{ backgroundColor: "#e8e8e8" }}
+                                    >
+                                      <td
+                                        style={{
+                                          padding: "8px 12px",
+                                          color: "#1e293b",
+                                          textAlign: "left",
+                                        }}
+                                      >
+                                        <div>{t.date}</div>
+                                        <div style={{ fontSize: "11px", color: "#64748b" }}>{t.time}</div>
+                                      </td>
+                                      <td
+                                        style={{
+                                          padding: "8px 12px",
+                                          color: "#1e293b",
+                                          textAlign: "center",
+                                          fontWeight: "600",
+                                        }}
+                                      >
+                                        {t.amount}
+                                      </td>
+                                      <td
+                                        style={{
+                                          padding: "8px 12px",
+                                          color: "#1e293b",
+                                          textAlign: "center",
+                                        }}
+                                      >
+                                        {t.status}
+                                      </td>
+                                      <td
+                                        style={{
+                                          padding: "8px 12px",
+                                          color: "#1e293b",
+                                          textAlign: "center",
+                                        }}
+                                      >
+                                        {t.ref}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+
+                              {/* Pagination */}
+                              <div
+                                style={{
+                                  display: "flex",
+                                  justifyContent: "center",
+                                  alignItems: "center",
+                                  gap: "8px",
+                                  marginTop: "16px",
+                                }}
+                              >
+                                {["‹", "1", "2", "3", "...", "8", "›"].map(
+                                  (p, i) => (
+                                    <span
+                                      key={i}
+                                      style={{
+                                        minWidth: "28px",
+                                        height: "28px",
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        border: p === "1" ? "1px solid #111827" : "none",
+                                        borderRadius: "6px",
+                                        fontSize: "12px",
+                                        fontWeight: p === "1" ? "700" : "500",
+                                        color: p === "..." ? "#94a3b8" : "#1f2937",
+                                      }}
+                                    >
+                                      {p}
+                                    </span>
+                                  ),
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })()
                     ) : currentView === "SETTLEMENT_DETAIL" ? (
                       <div
                         id="layout-queue-modal-exec-summary"
@@ -2848,6 +3454,8 @@ const Layout = ({ children }) => {
                           activeTab === "wallet"
                         ) {
                           handlePrint();
+                        } else if (activeTab === "addfunds") {
+                          handlePrintAddFunds();
                         } else {
                           const item = queuedItems[currentQueueIndex];
                           if (item) {
@@ -2964,6 +3572,8 @@ const Layout = ({ children }) => {
                       onClick={() => {
                         if (currentView === "SETTLEMENT_DETAIL") {
                           handlePrintExecSummary();
+                        } else if (activeTab === "addfunds") {
+                          handlePrintAddFunds();
                         } else if (
                           activeTab === "pause" ||
                           activeTab === "spotlight" ||
