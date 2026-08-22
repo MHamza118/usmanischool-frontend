@@ -130,6 +130,101 @@ export default function AddFundsDashboard() {
     { date: "07/05/2025", time: "03:22 PM", amount: "$200,000.00", status: "Completed", ref: "TRF-77504" },
   ];
 
+  const handlePrintTransfers = () => {
+    const rowsHTML = transfers
+      .map(
+        (t) => `
+        <tr>
+          <td style="text-align: left;">
+            ${t.date}
+            <div style="font-size: 10px; color: #64748b;">${t.time}</div>
+          </td>
+          <td style="text-align: center; font-weight: 600;">${t.amount}</td>
+          <td style="text-align: center;">${t.status}</td>
+          <td style="text-align: center;">${t.ref}</td>
+        </tr>
+      `,
+      )
+      .join("");
+
+    const printDate = new Date().toLocaleString();
+
+    const transfersHTML = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Search Transfers</title>
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+            @media print {
+              @page { margin: 10mm; size: A4; }
+              body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            }
+            .header { margin-bottom: 24px; text-align: center; }
+            .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; text-align: center; }
+            .header p { font-size: 12px; color: #64748b; }
+            table { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin-bottom: 24px; font-size: 11px; }
+            th { background: #e8e8e8; padding: 10px 14px; text-align: center; font-weight: 700; color: #000000; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+            td { padding: 10px 14px; color: #1e293b; background: #e8e8e8; text-align: center; font-size: 11px; }
+            .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>Search Transfers</h1>
+            <p>Generated on ${printDate}</p>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 28%; text-align: left;">Date &amp; Time</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Reference</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHTML}
+            </tbody>
+          </table>
+
+          <div class="footer">
+            <p>iPause Ads — Search Transfers Report</p>
+            <p>Generated ${printDate}</p>
+          </div>
+        </body>
+      </html>
+    `;
+
+    const existingIframe = document.getElementById("print-iframe");
+    if (existingIframe) existingIframe.remove();
+
+    const iframe = document.createElement("iframe");
+    iframe.id = "print-iframe";
+    iframe.style.position = "fixed";
+    iframe.style.top = "-9999px";
+    iframe.style.left = "-9999px";
+    iframe.style.width = "1px";
+    iframe.style.height = "1px";
+    iframe.style.border = "none";
+    iframe.style.opacity = "0";
+    document.body.appendChild(iframe);
+
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(transfersHTML);
+    iframe.contentDocument.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => {
+        iframe.remove();
+      }, 1000);
+    }, 500);
+  };
+
   const handleReviewTransfer = async () => {
     if (!secureChecked) return;
     const el = formCardRef.current;
@@ -423,7 +518,7 @@ export default function AddFundsDashboard() {
                   </div>
                   <div className="afd-dropdown-row afd-search-row afd-print-row">
                     <Printer className="afd-print-icon" />
-                    <button className="btn-print">
+                    <button className="btn-print" onClick={handlePrintTransfers}>
                       <span>PRINT</span>
                     </button>
                   </div>
