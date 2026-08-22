@@ -4,7 +4,15 @@ import TopBar from "./TopBar/TopBar";
 import "../styles/Layout.css";
 import { QueueContext } from "../context/QueueContext";
 import { useLocation } from "react-router-dom";
-import { CheckCircle, Printer, Eye, QrCode, Target, Wallet } from "lucide-react";
+import {
+  CheckCircle,
+  Printer,
+  Eye,
+  QrCode,
+  Target,
+  Wallet,
+  UserCircle,
+} from "lucide-react";
 import VerifiedQRGuideModal from "../pages/GuideAndInsights/VerifiedQRGuideModal";
 import AttentionGuideModal from "../pages/GuideAndInsights/AttentionGuideModal";
 import RevenueGuideModal from "../pages/GuideAndInsights/RevenueGuideModal";
@@ -1341,6 +1349,152 @@ const Layout = ({ children }) => {
     }, 500);
   };
 
+  const handlePrintAccountProfile = () => {
+    let profile = {};
+    let notifications = {};
+    try {
+      profile = JSON.parse(localStorage.getItem("user")) || {};
+    } catch {
+      profile = {};
+    }
+    try {
+      notifications =
+        JSON.parse(localStorage.getItem("notificationSettings")) || {};
+    } catch {
+      notifications = {};
+    }
+
+    const detailRows = [
+      { label: "Full Name", value: profile.fullName || profile.name },
+      { label: "Email Address", value: profile.email },
+      { label: "Company", value: profile.company },
+      { label: "Corp Phone", value: profile.corpPhone || profile.phone },
+      { label: "Position", value: profile.position },
+      { label: "Country", value: profile.country },
+      { label: "State", value: profile.state },
+    ]
+      .map(
+        (r) => `
+        <tr>
+          <td style="width: 35%; text-align: left; font-weight: 700;">${r.label}</td>
+          <td style="text-align: left;">${r.value || "—"}</td>
+        </tr>
+      `,
+      )
+      .join("");
+
+    const notifRows = [
+      { key: "onceADay", label: "Once a day" },
+      { key: "onceAWeek", label: "Once a week" },
+      { key: "onceAMonth", label: "Once a month" },
+      { key: "other", label: "Other" },
+    ]
+      .map((opt) => {
+        const checked = !!notifications[opt.key];
+        let extra = "";
+        if (opt.key === "other" && checked && notifications.otherText) {
+          extra = ` — ${notifications.otherText}`;
+        }
+        return `
+          <tr>
+            <td style="width: 35%; text-align: left; font-weight: 700;">${opt.label}${extra}</td>
+            <td style="text-align: left;">${checked ? "&#10003; Enabled" : "Not selected"}</td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    const printDate = new Date().toLocaleString();
+
+    const profileHTML = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Account Profile</title>
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+            @media print {
+              @page { margin: 10mm; size: A4; }
+              body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            }
+            .header { margin-bottom: 24px; text-align: center; }
+            .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; text-align: center; }
+            .header p { font-size: 12px; color: #64748b; }
+            .section-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 12px; margin-top: 24px; }
+            table { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin-bottom: 24px; font-size: 11px; }
+            th { background: #e8e8e8; padding: 10px 14px; text-align: left; font-weight: 700; color: #000000; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+            td { padding: 10px 14px; color: #1e293b; background: #e8e8e8; text-align: left; font-size: 11px; }
+            .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>Account Profile</h1>
+            <p>Generated on ${printDate}</p>
+          </div>
+
+          <div class="section-title">Account Details</div>
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align: left;">Field</th>
+                <th style="text-align: left;">Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${detailRows}
+            </tbody>
+          </table>
+
+          <div class="section-title">Conversion Notification</div>
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align: left;">Frequency</th>
+                <th style="text-align: left;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${notifRows}
+            </tbody>
+          </table>
+
+          <div class="footer">
+            <p>iPause Ads — Account Profile Report</p>
+            <p>Generated ${printDate}</p>
+          </div>
+        </body>
+      </html>
+    `;
+
+    const existingIframe = document.getElementById("print-iframe");
+    if (existingIframe) existingIframe.remove();
+
+    const iframe = document.createElement("iframe");
+    iframe.id = "print-iframe";
+    iframe.style.position = "fixed";
+    iframe.style.top = "-9999px";
+    iframe.style.left = "-9999px";
+    iframe.style.width = "1px";
+    iframe.style.height = "1px";
+    iframe.style.border = "none";
+    iframe.style.opacity = "0";
+    document.body.appendChild(iframe);
+
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(profileHTML);
+    iframe.contentDocument.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => {
+        iframe.remove();
+      }, 1000);
+    }, 500);
+  };
+
   const handleExportAllSaved = () => {
     if (savedItems.length === 0) {
       alert("No saved items to export");
@@ -1532,7 +1686,9 @@ const Layout = ({ children }) => {
                         ? "min(1250px, 96vw)"
                         : activeTab === "reviewtransfer"
                           ? "min(1250px, 96vw)"
-                          : activeTab === "conversions"
+                          : activeTab === "accountprofile"
+                            ? "min(1250px, 96vw)"
+                            : activeTab === "conversions"
                           ? "min(1250px, 96vw)"
                           : "1000px",
                 display: "flex",
@@ -1587,7 +1743,9 @@ const Layout = ({ children }) => {
                                   ? "Review & Authorize Transfer"
                                   : activeTab === "guide"
                                     ? "Guide & Insights"
-                                    : activeTab === "conversions"
+                                    : activeTab === "accountprofile"
+                                      ? "Account Profile"
+                                      : activeTab === "conversions"
                                 ? "Verified QR Conversions"
                                 : currentView === "SETTLEMENT_DETAIL"
                                   ? "Executive Summary"
@@ -1638,13 +1796,15 @@ const Layout = ({ children }) => {
                         null
                       ) : activeTab === "guide" ? (
                         null
+                      ) : activeTab === "accountprofile" ? (
+                        null
                       ) : activeTab === "conversions" ? (
                         <span
                           style={{ fontSize: "13px", color: "#64748b" }}
                         >
                           Aggregate From [{todayScansCount}] Verified Conversions
                         </span>
-                      ) : currentView === "SETTLEMENT_DETAIL" ? (
+                    ) : currentView === "SETTLEMENT_DETAIL" ? (
                         null
                       ) : (
                         <span style={{ fontSize: "13px", color: "#64748b" }}>
@@ -3677,6 +3837,192 @@ const Layout = ({ children }) => {
                           </div>
                         </div>
                       </div>
+                    ) : activeTab === "accountprofile" ? (
+                      /* ACCOUNT PROFILE CONTENT — mirrors the Account Profile page */
+                      (() => {
+                        let profile = {};
+                        let notifications = {};
+                        try {
+                          profile =
+                            JSON.parse(localStorage.getItem("user")) || {};
+                        } catch {
+                          profile = {};
+                        }
+                        try {
+                          notifications =
+                            JSON.parse(
+                              localStorage.getItem("notificationSettings"),
+                            ) || {};
+                        } catch {
+                          notifications = {};
+                        }
+                        const detailRows = [
+                          { label: "Full Name", value: profile.fullName || profile.name },
+                          { label: "Email Address", value: profile.email },
+                          { label: "Company", value: profile.company },
+                          { label: "Corp Phone", value: profile.corpPhone || profile.phone },
+                          { label: "Position", value: profile.position },
+                          { label: "Country", value: profile.country },
+                          { label: "State", value: profile.state },
+                        ];
+                        const notifOptions = [
+                          { key: "onceADay", label: "Once a day" },
+                          { key: "onceAWeek", label: "Once a week" },
+                          { key: "onceAMonth", label: "Once a month" },
+                          { key: "other", label: "Other" },
+                        ];
+                        return (
+                          <div
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns: "1fr 1fr",
+                              gap: "20px",
+                              alignItems: "start",
+                            }}
+                          >
+                            {/* LEFT: Account details */}
+                            <div
+                              style={{
+                                border: "1px solid #e2e8f0",
+                                borderRadius: "8px",
+                                padding: "20px",
+                                background: "#ffffff",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "8px",
+                                marginBottom: "0",
+                                flexDirection: "column",
+                              }}
+                            >
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "8px",
+                                  alignSelf: "flex-start",
+                                  marginBottom: "8px",
+                                }}
+                              >
+                                <UserCircle size={22} color="#112c4e" />
+                                <span
+                                  style={{
+                                    fontSize: "14px",
+                                    fontWeight: "700",
+                                    color: "#0f172a",
+                                    fontFamily:
+                                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  }}
+                                >
+                                  Account Profile
+                                </span>
+                              </div>
+                              {detailRows.map((r) => (
+                                <div
+                                  key={r.label}
+                                  style={{
+                                    width: "100%",
+                                    borderBottom: "1px solid #edf2f7",
+                                    padding: "8px 0",
+                                    display: "grid",
+                                    gridTemplateColumns: "130px 1fr",
+                                    alignItems: "start",
+                                  }}
+                                >
+                                  <div
+                                    style={{
+                                      fontSize: "11px",
+                                      fontWeight: "700",
+                                      color: "#4a5568",
+                                      letterSpacing: "0.04em",
+                                      textTransform: "uppercase",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    }}
+                                  >
+                                    {r.label}
+                                  </div>
+                                  <div
+                                    style={{
+                                      fontSize: "12px",
+                                      color: r.value ? "#2d3748" : "#94a3b8",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    }}
+                                  >
+                                    {r.value || "—"}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+
+                            {/* RIGHT: Conversion Notification */}
+                            <div
+                              style={{
+                                border: "1px solid #e2e8f0",
+                                borderRadius: "8px",
+                                padding: "20px",
+                                background: "#ffffff",
+                              }}
+                            >
+                              <h3
+                                style={{
+                                  margin: "0 0 12px 0",
+                                  fontSize: "14px",
+                                  fontWeight: "700",
+                                  color: "#0f172a",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                }}
+                              >
+                                Conversion Notification
+                              </h3>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  flexDirection: "column",
+                                  gap: "10px",
+                                  marginBottom: "12px",
+                                }}
+                              >
+                                {notifOptions.map((opt) => (
+                                  <label
+                                    key={opt.key}
+                                    style={{
+                                      display: "flex",
+                                      alignItems: "center",
+                                      gap: "8px",
+                                      fontSize: "12px",
+                                      color: "#1e293b",
+                                      fontFamily:
+                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    }}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={!!notifications[opt.key]}
+                                      disabled
+                                    />
+                                    {opt.label}
+                                  </label>
+                                ))}
+                              </div>
+                              {notifications.other && (
+                                <div
+                                  style={{
+                                    fontSize: "12px",
+                                    color: "#4a5568",
+                                    fontFamily:
+                                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  }}
+                                >
+                                  Other frequency:{" "}
+                                  <strong>{notifications.otherText || "—"}</strong>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })()
                     ) : currentView === "SETTLEMENT_DETAIL" ? (
                       <div
                         id="layout-queue-modal-exec-summary"
@@ -4183,6 +4529,8 @@ const Layout = ({ children }) => {
                           handlePrintReviewTransfer();
                         } else if (activeTab === "guide") {
                           handlePrintGuide();
+                        } else if (activeTab === "accountprofile") {
+                          handlePrintAccountProfile();
                         } else {
                           const item = queuedItems[currentQueueIndex];
                           if (item) {
@@ -4305,6 +4653,8 @@ const Layout = ({ children }) => {
                           handlePrintReviewTransfer();
                         } else if (activeTab === "guide") {
                           handlePrintGuide();
+                        } else if (activeTab === "accountprofile") {
+                          handlePrintAccountProfile();
                         } else if (
                           activeTab === "pause" ||
                           activeTab === "spotlight" ||

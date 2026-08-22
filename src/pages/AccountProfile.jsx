@@ -27,8 +27,13 @@ export default function AccountProfile() {
   const [isSaved, setIsSaved] = useState(false);
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
-  const { setShowLedger } = useContext(QueueContext);
+  const { setShowLedger, setActiveTab } = useContext(QueueContext);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setActiveTab("accountprofile");
+    return () => setActiveTab(null);
+  }, [setActiveTab]);
 
   // Fetch countries from CountriesNow API
   useEffect(() => {
