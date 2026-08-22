@@ -4,7 +4,10 @@ import TopBar from "./TopBar/TopBar";
 import "../styles/Layout.css";
 import { QueueContext } from "../context/QueueContext";
 import { useLocation } from "react-router-dom";
-import { CheckCircle, Printer } from "lucide-react";
+import { CheckCircle, Printer, Eye, QrCode, Target, Wallet } from "lucide-react";
+import VerifiedQRGuideModal from "../pages/GuideAndInsights/VerifiedQRGuideModal";
+import AttentionGuideModal from "../pages/GuideAndInsights/AttentionGuideModal";
+import RevenueGuideModal from "../pages/GuideAndInsights/RevenueGuideModal";
 import WalletReconciliationContent, {
   PUBLISHERS,
   getPublisherRowData,
@@ -49,6 +52,7 @@ const Layout = ({ children }) => {
   const [currentTime, setCurrentTime] = useState("");
   const [currentQueueIndex, setCurrentQueueIndex] = useState(0);
   const [savedItems, setSavedItems] = useState([]);
+  const [guideModal, setGuideModal] = useState(null);
   const queueContext = useContext(QueueContext);
   const queuedItems = queueContext?.queuedItems || [];
   const showQueueModal = queueContext?.showQueueModal || false;
@@ -1234,6 +1238,109 @@ const Layout = ({ children }) => {
     }, 500);
   };
 
+  const handlePrintGuide = () => {
+    const sections = [
+      {
+        title: "Verified QR conversions",
+        desc: "View QR code scan data",
+      },
+      {
+        title: "Attention Assurance",
+        desc: "Monitor attention metrics",
+      },
+      {
+        title: "Wallet Reconciliation",
+        desc: "Check your wallet activity",
+      },
+    ];
+
+    const guideRowsHTML = sections
+      .map(
+        (sec) => `
+        <tr>
+          <td style="width: 35%; text-align: left; font-weight: 700;">${sec.title}</td>
+          <td style="text-align: left;">${sec.desc}</td>
+        </tr>
+      `,
+      )
+      .join("");
+
+    const printDate = new Date().toLocaleString();
+
+    const guideHTML = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Guide &amp; Insights</title>
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+            @media print {
+              @page { margin: 10mm; size: A4; }
+              body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            }
+            .header { margin-bottom: 24px; text-align: center; }
+            .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; text-align: center; }
+            .header p { font-size: 12px; color: #64748b; }
+            table { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin-bottom: 24px; font-size: 11px; }
+            th { background: #e8e8e8; padding: 10px 14px; text-align: left; font-weight: 700; color: #000000; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+            td { padding: 10px 14px; color: #1e293b; background: #e8e8e8; text-align: left; font-size: 11px; }
+            .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>Guide &amp; Insights</h1>
+            <p>Generated on ${printDate}</p>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align: left;">Feature</th>
+                <th style="text-align: left;">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${guideRowsHTML}
+            </tbody>
+          </table>
+
+          <div class="footer">
+            <p>iPause Ads — Guide &amp; Insights Report</p>
+            <p>Generated ${printDate}</p>
+          </div>
+        </body>
+      </html>
+    `;
+
+    const existingIframe = document.getElementById("print-iframe");
+    if (existingIframe) existingIframe.remove();
+
+    const iframe = document.createElement("iframe");
+    iframe.id = "print-iframe";
+    iframe.style.position = "fixed";
+    iframe.style.top = "-9999px";
+    iframe.style.left = "-9999px";
+    iframe.style.width = "1px";
+    iframe.style.height = "1px";
+    iframe.style.border = "none";
+    iframe.style.opacity = "0";
+    document.body.appendChild(iframe);
+
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(guideHTML);
+    iframe.contentDocument.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => {
+        iframe.remove();
+      }, 1000);
+    }, 500);
+  };
+
   const handleExportAllSaved = () => {
     if (savedItems.length === 0) {
       alert("No saved items to export");
@@ -1478,7 +1585,9 @@ const Layout = ({ children }) => {
                                 ? "Add Funds"
                                 : activeTab === "reviewtransfer"
                                   ? "Review & Authorize Transfer"
-                                  : activeTab === "conversions"
+                                  : activeTab === "guide"
+                                    ? "Guide & Insights"
+                                    : activeTab === "conversions"
                                 ? "Verified QR Conversions"
                                 : currentView === "SETTLEMENT_DETAIL"
                                   ? "Executive Summary"
@@ -1526,6 +1635,8 @@ const Layout = ({ children }) => {
                       ) : activeTab === "addfunds" ? (
                         null
                       ) : activeTab === "reviewtransfer" ? (
+                        null
+                      ) : activeTab === "guide" ? (
                         null
                       ) : activeTab === "conversions" ? (
                         <span
@@ -3407,6 +3518,165 @@ const Layout = ({ children }) => {
                           </div>
                         );
                       })()
+                    ) : activeTab === "guide" ? (
+                      /* GUIDE & INSIGHTS CONTENT — mirrors the GuideAndInsights page */
+                      <div style={{ padding: "8px" }}>
+                        <div
+                          style={{
+                            display: "grid",
+                            gridTemplateColumns: "repeat(2, 1fr)",
+                            gap: "14px",
+                          }}
+                        >
+                          {/* Verified QR conversions Card */}
+                          <div
+                            style={{
+                              padding: "16px 16px 14px 16px",
+                              background: "white",
+                              border: "1px solid #e2e8f0",
+                              borderRadius: "8px",
+                              position: "relative",
+                              textAlign: "center",
+                              boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
+                              gridColumn: "1 / -1",
+                              maxWidth: "700px",
+                              justifySelf: "center",
+                              width: "100%",
+                              paddingTop: "24px",
+                            }}
+                          >
+                            <QrCode
+                              size={22}
+                              style={{ marginBottom: "8px", color: "#10b981" }}
+                            />
+                            <h3 style={{ margin: "0 0 4px 0", fontSize: "13px" }}>
+                              Verified QR conversions
+                            </h3>
+                            <p style={{ margin: "0", fontSize: "11px", color: "#64748b" }}>
+                              View QR code scan data
+                            </p>
+                            <button
+                              onClick={() => setGuideModal("qr")}
+                              style={{
+                                position: "absolute",
+                                top: "8px",
+                                right: "8px",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "4px",
+                                padding: "5px 10px",
+                                backgroundColor: "#e8e8e8",
+                                border: "none",
+                                borderRadius: "4px",
+                                fontSize: "11px",
+                                fontWeight: 600,
+                                color: "#1e293b",
+                                cursor: "pointer",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              <Eye size={12} />
+                              View Details
+                            </button>
+                          </div>
+
+                          {/* Attention Assurance Card */}
+                          <div
+                            style={{
+                              padding: "16px 16px 14px 16px",
+                              paddingTop: "24px",
+                              background: "white",
+                              border: "1px solid #e2e8f0",
+                              borderRadius: "8px",
+                              position: "relative",
+                              textAlign: "center",
+                              boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
+                            }}
+                          >
+                            <Target
+                              size={22}
+                              style={{ marginBottom: "8px", color: "#f59e0b" }}
+                            />
+                            <h3 style={{ margin: "0 0 4px 0", fontSize: "13px" }}>
+                              Attention Assurance
+                            </h3>
+                            <p style={{ margin: "0", fontSize: "11px", color: "#64748b" }}>
+                              Monitor attention metrics
+                            </p>
+                            <button
+                              onClick={() => setGuideModal("attention")}
+                              style={{
+                                position: "absolute",
+                                top: "8px",
+                                right: "8px",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "4px",
+                                padding: "5px 10px",
+                                backgroundColor: "#e8e8e8",
+                                border: "none",
+                                borderRadius: "4px",
+                                fontSize: "11px",
+                                fontWeight: 600,
+                                color: "#1e293b",
+                                cursor: "pointer",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              <Eye size={12} />
+                              View Details
+                            </button>
+                          </div>
+
+                          {/* Wallet Reconciliation Card */}
+                          <div
+                            style={{
+                              padding: "16px 16px 14px 16px",
+                              paddingTop: "24px",
+                              background: "white",
+                              border: "1px solid #e2e8f0",
+                              borderRadius: "8px",
+                              position: "relative",
+                              textAlign: "center",
+                              boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
+                            }}
+                          >
+                            <Wallet
+                              size={22}
+                              style={{ marginBottom: "8px", color: "#8b5cf6" }}
+                            />
+                            <h3 style={{ margin: "0 0 4px 0", fontSize: "13px" }}>
+                              Wallet Reconciliation
+                            </h3>
+                            <p style={{ margin: "0", fontSize: "11px", color: "#64748b" }}>
+                              Check your wallet activity
+                            </p>
+                            <button
+                              onClick={() => setGuideModal("revenue")}
+                              style={{
+                                position: "absolute",
+                                top: "8px",
+                                right: "8px",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "4px",
+                                padding: "5px 10px",
+                                backgroundColor: "#e8e8e8",
+                                border: "none",
+                                borderRadius: "4px",
+                                fontSize: "11px",
+                                fontWeight: 600,
+                                color: "#1e293b",
+                                cursor: "pointer",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              <Eye size={12} />
+                              View Details
+                            </button>
+                          </div>
+                        </div>
+                      </div>
                     ) : currentView === "SETTLEMENT_DETAIL" ? (
                       <div
                         id="layout-queue-modal-exec-summary"
@@ -3911,6 +4181,8 @@ const Layout = ({ children }) => {
                           handlePrintAddFunds();
                         } else if (activeTab === "reviewtransfer") {
                           handlePrintReviewTransfer();
+                        } else if (activeTab === "guide") {
+                          handlePrintGuide();
                         } else {
                           const item = queuedItems[currentQueueIndex];
                           if (item) {
@@ -4031,6 +4303,8 @@ const Layout = ({ children }) => {
                           handlePrintAddFunds();
                         } else if (activeTab === "reviewtransfer") {
                           handlePrintReviewTransfer();
+                        } else if (activeTab === "guide") {
+                          handlePrintGuide();
                         } else if (
                           activeTab === "pause" ||
                           activeTab === "spotlight" ||
@@ -4065,6 +4339,20 @@ const Layout = ({ children }) => {
             </div>
           </div>
         )}
+
+        {/* Guide & Insights Modals — opened from the queue modal */}
+        <VerifiedQRGuideModal
+          show={guideModal === "qr"}
+          onClose={() => setGuideModal(null)}
+        />
+        <AttentionGuideModal
+          show={guideModal === "attention"}
+          onClose={() => setGuideModal(null)}
+        />
+        <RevenueGuideModal
+          show={guideModal === "revenue"}
+          onClose={() => setGuideModal(null)}
+        />
 
         {/* QR Code Video Modal - handled in Dashboard.jsx */}
       </div>
