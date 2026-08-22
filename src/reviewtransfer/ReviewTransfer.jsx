@@ -80,7 +80,7 @@ const AccessVerificationButton = ({ verified, onClick }) => (
 
 export default function ReviewTransfer() {
   const navigate = useNavigate();
-  const { setOnBackCallback, setSelectedMetric } = useContext(QueueContext);
+  const { setOnBackCallback, setSelectedMetric, setActiveTab } = useContext(QueueContext);
   const [showForm, setShowForm] = useState(false);
   const [otpPhone, setOtpPhone] = useState("");
   const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);
@@ -104,9 +104,11 @@ export default function ReviewTransfer() {
   }, []);
 
   useEffect(() => {
+    setActiveTab("reviewtransfer");
     setOnBackCallback(null);
     setSelectedMetric(null);
-  }, [setOnBackCallback, setSelectedMetric]);
+    return () => setActiveTab(null);
+  }, [setActiveTab, setOnBackCallback, setSelectedMetric]);
 
   const [saved] = useState(() => {
     try {

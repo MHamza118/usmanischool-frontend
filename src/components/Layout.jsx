@@ -10,6 +10,7 @@ import WalletReconciliationContent, {
   getPublisherRowData,
 } from "./Wallet/WalletReconciliationContent";
 import ConversionsMainTable from "./Conversions/ConversionsMainTable";
+import { getCapturedSnapshot } from "../services/captureStore";
 
 const ADFUNDS_STORAGE_KEY = "ipauseads-addfunds-selection";
 
@@ -1102,6 +1103,137 @@ const Layout = ({ children }) => {
     }, 500);
   };
 
+  const handlePrintReviewTransfer = () => {
+    let reviewVerified = false;
+    try {
+      reviewVerified =
+        sessionStorage.getItem("ipauseads-review-transfer-verified") ===
+        "true";
+    } catch {
+      reviewVerified = false;
+    }
+    if (!reviewVerified) {
+      alert("Please complete Access Verification before printing.");
+      return;
+    }
+
+    const af = loadAdFundsSelection();
+    const snap = af.snapshot || {};
+    const capturedImage = getCapturedSnapshot();
+    const formatDisplayAmount = (v) => {
+      if (!v) return "—";
+      const clean = String(v).replace(/^\$/, "");
+      return `$${clean}${clean.includes(".") ? "" : ".00"}`;
+    };
+    const fromTitle = snap.fromLabel || "JPMorgan Chase Corporate Account";
+    const fromSub = snap.fromText || "—";
+    const toTitle = snap.toLabel || "Starbucks iPause Brand Wallet";
+    const toSub = snap.toText || "—";
+    const amount = formatDisplayAmount(snap.amountText);
+    const printDate = new Date().toLocaleString();
+
+    const leftPanel = capturedImage
+      ? `<img src="${capturedImage}" alt="Add Funds Snapshot" style="width:100%;height:auto;display:block;border:1px solid #e5e7eb;border-radius:8px;" />`
+      : `
+        <div style="border-bottom:1px solid #edf2f7;padding:8px 0;display:grid;grid-template-columns:140px 1fr;align-items:flex-start;">
+          <div style="font-size:12px;font-weight:700;color:#4a5568;letter-spacing:0.5px;text-transform:uppercase;padding-top:2px;">FROM</div>
+          <div style="font-size:12px;color:#2d3748;">
+            <div style="font-weight:600;color:#4a5568;margin-bottom:2px;">${fromTitle}</div>
+            <div>${fromSub}</div>
+          </div>
+        </div>
+        <div style="border-bottom:1px solid #edf2f7;padding:8px 0;display:grid;grid-template-columns:140px 1fr;align-items:flex-start;">
+          <div style="font-size:12px;font-weight:700;color:#4a5568;letter-spacing:0.5px;text-transform:uppercase;padding-top:2px;">TO</div>
+          <div style="font-size:12px;color:#2d3748;">
+            <div style="font-weight:600;color:#4a5568;margin-bottom:2px;">${toTitle}</div>
+            <div>${toSub}</div>
+          </div>
+        </div>
+        <div style="padding:8px 0;display:grid;grid-template-columns:140px 1fr;align-items:flex-start;">
+          <div style="font-size:12px;font-weight:700;color:#4a5568;letter-spacing:0.5px;text-transform:uppercase;padding-top:2px;">TRANSFER AMOUNT</div>
+          <div style="font-size:12px;color:#2d3748;">${amount}</div>
+        </div>
+      `;
+
+    const reviewHTML = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Review & Authorize Transfer</title>
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body { background: #ffffff; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+            @media print { @page { margin: 10mm; size: A4; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+            .card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; max-width: 920px; margin: 0 auto; padding: 20px; }
+            .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+            .timestamp { font-size: 12px; color: #718096; white-space: nowrap; }
+            .doc-title { font-size: 22px; font-weight: 700; color: #1a365d; text-align: center; margin-bottom: 6px; }
+            .subtitle { color: #718096; font-size: 13.5px; text-align: center; margin-bottom: 16px; }
+            .content { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+            .verify { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+            .verify-title { color: #1a365d; font-size: 12px; font-weight: 600; margin-bottom: 20px; white-space: nowrap; }
+            .footer { margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
+          </style>
+        </head>
+        <body>
+          <div class="card">
+            <div class="topbar">
+              <div class="timestamp">${printDate}</div>
+            </div>
+            <div class="doc-title">Review &amp; Authorize Transfer</div>
+            <div class="subtitle">Confirm the transfer details before funds are moved.</div>
+            <div class="content">
+              <div>${leftPanel}</div>
+              <div class="verify">
+                <div class="verify-title">Second Authorized Verification For Transfer</div>
+                <div style="display:block;width:fit-content;margin:0 auto;">
+                  <div style="display:flex;align-items:center;background-color:#0a192f;width:fit-content;">
+                    <div style="display:flex;align-items:center;justify-content:center;background-color:#111;">
+                      <img src="${window.location.origin + (reviewVerified ? "/managefunds1.png" : "/managefunds.png")}" alt="Wallet" style="height:60px;object-fit:contain;display:block;" />
+                    </div>
+                    <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;background-color:#0c2238;padding:0 20px;">
+                      <div style="color:${reviewVerified ? "#63cc27" : "#ffffff"};font-size:12px;font-weight:bold;text-align:center;padding-bottom:4px;">${reviewVerified ? "Verification Successful" : "Access Verification"}</div>
+                      <div style="color:${reviewVerified ? "#63cc27" : "#ffffff"};font-size:10px;font-weight:bold;text-align:center;padding-top:4px;">click</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="footer">
+              <p>iPause Ads — Review &amp; Authorize Transfer — Generated ${printDate}</p>
+            </div>
+          </div>
+        </body>
+      </html>
+    `;
+
+    const existingIframe = document.getElementById("print-iframe");
+    if (existingIframe) existingIframe.remove();
+
+    const iframe = document.createElement("iframe");
+    iframe.id = "print-iframe";
+    iframe.style.position = "fixed";
+    iframe.style.top = "-9999px";
+    iframe.style.left = "-9999px";
+    iframe.style.width = "1px";
+    iframe.style.height = "1px";
+    iframe.style.border = "none";
+    iframe.style.opacity = "0";
+    document.body.appendChild(iframe);
+
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(reviewHTML);
+    iframe.contentDocument.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => {
+        iframe.remove();
+      }, 1000);
+    }, 500);
+  };
+
   const handleExportAllSaved = () => {
     if (savedItems.length === 0) {
       alert("No saved items to export");
@@ -1291,7 +1423,9 @@ const Layout = ({ children }) => {
                       ? "min(1250px, 96vw)"
                       : activeTab === "addfunds"
                         ? "min(1250px, 96vw)"
-                        : activeTab === "conversions"
+                        : activeTab === "reviewtransfer"
+                          ? "min(1250px, 96vw)"
+                          : activeTab === "conversions"
                           ? "min(1250px, 96vw)"
                           : "1000px",
                 display: "flex",
@@ -1342,7 +1476,9 @@ const Layout = ({ children }) => {
                               ? "Wallet Reconciliation"
                               : activeTab === "addfunds"
                                 ? "Add Funds"
-                                : activeTab === "conversions"
+                                : activeTab === "reviewtransfer"
+                                  ? "Review & Authorize Transfer"
+                                  : activeTab === "conversions"
                                 ? "Verified QR Conversions"
                                 : currentView === "SETTLEMENT_DETAIL"
                                   ? "Executive Summary"
@@ -1388,6 +1524,8 @@ const Layout = ({ children }) => {
                           style={{ fontSize: "13px", color: "#64748b" }}
                         ></span>
                       ) : activeTab === "addfunds" ? (
+                        null
+                      ) : activeTab === "reviewtransfer" ? (
                         null
                       ) : activeTab === "conversions" ? (
                         <span
@@ -2969,6 +3107,306 @@ const Layout = ({ children }) => {
                           </div>
                         );
                       })()
+                    ) : activeTab === "reviewtransfer" ? (
+                      /* REVIEW TRANSFER CONTENT — mirrors the Review & Authorize Transfer page */
+                      (() => {
+                        const saved = loadAdFundsSelection();
+                        const snap = saved.snapshot || {};
+                        let reviewVerified = false;
+                        try {
+                          reviewVerified =
+                            sessionStorage.getItem(
+                              "ipauseads-review-transfer-verified",
+                            ) === "true";
+                        } catch {
+                          reviewVerified = false;
+                        }
+                        const capturedImage = getCapturedSnapshot();
+                        const formatDisplayAmount = (v) => {
+                          if (!v) return "—";
+                          const clean = String(v).replace(/^\$/, "");
+                          return `$${clean}${clean.includes(".") ? "" : ".00"}`;
+                        };
+                        const detailRows = [
+                          {
+                            label: "FROM",
+                            title: snap.fromLabel || "JPMorgan Chase Corporate Account",
+                            sub: snap.fromText || "—",
+                          },
+                          {
+                            label: "TO",
+                            title: snap.toLabel || "Starbucks iPause Brand Wallet",
+                            sub: snap.toText || "—",
+                          },
+                        ];
+                        return (
+                          <div>
+                            <div
+                              style={{
+                                display: "grid",
+                                gridTemplateColumns: "1fr 1fr",
+                                gap: "20px",
+                                alignItems: "stretch",
+                              }}
+                            >
+                              {/* LEFT: Transfer details */}
+                              <div
+                                style={{
+                                  border: "1px solid #e2e8f0",
+                                  borderRadius: "8px",
+                                  padding: "20px",
+                                  background: "#ffffff",
+                                  display: "flex",
+                                  flexDirection: "column",
+                                }}
+                              >
+                                {capturedImage ? (
+                                  <img
+                                    src={capturedImage}
+                                    alt="Add Funds Snapshot"
+                                    style={{
+                                      width: "100%",
+                                      height: "auto",
+                                      display: "block",
+                                      borderRadius: "8px",
+                                      border: "1px solid #e5e7eb",
+                                    }}
+                                  />
+                                ) : (
+                                  detailRows.map((r) => (
+                                    <div
+                                      key={r.label}
+                                      style={{
+                                        borderBottom: "1px solid #edf2f7",
+                                        padding: "10px 0",
+                                        display: "grid",
+                                        gridTemplateColumns: "140px 1fr",
+                                        alignItems: "start",
+                                      }}
+                                    >
+                                      <div
+                                        style={{
+                                          fontSize: "12px",
+                                          fontWeight: "700",
+                                          color: "#4a5568",
+                                          letterSpacing: "0.05em",
+                                          textTransform: "uppercase",
+                                          paddingTop: "2px",
+                                          fontFamily:
+                                            "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                        }}
+                                      >
+                                        {r.label}
+                                      </div>
+                                      <div
+                                        style={{
+                                          fontSize: "12px",
+                                          color: "#2d3748",
+                                          fontFamily:
+                                            "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                        }}
+                                      >
+                                        <div
+                                          style={{
+                                            fontWeight: "600",
+                                            color: "#4a5568",
+                                            marginBottom: "2px",
+                                          }}
+                                        >
+                                          {r.title}
+                                        </div>
+                                        <div>{r.sub}</div>
+                                      </div>
+                                    </div>
+                                  ))
+                                )}
+                                {!capturedImage && (
+                                  <div
+                                    style={{
+                                      padding: "10px 0 0 0",
+                                      display: "grid",
+                                      gridTemplateColumns: "140px 1fr",
+                                      alignItems: "start",
+                                    }}
+                                  >
+                                    <div
+                                      style={{
+                                        fontSize: "12px",
+                                        fontWeight: "700",
+                                        color: "#4a5568",
+                                        letterSpacing: "0.05em",
+                                        textTransform: "uppercase",
+                                        paddingTop: "2px",
+                                        fontFamily:
+                                          "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      }}
+                                    >
+                                      TRANSFER AMOUNT
+                                    </div>
+                                    <div
+                                      style={{
+                                        fontSize: "14px",
+                                        fontWeight: "700",
+                                        color: "#2d3748",
+                                        fontFamily:
+                                          "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      }}
+                                    >
+                                      {formatDisplayAmount(snap.amountText)}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* RIGHT: Second Authorized Verification */}
+                              <div
+                                style={{
+                                  border: "1px solid #e2e8f0",
+                                  borderRadius: "8px",
+                                  padding: "20px",
+                                  background: "#ffffff",
+                                  display: "flex",
+                                  flexDirection: "column",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  gap: "16px",
+                                }}
+                              >
+                                <h3
+                                  style={{
+                                    margin: 0,
+                                    fontSize: "13px",
+                                    fontWeight: "600",
+                                    color: "#1a365d",
+                                    textAlign: "center",
+                                    fontFamily:
+                                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  }}
+                                >
+                                  Second Authorized Verification For Transfer
+                                </h3>
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    backgroundColor: "#0a192f",
+                                    width: "fit-content",
+                                  }}
+                                >
+                                  <div
+                                    style={{
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                      backgroundColor: "#111111",
+                                    }}
+                                  >
+                                    <img
+                                      src={
+                                        reviewVerified
+                                          ? "/managefunds1.png"
+                                          : "/managefunds.png"
+                                      }
+                                      alt="Wallet with Red Padlock"
+                                      style={{
+                                        height: "60px",
+                                        objectFit: "contain",
+                                        display: "block",
+                                      }}
+                                    />
+                                  </div>
+                                  <div
+                                    style={{
+                                      display: "flex",
+                                      flexDirection: "column",
+                                      justifyContent: "center",
+                                      alignItems: "center",
+                                      backgroundColor: "#0c2238",
+                                      padding: "0 20px",
+                                    }}
+                                  >
+                                    <div
+                                      style={{
+                                        color: reviewVerified
+                                          ? "#63cc27"
+                                          : "#ffffff",
+                                        fontSize: "12px",
+                                        fontWeight: "bold",
+                                        textAlign: "center",
+                                        paddingBottom: "4px",
+                                      }}
+                                    >
+                                      {reviewVerified
+                                        ? "Verification Successful"
+                                        : "Access Verification"}
+                                    </div>
+                                    <div
+                                      style={{
+                                        color: reviewVerified
+                                          ? "#63cc27"
+                                          : "#ffffff",
+                                        fontSize: "10px",
+                                        fontWeight: "bold",
+                                        textAlign: "center",
+                                        paddingTop: "4px",
+                                      }}
+                                    >
+                                      click
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Action buttons */}
+                            <div
+                              style={{
+                                display: "flex",
+                                justifyContent: "center",
+                                gap: "16px",
+                                marginTop: "20px",
+                              }}
+                            >
+                              <button
+                                type="button"
+                                style={{
+                                  padding: "10px 24px",
+                                  borderRadius: "6px",
+                                  border: "1px solid #d1d5db",
+                                  background: "#ffffff",
+                                  cursor: "default",
+                                  fontSize: "12px",
+                                  fontWeight: "700",
+                                  letterSpacing: "0.03em",
+                                  color: "#6b7280",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                }}
+                              >
+                                CANCEL
+                              </button>
+                              <button
+                                type="button"
+                                style={{
+                                  padding: "10px 24px",
+                                  borderRadius: "6px",
+                                  border: "none",
+                                  background: reviewVerified ? "#147542" : "#9ca3af",
+                                  cursor: "default",
+                                  fontSize: "12px",
+                                  fontWeight: "700",
+                                  letterSpacing: "0.03em",
+                                  color: "#ffffff",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                }}
+                              >
+                                TRANSFER
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })()
                     ) : currentView === "SETTLEMENT_DETAIL" ? (
                       <div
                         id="layout-queue-modal-exec-summary"
@@ -3471,6 +3909,8 @@ const Layout = ({ children }) => {
                           handlePrint();
                         } else if (activeTab === "addfunds") {
                           handlePrintAddFunds();
+                        } else if (activeTab === "reviewtransfer") {
+                          handlePrintReviewTransfer();
                         } else {
                           const item = queuedItems[currentQueueIndex];
                           if (item) {
@@ -3589,6 +4029,8 @@ const Layout = ({ children }) => {
                           handlePrintExecSummary();
                         } else if (activeTab === "addfunds") {
                           handlePrintAddFunds();
+                        } else if (activeTab === "reviewtransfer") {
+                          handlePrintReviewTransfer();
                         } else if (
                           activeTab === "pause" ||
                           activeTab === "spotlight" ||

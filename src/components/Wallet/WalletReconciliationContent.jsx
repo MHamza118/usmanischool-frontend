@@ -470,7 +470,7 @@ const WalletReconciliationContent = ({
                       )}
                     </td>
                     <td className="revenue-distribution-cell">
-                      {onViewDetails && (
+                      {onViewDetails && (isTubi || isRoku) && (
                         <button
                           className="btn-view-details"
                           onClick={() => onViewDetails(pubName)}
