@@ -530,10 +530,8 @@ export default function AddFundsDashboard() {
                 <table className="custom-table">
                   <thead>
                     <tr>
-                      <th className="th-cell">
-                        <span>Date & Time</span>
-                        <ChevronDown className="icon-xxs" />
-                      </th>
+                      <th className="th-cell">Date</th>
+                      <th className="th-cell">Time</th>
                       <th className="th-cell">Amount</th>
                       <th className="th-cell">Status</th>
                       <th className="th-cell">Reference</th>
@@ -543,10 +541,8 @@ export default function AddFundsDashboard() {
                   <tbody>
                     {transfers.map((item, idx) => (
                       <tr key={idx} className="table-row">
-                        <td className="td-cell">
-                          <p className="td-primary">{item.date}</p>
-                          <p className="td-secondary">{item.time}</p>
-                        </td>
+                        <td className="td-cell td-primary">{item.date}</td>
+                        <td className="td-cell td-secondary">{item.time}</td>
                         <td className="td-cell td-primary">{item.amount}</td>
                         <td className="td-cell">
                           <span className="status-badge-inline">
