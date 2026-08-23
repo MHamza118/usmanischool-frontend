@@ -933,6 +933,8 @@ function Dashboard() {
     setShowQRCodeVideoModal,
     selectedQRCodeId,
     setSelectedQRCodeId,
+    modalVideoSrc,
+    setModalVideoSrc,
     selectedDate,
     setSelectedDate,
   } = useContext(QueueContext);
@@ -965,7 +967,6 @@ function Dashboard() {
     }
   }, [layoutQueueModalOpen, activeTab, currentView, execSummaryModalTarget]);
   const [showVerifiedModal, setShowVerifiedModal] = useState(false);
-  const [modalVideoSrc, setModalVideoSrc] = useState(null);
   const [currentQueueIndex, setCurrentQueueIndex] = useState(0);
   const [activeQualityControl, setActiveQualityControl] = useState(null); // Track active quality control inline view
   const [scansData, setScansData] = useState([]);

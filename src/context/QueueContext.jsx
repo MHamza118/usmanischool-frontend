@@ -16,6 +16,7 @@ export const QueueProvider = ({ children }) => {
   const [selectedMetric, setSelectedMetric] = useState(null);
   const [showQRCodeVideoModal, setShowQRCodeVideoModal] = useState(false);
   const [selectedQRCodeId, setSelectedQRCodeId] = useState(null);
+  const [modalVideoSrc, setModalVideoSrc] = useState(null);
   const [spotlightMetricInModal, setSpotlightMetricInModal] = useState(null);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [breadcrumbOverride, setBreadcrumbOverride] = useState(null);
@@ -29,7 +30,7 @@ export const QueueProvider = ({ children }) => {
   const [currentView, setCurrentView] = useState('MAIN_TABLE');
 
   return (
-    <QueueContext.Provider value={{ queueCount, setQueueCount, queuedItems, setQueuedItems, showLedger, setShowLedger, showQueueModal, setShowQueueModal, activeTab, setActiveTab, pauseReportData, setPauseReportData, spotlightReportData, setSpotlightReportData, walletReportData, setWalletReportData, conversionsReportData, setConversionsReportData, onBackCallback, setOnBackCallback, selectedMetric, setSelectedMetric, showQRCodeVideoModal, setShowQRCodeVideoModal, selectedQRCodeId, setSelectedQRCodeId, spotlightMetricInModal, setSpotlightMetricInModal, selectedDate, setSelectedDate, breadcrumbOverride, setBreadcrumbOverride, hasUnreadNotifications, setHasUnreadNotifications, showInlineMessages, setShowInlineMessages, conversionsPage, setConversionsPage, conversionsTotalPages, setConversionsTotalPages, conversionsPageCount, setConversionsPageCount, totalScansCount, setTotalScansCount, todayScansCount, setTodayScansCount, currentView, setCurrentView }}>
+    <QueueContext.Provider value={{ queueCount, setQueueCount, queuedItems, setQueuedItems, showLedger, setShowLedger, showQueueModal, setShowQueueModal, activeTab, setActiveTab, pauseReportData, setPauseReportData, spotlightReportData, setSpotlightReportData, walletReportData, setWalletReportData, conversionsReportData, setConversionsReportData, onBackCallback, setOnBackCallback, selectedMetric, setSelectedMetric, showQRCodeVideoModal, setShowQRCodeVideoModal, selectedQRCodeId, setSelectedQRCodeId, modalVideoSrc, setModalVideoSrc, spotlightMetricInModal, setSpotlightMetricInModal, selectedDate, setSelectedDate, breadcrumbOverride, setBreadcrumbOverride, hasUnreadNotifications, setHasUnreadNotifications, showInlineMessages, setShowInlineMessages, conversionsPage, setConversionsPage, conversionsTotalPages, setConversionsTotalPages, conversionsPageCount, setConversionsPageCount, totalScansCount, setTotalScansCount, todayScansCount, setTodayScansCount, currentView, setCurrentView }}>
       {children}
     </QueueContext.Provider>
   );
