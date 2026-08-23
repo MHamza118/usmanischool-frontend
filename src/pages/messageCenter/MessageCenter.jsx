@@ -1,9 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 
 import './MessageCenter.css';
+import { QueueContext } from '../../context/QueueContext';
 
 export default function MessageCenter() {
+  const { setActiveTab } = useContext(QueueContext);
   const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+  useEffect(() => {
+    setActiveTab('messages');
+    return () => setActiveTab(null);
+  }, [setActiveTab]);
+
   const firstName = (user?.fullName || "User").split(" ")[0];
   const today = new Date();
   const [selectedDate, setSelectedDate] = useState(today);

@@ -87,6 +87,8 @@ const Layout = ({ children }) => {
   const currentView = queueContext?.currentView || "MAIN_TABLE";
   const pageContainerRef = useRef(null);
   const location = useLocation();
+  const isLedgerAgenda =
+    !activeTab && location.pathname === "/dashboard";
 
   // Handle window resize for responsive sidebar
   useEffect(() => {
@@ -1495,6 +1497,194 @@ const Layout = ({ children }) => {
     }, 500);
   };
 
+  const handlePrintLedgerAgenda = () => {
+    const agendaDate = (selectedDate || new Date()).toLocaleDateString("en-US");
+    const printDate = new Date().toLocaleString();
+
+    const ledgerHTML = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Performance Ledger Agenda</title>
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+            @media print {
+              @page { margin: 10mm; size: A4; }
+              body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            }
+            .header { margin-bottom: 24px; text-align: center; border-bottom: 3px solid #112c4e; padding-bottom: 16px; }
+            .header h1 { font-size: 24px; font-weight: 700; color: #112c4e; margin-bottom: 8px; text-align: center; }
+            .header p { font-size: 12px; color: #64748b; }
+            .agenda-box { border: 2px solid #000000; background: #ffffff; padding: 24px; font-size: 20px; font-weight: 700; color: #000000; text-align: center; max-width: 320px; margin: 32px auto; }
+            .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>Performance Ledger Agenda</h1>
+            <p>Generated on ${printDate}</p>
+          </div>
+
+          <div class="agenda-box">${agendaDate}</div>
+
+          <div class="footer">
+            <p>iPause Ads — Performance Ledger Agenda</p>
+            <p>Generated ${printDate}</p>
+          </div>
+        </body>
+      </html>
+    `;
+
+    const existingIframe = document.getElementById("print-iframe");
+    if (existingIframe) existingIframe.remove();
+
+    const iframe = document.createElement("iframe");
+    iframe.id = "print-iframe";
+    iframe.style.position = "fixed";
+    iframe.style.top = "-9999px";
+    iframe.style.left = "-9999px";
+    iframe.style.width = "1px";
+    iframe.style.height = "1px";
+    iframe.style.border = "none";
+    iframe.style.opacity = "0";
+    document.body.appendChild(iframe);
+
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(ledgerHTML);
+    iframe.contentDocument.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => {
+        iframe.remove();
+      }, 1000);
+    }, 500);
+  };
+
+  const handlePrintMessages = () => {
+    const statusItems = [
+      "Timestamps Operations",
+      "QR Code Routing Operational",
+      "Verified Conversions Operational",
+      "Attention Spotlight Operational",
+      "Your Wallet Operational",
+    ];
+
+    const now = new Date();
+    const dateLabel = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
+    const printDate = new Date().toLocaleString();
+
+    const statusRowsHTML = statusItems
+      .map(
+        (item) => `
+        <tr>
+          <td style="text-align: left;">${item}</td>
+          <td style="text-align: center;">&#10003; Operational</td>
+        </tr>
+      `,
+      )
+      .join("");
+
+    const messagesHTML = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Message Center</title>
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+            @media print {
+              @page { margin: 10mm; size: A4; }
+              body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            }
+            .header { margin-bottom: 24px; text-align: center; }
+            .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; text-align: center; }
+            .header p { font-size: 12px; color: #64748b; }
+            .section-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 12px; margin-top: 24px; }
+            table { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin-bottom: 24px; font-size: 11px; }
+            th { background: #e8e8e8; padding: 10px 14px; text-align: left; font-weight: 700; color: #000000; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+            td { padding: 10px 14px; color: #1e293b; background: #e8e8e8; text-align: left; font-size: 11px; }
+            .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>Message Center</h1>
+            <p>Generated on ${printDate}</p>
+          </div>
+
+          <div class="section-title">System updates</div>
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align: left;">Service</th>
+                <th style="text-align: center;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${statusRowsHTML}
+            </tbody>
+          </table>
+
+          <div class="section-title">Messages</div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 30%; text-align: left;">Category</th>
+                <th style="text-align: left;">Update</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight: 700;">Personal</td>
+                <td>No new personal messages</td>
+              </tr>
+              <tr>
+                <td style="font-weight: 700;">General</td>
+                <td>No new general messages</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p style="font-size: 11px; color: #64748b;">As of ${dateLabel}</p>
+
+          <div class="footer">
+            <p>iPause Ads — Message Center Report</p>
+            <p>Generated ${printDate}</p>
+          </div>
+        </body>
+      </html>
+    `;
+
+    const existingIframe = document.getElementById("print-iframe");
+    if (existingIframe) existingIframe.remove();
+
+    const iframe = document.createElement("iframe");
+    iframe.id = "print-iframe";
+    iframe.style.position = "fixed";
+    iframe.style.top = "-9999px";
+    iframe.style.left = "-9999px";
+    iframe.style.width = "1px";
+    iframe.style.height = "1px";
+    iframe.style.border = "none";
+    iframe.style.opacity = "0";
+    document.body.appendChild(iframe);
+
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(messagesHTML);
+    iframe.contentDocument.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => {
+        iframe.remove();
+      }, 1000);
+    }, 500);
+  };
+
   const handleExportAllSaved = () => {
     if (savedItems.length === 0) {
       alert("No saved items to export");
@@ -1745,11 +1935,15 @@ const Layout = ({ children }) => {
                                     ? "Guide & Insights"
                                     : activeTab === "accountprofile"
                                       ? "Account Profile"
-                                      : activeTab === "conversions"
+                                      : activeTab === "messages"
+                                        ? "Message Center"
+                                        : activeTab === "conversions"
                                 ? "Verified QR Conversions"
                                 : currentView === "SETTLEMENT_DETAIL"
                                   ? "Executive Summary"
-                                  : "Conversion Logs"}
+                                  : isLedgerAgenda
+                                    ? "Performance Ledger Agenda"
+                                    : "Conversion Logs"}
                       </h2>
                       {currentView === "SETTLEMENT_DETAIL" && (
                         <button
@@ -1798,13 +1992,17 @@ const Layout = ({ children }) => {
                         null
                       ) : activeTab === "accountprofile" ? (
                         null
+                      ) : activeTab === "messages" ? (
+                        null
                       ) : activeTab === "conversions" ? (
                         <span
                           style={{ fontSize: "13px", color: "#64748b" }}
                         >
                           Aggregate From [{todayScansCount}] Verified Conversions
                         </span>
-                    ) : currentView === "SETTLEMENT_DETAIL" ? (
+                      ) : isLedgerAgenda ? (
+                        null
+                      ) : currentView === "SETTLEMENT_DETAIL" ? (
                         null
                       ) : (
                         <span style={{ fontSize: "13px", color: "#64748b" }}>
@@ -4023,6 +4221,249 @@ const Layout = ({ children }) => {
                           </div>
                         );
                       })()
+                    ) : activeTab === "messages" ? (
+                      /* MESSAGE CENTER CONTENT — mirrors the Message Center page */
+                      (() => {
+                        const aptos =
+                          "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+                        const statusItems = [
+                          "Timestamps Operations",
+                          "QR Code Routing Operational",
+                          "Verified Conversions Operational",
+                          "Attention Spotlight Operational",
+                          "Your Wallet Operational",
+                        ];
+                        const now = new Date();
+                        const dateLabel = `${
+                          now.getMonth() + 1
+                        }/${now.getDate()}/${now.getFullYear()}`;
+                        return (
+                          <div
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns: "1fr 1fr",
+                              gap: "20px",
+                              alignItems: "start",
+                            }}
+                          >
+                            {/* LEFT: System updates */}
+                            <div
+                              style={{
+                                border: "1px solid #e2e8f0",
+                                borderRadius: "8px",
+                                padding: "20px",
+                                background: "#ffffff",
+                              }}
+                            >
+                              <div
+                                style={{
+                                  fontSize: "15px",
+                                  fontWeight: "700",
+                                  color: "#0f172a",
+                                  marginBottom: "8px",
+                                  fontFamily: aptos,
+                                }}
+                              >
+                                System updates
+                              </div>
+                              <hr
+                                style={{
+                                  border: "none",
+                                  borderTop: "1px solid #e2e8f0",
+                                  margin: "0 0 12px 0",
+                                }}
+                              />
+                              <ul
+                                style={{
+                                  listStyle: "none",
+                                  margin: 0,
+                                  padding: 0,
+                                  display: "flex",
+                                  flexDirection: "column",
+                                  gap: "10px",
+                                }}
+                              >
+                                {statusItems.map((item, i) => (
+                                  <li
+                                    key={i}
+                                    style={{
+                                      fontSize: "12px",
+                                      color: "#1e293b",
+                                      fontFamily: aptos,
+                                    }}
+                                  >
+                                    {item}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            {/* RIGHT: Messages box */}
+                            <div
+                              style={{
+                                border: "1px solid #e2e8f0",
+                                borderRadius: "8px",
+                                padding: "20px",
+                                background: "#ffffff",
+                              }}
+                            >
+                              <div
+                                style={{
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  alignItems: "center",
+                                  marginBottom: "14px",
+                                }}
+                              >
+                                <span
+                                  style={{
+                                    fontSize: "15px",
+                                    fontWeight: "700",
+                                    color: "#0f172a",
+                                    fontFamily: aptos,
+                                  }}
+                                >
+                                  Messages
+                                </span>
+                                <span
+                                  style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: "6px",
+                                    border: "1px solid #d1d5db",
+                                    borderRadius: "6px",
+                                    padding: "5px 10px",
+                                    fontSize: "12px",
+                                    fontWeight: 600,
+                                    color: "#1e293b",
+                                    fontFamily: aptos,
+                                  }}
+                                >
+                                  <img
+                                    src="/calendar.png"
+                                    alt="Calendar"
+                                    style={{ width: "13px", height: "13px" }}
+                                  />
+                                  {dateLabel}
+                                </span>
+                              </div>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  flexDirection: "column",
+                                  gap: "12px",
+                                }}
+                              >
+                                <div>
+                                  <div
+                                    style={{
+                                      fontSize: "12px",
+                                      fontWeight: "700",
+                                      color: "#1e293b",
+                                      marginBottom: "2px",
+                                      fontFamily: aptos,
+                                    }}
+                                  >
+                                    Personal:
+                                  </div>
+                                  <div
+                                    style={{
+                                      fontSize: "12px",
+                                      color: "#64748b",
+                                      fontFamily: aptos,
+                                    }}
+                                  >
+                                    No new personal messages
+                                  </div>
+                                </div>
+                                <div>
+                                  <div
+                                    style={{
+                                      fontSize: "12px",
+                                      fontWeight: "700",
+                                      color: "#1e293b",
+                                      marginBottom: "2px",
+                                      fontFamily: aptos,
+                                    }}
+                                  >
+                                    General:
+                                  </div>
+                                  <div
+                                    style={{
+                                      fontSize: "12px",
+                                      color: "#64748b",
+                                      fontFamily: aptos,
+                                    }}
+                                  >
+                                    No new general messages
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })()
+                    ) : isLedgerAgenda ? (
+                      /* PERFORMANCE LEDGER AGENDA CONTENT — mirrors the dashboard */
+                      <div style={{ padding: "8px" }}>
+                        <div
+                          style={{
+                            position: "relative",
+                            height: "360px",
+                            borderRadius: "8px",
+                            overflow: "hidden",
+                            border: "1px solid #e2e8f0",
+                          }}
+                        >
+                          <video
+                            autoPlay
+                            muted
+                            loop
+                            playsInline
+                            style={{
+                              position: "absolute",
+                              top: 0,
+                              left: 0,
+                              width: "100%",
+                              height: "100%",
+                              objectFit: "cover",
+                              zIndex: 0,
+                              opacity: 1,
+                            }}
+                          >
+                            <source src="/background.mp4" type="video/mp4" />
+                          </video>
+                          <div
+                            style={{
+                              position: "absolute",
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              zIndex: 1,
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                            }}
+                          >
+                            <h2
+                              style={{
+                                fontSize: "22px",
+                                fontWeight: "bold",
+                                color: "#ffffff",
+                                margin: 0,
+                                letterSpacing: "0.5px",
+                                fontFamily:
+                                  "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              }}
+                            >
+                              {(selectedDate || new Date()).toLocaleDateString(
+                                "en-US",
+                              )}
+                            </h2>
+                          </div>
+                        </div>
+                      </div>
                     ) : currentView === "SETTLEMENT_DETAIL" ? (
                       <div
                         id="layout-queue-modal-exec-summary"
@@ -4531,6 +4972,10 @@ const Layout = ({ children }) => {
                           handlePrintGuide();
                         } else if (activeTab === "accountprofile") {
                           handlePrintAccountProfile();
+                        } else if (activeTab === "messages") {
+                          handlePrintMessages();
+                        } else if (isLedgerAgenda) {
+                          handlePrintLedgerAgenda();
                         } else {
                           const item = queuedItems[currentQueueIndex];
                           if (item) {
@@ -4655,6 +5100,10 @@ const Layout = ({ children }) => {
                           handlePrintGuide();
                         } else if (activeTab === "accountprofile") {
                           handlePrintAccountProfile();
+                        } else if (activeTab === "messages") {
+                          handlePrintMessages();
+                        } else if (isLedgerAgenda) {
+                          handlePrintLedgerAgenda();
                         } else if (
                           activeTab === "pause" ||
                           activeTab === "spotlight" ||
