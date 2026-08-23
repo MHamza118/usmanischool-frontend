@@ -118,6 +118,7 @@ const TopBar = ({
     localStorage.removeItem("user");
     sessionStorage.removeItem("ipauseads-wallet-access-verified");
     sessionStorage.removeItem("ipauseads-review-transfer-verified");
+    sessionStorage.removeItem("ipauseads-addfunds-verified");
     navigate("/login");
   };
 

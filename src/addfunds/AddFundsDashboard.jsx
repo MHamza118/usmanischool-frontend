@@ -49,7 +49,9 @@ export default function AddFundsDashboard() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [printMsg, setPrintMsg] = useState("");
-  const [walletAccessVerified, setWalletAccessVerified] = useState(false);
+  const [walletAccessVerified, setWalletAccessVerified] = useState(
+    sessionStorage.getItem(WALLET_ACCESS_STORAGE_KEY) === "true",
+  );
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [otpPhone, setOtpPhone] = useState("");
   const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);
@@ -266,8 +268,8 @@ export default function AddFundsDashboard() {
       })()
     : transfers;
 
-  const handlePrintTransfers = () => {
-    const rowsHTML = transfers
+  const printRows = (rows) => {
+    const rowsHTML = rows
       .map(
         (t) => `
         <tr>
@@ -359,6 +361,15 @@ export default function AddFundsDashboard() {
         iframe.remove();
       }, 1000);
     }, 500);
+  };
+
+  const handlePrintRow = (item) => {
+    if (!walletAccessVerified) {
+      setPrintMsg("Please verify via OTP to enable printing.");
+      return;
+    }
+    setPrintMsg("");
+    printRows([item]);
   };
 
   const handleReviewTransfer = async () => {
@@ -673,29 +684,6 @@ export default function AddFundsDashboard() {
                       onClick={(e) => e.stopPropagation()}
                     />
                   </div>
-                  <div className="afd-dropdown-row afd-search-row afd-print-row">
-                    <Printer className="afd-print-icon" />
-                    <button
-                      className="btn-print"
-                      style={
-                        !walletAccessVerified
-                          ? { opacity: 0.5, cursor: "not-allowed" }
-                          : undefined
-                      }
-                      onClick={() => {
-                        if (!walletAccessVerified) {
-                          setPrintMsg(
-                            "Please verify via OTP to enable printing.",
-                          );
-                          return;
-                        }
-                        setPrintMsg("");
-                        handlePrintTransfers();
-                      }}
-                    >
-                      <span>PRINT</span>
-                    </button>
-                  </div>
                 </div>
               </div>
 
@@ -726,7 +714,13 @@ export default function AddFundsDashboard() {
                         </td>
                         <td className="td-cell td-ref">{item.ref}</td>
                         <td className="td-cell text-right">
-                          <button className="btn-action-icon">
+                          <button
+                            className="btn-action-icon"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handlePrintRow(item);
+                            }}
+                          >
                             <Printer className="icon-xs" />
                           </button>
                         </td>
