@@ -135,7 +135,7 @@ const TopBar = ({
   const getBreadcrumbText = () => {
     if (breadcrumbOverride) return breadcrumbOverride;
 
-    if (selectedMetric) {
+    if (selectedMetric && activeTab === "spotlight") {
       const metricNames = {
         a2ar: "A2AR Attention to Action Rate",
         arv: "ARV Attention Response Velocity",

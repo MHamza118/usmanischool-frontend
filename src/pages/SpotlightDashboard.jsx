@@ -80,7 +80,10 @@ export default function SpotlightDashboard() {
   // Set activeTab to spotlight in context when this page mounts
   useEffect(() => {
     setActiveTab('spotlight');
-    return () => setActiveTab(null);
+    return () => {
+      setActiveTab(null);
+      setContextSelectedMetric(null);
+    };
   }, []);
 
   // Set onBackCallback when viewing metric details
