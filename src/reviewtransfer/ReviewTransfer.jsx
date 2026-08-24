@@ -96,11 +96,16 @@ export default function ReviewTransfer() {
   });
   const [showPrintMsg, setShowPrintMsg] = useState(false);
   const [transferClicked, setTransferClicked] = useState(false);
+  const [transferLoading, setTransferLoading] = useState(false);
   const printMsgTimer = useRef(null);
+  const transferTimer = useRef(null);
   const otpRefs = useRef([]);
 
   useEffect(() => {
-    return () => clearTimeout(printMsgTimer.current);
+    return () => {
+      clearTimeout(printMsgTimer.current);
+      clearTimeout(transferTimer.current);
+    };
   }, []);
 
   useEffect(() => {
@@ -364,6 +369,15 @@ export default function ReviewTransfer() {
     }, 500);
   };
 
+  const handleTransfer = () => {
+    if (!walletAccessVerified || transferLoading) return;
+    setTransferLoading(true);
+    transferTimer.current = setTimeout(() => {
+      setTransferLoading(false);
+      setTransferClicked(true);
+    }, 1800);
+  };
+
   return (
     <div>
       <TransparencyHeader />
@@ -532,12 +546,20 @@ export default function ReviewTransfer() {
           {/* Action Buttons */}
           <div className="action-buttons">
             <button className="btn btn-cancel">CANCEL</button>
-            <button
-              className={`btn btn-transfer${walletAccessVerified ? " verified" : ""}`}
-              onClick={() => setTransferClicked(true)}
-            >
-              TRANSFER
-            </button>
+              <button
+                className={`btn btn-transfer${walletAccessVerified ? " verified" : ""}${transferLoading ? " loading" : ""}`}
+                onClick={handleTransfer}
+                disabled={!walletAccessVerified || transferLoading}
+              >
+                {transferLoading ? (
+                  <>
+                    <span className="transfer-spinner" aria-hidden="true" />
+                    <span style={{ marginLeft: 8 }}>Processing…</span>
+                  </>
+                ) : (
+                  "TRANSFER"
+                )}
+              </button>
           </div>
         </div>
       </div>
