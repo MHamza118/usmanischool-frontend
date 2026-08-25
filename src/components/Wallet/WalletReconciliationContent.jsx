@@ -4,6 +4,7 @@ import "../../pages/WalletActivity.css";
 
 export const RATE_MIN = 0.05;
 export const RATE_MAX = 10;
+export const RATE_DEFAULT = 5;
 
 // Strings are clamped live to [RATE_MIN, RATE_MAX] so out-of-range values can
 // never be displayed or persisted (empty/zero-prefix strings are allowed while typing).
@@ -48,10 +49,10 @@ export const getPublisherRowData = (
   const conversionRate = (() => {
     const raw = editableRates?.[pubName];
     if (raw === undefined || raw === null || String(raw).trim() === "")
-      return RATE_MIN;
+      return RATE_DEFAULT;
     const n = Number(raw);
     return Number.isNaN(n)
-      ? RATE_MIN
+      ? RATE_DEFAULT
       : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
   })();
   const pauseCell = isTubi
@@ -431,7 +432,7 @@ const WalletReconciliationContent = ({
                   editableRates?.[pubName] !== undefined &&
                   editableRates?.[pubName] !== null
                     ? editableRates[pubName]
-                    : "0.05";
+                    : RATE_DEFAULT.toFixed(2);
                 const cpcvValue =
                   editableCpcv?.[pubName] !== undefined &&
                   editableCpcv?.[pubName] !== null
