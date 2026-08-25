@@ -706,7 +706,7 @@ export default function AddFundsDashboard() {
                   <tbody>
                     {displayedTransfers.length === 0 ? (
                       Array.from({ length: 5 }).map((_, i) => (
-                        <tr key={`empty-${i}`} className="table-row empty-row">
+                        <tr key={`empty-${i}`} className="table-row">
                           <td className="td-cell" colSpan={6}>
                             &nbsp;
                           </td>
@@ -719,10 +719,7 @@ export default function AddFundsDashboard() {
                           <td className="td-cell td-secondary">{item.time}</td>
                           <td className="td-cell td-primary">{item.amount}</td>
                           <td className="td-cell">
-                            <span className="status-badge-inline">
-                              <span className="status-dot-sm"></span>
-                              <span className="status-text-sm">{item.status}</span>
-                            </span>
+                            <span className="status-text-sm">{item.status}</span>
                           </td>
                           <td className="td-cell td-ref">{item.ref}</td>
                           <td className="td-cell text-right">

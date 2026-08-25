@@ -394,7 +394,8 @@ export default function ReviewTransfer() {
           hour: "numeric",
           minute: "2-digit",
         });
-        const amount = formatDisplayAmount(snap.amountText);
+        const rawAmount = snap.amountText || saved.amountValue || "$200,000";
+        const amount = formatDisplayAmount(rawAmount);
         const ref = `TRF-${Math.floor(10000 + Math.random() * 89999)}`;
         existing.unshift({ date, time, amount, status: "Completed", ref });
         sessionStorage.setItem(

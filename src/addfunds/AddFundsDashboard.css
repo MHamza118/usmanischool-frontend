@@ -418,12 +418,6 @@
   background-color: rgba(249, 250, 251, 0.5);
 }
 
-.empty-row td {
-  background-color: #f3f4f6;
-  border-bottom: 1px solid #e5e7eb;
-  height: 44px;
-}
-
 .td-cell {
   padding: 12px 8px;
   font-size: 12px;
