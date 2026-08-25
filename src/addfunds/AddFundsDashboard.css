@@ -413,17 +413,14 @@
 
 .table-row {
   transition: background-color 0.2s;
-}
-
-.table-row.data-row {
   background-color: #e8e8e8;
 }
 
-.table-row.data-row:hover {
+.table-row:hover {
   background-color: #e8e8e8;
 }
 
-.table-row.data-row .td-cell {
+.table-row .td-cell {
   background-color: #e8e8e8;
 }
 
