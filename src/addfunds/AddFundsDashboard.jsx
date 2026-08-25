@@ -11,7 +11,6 @@ import html2canvas from "html2canvas";
 import TransparencyHeader from "../components/TransparencyHeader/TransparencyHeader";
 import { setCapturedSnapshot } from "../services/captureStore";
 import { QueueContext } from "../context/QueueContext";
-import api from "../services/api";
 
 const ADFUNDS_STORAGE_KEY = "ipauseads-addfunds-selection";
 
@@ -616,8 +615,6 @@ export default function AddFundsDashboard() {
                 <ChevronRight className="icon-sm" />
               </button>
             </div>
-
-            {/* OTP / Wallet Verification Modal */}
 
           </div>
 
