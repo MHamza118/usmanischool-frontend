@@ -1,23 +1,19 @@
-import {
+﻿import {
   Printer,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  CheckCircle,
 } from "lucide-react";
 import "./AddFundsDashboard.css";
 import { useState, useEffect, useRef, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import html2canvas from "html2canvas";
-import PhoneInput from "react-phone-number-input";
-import "react-phone-number-input/style.css";
 import TransparencyHeader from "../components/TransparencyHeader/TransparencyHeader";
 import { setCapturedSnapshot } from "../services/captureStore";
 import { QueueContext } from "../context/QueueContext";
 import api from "../services/api";
 
 const ADFUNDS_STORAGE_KEY = "ipauseads-addfunds-selection";
-const WALLET_ACCESS_STORAGE_KEY = "ipauseads-addfunds-verified";
 
 const loadAdFundsSelection = () => {
   try {
@@ -48,17 +44,6 @@ export default function AddFundsDashboard() {
   const formCardRef = useRef(null);
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [printMsg, setPrintMsg] = useState("");
-  const [walletAccessVerified, setWalletAccessVerified] = useState(
-    sessionStorage.getItem(WALLET_ACCESS_STORAGE_KEY) === "true",
-  );
-  const [showOtpModal, setShowOtpModal] = useState(false);
-  const [otpPhone, setOtpPhone] = useState("");
-  const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);
-  const [otpStep, setOtpStep] = useState("phone");
-  const [otpLoading, setOtpLoading] = useState(false);
-  const [otpError, setOtpError] = useState("");
-  const otpRefs = useRef([]);
 
   const fromOptions = [
     { number: "110-37-69428", holding: "HOLDING 001" },
@@ -153,113 +138,7 @@ export default function AddFundsDashboard() {
 
   const completedTransfers = loadCompletedTransfers();
 
-  const openOtpModal = () => {
-    setOtpPhone("");
-    setOtpDigits(["", "", "", "", "", ""]);
-    setOtpError("");
-    setOtpStep("phone");
-    setShowOtpModal(true);
-  };
-
-  const closeOtpModal = () => setShowOtpModal(false);
-
-  const handleSendOtp = async () => {
-    setOtpError("");
-    if (!otpPhone.trim()) {
-      setOtpError("Please enter a phone number.");
-      return;
-    }
-    setOtpLoading(true);
-    try {
-      const res = await api.post("/api/otp/send", { phoneNumber: otpPhone.trim() });
-      if (res.data.success) {
-        setOtpStep("code");
-      } else {
-        setOtpError(res.data.message || "Failed to send OTP.");
-      }
-    } catch (err) {
-      setOtpError(
-        err.response?.data?.message || "Failed to send OTP. Please try again.",
-      );
-    } finally {
-      setOtpLoading(false);
-    }
-  };
-
-  const handleVerifyCode = async () => {
-    setOtpError("");
-    const code = otpDigits.join("");
-    if (code.length !== 6) {
-      setOtpError("Please enter the 6-digit verification code.");
-      return;
-    }
-    setOtpLoading(true);
-    try {
-      const res = await api.post("/api/otp/verify", {
-        phoneNumber: otpPhone.trim(),
-        code: code.trim(),
-      });
-      if (res.data.success) {
-        setWalletAccessVerified(true);
-        try {
-          sessionStorage.setItem(WALLET_ACCESS_STORAGE_KEY, "true");
-        } catch {
-          // ignore storage errors
-        }
-        setOtpStep("verified");
-        setPrintMsg("");
-        setTimeout(() => setShowOtpModal(false), 1500);
-      } else {
-        setOtpError(res.data.message || "Invalid code.");
-      }
-    } catch (err) {
-      setOtpError(
-        err.response?.data?.message || "Verification failed. Please try again.",
-      );
-    } finally {
-      setOtpLoading(false);
-    }
-  };
-
-  const handleOtpDigitChange = (index, value) => {
-    const digit = value.replace(/\D/g, "").slice(-1);
-    setOtpDigits((prev) => {
-      const next = [...prev];
-      next[index] = digit;
-      return next;
-    });
-    if (digit && index < 5) otpRefs.current[index + 1]?.focus();
-  };
-
-  const handleOtpKeyDown = (index, e) => {
-    if (e.key === "Backspace" && !otpDigits[index] && index > 0) {
-      otpRefs.current[index - 1]?.focus();
-    }
-  };
-
-  const handleOtpPaste = (index, e) => {
-    const text = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-    if (!text) return;
-    e.preventDefault();
-    setOtpDigits((prev) => {
-      const next = [...prev];
-      text.split("").forEach((ch, j) => {
-        next[j] = ch;
-      });
-      return next;
-    });
-    otpRefs.current[Math.min(text.length, 5)]?.focus();
-  };
-
-  const handleSearch = () => {
-    if (!walletAccessVerified) {
-      openOtpModal();
-    }
-  };
-
-  const blurStyle = walletAccessVerified
-    ? undefined
-    : { filter: "blur(8px)", pointerEvents: "none", userSelect: "none" };
+  const handleSearch = () => {};
 
   const displayedTransfers = (() => {
     const term = searchTerm.trim().toLowerCase();
@@ -332,7 +211,7 @@ export default function AddFundsDashboard() {
           </table>
 
           <div class="footer">
-            <p>iPause Ads — Search Transfers Report</p>
+            <p>iPause Ads â€” Search Transfers Report</p>
             <p>Generated ${printDate}</p>
           </div>
         </body>
@@ -367,11 +246,6 @@ export default function AddFundsDashboard() {
   };
 
   const handlePrintRow = (item) => {
-    if (!walletAccessVerified) {
-      setPrintMsg("Please verify via OTP to enable printing.");
-      return;
-    }
-    setPrintMsg("");
     printRows([item]);
   };
 
@@ -657,19 +531,6 @@ export default function AddFundsDashboard() {
               <div>
                 <h2 className="section-title">Search Transfers</h2>
 
-                {printMsg && (
-                  <div
-                    style={{
-                      color: "#dc2626",
-                      fontSize: "12px",
-                      fontWeight: 600,
-                      margin: "0 0 12px",
-                    }}
-                  >
-                    {printMsg}
-                  </div>
-                )}
-
                 <div className="table-controls-row">
                   <div
                     className="afd-dropdown-row afd-search-row"
@@ -691,7 +552,7 @@ export default function AddFundsDashboard() {
               </div>
 
               {/* Table */}
-              <div className="table-responsive" style={blurStyle}>
+              <div className="table-responsive">
                 <table className="custom-table">
                   <thead>
                     <tr>
@@ -742,7 +603,7 @@ export default function AddFundsDashboard() {
             </div>
 
             {/* Pagination */}
-            <div className="pagination-container" style={blurStyle}>
+            <div className="pagination-container">
               <button className="pagination-btn">
                 <ChevronLeft className="icon-sm" />
               </button>
@@ -757,282 +618,6 @@ export default function AddFundsDashboard() {
             </div>
 
             {/* OTP / Wallet Verification Modal */}
-            {showOtpModal && (
-              <div
-                onClick={closeOtpModal}
-                style={{
-                  position: "fixed",
-                  inset: 0,
-                  backgroundColor: "rgba(0,0,0,0.5)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  zIndex: 3000,
-                }}
-              >
-                <div
-                  onClick={(e) => e.stopPropagation()}
-                  style={{
-                    backgroundColor: "#ffffff",
-                    borderRadius: "8px",
-                    width: "380px",
-                    maxWidth: "90%",
-                    overflow: "hidden",
-                    fontFamily:
-                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      padding: "16px 20px",
-                      borderBottom: "1px solid #e5e7eb",
-                    }}
-                  >
-                    <h2
-                      style={{
-                        fontSize: "18px",
-                        fontWeight: "700",
-                        color: "#0f172a",
-                        margin: 0,
-                      }}
-                    >
-                      Wallet Verification
-                    </h2>
-                    <button
-                      onClick={closeOtpModal}
-                      style={{
-                        background: "none",
-                        border: "none",
-                        fontSize: "18px",
-                        cursor: "pointer",
-                        color: "#64748b",
-                      }}
-                    >
-                      ✕
-                    </button>
-                  </div>
-                  <div style={{ height: "3px", backgroundColor: "#fbbf24" }} />
-                  <div style={{ padding: "24px 20px" }}>
-                    {otpStep === "phone" && (
-                      <>
-                        <p
-                          style={{
-                            fontSize: "13px",
-                            color: "#475569",
-                            textAlign: "center",
-                            margin: "0 0 16px",
-                          }}
-                        >
-                          Enter your phone number to receive a one-time
-                          verification code via SMS.
-                        </p>
-                        <label
-                          style={{
-                            display: "block",
-                            fontSize: "12px",
-                            fontWeight: "700",
-                            color: "#1e293b",
-                            marginBottom: "6px",
-                          }}
-                        >
-                          Phone Number
-                        </label>
-                        <div style={{ width: "100%", marginBottom: "6px" }}>
-                          <PhoneInput
-                            international
-                            countryCallingCodeEditable={false}
-                            defaultCountry="US"
-                            value={otpPhone}
-                            onChange={setOtpPhone}
-                            disabled={otpLoading}
-                          />
-                        </div>
-                        <p
-                          style={{
-                            fontSize: "11px",
-                            color: "#94a3b8",
-                            margin: "0 0 12px",
-                          }}
-                        >
-                          Select your country and enter your phone number
-                        </p>
-                        {otpError && (
-                          <div
-                            style={{
-                              color: "#dc2626",
-                              fontSize: "12px",
-                              marginBottom: "10px",
-                            }}
-                          >
-                            {otpError}
-                          </div>
-                        )}
-                        <button
-                          onClick={handleSendOtp}
-                          disabled={otpLoading}
-                          style={{
-                            width: "100%",
-                            padding: "12px",
-                            backgroundColor: "#112c4e",
-                            color: "#ffffff",
-                            border: "none",
-                            borderRadius: "6px",
-                            fontSize: "14px",
-                            fontWeight: "600",
-                            cursor: otpLoading ? "default" : "pointer",
-                          }}
-                        >
-                          {otpLoading ? "Sending..." : "Send Verification Code"}
-                        </button>
-                      </>
-                    )}
-
-                    {otpStep === "code" && (
-                      <>
-                        <p
-                          style={{
-                            fontSize: "13px",
-                            color: "#475569",
-                            textAlign: "center",
-                            margin: "0 0 16px",
-                          }}
-                        >
-                          A 6-digit code was sent to <strong>{otpPhone}</strong>.
-                          Enter it below.
-                        </p>
-                        <label
-                          style={{
-                            display: "block",
-                            fontSize: "12px",
-                            fontWeight: "700",
-                            color: "#1e293b",
-                            marginBottom: "6px",
-                          }}
-                        >
-                          Verification Code
-                        </label>
-                        <div
-                          style={{
-                            display: "flex",
-                            gap: "8px",
-                            justifyContent: "center",
-                            marginBottom: "12px",
-                          }}
-                        >
-                          {otpDigits.map((digit, i) => (
-                            <input
-                              key={i}
-                              ref={(el) => (otpRefs.current[i] = el)}
-                              type="text"
-                              inputMode="numeric"
-                              maxLength={1}
-                              value={digit}
-                              onChange={(e) =>
-                                handleOtpDigitChange(i, e.target.value)
-                              }
-                              onKeyDown={(e) => handleOtpKeyDown(i, e)}
-                              onPaste={(e) => handleOtpPaste(i, e)}
-                              disabled={otpLoading}
-                              autoFocus={i === 0}
-                              style={{
-                                width: "44px",
-                                height: "52px",
-                                textAlign: "center",
-                                fontSize: "22px",
-                                fontWeight: "700",
-                                color: "#1e293b",
-                                border: "1px solid #cbd5e1",
-                                borderRadius: "6px",
-                                outline: "none",
-                              }}
-                            />
-                          ))}
-                        </div>
-                        {otpError && (
-                          <div
-                            style={{
-                              color: "#dc2626",
-                              fontSize: "12px",
-                              marginBottom: "10px",
-                              textAlign: "center",
-                            }}
-                          >
-                            {otpError}
-                          </div>
-                        )}
-                        <button
-                          onClick={handleVerifyCode}
-                          disabled={otpLoading}
-                          style={{
-                            width: "100%",
-                            padding: "12px",
-                            backgroundColor: "#112c4e",
-                            color: "#ffffff",
-                            border: "none",
-                            borderRadius: "6px",
-                            fontSize: "14px",
-                            fontWeight: "600",
-                            cursor: otpLoading ? "default" : "pointer",
-                          }}
-                        >
-                          {otpLoading ? "Verifying..." : "Verify Code"}
-                        </button>
-                        <button
-                          onClick={() => {
-                            setOtpStep("phone");
-                            setOtpDigits(["", "", "", "", "", ""]);
-                            setOtpError("");
-                          }}
-                          style={{
-                            width: "100%",
-                            marginTop: "8px",
-                            background: "none",
-                            border: "none",
-                            color: "#64748b",
-                            fontSize: "12px",
-                            cursor: "pointer",
-                          }}
-                        >
-                          ← Change number / Resend
-                        </button>
-                      </>
-                    )}
-
-                    {otpStep === "verified" && (
-                      <>
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "center",
-                            marginBottom: "12px",
-                          }}
-                        >
-                          <CheckCircle
-                            size={52}
-                            color="#15803d"
-                            strokeWidth={1.5}
-                          />
-                        </div>
-                        <p
-                          style={{
-                            fontSize: "14px",
-                            color: "#15803d",
-                            fontWeight: "700",
-                            textAlign: "center",
-                            margin: 0,
-                          }}
-                        >
-                          Verification successful!
-                        </p>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
 
           </div>
 
