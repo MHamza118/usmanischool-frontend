@@ -140,13 +140,18 @@ export default function AddFundsDashboard() {
     amountValue,
   ]);
 
-  const transfers = [
-    { date: "07/30/2025", time: "10:15 AM", amount: "$250,000.00", status: "Completed", ref: "TRF-78291" },
-    { date: "07/24/2025", time: "02:45 PM", amount: "$100,000.00", status: "Completed", ref: "TRF-78102" },
-    { date: "07/18/2025", time: "09:32 AM", amount: "$150,000.00", status: "Completed", ref: "TRF-77911" },
-    { date: "07/11/2025", time: "11:05 AM", amount: "$75,000.00", status: "Completed", ref: "TRF-77733" },
-    { date: "07/05/2025", time: "03:22 PM", amount: "$200,000.00", status: "Completed", ref: "TRF-77504" },
-  ];
+  const COMPLETED_TRANSFERS_KEY = "ipauseads-completed-transfers";
+
+  const loadCompletedTransfers = () => {
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(COMPLETED_TRANSFERS_KEY));
+      return Array.isArray(stored) ? stored : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const completedTransfers = loadCompletedTransfers();
 
   const openOtpModal = () => {
     setOtpPhone("");
@@ -256,17 +261,15 @@ export default function AddFundsDashboard() {
     ? undefined
     : { filter: "blur(8px)", pointerEvents: "none", userSelect: "none" };
 
-  const displayedTransfers = walletAccessVerified
-    ? (() => {
-        const term = searchTerm.trim().toLowerCase();
-        if (!term) return transfers;
-        return transfers.filter((t) =>
-          [t.date, t.time, t.amount, t.status, t.ref].some((v) =>
-            v.toLowerCase().includes(term),
-          ),
-        );
-      })()
-    : transfers;
+  const displayedTransfers = (() => {
+    const term = searchTerm.trim().toLowerCase();
+    if (!term) return completedTransfers;
+    return completedTransfers.filter((t) =>
+      [t.date, t.time, t.amount, t.status, t.ref].some((v) =>
+        v.toLowerCase().includes(term),
+      ),
+    );
+  })();
 
   const printRows = (rows) => {
     const rowsHTML = rows
@@ -701,31 +704,41 @@ export default function AddFundsDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {displayedTransfers.map((item, idx) => (
-                      <tr key={idx} className="table-row">
-                        <td className="td-cell td-primary">{item.date}</td>
-                        <td className="td-cell td-secondary">{item.time}</td>
-                        <td className="td-cell td-primary">{item.amount}</td>
-                        <td className="td-cell">
-                          <span className="status-badge-inline">
-                            <span className="status-dot-sm"></span>
-                            <span className="status-text-sm">{item.status}</span>
-                          </span>
-                        </td>
-                        <td className="td-cell td-ref">{item.ref}</td>
-                        <td className="td-cell text-right">
-                          <button
-                            className="btn-action-icon"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handlePrintRow(item);
-                            }}
-                          >
-                            <Printer className="icon-xs" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                    {displayedTransfers.length === 0 ? (
+                      Array.from({ length: 5 }).map((_, i) => (
+                        <tr key={`empty-${i}`} className="table-row empty-row">
+                          <td className="td-cell" colSpan={6}>
+                            &nbsp;
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      displayedTransfers.map((item, idx) => (
+                        <tr key={idx} className="table-row">
+                          <td className="td-cell td-primary">{item.date}</td>
+                          <td className="td-cell td-secondary">{item.time}</td>
+                          <td className="td-cell td-primary">{item.amount}</td>
+                          <td className="td-cell">
+                            <span className="status-badge-inline">
+                              <span className="status-dot-sm"></span>
+                              <span className="status-text-sm">{item.status}</span>
+                            </span>
+                          </td>
+                          <td className="td-cell td-ref">{item.ref}</td>
+                          <td className="td-cell text-right">
+                            <button
+                              className="btn-action-icon"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handlePrintRow(item);
+                              }}
+                            >
+                              <Printer className="icon-xs" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>

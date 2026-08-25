@@ -375,6 +375,35 @@ export default function ReviewTransfer() {
     transferTimer.current = setTimeout(() => {
       setTransferLoading(false);
       setTransferClicked(true);
+      try {
+        const existing = (() => {
+          try {
+            const parsed = JSON.parse(
+              sessionStorage.getItem("ipauseads-completed-transfers"),
+            );
+            return Array.isArray(parsed) ? parsed : [];
+          } catch {
+            return [];
+          }
+        })();
+        const now = new Date();
+        const date = `${String(now.getMonth() + 1).padStart(2, "0")}/${String(
+          now.getDate(),
+        ).padStart(2, "0")}/${now.getFullYear()}`;
+        const time = now.toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+        });
+        const amount = formatDisplayAmount(snap.amountText);
+        const ref = `TRF-${Math.floor(10000 + Math.random() * 89999)}`;
+        existing.unshift({ date, time, amount, status: "Completed", ref });
+        sessionStorage.setItem(
+          "ipauseads-completed-transfers",
+          JSON.stringify(existing),
+        );
+      } catch {
+        // ignore storage errors
+      }
     }, 1800);
   };
 
