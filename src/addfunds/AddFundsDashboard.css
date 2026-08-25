@@ -392,7 +392,9 @@
 .custom-table {
   width: 100%;
   text-align: left;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  background-color: #ffffff;
 }
 
 .th-cell {
@@ -410,12 +412,19 @@
 }
 
 .table-row {
-  border-bottom: 1px solid #f3f4f6;
   transition: background-color 0.2s;
 }
 
-.table-row:hover {
-  background-color: rgba(249, 250, 251, 0.5);
+.table-row.data-row {
+  background-color: #e8e8e8;
+}
+
+.table-row.data-row:hover {
+  background-color: #e8e8e8;
+}
+
+.table-row.data-row .td-cell {
+  background-color: #e8e8e8;
 }
 
 .td-cell {

@@ -574,7 +574,7 @@ export default function AddFundsDashboard() {
                       ))
                     ) : (
                       displayedTransfers.map((item, idx) => (
-                        <tr key={idx} className="table-row">
+                        <tr key={idx} className="table-row data-row">
                           <td className="td-cell td-primary">{item.date}</td>
                           <td className="td-cell td-secondary">{item.time}</td>
                           <td className="td-cell td-primary">{item.amount}</td>
