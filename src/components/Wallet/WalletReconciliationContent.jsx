@@ -361,46 +361,6 @@ const WalletReconciliationContent = ({
                 </div>
               </div>
             </div>
-              {walletAccessVerified && (
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "center",
-                    padding: "8px 14px",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: `${11 * headingScale}px`,
-                      fontWeight: "bold",
-                      color: "#000000",
-                      lineHeight: "1.2",
-                      textAlign: "center",
-                      marginBottom: "4px",
-                    }}
-                  >
-                    PASS CODE
-                  </div>
-                  <input
-                    type="text"
-                    readOnly
-                    placeholder="******"
-                    style={{
-                      width: "150px",
-                      padding: "6px 10px",
-                      border: "1px solid #000000",
-                      borderRadius: "4px",
-                      backgroundColor: "#ffffff",
-                      fontFamily: "monospace",
-                      fontSize: "16px",
-                      letterSpacing: "6px",
-                      color: "#000000",
-                      textAlign: "center",
-                    }}
-                  />
-                </div>
-              )}
           </div>
         </div>
       </div>
