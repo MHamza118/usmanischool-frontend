@@ -674,7 +674,7 @@ export default function AddFundsDashboard() {
                       <th className="th-cell">Amount</th>
                       <th className="th-cell">Status</th>
                       <th className="th-cell">Reference</th>
-                      <th className="th-cell text-right">Actions</th>
+                      <th className="th-cell text-right">Print</th>
                     </tr>
                   </thead>
                   <tbody>
