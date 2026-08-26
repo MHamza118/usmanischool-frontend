@@ -658,7 +658,7 @@ export default function AddFundsDashboard() {
                 </div>
                 </div>
 
-                {(searchTerm.trim() !== "" || selectedDate) && displayedTransfers.length === 0 && (
+                {displayedTransfers.length === 0 && (
                   <div className="afd-search-empty-msg">
                     No transactions found. Please complete a transfer first, then search your transaction history.
                   </div>
