@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useRef, useContext } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Menu } from "lucide-react";
 import api from "../../services/api";
@@ -24,6 +24,7 @@ const TopBar = ({
   const today = new Date();
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+  const calendarRef = useRef(null);
 
   const formatDate = (d) => {
     const mm = d.getMonth() + 1;
@@ -42,6 +43,17 @@ const TopBar = ({
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  useEffect(() => {
+    if (!calendarOpen) return;
+    const handleCalClickOutside = (e) => {
+      if (calendarRef.current && !calendarRef.current.contains(e.target)) {
+        setCalendarOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleCalClickOutside);
+    return () => document.removeEventListener("mousedown", handleCalClickOutside);
+  }, [calendarOpen]);
 
   const [viewMonth, setViewMonth] = useState(
     (selectedDate || today).getMonth(),
@@ -240,7 +252,7 @@ const TopBar = ({
             <button className="breadcrumb-toggle-btn" onClick={onToggleSidebar}>
               <Menu size={24} />
             </button>
-            <div className="breadcrumb-date-wrapper">
+            <div className="breadcrumb-date-wrapper" ref={calendarRef}>
               <button
                 className="breadcrumb-date-btn"
                 onClick={() => setCalendarOpen(!calendarOpen)}

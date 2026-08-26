@@ -1633,6 +1633,12 @@ function Dashboard() {
     }
   }, [currentView, setOnBackCallback, setBreadcrumbOverride]);
 
+  useEffect(() => {
+    return () => {
+      setBreadcrumbOverride(null);
+    };
+  }, [setBreadcrumbOverride]);
+
   const buildQueryString = (extraParams = {}) => {
     const params = new URLSearchParams();
     if (filters.from) params.append("from", filters.from);
