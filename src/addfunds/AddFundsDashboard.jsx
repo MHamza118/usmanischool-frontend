@@ -41,8 +41,13 @@ export default function AddFundsDashboard() {
   const toRef = useRef(null);
   const amountRef = useRef(null);
   const formCardRef = useRef(null);
+  const calRef = useRef(null);
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedDate, setSelectedDate] = useState("");
+  const [calOpen, setCalOpen] = useState(false);
+  const [calMonth, setCalMonth] = useState(() => new Date());
+  const [limitMsg, setLimitMsg] = useState(false);
 
   const fromOptions = [
     { number: "110-37-69428", holding: "HOLDING 001" },
@@ -81,6 +86,17 @@ export default function AddFundsDashboard() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    if (!calOpen) return;
+    const handleCalClickOutside = (e) => {
+      if (calRef.current && !calRef.current.contains(e.target)) {
+        setCalOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleCalClickOutside);
+    return () => document.removeEventListener("mousedown", handleCalClickOutside);
+  }, [calOpen]);
 
   useEffect(() => {
     try {
@@ -139,14 +155,26 @@ export default function AddFundsDashboard() {
 
   const handleSearch = () => {};
 
+  const formatDateKey = (d) =>
+    `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}/${d.getFullYear()}`;
+
+  const todayKey = formatDateKey(new Date());
+  const transferDoneToday = completedTransfers.some((t) => t.date === todayKey);
+
   const displayedTransfers = (() => {
     const term = searchTerm.trim().toLowerCase();
-    if (!term) return completedTransfers;
-    return completedTransfers.filter((t) =>
-      [t.date, t.time, t.amount, t.status, t.ref].some((v) =>
-        v.toLowerCase().includes(term),
-      ),
-    );
+    let list = completedTransfers;
+    if (selectedDate) {
+      list = list.filter((t) => t.date === selectedDate);
+    }
+    if (term) {
+      list = list.filter((t) =>
+        [t.date, t.time, t.amount, t.status, t.ref].some((v) =>
+          v.toLowerCase().includes(term),
+        ),
+      );
+    }
+    return list;
   })();
 
   const printRows = (rows) => {
@@ -507,15 +535,24 @@ export default function AddFundsDashboard() {
                   }}
                 />
                 <div className="security-banner">
-                  <div className="action-buttons">
+                  <div
+                    className="action-buttons afd-btn-wrap"
+                    onMouseEnter={() => transferDoneToday && setLimitMsg(true)}
+                    onMouseLeave={() => setLimitMsg(false)}
+                    onClick={() => transferDoneToday && setLimitMsg(true)}
+                  >
                     <button
                       type="button"
                       className="btn-submit"
-                      style={{ color: secureChecked || transferDone ? "#147542" : "#1f2937" }}
+                      disabled={transferDoneToday}
+                      style={{ color: transferDoneToday ? "#9ca3af" : (secureChecked || transferDone ? "#147542" : "#1f2937") }}
                       onClick={handleReviewTransfer}
                     >
                       <span>REVIEW & TRANSFER</span>
                     </button>
+                    {limitMsg && transferDoneToday && (
+                      <div className="afd-tooltip">You can do one transfer per day</div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -531,21 +568,92 @@ export default function AddFundsDashboard() {
                 <h2 className="section-title">Search Transfers</h2>
 
                 <div className="table-controls-row">
-                  <div
-                    className="afd-dropdown-row afd-search-row"
-                    style={{ cursor: "pointer" }}
-                    onClick={handleSearch}
-                  >
-                    <img src="/search.png" alt="Search" className="afd-dropdown-icon" />
-                    <input
-                      type="text"
-                      placeholder="Search transfers"
-                      className="search-input"
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                      onClick={(e) => e.stopPropagation()}
-                    />
+                  <div className="afd-search-wrap" ref={calRef}>
+                    <div
+                      className="afd-dropdown-row afd-search-row"
+                      style={{ cursor: "pointer" }}
+                      onClick={() => setCalOpen(!calOpen)}
+                    >
+                      <img src="/search.png" alt="Search" className="afd-dropdown-icon" />
+                      <input
+                        type="text"
+                        placeholder={selectedDate ? `Filtered: ${selectedDate}` : "Search transfers"}
+                        className="search-input"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    </div>
+
+                    {calOpen && (
+                      <div className="afd-calendar">
+                        <div className="afd-calendar-header">
+                          <button
+                            type="button"
+                            className="afd-cal-nav"
+                            onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1))}
+                          >
+                            <ChevronLeft className="icon-sm" />
+                          </button>
+                          <span className="afd-cal-title">
+                            {calMonth.toLocaleString("en-US", { month: "long", year: "numeric" })}
+                          </span>
+                          <button
+                            type="button"
+                            className="afd-cal-nav"
+                            onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1))}
+                          >
+                            <ChevronRight className="icon-sm" />
+                          </button>
+                        </div>
+
+                        <div className="afd-cal-grid afd-cal-weekdays">
+                          {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+                            <span key={d} className="afd-cal-weekday">{d}</span>
+                          ))}
+                        </div>
+
+                        <div className="afd-cal-grid">
+                          {Array.from({ length: new Date(calMonth.getFullYear(), calMonth.getMonth(), 1).getDay() }).map((_, i) => (
+                            <span key={`blank-${i}`} className="afd-cal-cell afd-cal-blank" />
+                          ))}
+                          {Array.from({ length: new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 0).getDate() }).map((_, i) => {
+                            const day = i + 1;
+                            const dayDate = new Date(calMonth.getFullYear(), calMonth.getMonth(), day);
+                            const key = formatDateKey(dayDate);
+                            const isSelected = key === selectedDate;
+                            const isToday = key === formatDateKey(new Date());
+                            return (
+                              <button
+                                type="button"
+                                key={key}
+                                className={`afd-cal-cell${isSelected ? " afd-cal-selected" : ""}${isToday ? " afd-cal-today" : ""}`}
+                                onClick={() => {
+                                  setSelectedDate(isSelected ? "" : key);
+                                  setCalOpen(false);
+                                }}
+                              >
+                                {day}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="afd-calendar-footer">
+                          <button
+                            type="button"
+                            className="afd-cal-clear"
+                            onClick={() => {
+                              setSelectedDate("");
+                              setCalOpen(false);
+                            }}
+                          >
+                            Clear date
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

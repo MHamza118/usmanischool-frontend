@@ -343,6 +343,44 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
+.btn-submit:disabled {
+  background-color: #e5e7eb;
+  color: #9ca3af;
+  cursor: not-allowed;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.afd-btn-wrap {
+  position: relative;
+}
+
+.afd-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 10px;
+  background-color: #1f2937;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 7px 11px;
+  border-radius: 6px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  z-index: 40;
+  pointer-events: none;
+}
+
+.afd-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 16px;
+  border: 6px solid transparent;
+  border-top-color: #1f2937;
+}
+
 /* Table Section */
 .table-controls-row {
   display: flex;
@@ -360,6 +398,137 @@
 .afd-search-row .afd-dropdown-icon {
   width: 30px;
   height: 30px;
+}
+
+.afd-search-wrap {
+  position: relative;
+  width: auto;
+  flex: none;
+}
+
+.afd-calendar {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  width: 260px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.afd-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.afd-cal-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #111827;
+  text-transform: capitalize;
+}
+
+.afd-cal-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #4b5563;
+  cursor: pointer;
+}
+
+.afd-cal-nav:hover {
+  background-color: #f9fafb;
+}
+
+.afd-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.afd-cal-weekdays {
+  margin-bottom: 4px;
+}
+
+.afd-cal-weekday {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #9ca3af;
+  text-transform: uppercase;
+}
+
+.afd-cal-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  font-size: 12px;
+  color: #1f2937;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.afd-cal-cell:hover {
+  background-color: #f3f4f6;
+}
+
+.afd-cal-blank {
+  cursor: default;
+  background: transparent;
+}
+
+.afd-cal-blank:hover {
+  background: transparent;
+}
+
+.afd-cal-today {
+  border-color: #d1d5db;
+  font-weight: 700;
+}
+
+.afd-cal-selected {
+  background-color: #147542;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.afd-cal-selected:hover {
+  background-color: #147542;
+}
+
+.afd-calendar-footer {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #f3f4f6;
+  text-align: right;
+}
+
+.afd-cal-clear {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.afd-cal-clear:hover {
+  color: #111827;
 }
 
 .search-input {

@@ -1462,7 +1462,7 @@ function Dashboard() {
       const d = new Date(scan.timestamp);
       return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === filterKey;
     });
-    setTodayScansCount(filtered.length);
+    setTodayScansCount(filtered.filter((s) => !s.isDuplicate).length);
     const pending = filtered.filter((s) => !s.conversion).length;
     setTodayPendingCount(pending);
     const uniqueQr = new Set(filtered.map((s) => {

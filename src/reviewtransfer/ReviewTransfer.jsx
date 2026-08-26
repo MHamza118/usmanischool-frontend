@@ -375,6 +375,9 @@ export default function ReviewTransfer() {
     transferTimer.current = setTimeout(() => {
       setTransferLoading(false);
       setTransferClicked(true);
+      setTimeout(() => {
+        navigate("/add-funds");
+      }, 3000);
       try {
         const existing = (() => {
           try {

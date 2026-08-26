@@ -223,7 +223,7 @@ export default function SpotlightDashboard() {
       <div className="spotlight-dashboard">
         <header className="spotlight-header-tabs">
           <div className="tabs-container">
-            <span className="aggregation-text">Aggregate From [{todayScansCount}] Verified Conversions</span>
+            <span className="aggregation-text">Aggregated From [{todayScansCount}] Verified Conversions</span>
           </div>
         </header>
         <div className="metric-detail-view">
@@ -274,7 +274,7 @@ export default function SpotlightDashboard() {
     <div className="spotlight-dashboard">
       <header className="spotlight-header-tabs">
         <div className="tabs-container">
-          <span className="aggregation-text">Aggregate From [{todayScansCount}] Verified Conversions</span>
+          <span className="aggregation-text">Aggregated From [{todayScansCount}] Verified Conversions</span>
         </div>
       </header>
       {/* Attention Assurance Section */}
