@@ -598,6 +598,17 @@
   font-size: 12px;
 }
 
+.afd-search-empty-msg {
+  margin: 12px 0 0 0;
+  padding: 12px 14px;
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 500;
+}
+
 .td-primary {
   font-weight: 600;
   color: #111827;

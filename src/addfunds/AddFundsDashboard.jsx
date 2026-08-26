@@ -656,10 +656,16 @@ export default function AddFundsDashboard() {
                     )}
                   </div>
                 </div>
-              </div>
+                </div>
 
-              {/* Table */}
-              <div className="table-responsive">
+                {(searchTerm.trim() !== "" || selectedDate) && displayedTransfers.length === 0 && (
+                  <div className="afd-search-empty-msg">
+                    No transactions found. Please complete a transfer first, then search your transaction history.
+                  </div>
+                )}
+
+                {/* Table */}
+                <div className="table-responsive">
                 <table className="custom-table">
                   <thead>
                     <tr>
