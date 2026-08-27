@@ -144,7 +144,7 @@ export default function AddFundsDashboard() {
 
   const loadCompletedTransfers = () => {
     try {
-      const stored = JSON.parse(sessionStorage.getItem(COMPLETED_TRANSFERS_KEY));
+      const stored = JSON.parse(localStorage.getItem(COMPLETED_TRANSFERS_KEY));
       return Array.isArray(stored) ? stored : [];
     } catch {
       return [];

@@ -382,7 +382,7 @@ export default function ReviewTransfer() {
         const existing = (() => {
           try {
             const parsed = JSON.parse(
-              sessionStorage.getItem("ipauseads-completed-transfers"),
+              localStorage.getItem("ipauseads-completed-transfers"),
             );
             return Array.isArray(parsed) ? parsed : [];
           } catch {
@@ -401,7 +401,7 @@ export default function ReviewTransfer() {
         const amount = formatDisplayAmount(rawAmount);
         const ref = `TRF-${Math.floor(10000 + Math.random() * 89999)}`;
         existing.unshift({ date, time, amount, status: "Completed", ref });
-        sessionStorage.setItem(
+        localStorage.setItem(
           "ipauseads-completed-transfers",
           JSON.stringify(existing),
         );
