@@ -328,18 +328,18 @@ const WalletReconciliationContent = ({
                     backgroundColor: "#111",
                   }}
                 >
-                  <img
-                    src={walletAccessVerified ? "/managefunds1.png" : "/managefunds.png"}
-                    alt="Wallet with Red Padlock"
-                    style={{
-                      height: "60px",
-                      width: "auto",
-                      minWidth: 0,
-                      objectFit: "contain",
-                      display: "block",
-                      flexShrink: 1,
-                    }}
-                  />
+                   <img
+                     src={walletAccessVerified ? "/managefunds1.png" : "/managefunds.png"}
+                     alt="Wallet with Red Padlock"
+                     style={{
+                       height: "36px",
+                       width: "auto",
+                       minWidth: 0,
+                       objectFit: "contain",
+                       display: "block",
+                       flexShrink: 1,
+                     }}
+                   />
                 </div>
                 <div
                   style={{
@@ -348,29 +348,31 @@ const WalletReconciliationContent = ({
                     justifyContent: "center",
                     alignItems: "center",
                     backgroundColor: "#0c2238",
-                    padding: "0 20px",
+                    padding: "6px 10px",
                   }}
                 >
                   <div
                     style={{
                       color: walletAccessVerified ? "#63cc27" : "#ff0000",
-                      fontSize: "12px",
-                      fontWeight: "bold",
+                      fontSize: "9px",
+                      fontWeight: "700",
+                      letterSpacing: "0.02em",
                       textAlign: "center",
-                      paddingBottom: "4px",
+                      paddingBottom: "2px",
                     }}
                   >
                     {walletAccessVerified
-                      ? "Verification Successful"
-                      : "ACCESS VERIFICATION"}
+                      ? "Access Verified"
+                      : "Verify Access"}
                   </div>
                   <div
                     style={{
                       color: walletAccessVerified ? "#63cc27" : "#ff0000",
-                      fontSize: "10px",
-                      fontWeight: "bold",
+                      fontSize: "8px",
+                      fontWeight: "700",
+                      letterSpacing: "0.04em",
                       textAlign: "center",
-                      paddingTop: "4px",
+                      paddingTop: "2px",
                     }}
                   >
                     ADD FUNDS

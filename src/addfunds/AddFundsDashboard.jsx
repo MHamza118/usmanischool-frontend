@@ -160,6 +160,9 @@ export default function AddFundsDashboard() {
 
   const todayKey = formatDateKey(new Date());
   const transferDoneToday = completedTransfers.some((t) => t.date === todayKey);
+  // Search Transfers is only enabled once a transfer has been completed
+  // (which requires OTP verification in the Review Transfer step).
+  const searchDisabled = !transferDoneToday;
 
   const displayedTransfers = (() => {
     const term = searchTerm.trim().toLowerCase();
@@ -551,7 +554,7 @@ export default function AddFundsDashboard() {
                       <span>REVIEW & TRANSFER</span>
                     </button>
                     {limitMsg && transferDoneToday && (
-                      <div className="afd-tooltip">You can do one transfer per day</div>
+                      <div className="afd-tooltip">One transfer per day permitted.</div>
                     )}
                   </div>
                 </div>
@@ -571,15 +574,30 @@ export default function AddFundsDashboard() {
                   <div className="afd-search-wrap" ref={calRef}>
                     <div
                       className="afd-dropdown-row afd-search-row"
-                      style={{ cursor: "pointer" }}
-                      onClick={() => setCalOpen(!calOpen)}
+                      style={{
+                        cursor: searchDisabled ? "not-allowed" : "pointer",
+                        opacity: searchDisabled ? 0.5 : 1,
+                      }}
+                      onClick={() => !searchDisabled && setCalOpen(!calOpen)}
                     >
-                      <img src="/search.png" alt="Search" className="afd-dropdown-icon" />
+                      <img
+                        src="/search.png"
+                        alt="Search"
+                        className="afd-dropdown-icon"
+                        style={{ opacity: searchDisabled ? 0.6 : 1 }}
+                      />
                       <input
                         type="text"
-                        placeholder={selectedDate ? `Filtered: ${selectedDate}` : "Search transfers"}
+                        placeholder={
+                          searchDisabled
+                            ? "Complete a transfer to search"
+                            : selectedDate
+                            ? `Filtered: ${selectedDate}`
+                            : "Search transfers"
+                        }
                         className="search-input"
                         value={searchTerm}
+                        disabled={searchDisabled}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && handleSearch()}
                         onClick={(e) => e.stopPropagation()}
@@ -658,7 +676,11 @@ export default function AddFundsDashboard() {
                 </div>
                 </div>
 
-                {displayedTransfers.length === 0 && (
+                {searchDisabled ? (
+                  <div className="afd-search-empty-msg">
+                    Please do the transfer first to check the transfer history.
+                  </div>
+                ) : displayedTransfers.length === 0 && (
                   <div className="afd-search-empty-msg">
                     No transactions found. Please complete a transfer first, then search your transaction history.
                   </div>
