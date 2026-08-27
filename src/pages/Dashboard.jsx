@@ -5170,7 +5170,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             style={{
                               fontSize: "12px",
                               fontWeight: "bold",
-                              color: "#0284c7",
+                              color: "#1e293b",
                               textTransform: "uppercase",
                               marginBottom: "6px",
                               fontFamily:
@@ -5183,7 +5183,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             style={{
                               fontSize: "14px",
                               fontWeight: "normal",
-                              color: "#0284c7",
+                              color: "#1e293b",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
@@ -5367,7 +5367,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               marginBottom: "6px",
                             }}
                           >
-                            Unique Conversion ID
+                            FRAUD RESISTANT VERIFICATION
                           </div>
                           <div
                             style={{
@@ -5378,7 +5378,11 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            One
+                            {selectedLogRow?.timestamp
+                              ? new Date(
+                                selectedLogRow.timestamp,
+                              ).toLocaleString()
+                              : "N/A"}
                           </div>
                         </div>
                         <div style={{ marginBottom: "28px" }}>
@@ -5461,7 +5465,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             }}
                           >
                             {selectedLogRow?.proxyDetected
-                              ? `\u2713 VPN/PROXY DETECTED${selectedLogRow?.proxyReasons?.[0] ? ` \u2014 ${selectedLogRow?.proxyReasons[0]}` : ""}`
+                              ? `\u2713 VPN/PROXY DETECTED`
                               : "NOT DETECTED"}
                           </div>
                         </div>
@@ -5927,7 +5931,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               <div class="detail-value">${selectedLogRow?.date || "N/A"}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label-blue">Timestamp</div>
+                              <div class="detail-label">Timestamp</div>
                               <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : "N/A"}</div>
                             </div>
                             <div class="detail-item">
@@ -5950,8 +5954,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : "N/A"}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">Unique Conversion ID</div>
-                              <div class="detail-value">One</div>
+                              <div class="detail-label">FRAUD RESISTANT VERIFICATION</div>
+                              <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : "N/A"}</div>
                             </div>
                             <div class="detail-item verified-col">
                               <div class="detail-label">&nbsp;</div>
@@ -6008,7 +6012,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
 <div class="detail-label">VPN/PROXY</div>
-                             <div class="detail-value" style="${selectedLogRow?.proxyDetected ? "color: #7f1d1d; font-weight: 600;" : "color: #1e293b; font-weight: 600;"}">${selectedLogRow?.proxyDetected ? ("\u2713 VPN/PROXY DETECTED" + (selectedLogRow?.proxyReasons?.[0] ? " \u2014 " + selectedLogRow?.proxyReasons[0] : "")) : "NOT DETECTED"}</div>
+                             <div class="detail-value" style="${selectedLogRow?.proxyDetected ? "color: #7f1d1d; font-weight: 600;" : "color: #1e293b; font-weight: 600;"}">${selectedLogRow?.proxyDetected ? ("\u2713 VPN/PROXY DETECTED") : "NOT DETECTED"}</div>
                             </div>
                             <div class="detail-item verified-col">
                               <div class="detail-label">&nbsp;</div>
