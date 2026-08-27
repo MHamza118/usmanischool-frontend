@@ -25,13 +25,16 @@ import { getCapturedSnapshot } from "../services/captureStore";
 
 const ADFUNDS_STORAGE_KEY = "ipauseads-addfunds-selection";
 
-const ADD_FUNDS_TRANSFERS = [
-  { date: "07/30/2025", time: "10:15 AM", amount: "$250,000.00", status: "Completed", ref: "TRF-78291" },
-  { date: "07/24/2025", time: "02:45 PM", amount: "$100,000.00", status: "Completed", ref: "TRF-78102" },
-  { date: "07/18/2025", time: "09:32 AM", amount: "$150,000.00", status: "Completed", ref: "TRF-77911" },
-  { date: "07/11/2025", time: "11:05 AM", amount: "$75,000.00", status: "Completed", ref: "TRF-77733" },
-  { date: "07/05/2025", time: "03:22 PM", amount: "$200,000.00", status: "Completed", ref: "TRF-77504" },
-];
+const COMPLETED_TRANSFERS_KEY = "ipauseads-completed-transfers";
+
+const loadCompletedTransfers = () => {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(COMPLETED_TRANSFERS_KEY));
+    return Array.isArray(stored) ? stored : [];
+  } catch {
+    return [];
+  }
+};
 
 const loadAdFundsSelection = () => {
   try {
@@ -1708,8 +1711,17 @@ const Layout = ({ children }) => {
       </tr>
     `;
 
-    const transfersRowsHTML = ADD_FUNDS_TRANSFERS.map(
-      (t) => `
+    const completedTransfers = loadCompletedTransfers();
+    const transfersRowsHTML =
+      completedTransfers.length === 0
+        ? `
+        <tr>
+          <td colspan="4" style="text-align: center; color: #64748b;">No data</td>
+        </tr>
+      `
+        : completedTransfers
+            .map(
+              (t) => `
         <tr>
           <td style="text-align: left;">${t.date} ${t.time}</td>
           <td style="text-align: center;">${t.amount}</td>
@@ -1717,7 +1729,8 @@ const Layout = ({ children }) => {
           <td style="text-align: center;">${t.ref}</td>
         </tr>
       `,
-    ).join("");
+            )
+            .join("");
 
     const addFundsHTML = `
       <!DOCTYPE html>
@@ -3117,6 +3130,7 @@ const Layout = ({ children }) => {
                       (() => {
                         const af = loadAdFundsSelection();
                         const snap = af.snapshot || {};
+                        const addFundsTransfers = loadCompletedTransfers();
                         const fields = [
                           {
                             key: "from",
@@ -3349,32 +3363,21 @@ const Layout = ({ children }) => {
                                 background: "#ffffff",
                               }}
                             >
-                              <h2
-                                style={{
-                                  margin: "0 0 16px 0",
-                                  fontSize: "18px",
-                                  fontWeight: "700",
-                                  color: "#0f172a",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                }}
-                              >
-                                Search Transfers
-                              </h2>
-
-                              {/* Header & controls */}
-                              <div
-                                style={{
-                                  display: "flex",
-                                  justifyContent: "space-between",
-                                  alignItems: "center",
-                                  gap: "12px",
-                                  marginBottom: "16px",
-                                }}
-                              >
+                                {/* Header & controls */}
+                                <h2
+                                  style={{
+                                    margin: "0 0 16px 0",
+                                    fontSize: "18px",
+                                    fontWeight: "700",
+                                    color: "#0f172a",
+                                    fontFamily:
+                                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  }}
+                                >
+                                  Search Transfers
+                                </h2>
                                 <div
                                   style={{
-                                    flex: 1,
                                     display: "flex",
                                     alignItems: "center",
                                     gap: "8px",
@@ -3382,6 +3385,7 @@ const Layout = ({ children }) => {
                                     borderRadius: "6px",
                                     padding: "8px 12px",
                                     backgroundColor: "#ffffff",
+                                    marginBottom: "16px",
                                   }}
                                 >
                                   <img
@@ -3403,30 +3407,6 @@ const Layout = ({ children }) => {
                                     }}
                                   />
                                 </div>
-                                <button
-                                  type="button"
-                                  onClick={handlePrintAddFunds}
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "6px",
-                                    padding: "8px 14px",
-                                    border: "1px solid #d1d5db",
-                                    borderRadius: "6px",
-                                    background: "#ffffff",
-                                    cursor: "pointer",
-                                    fontSize: "12px",
-                                    fontWeight: "700",
-                                    letterSpacing: "0.03em",
-                                    color: "#1f2937",
-                                    fontFamily:
-                                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  }}
-                                >
-                                  <Printer size={14} />
-                                  PRINT
-                                </button>
-                              </div>
 
                               {/* Transfers table */}
                               <table
@@ -3492,51 +3472,66 @@ const Layout = ({ children }) => {
                                   </tr>
                                 </thead>
                                 <tbody>
-                                  {ADD_FUNDS_TRANSFERS.map((t) => (
-                                    <tr
-                                      key={t.ref}
-                                      style={{ backgroundColor: "#e8e8e8" }}
-                                    >
+                                  {addFundsTransfers.length === 0 ? (
+                                    <tr style={{ backgroundColor: "#e8e8e8" }}>
                                       <td
+                                        colSpan={4}
                                         style={{
-                                          padding: "8px 12px",
-                                          color: "#1e293b",
-                                          textAlign: "left",
-                                        }}
-                                      >
-                                        <div>{t.date}</div>
-                                        <div style={{ fontSize: "11px", color: "#64748b" }}>{t.time}</div>
-                                      </td>
-                                      <td
-                                        style={{
-                                          padding: "8px 12px",
-                                          color: "#1e293b",
+                                          padding: "20px 12px",
                                           textAlign: "center",
-                                          fontWeight: "600",
+                                          color: "#64748b",
                                         }}
                                       >
-                                        {t.amount}
-                                      </td>
-                                      <td
-                                        style={{
-                                          padding: "8px 12px",
-                                          color: "#1e293b",
-                                          textAlign: "center",
-                                        }}
-                                      >
-                                        {t.status}
-                                      </td>
-                                      <td
-                                        style={{
-                                          padding: "8px 12px",
-                                          color: "#1e293b",
-                                          textAlign: "center",
-                                        }}
-                                      >
-                                        {t.ref}
+                                        No data
                                       </td>
                                     </tr>
-                                  ))}
+                                  ) : (
+                                    addFundsTransfers.map((t) => (
+                                      <tr
+                                        key={t.ref}
+                                        style={{ backgroundColor: "#e8e8e8" }}
+                                      >
+                                        <td
+                                          style={{
+                                            padding: "8px 12px",
+                                            color: "#1e293b",
+                                            textAlign: "left",
+                                          }}
+                                        >
+                                          <div>{t.date}</div>
+                                          <div style={{ fontSize: "11px", color: "#64748b" }}>{t.time}</div>
+                                        </td>
+                                        <td
+                                          style={{
+                                            padding: "8px 12px",
+                                            color: "#1e293b",
+                                            textAlign: "center",
+                                            fontWeight: "600",
+                                          }}
+                                        >
+                                          {t.amount}
+                                        </td>
+                                        <td
+                                          style={{
+                                            padding: "8px 12px",
+                                            color: "#1e293b",
+                                            textAlign: "center",
+                                          }}
+                                        >
+                                          {t.status}
+                                        </td>
+                                        <td
+                                          style={{
+                                            padding: "8px 12px",
+                                            color: "#1e293b",
+                                            textAlign: "center",
+                                          }}
+                                        >
+                                          {t.ref}
+                                        </td>
+                                      </tr>
+                                    ))
+                                  )}
                                 </tbody>
                               </table>
 
