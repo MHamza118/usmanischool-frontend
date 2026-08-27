@@ -549,7 +549,7 @@ export default function WalletActivity() {
     return Number.isNaN(n) ? 5 : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
   })();
   const todayActivity =
-    walletAccessVerified && tubiStats.verified > 0
+    tubiStats.verified > 0
       ? `$${Math.round(tubiStats.verified * headerCpcv).toLocaleString("en-US")}`
       : "";
   // CLEARED FOR PAYMENT uses the 48h-old day, so it must NOT depend on

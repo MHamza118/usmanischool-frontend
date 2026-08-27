@@ -134,24 +134,32 @@ const WalletReconciliationContent = ({
 
   const cards = [
     {
+      id: "beginning",
       titleLine1: "BEGINNING",
       titleLine2: "BALANCE",
       value: beginningBalance,
       image: "/balance.png",
     },
     {
+      id: "today",
       titleLine1: "TODAY 'S",
       titleLine2: "ACTIVITY",
       value: todayActivity,
       image: "/todayactivity.png",
     },
     {
+      id: "end",
       titleLine1: "END",
       titleLine2: "BALANCE",
       value: endBalance,
       image: "/endbalance.png",
     },
   ];
+
+  // When wallet access is not yet verified, the Beginning/End balances are
+  // masked behind a blur so it still looks like there is a value present.
+  // TODAY'S ACTIVITY always shows its real value.
+  const BLURRED_PLACEHOLDER = "$1,234.56";
 
   return (
     <>
@@ -181,7 +189,13 @@ const WalletReconciliationContent = ({
               minWidth: "0",
             }}
           >
-            {cards.map((card, index) => (
+            {cards.map((card, index) => {
+              const blurred =
+                !walletAccessVerified && card.id !== "today";
+              const displayValue = blurred
+                ? BLURRED_PLACEHOLDER
+                : card.value || "";
+              return (
               <div
                 key={index}
                 style={{
@@ -276,13 +290,16 @@ const WalletReconciliationContent = ({
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
+                      filter: blurred ? "blur(5px)" : "none",
+                      userSelect: blurred ? "none" : "auto",
                     }}
                   >
-                    {card.value}
+                    {displayValue}
                   </div>
                 </div>
               </div>
-            ))}
+            );
+            })}
           </div>
 
           {/* Secured Access — moved up to sit parallel to the heading */}

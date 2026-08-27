@@ -5337,36 +5337,6 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               marginBottom: "6px",
                             }}
                           >
-                            Bot Detection
-                          </div>
-                          <div
-                            style={{
-                              fontSize: "14px",
-                              fontWeight: selectedLogRow?.botDetected
-                                ? "600"
-                                : "normal",
-                              color: selectedLogRow?.botDetected
-                                ? "#7f1d1d"
-                                : "#1e293b",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            }}
-                          >
-                            {selectedLogRow?.botDetected
-                              ? `\u2713 BOT DETECTED${selectedLogRow?.botReason ? ` \u2014 ${selectedLogRow?.botReason}` : ""}`
-                              : "NOT DETECTED"}
-                          </div>
-                        </div>
-                        <div style={{ marginBottom: "28px" }}>
-                          <div
-                            style={{
-                              fontSize: "12px",
-                              fontWeight: "bold",
-                              color: "#1e293b",
-                              textTransform: "uppercase",
-                              marginBottom: "6px",
-                            }}
-                          >
                             FRAUD RESISTANT VERIFICATION
                           </div>
                           <div
@@ -5383,6 +5353,36 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 selectedLogRow.timestamp,
                               ).toLocaleString()
                               : "N/A"}
+                          </div>
+                        </div>
+                        <div style={{ marginBottom: "28px" }}>
+                          <div
+                            style={{
+                              fontSize: "12px",
+                              fontWeight: "bold",
+                              color: "#1e293b",
+                              textTransform: "uppercase",
+                              marginBottom: "6px",
+                            }}
+                          >
+                            Bot Detection
+                          </div>
+                          <div
+                            style={{
+                              fontSize: "14px",
+                              fontWeight: selectedLogRow?.botDetected
+                                ? "600"
+                                : "normal",
+                              color: selectedLogRow?.botDetected
+                                ? "#7f1d1d"
+                                : "#1e293b",
+                              fontFamily:
+                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            }}
+                          >
+                            {selectedLogRow?.botDetected
+                              ? `\u2713 Bot Detected${selectedLogRow?.botReason ? ` \u2014 ${selectedLogRow?.botReason}` : ""}`
+                              : "Not Detected"}
                           </div>
                         </div>
                         <div style={{ marginBottom: "28px" }}>
@@ -5436,7 +5436,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            None
+                            Not Detected
                           </div>
                         </div>
                         <div style={{ marginBottom: "28px" }}>
@@ -5465,8 +5465,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             }}
                           >
                             {selectedLogRow?.proxyDetected
-                              ? `\u2713 VPN/PROXY DETECTED`
-                              : "NOT DETECTED"}
+                              ? `\u2713 Vpn/Proxy Detected`
+                              : "Not Detected"}
                           </div>
                         </div>
                       </div>
@@ -5935,8 +5935,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : "N/A"}</div>
                             </div>
                             <div class="detail-item">
-<div class="detail-label">Bot Detection</div>
-                             <div class="detail-value" style="${selectedLogRow?.botDetected ? "color: #7f1d1d; font-weight: 600;" : "color: #1e293b; font-weight: 600;"}">${selectedLogRow?.botDetected ? ("\u2713 BOT DETECTED" + (selectedLogRow?.botReason ? " \u2014 " + selectedLogRow?.botReason : "")) : "NOT DETECTED"}</div>
+                              <div class="detail-label">FRAUD RESISTANT VERIFICATION</div>
+                              <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : "N/A"}</div>
                             </div>
                             <div class="detail-item verified-col">
                               <div class="detail-label">Verified</div>
@@ -5954,8 +5954,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : "N/A"}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">FRAUD RESISTANT VERIFICATION</div>
-                              <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : "N/A"}</div>
+<div class="detail-label">Bot Detection</div>
+                             <div class="detail-value" style="${selectedLogRow?.botDetected ? "color: #7f1d1d; font-weight: 600;" : "color: #1e293b; font-weight: 600;"}">${selectedLogRow?.botDetected ? ("\u2713 Bot Detected" + (selectedLogRow?.botReason ? " \u2014 " + selectedLogRow?.botReason : "")) : "Not Detected"}</div>
                             </div>
                             <div class="detail-item verified-col">
                               <div class="detail-label">&nbsp;</div>
@@ -5993,7 +5993,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Invalid Traffic</div>
-                              <div class="detail-value">None</div>
+                              <div class="detail-value">Not Detected</div>
                             </div>
                             <div class="detail-item verified-col">
                               <div class="detail-label">&nbsp;</div>
@@ -6012,7 +6012,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
 <div class="detail-label">VPN/PROXY</div>
-                             <div class="detail-value" style="${selectedLogRow?.proxyDetected ? "color: #7f1d1d; font-weight: 600;" : "color: #1e293b; font-weight: 600;"}">${selectedLogRow?.proxyDetected ? ("\u2713 VPN/PROXY DETECTED") : "NOT DETECTED"}</div>
+                             <div class="detail-value" style="${selectedLogRow?.proxyDetected ? "color: #7f1d1d; font-weight: 600;" : "color: #1e293b; font-weight: 600;"}">${selectedLogRow?.proxyDetected ? ("\u2713 Vpn/Proxy Detected") : "Not Detected"}</div>
                             </div>
                             <div class="detail-item verified-col">
                               <div class="detail-label">&nbsp;</div>
