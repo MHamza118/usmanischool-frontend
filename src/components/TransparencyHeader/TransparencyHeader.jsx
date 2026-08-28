@@ -184,7 +184,7 @@ export default function TransparencyHeader({ showDivider = true }) {
     return Number.isNaN(n) ? 5 : Math.max(0.05, Math.min(10, n));
   })();
   const todayActivity =
-    isVerified && tubiStats.verified > 0
+    tubiStats.verified > 0
       ? `$${Math.round(tubiStats.verified * headerCpcv).toLocaleString("en-US")}`
       : "";
   // CLEARED FOR PAYMENT uses the 48h-old day, so it must NOT depend on

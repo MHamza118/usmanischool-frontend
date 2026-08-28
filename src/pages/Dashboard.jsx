@@ -4055,7 +4055,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 ? "600"
                                 : "normal",
                               color: selectedLogRow?.isDuplicate
-                                ? "#7f1d1d"
+                                ? "#ff0000"
                                 : "#1e293b",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
@@ -4779,7 +4779,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">Status</div>
-                                <div class="detail-value" style="${logRowToPrint?.isDuplicate ? "color: #7f1d1d; font-weight: 600;" : "color: #1e293b; font-weight: normal;"}">${logRowToPrint?.isDuplicate ? "Repeat Scan Detected" : "Pending Verification"}</div>
+                                <div class="detail-value" style="${logRowToPrint?.isDuplicate ? "color: #ff0000; font-weight: 600;" : "color: #1e293b; font-weight: normal;"}">${logRowToPrint?.isDuplicate ? "Repeat Scan Detected" : "Pending Verification"}</div>
                               </div>
                             </div>
 
@@ -5401,7 +5401,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             style={{
                               fontSize: "14px",
                               color: selectedLogRow?.isDuplicate
-                                ? "#7f1d1d"
+                                ? "#ff0000"
                                 : "#1e293b",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
@@ -5538,16 +5538,14 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             style={{
                               display: "flex",
                               alignItems: "center",
+                              height: 20,
                               gap: "8px",
                             }}
                           >
-                            <CheckCircle
-                              size={20}
-                              style={{
-                                color: selectedLogRow?.isDuplicate
-                                  ? "#7f1d1d"
-                                  : "#1e293b",
-                              }}
+                            <img
+                              src="/verified1.jpeg"
+                              alt="Verified"
+                              style={{ width: 40, height: 40, objectFit: "contain" }}
                             />
                           </div>
                         </div>
