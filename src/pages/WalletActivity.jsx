@@ -649,9 +649,7 @@ export default function WalletActivity() {
     <>
       <WalletReconciliationContent
         walletAccessVerified={walletAccessVerified}
-        beginningBalance={beginningBalance}
         todayActivity={todayActivity}
-        endBalance={endBalance}
         tubiStats={tubiStats}
         editableRates={editableRates}
         editableCpcv={editableCpcv}

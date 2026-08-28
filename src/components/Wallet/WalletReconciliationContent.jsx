@@ -108,9 +108,7 @@ const PublisherIcon = ({ name }) => {
 
 const WalletReconciliationContent = ({
   walletAccessVerified,
-  beginningBalance,
   todayActivity,
-  endBalance,
   tubiStats,
   editableRates,
   editableCpcv,
@@ -129,37 +127,47 @@ const WalletReconciliationContent = ({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const isWideScreen = windowWidth >= 800;
-  const headingScale = Math.max(0.5, Math.min(1, (windowWidth - 800) / 400));
+  const headingScale = Math.max(0.3, Math.min(1, windowWidth / 1280));
 
-  const cards = [
-    {
-      id: "beginning",
-      titleLine1: "BEGINNING",
-      titleLine2: "BALANCE",
-      value: beginningBalance,
-      image: "/balance.png",
-    },
-    {
-      id: "today",
-      titleLine1: "TODAY 'S",
-      titleLine2: "ACTIVITY",
-      value: todayActivity,
-      image: "/todayactivity.png",
-    },
-    {
-      id: "end",
-      titleLine1: "END",
-      titleLine2: "BALANCE",
-      value: endBalance,
-      image: "/endbalance.png",
-    },
+  // Real transparency metrics derived from the publisher ledger
+  const publisherRows = PUBLISHERS.map((pubName) =>
+    getPublisherRowData(pubName, tubiStats, editableRates, editableCpcv),
+  );
+
+  const totalPublishers = 1;
+
+  const totalPauseOpportunities =
+    publisherRows.find((r) => r.isTubi)?.pauseCell ?? "";
+
+  const totalVerified = publisherRows.reduce(
+    (sum, r) => sum + (Number(r.verified) || 0),
+    0,
+  );
+
+  const avgConversionRate = (() => {
+    const vals = publisherRows.map((r) => Number(r.conversionRate) || 0);
+    const avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
+    return `${avg.toFixed(2)}%`;
+  })();
+
+  const avgCpvc = (() => {
+    const vals = publisherRows.map((r) => Number(r.appliedCpcv) || 0);
+    const avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
+    return `$${avg.toFixed(2)}`;
+  })();
+
+  const totalFraud = (tubiStats && tubiStats.fraud) || 0;
+
+  const statCards = [
+    { id: "publishers", line1: "TOTAL", line2: "PUBLISHERS", value: totalPublishers.toLocaleString() },
+    { id: "pause", line1: "TOTAL", line2: "PAUSE OPPORTUNITIES", value: totalPauseOpportunities },
+    { id: "verified", line1: "TOTAL", line2: "VERIFIED QR CONVERSIONS", value: totalVerified.toLocaleString() },
+    { id: "convrate", line1: "AVERAGE", line2: "CONVERSION RATE", value: avgConversionRate },
+    { id: "cpvc", line1: "AVERAGE", line2: "CPVC", value: avgCpvc },
+    { id: "fraud", line1: "TOTAL", line2: "FRAUD DETECTED", value: totalFraud.toLocaleString() },
+    { id: "today", line1: "TODAY'S", line2: "ACTIVITY", value: todayActivity },
+    { id: "balance", line1: "WALLET", line2: "BALANCE", value: "ADD FUNDS" },
   ];
-
-  // When wallet access is not yet verified, the Beginning/End balances are
-  // masked behind a blur so it still looks like there is a value present.
-  // TODAY'S ACTIVITY always shows its real value.
-  const BLURRED_PLACEHOLDER = "$1,234.56";
 
   return (
     <>
@@ -168,143 +176,83 @@ const WalletReconciliationContent = ({
         <div
           style={{
             display: "flex",
-            flexWrap: isWideScreen ? "nowrap" : "wrap",
-            justifyContent: "space-evenly",
+            flexDirection: "row",
+            flexWrap: "nowrap",
             alignItems: "center",
-            gap: `${12 * headingScale}px`,
+            justifyContent: "space-evenly",
+            gap: `${8 * headingScale}px`,
             width: "100%",
+            backgroundColor: "#f0f4f8",
+            padding: `${16 * headingScale}px`,
+            fontFamily: "Arial, sans-serif",
+            boxSizing: "border-box",
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              flexWrap: isWideScreen ? "nowrap" : "wrap",
-              justifyContent: "space-evenly",
-              gap: `${12 * headingScale}px`,
-              backgroundColor: "#f0f4f8",
-              padding: "20px",
-              fontFamily: "Arial, sans-serif",
-              alignItems: "center",
-              flex: "1 1 0",
-              minWidth: "0",
-            }}
-          >
-            {cards.map((card, index) => {
-              const blurred =
-                !walletAccessVerified && card.id !== "today";
-              const displayValue = blurred
-                ? BLURRED_PLACEHOLDER
-                : card.value || "";
-              return (
+          {statCards.map((card) => (
               <div
-                key={index}
+                key={card.id}
                 style={{
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
-                  flex: "1 1 auto",
-                  minWidth: "0",
+                  flex: "0 1 auto",
+                  minWidth: 0,
+                  overflow: "hidden",
                 }}
               >
+                {/* Two-line heading: line 1 above, line 2 below */}
                 <div
                   style={{
                     display: "flex",
-                    width: "100%",
-                    paddingLeft: `${53 * headingScale}px`,
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      width: "100%",
-                      minWidth: `${90 * headingScale}px`,
-                      marginBottom: "6px",
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: `${11 * headingScale}px`,
-                        fontWeight: "bold",
-                        color: "#000000",
-                        lineHeight: "1.2",
-                      }}
-                    >
-                      {card.titleLine1}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: `${11 * headingScale}px`,
-                        fontWeight: "bold",
-                        color: "#000000",
-                        lineHeight: "1.2",
-                      }}
-                    >
-                      {card.titleLine2}
-                    </div>
-                  </div>
-                </div>
-                <div
-                  style={{
-                    display: "flex",
+                    flexDirection: "column",
                     alignItems: "center",
-                    justifyContent: "center",
-                    gap: "8px",
+                    marginBottom: `${4 * headingScale}px`,
                   }}
                 >
                   <div
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      minWidth: `${45 * headingScale}px`,
-                      marginTop: "-4px",
-                    }}
-                  >
-                    <img
-                      src={card.image}
-                      alt={card.titleLine2}
-                      style={{
-                        height: `${40 * headingScale}px`,
-                        objectFit: "contain",
-                        display: "block",
-                      }}
-                    />
-                  </div>
-                  <div
-                    style={{
-                      border: "2px solid #000000",
-                      backgroundColor: "#ffffff",
-                      padding: `${10 * headingScale}px ${14 * headingScale}px`,
-                      fontSize: `${16 * headingScale}px`,
+                      fontSize: `${12 * headingScale}px`,
                       fontWeight: "bold",
                       color: "#000000",
-                      textAlign: "center",
-                      width: `${120 * headingScale}px`,
-                      height: `${36 * headingScale}px`,
-                      boxSizing: "border-box",
                       lineHeight: "1.2",
+                      textAlign: "center",
                       whiteSpace: "nowrap",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      filter: blurred ? "blur(5px)" : "none",
-                      userSelect: blurred ? "none" : "auto",
                     }}
                   >
-                    {displayValue}
+                    {card.line1}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: `${12 * headingScale}px`,
+                      fontWeight: "bold",
+                      color: "#000000",
+                      lineHeight: "1.2",
+                      textAlign: "center",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {card.line2}
                   </div>
                 </div>
-              </div>
-            );
-            })}
-          </div>
 
-          {/* Secured Access — moved up to sit parallel to the heading */}
+                {/* Value (no box) */}
+                <div
+                  style={{
+                    fontSize: `${14 * headingScale}px`,
+                    fontWeight: "bold",
+                    color: "#000000",
+                    textAlign: "center",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {card.value || ""}
+                </div>
+              </div>
+            ))}
+
+          {/* Secured Access — inline in the same row */}
           <div
-            style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "14px", flexShrink: 1, minWidth: 0, alignSelf: "center", marginTop: "5px" }}
+            style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: `${6 * headingScale}px`, flexShrink: 0, minWidth: 0 }}
           >
             <div className="secured-content">
               <div
@@ -331,14 +279,14 @@ const WalletReconciliationContent = ({
                    <img
                      src={walletAccessVerified ? "/managefunds1.png" : "/managefunds.png"}
                      alt="Wallet with Red Padlock"
-                     style={{
-                       height: "36px",
-                       width: "auto",
-                       minWidth: 0,
-                       objectFit: "contain",
-                       display: "block",
-                       flexShrink: 1,
-                     }}
+                      style={{
+                        height: `${36 * headingScale}px`,
+                        width: "auto",
+                        minWidth: 0,
+                        objectFit: "contain",
+                        display: "block",
+                        flexShrink: 1,
+                      }}
                    />
                 </div>
                 <div
@@ -348,13 +296,13 @@ const WalletReconciliationContent = ({
                     justifyContent: "center",
                     alignItems: "center",
                     backgroundColor: "#0c2238",
-                    padding: "6px 10px",
+                      padding: `${Math.max(2, 6 * headingScale)}px ${Math.max(3, 10 * headingScale)}px`,
                   }}
                 >
                   <div
                     style={{
                       color: walletAccessVerified ? "#63cc27" : "#ff0000",
-                      fontSize: "9px",
+                      fontSize: `${Math.max(5, 9 * headingScale)}px`,
                       fontWeight: "700",
                       letterSpacing: "0.02em",
                       textAlign: "center",
@@ -368,7 +316,7 @@ const WalletReconciliationContent = ({
                   <div
                     style={{
                       color: walletAccessVerified ? "#63cc27" : "#ff0000",
-                      fontSize: "8px",
+                      fontSize: `${Math.max(4, 8 * headingScale)}px`,
                       fontWeight: "700",
                       letterSpacing: "0.04em",
                       textAlign: "center",
