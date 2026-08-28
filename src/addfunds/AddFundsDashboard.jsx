@@ -48,6 +48,7 @@ export default function AddFundsDashboard() {
   const [calOpen, setCalOpen] = useState(false);
   const [calMonth, setCalMonth] = useState(() => new Date());
   const [limitMsg, setLimitMsg] = useState(false);
+  const [accessErr, setAccessErr] = useState(false);
 
   const fromOptions = [
     { number: "110-37-69428", holding: "HOLDING 001" },
@@ -141,6 +142,7 @@ export default function AddFundsDashboard() {
   ]);
 
   const COMPLETED_TRANSFERS_KEY = "ipauseads-completed-transfers";
+  const ADFUNDS_ACCESS_STORAGE_KEY = "ipauseads-addfunds-access-verified";
 
   const loadCompletedTransfers = () => {
     try {
@@ -281,6 +283,11 @@ export default function AddFundsDashboard() {
 
   const handleReviewTransfer = async () => {
     if (!secureChecked) return;
+    if (sessionStorage.getItem(ADFUNDS_ACCESS_STORAGE_KEY) !== "true") {
+      setAccessErr(true);
+      setTimeout(() => setAccessErr(false), 3000);
+      return;
+    }
     const el = formCardRef.current;
     if (el) {
       try {
@@ -555,6 +562,9 @@ export default function AddFundsDashboard() {
                     </button>
                     {limitMsg && transferDoneToday && (
                       <div className="afd-tooltip">One transfer per day permitted.</div>
+                    )}
+                    {accessErr && (
+                      <div className="afd-tooltip">Please verify access by entering the access code first.</div>
                     )}
                   </div>
                 </div>
