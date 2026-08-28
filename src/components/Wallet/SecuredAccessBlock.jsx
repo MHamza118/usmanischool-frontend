@@ -80,13 +80,17 @@ export default function SecuredAccessBlock({
         >
           <div
             style={{
-              color: walletAccessVerified ? "#63cc27" : "#ffffff",
+              color: walletAccessVerified ? "#63cc27" : accessError ? "#ff0000" : "#ffffff",
               fontSize: `${Math.max(6, 9 * headingScale)}px`,
               fontWeight: "700",
               letterSpacing: "0.04em",
             }}
           >
-            {walletAccessVerified ? "ACCESS VERIFIED" : "ACCESS CODE"}
+            {walletAccessVerified
+              ? "ACCESS VERIFIED"
+              : accessError
+              ? "ACCESS DENIED"
+              : "ACCESS CODE"}
           </div>
           <div style={{ display: "flex", gap: `${4 * headingScale}px` }}>
             {[0, 1, 2, 3, 4].map((i) => (
@@ -149,17 +153,6 @@ export default function SecuredAccessBlock({
             >
               SUBMIT
             </button>
-          )}
-          {accessError && !walletAccessVerified && (
-            <div
-              style={{
-                color: "#ff0000",
-                fontSize: `${Math.max(5, 8 * headingScale)}px`,
-                fontWeight: "600",
-              }}
-            >
-              {accessError}
-            </div>
           )}
         </div>
       </div>
