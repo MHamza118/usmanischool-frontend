@@ -120,6 +120,7 @@ const WalletReconciliationContent = ({
   onViewDetails,
   onAccessCodeVerified,
   onManageFunds,
+  inModal = false,
 }) => {
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
@@ -129,7 +130,8 @@ const WalletReconciliationContent = ({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const headingScale = Math.max(0.3, Math.min(1, windowWidth / 1280));
+  const baseScale = Math.max(0.3, Math.min(1, windowWidth / 1280));
+  const headingScale = inModal ? baseScale * 0.7 : baseScale;
 
   // Real transparency metrics derived from the publisher ledger
   const publisherRows = PUBLISHERS.map((pubName) =>
