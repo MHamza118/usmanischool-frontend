@@ -1,8 +1,6 @@
 import React, { useEffect, useState, useContext } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Printer, Lock, Smartphone, CheckCircle } from "lucide-react";
-import PhoneInput from "react-phone-number-input";
-import "react-phone-number-input/style.css";
+import { useNavigate } from "react-router-dom";
+import { Printer } from "lucide-react";
 import api from "../services/api";
 import "./WalletActivity.css";
 import { QueueContext } from "../context/QueueContext";
@@ -165,12 +163,6 @@ export default function WalletActivity() {
   const [loading, setLoading] = useState(true);
   const [showRevenueModal, setShowRevenueModal] = useState(false);
   const [selectedPublisher, setSelectedPublisher] = useState(null);
-  const [showOtpModal, setShowOtpModal] = useState(false);
-  const [otpPhone, setOtpPhone] = useState("");
-  const [otpCode, setOtpCode] = useState("");
-  const [otpStep, setOtpStep] = useState("phone"); // 'phone' | 'code' | 'verified'
-  const [otpLoading, setOtpLoading] = useState(false);
-  const [otpError, setOtpError] = useState("");
   const [walletAccessVerified, setWalletAccessVerified] = useState(() => {
     try {
       return sessionStorage.getItem(WALLET_ACCESS_STORAGE_KEY) === "true";
@@ -470,70 +462,6 @@ export default function WalletActivity() {
     }, 500);
   };
 
-  const handleSendOtp = async () => {
-    setOtpError("");
-    if (!otpPhone.trim()) {
-      setOtpError("Please enter a phone number.");
-      return;
-    }
-    setOtpLoading(true);
-    try {
-      const res = await api.post("/api/otp/send", {
-        phoneNumber: otpPhone.trim(),
-      });
-      if (res.data.success) {
-        setOtpStep("code");
-      } else {
-        setOtpError(res.data.message || "Failed to send OTP.");
-      }
-    } catch (err) {
-      setOtpError(
-        err.response?.data?.message || "Failed to send OTP. Please try again.",
-      );
-    } finally {
-      setOtpLoading(false);
-    }
-  };
-
-  const handleVerifyOtp = async () => {
-    setOtpError("");
-    if (!otpCode.trim()) {
-      setOtpError("Please enter the verification code.");
-      return;
-    }
-    setOtpLoading(true);
-    try {
-      const res = await api.post("/api/otp/verify", {
-        phoneNumber: otpPhone.trim(),
-        code: otpCode.trim(),
-      });
-      if (res.data.success) {
-        setOtpStep("verified");
-        setWalletAccessVerified(true);
-        try {
-          sessionStorage.setItem(WALLET_ACCESS_STORAGE_KEY, "true");
-        } catch {
-          // ignore storage errors
-        }
-      } else {
-        setOtpError(res.data.message || "Invalid code.");
-      }
-    } catch (err) {
-      setOtpError(
-        err.response?.data?.message || "Verification failed. Please try again.",
-      );
-    } finally {
-      setOtpLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (otpStep === "verified") {
-      const timer = setTimeout(() => setShowOtpModal(false), 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [otpStep]);
-
   const addFundsSelection = loadAdFundsSelection();
   const beginningBalance =
     walletAccessVerified && addFundsSelection.amountValue
@@ -629,15 +557,12 @@ export default function WalletActivity() {
     setShowRevenueModal(true);
   };
 
-  const handleSecuredAccessClick = () => {
-    if (walletAccessVerified) {
-      navigate("/add-funds");
-    } else {
-      setOtpStep("phone");
-      setOtpPhone("");
-      setOtpCode("");
-      setOtpError("");
-      setShowOtpModal(true);
+  const handleAccessCodeVerified = () => {
+    setWalletAccessVerified(true);
+    try {
+      sessionStorage.setItem(WALLET_ACCESS_STORAGE_KEY, "true");
+    } catch {
+      // ignore storage errors
     }
   };
 
@@ -658,121 +583,9 @@ export default function WalletActivity() {
         onCpcvChange={handleCpcvChange}
         onCpcvBlur={handleCpcvBlur}
         onViewDetails={handleViewDetails}
-        onSecuredAccessClick={handleSecuredAccessClick}
+        onAccessCodeVerified={handleAccessCodeVerified}
+        onManageFunds={() => navigate("/add-funds")}
       />
-
-      {/* OTP / Wallet Verification Modal */}
-      {showOtpModal && (
-        <div
-          className="otp-modal-overlay"
-          onClick={() => setShowOtpModal(false)}
-        >
-          <div className="otp-modal" onClick={(e) => e.stopPropagation()}>
-            {/* Header */}
-            <div className="otp-modal-header">
-              <h2 className="otp-modal-title">Wallet Verification</h2>
-              <button
-                className="otp-close-btn"
-                onClick={() => setShowOtpModal(false)}
-              >
-                ✕
-              </button>
-            </div>
-            <div className="otp-modal-divider"></div>
-
-            {/* Body */}
-            <div className="otp-modal-body">
-              {otpStep === "phone" && (
-                <>
-                  <div className="otp-modal-icon">
-                    <Lock size={40} color="#112c4e" strokeWidth={1.5} />
-                  </div>
-                  <p className="otp-modal-desc">
-                    Enter your phone number to receive a one-time verification
-                    code via SMS.
-                  </p>
-                  <label className="otp-label">Phone Number</label>
-                  <PhoneInput
-                    international
-                    countryCallingCodeEditable={false}
-                    defaultCountry="US"
-                    value={otpPhone}
-                    onChange={setOtpPhone}
-                    disabled={otpLoading}
-                    className="otp-input"
-                  />
-                  <p className="otp-hint">
-                    Select your country and enter your phone number
-                  </p>
-                  {otpError && <div className="otp-error">{otpError}</div>}
-                  <button
-                    className="otp-submit-btn"
-                    onClick={handleSendOtp}
-                    disabled={otpLoading}
-                  >
-                    {otpLoading ? "Sending..." : "Send Verification Code"}
-                  </button>
-                </>
-              )}
-
-              {otpStep === "code" && (
-                <>
-                  <div className="otp-modal-icon">
-                    <Smartphone size={40} color="#112c4e" strokeWidth={1.5} />
-                  </div>
-                  <p className="otp-modal-desc">
-                    A 6-digit code was sent to <strong>{otpPhone}</strong>.
-                    Enter it below.
-                  </p>
-                  <label className="otp-label">Verification Code</label>
-                  <input
-                    className="otp-input otp-input-code"
-                    type="text"
-                    placeholder="123456"
-                    maxLength={6}
-                    value={otpCode}
-                    onChange={(e) =>
-                      setOtpCode(e.target.value.replace(/\D/g, ""))
-                    }
-                    onKeyDown={(e) => e.key === "Enter" && handleVerifyOtp()}
-                    disabled={otpLoading}
-                    autoFocus
-                  />
-                  {otpError && <div className="otp-error">{otpError}</div>}
-                  <button
-                    className="otp-submit-btn"
-                    onClick={handleVerifyOtp}
-                    disabled={otpLoading}
-                  >
-                    {otpLoading ? "Verifying..." : "Verify Code"}
-                  </button>
-                  <button
-                    className="otp-resend-btn"
-                    onClick={() => {
-                      setOtpStep("phone");
-                      setOtpCode("");
-                      setOtpError("");
-                    }}
-                  >
-                    ← Change number / Resend
-                  </button>
-                </>
-              )}
-
-              {otpStep === "verified" && (
-                <>
-                  <div className="otp-modal-icon otp-success-icon">
-                    <CheckCircle size={52} color="#15803d" strokeWidth={1.5} />
-                  </div>
-                  <p className="otp-modal-desc otp-success-text">
-                    Wallet access verified successfully!
-                  </p>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Revenue Distribution Modal */}
       {showRevenueModal && (
