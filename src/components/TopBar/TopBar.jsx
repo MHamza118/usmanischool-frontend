@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Menu } from "lucide-react";
 import api from "../../services/api";
 import { QueueContext } from "../../context/QueueContext";
@@ -18,9 +18,7 @@ const TopBar = ({
   onDateChange,
 }) => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, hasUnreadNotifications, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, todayScansCount, setCurrentView } = useContext(QueueContext);
-  const isMessagesRoute = location.pathname === "/messages";
+  const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, todayScansCount, setCurrentView } = useContext(QueueContext);
   const today = new Date();
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
@@ -210,7 +208,7 @@ const TopBar = ({
             </span>
           </span>
           <div className="notification-bell" style={{ display: "flex", alignItems: "center", lineHeight: 0 }}>
-            <svg width="32" height="32" viewBox="0 0 24 24" fill={isMessagesRoute ? "#2563eb" : hasUnreadNotifications ? "#dc2626" : "#2563eb"} stroke="none" style={{ cursor: 'pointer', display: "block" }} onClick={() => { setHasUnreadNotifications(false); navigate('/messages'); }}>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="#2563eb" stroke="none" style={{ cursor: 'pointer', display: "block" }} onClick={() => { setHasUnreadNotifications(false); navigate('/messages'); }}>
               <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
             </svg>
           </div>
