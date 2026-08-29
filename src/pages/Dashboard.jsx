@@ -2806,12 +2806,12 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   fontWeight: "700",
                                   color: "#000000",
                                   fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  padding: "4px 10px 10px",
+                                  padding: "4px 0 10px",
                                 }}
                               >
                                 Targeted Search
                               </div>
-                              <div ref={calendarTriggerRef} style={{ display: "flex", alignItems: "center", justifyContent: "center", flex: 1 }}>
+                               <div ref={calendarTriggerRef} style={{ display: "flex", alignItems: "center", justifyContent: "flex-start" }}>
                                 <img
                                   src="/calendar.png"
                                   alt="Calendar"
@@ -2912,7 +2912,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               </div>
                             )}
 
-                            <div style={{ display: "flex", flexDirection: "row", gap: "8px", alignItems: "flex-end", justifyContent: "center" }}>
+                            <div style={{ display: "flex", flexDirection: "row", gap: "8px", alignItems: "flex-end", justifyContent: "space-evenly" }}>
                               <button
                                 onClick={() => {
                                   setFilterDateInput(filterDateInput || "");
