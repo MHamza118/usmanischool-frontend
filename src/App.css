@@ -3757,3 +3757,12 @@
         font-size: 13px;
     }
 }
+
+.time-dropdown-portal {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.time-dropdown-portal::-webkit-scrollbar {
+    display: none;
+}
