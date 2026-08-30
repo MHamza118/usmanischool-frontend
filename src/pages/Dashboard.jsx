@@ -2811,14 +2811,31 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               >
                                 Targeted Search
                               </div>
-                               <div ref={calendarTriggerRef} style={{ display: "flex", alignItems: "center", justifyContent: "flex-start" }}>
+                              <div
+                                ref={calendarTriggerRef}
+                                style={{ display: "flex", alignItems: "center", gap: "12px" }}
+                              >
                                 <img
                                   src="/calendar.png"
                                   alt="Calendar"
                                   onClick={() => setCalendarOpen(!calendarOpen)}
-                                  style={{ height: "36px", width: "36px", cursor: "pointer" }}
+                                  style={{ height: "40px", width: "40px", cursor: "pointer" }}
                                 />
-                                {calendarOpen && calendarTriggerRef.current && createPortal(
+                                <span
+                                  style={{
+                                    fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    fontSize: "16px",
+                                    fontWeight: "600",
+                                    color: "#ffffff",
+                                    whiteSpace: "nowrap",
+                                    background: "#112c4e",
+                                    padding: "6px 14px",
+                                    borderRadius: "4px",
+                                  }}
+                                >
+                                  {(selectedDate || new Date()).toLocaleDateString("en-US")}
+                                </span>
+                                 {calendarOpen && calendarTriggerRef.current && createPortal(
                                   <div data-dropdown-portal="true" style={{
                                     position: "fixed",
                                     top: (calendarTriggerRef.current.getBoundingClientRect().bottom + 6) + "px",
