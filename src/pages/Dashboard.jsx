@@ -5565,11 +5565,18 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               gap: "8px",
                             }}
                           >
-                            <img
-                              src="/verified1.jpeg"
-                              alt="Verified"
-                              style={{ width: 40, height: 40, objectFit: "contain" }}
-                            />
+                            {selectedLogRow?.isDuplicate ? (
+                             <img
+                               src="/verified1.jpeg"
+                               alt="Verified"
+                               style={{ width: 40, height: 40, objectFit: "contain" }}
+                             />
+                            ) : (
+                             <CheckCircle
+                               size={20}
+                               style={{ color: "#1e293b" }}
+                             />
+                            )}
                           </div>
                         </div>
                         <div style={{ marginBottom: "28px" }}>
