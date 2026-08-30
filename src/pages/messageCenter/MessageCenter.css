@@ -1,268 +1,335 @@
-/* Container Setup */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Break out of the layout's padded/margined wrappers so the video
+   spans the full content area with no white spacing at the edges. */
+.page-container:has(.message-center-container) {
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
 .message-center-container {
-  min-height: 100vh;
-  color: #000000;
-  font-family: Aptos, sans-serif;
-  font-size: 14px;
-  padding: 16px 40px;
-  box-sizing: border-box;
-}
-
-.message-center-wrapper {
-  max-width: 920px;
-  margin: 0 auto;
-}
-
-/* Header Text Layout */
-.message-center-header {
-  text-align: center;
-  margin-bottom: 30px;
-}
-
-.message-center-header h1 {
-  font-size: 18px;
-  font-weight: bold;
-  margin: 0 0 24px 0;
-  color: #000000;
-}
-
-.message-center-header p {
-  font-size: 16px;
-  margin: 0;
-  color: #000000;
-}
-
-.bold-text {
-  font-weight: bold;
-}
-
-/* Flex Split Layout matching image flow */
-.message-center-content {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 16px;
-  margin-top: 35px;
-}
-
-/* Left Checklist Side Layout */
-.status-section {
-  flex: 0 0 auto;
-}
-
-.latest-verif {
-  font-size: 14px;
-  margin-bottom: 24px;
-}
-
-.status-txt {
-  font-size: 14px;
-  margin-bottom: 20px;
-}
-
-.checklist-items {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.system-updates-heading {
-  font-size: 16px;
-  font-weight: bold;
-  margin-bottom: 8px;
-}
-
-.system-updates-hr {
-  border: none;
-  border-top: 2px solid #9ca3af;
-  margin: 0 0 16px 0;
-  width: 100%;
-}
-
-.checklist-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  margin-bottom: 22px;
-}
-
-
-/* Right Messages Box Setup */
-.messages-box {
-  width: 320px;
-  min-height: 200px;
-  background-color: #deebf7;
-  border: 2px solid #00122c;
-  padding: 8px 20px 16px 20px;
-  box-sizing: border-box;
-}
-
-.messages-header {
-  text-align: center;
-  margin-bottom: 30px;
-}
-
-.messages-title {
-  color: #0d233a;
-  font-size: 16px;
-  margin-bottom: 6px;
-}
-
-/* Box wrapper aligning the icon image cleanly next to the date code */
-.badge-container {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background-color: #e8e8e8;
-  padding: 2px 12px 2px 8px;
-  border-radius: 6px;
-}
-
-.calendar-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-}
-
-.calendar-img {
-  height: 44px;
-  object-fit: contain;
-}
-
-.badge-date-box {
-  background-color: #0d233a;
+  width: 100%;
+  height: calc(100vh - 72px);
+  overflow: hidden;
+  background-color: #030a16;
   color: #ffffff;
-  font-size: 16px;
-  font-weight: bold;
-  padding: 4px 12px;
-  border-radius: 4px;
 }
 
-/* Messages Body content styles */
-.messages-body {
+/* Background Video Styling */
+.bg-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.bg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(3, 10, 22, 0.45);
+  z-index: 2;
+}
+
+/* Page Layout - Shifted content downward */
+.message-center-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 30px;
+  padding: 155px 40px 40px; 
+  height: 100%;
+  overflow-y: auto;
+}
+
+.panel {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  color: #0d233a;
-  font-size: 14px;
-  text-align: left;
 }
 
-.message-group-title {
-  font-weight: normal;
-  margin-bottom: 2px;
+/* Glowing Glass Box Base Styling */
+.glass-box {
+  background: rgba(8, 24, 48, 0.35);
+  backdrop-filter: blur(4px);
 }
 
-.message-group-desc {
-  color: #0d233a;
+/* Search Panel */
+.search-panel {
+  width: 25%;
+  align-items: stretch;
 }
 
-/* Calendar Dropdown */
-.mc-calendar-dropdown {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  padding: 12px;
-  width: 260px;
-  z-index: 9999;
+.search-header-group {
+  height: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin-bottom: 12px;
 }
 
-.mc-calendar-header {
+.panel-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-
-.mc-calendar-nav {
-  background: none;
-  border: none;
-  font-size: 20px;
-  font-weight: 700;
-  color: #112c4e;
-  cursor: pointer;
-  padding: 2px 8px;
-  border-radius: 4px;
-  transition: background 0.2s;
-}
-
-.mc-calendar-nav:hover {
-  background-color: #e2e8f0;
-}
-
-.mc-calendar-month-year {
-  font-family: Aptos, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  color: #112c4e;
-}
-
-.mc-calendar-weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0;
+  gap: 8px;
   margin-bottom: 4px;
 }
 
-.mc-calendar-weekday {
-  text-align: center;
-  font-size: 11px;
+.center-header {
+  justify-content: center;
+}
+
+.panel-header h2 {
+  font-size: 0.9rem;
   font-weight: 700;
-  color: #64748b;
-  padding: 2px 0;
+  letter-spacing: 0.5px;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+.date-display {
+  font-size: 1.1rem;
+  font-weight: bold;
+  text-align: center;
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+}
+
+/* White Box Border for Search Status Reports */
+.search-box {
+  width: 100%;
+  height: 270px;
+  border-radius: 2px;
+  padding: 14px 16px;
+  margin-top: 0;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.25);
+}
+
+/* Operations Panel */
+.operations-panel {
+  width: 44%;
+}
+
+.table-header {
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 12px;
+  height: 60px;
+}
+
+.col-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+  line-height: 1.2;
+}
+
+.flex-1 { flex: 1; }
+.flex-2 { flex: 2.2; }
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+
+.operations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.op-row {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  background: rgba(10, 30, 60, 0.3);
+  border: 1px solid rgba(0, 150, 255, 0.15);
+  border-radius: 4px;
+}
+
+.op-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+}
+
+/* White Brackets for CONTROLS IMPLEMENTED column */
+.bracket-box {
+  font-family: monospace;
+  font-size: 1.05rem;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  padding: 1px 6px;
+  background: rgba(0, 0, 0, 0.2);
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.6);
+}
+
+/* White icons for SYSTEM VERIFIED column */
+.shield-icon svg {
+  filter: drop-shadow(0 0 6px #ffffff);
+}
+
+/* Message Center Panel */
+.messages-panel {
+  width: 27%;
+  align-items: stretch;
+}
+
+.messages-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-align: center;
+  margin-bottom: 12px;
+  height: 60px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
   text-transform: uppercase;
 }
 
-.mc-calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
+/* White Box Border for Messages Box */
+.messages-box {
+  width: 100%;
+  padding: 16px 14px;
+  border-radius: 2px;
+  height: 270px;
+  margin-top: 0;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.25);
 }
 
-.mc-calendar-day {
+/* CSS Grid for strict column alignment */
+.messages-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+.messages-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.msg-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.msg-date, .msg-status {
+  font-weight: 600;
+}
+
+.msg-action {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mail-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  font-size: 13px;
-  font-weight: 500;
-  color: #1e293b;
-  cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
-  margin: 0 auto;
+  transition: transform 0.2s ease;
 }
 
-.mc-calendar-day:hover:not(:disabled) {
-  background-color: #e2e8f0;
+.mail-btn:hover {
+  transform: scale(1.15);
 }
 
-.mc-calendar-day:disabled {
-  cursor: default;
+.mail-btn svg {
+  filter: drop-shadow(0 0 5px #60a5fa);
 }
 
-.mc-calendar-day.today {
-  font-weight: 700;
-  color: #0284c7;
+/* Ensure video spans the full body on all screen sizes */
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.mc-calendar-day.selected {
-  background-color: #112c4e;
-  color: #ffffff;
-  font-weight: 700;
+/* Responsive Layout */
+@media (max-width: 1024px) {
+  .message-center-content {
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 30px;
+    padding: 130px 20px 30px;
+    overflow-y: auto;
+  }
+
+  .search-panel,
+  .messages-panel {
+    width: 45%;
+  }
+
+  .operations-panel {
+    width: 100%;
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .message-center-content {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 110px 16px 20px;
+    gap: 24px;
+    overflow-y: auto;
+  }
+
+  .search-panel,
+  .operations-panel,
+  .messages-panel {
+    width: 100%;
+  }
+
+  .panel-header h2 {
+    font-size: 0.85rem;
+  }
+
+  .date-display {
+    font-size: 0.95rem;
+  }
+
+  .op-name {
+    font-size: 0.85rem;
+  }
+
+  .messages-title {
+    font-size: 0.85rem;
+  }
+
+  .search-box,
+  .messages-box {
+    min-height: 200px;
+  }
 }
