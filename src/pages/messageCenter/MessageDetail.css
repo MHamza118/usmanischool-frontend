@@ -68,32 +68,40 @@
   gap: 20px;
 }
 
-/* Header Row - Aligns tight table to left, back button to right */
+/* Header Row Container */
 .header-row {
+  position: relative;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: flex-end;
   width: 100%;
+  min-height: 50px;
 }
 
-/* Metadata Group - Tight Inline Widths with Explicit Column Column Spacing */
-.meta-group {
-  display: inline-flex;
+/* Centered Metadata Group */
+.meta-group-centered {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+  width: 360px;
+  pointer-events: auto;
 }
 
 .meta-row {
   display: grid;
-  grid-template-columns: 110px 90px 110px;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
   align-items: center;
 }
 
 .meta-header {
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: #ffffff;
-  text-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
   letter-spacing: 0.5px;
 }
 
@@ -101,81 +109,93 @@
   font-size: 0.9rem;
   font-weight: 500;
   color: #ffffff;
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.4);
 }
 
-.col-msg {
-  text-align: left;
-}
-
-.col-status {
-  text-align: center;
-}
-
-.col-opened {
-  text-align: right;
-}
-
-/* Back Button - Compact Pill Styling */
-.back-btn {
-  display: inline-flex;
+/* Right-Aligned Back Button Wrapper */
+.back-btn-wrapper {
+  display: flex;
+  justify-content: flex-end;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: #0f2744;
-  border: 1.5px solid #ffffff;
-  color: #ffffff;
-  padding: 5px 14px;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.4);
-  transition: all 0.2s ease;
-  width: auto;
-  align-self: center;
+  flex-shrink: 0;
+  z-index: 2;
+}
+
+/* Compact Back Button */
+.back-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  background: #0d233e !important;
+  border: 1.5px solid #ffffff !important;
+  color: #ffffff !important;
+  padding: 5px 14px !important;
+  border-radius: 6px !important;
+  font-size: 0.85rem !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.4) !important;
+  transition: all 0.2s ease !important;
+  width: auto !important;
+  max-width: fit-content !important;
+  min-width: unset !important;
+  flex: none !important;
 }
 
 .back-btn:hover {
-  background: #17375e;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+  background: #15345b !important;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4) !important;
 }
 
 .back-icon {
   display: block;
 }
 
-/* Inner Solid Content Box */
+/* Message Container Box with Main Border Intact */
 .inner-body-card {
   width: 100%;
   min-height: 260px;
   background: rgba(12, 36, 62, 0.85);
-  border: 1.5px solid #ffffff;
+  border: 1.5px solid #ffffff; /* Container border preserved */
   padding: 30px;
   display: flex;
-  align-items: flex-start;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
 }
 
+/* Text Element without Border */
 .message-text {
   font-size: 1.05rem;
   color: #ffffff;
   line-height: 1.5;
   letter-spacing: 0.2px;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 
-/* Mobile Layout */
+/* Responsive Handling */
 @media (max-width: 640px) {
   .header-row {
-    flex-direction: column-reverse;
+    flex-direction: column;
     gap: 16px;
-    align-items: flex-end;
+    align-items: center;
   }
   
-  .meta-group {
+  .meta-group-centered {
+    position: static;
+    transform: none;
     width: 100%;
   }
 
-  .meta-row {
-    grid-template-columns: 1fr 1fr 1fr;
+  .back-btn-wrapper {
+    width: 100%;
+    justify-content: flex-end;
   }
 
   .inner-body-card {

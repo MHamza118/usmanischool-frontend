@@ -24,43 +24,45 @@ const MessageDetail = ({ onBack }) => {
       <div className="message-detail-content">
         <div className="outer-card">
           
-          {/* Header Row: Metadata Table & Compact Back Button */}
+          {/* Header Row: Centered Metadata & Right-Aligned Back Button */}
           <div className="header-row">
-            <div className="meta-group">
+            <div className="meta-group-centered">
               <div className="meta-row meta-header">
-                <span className="col-msg">MESSAGE</span>
-                <span className="col-status">STATUS</span>
-                <span className="col-opened">OPENED</span>
+                <span>MESSAGE</span>
+                <span>STATUS</span>
+                <span>OPENED</span>
               </div>
               <div className="meta-row meta-body">
-                <span className="col-msg">{messageData.date}</span>
-                <span className="col-status">{messageData.status}</span>
-                <span className="col-opened">{messageData.opened}</span>
+                <span>{messageData.date}</span>
+                <span>{messageData.status}</span>
+                <span>{messageData.opened}</span>
               </div>
             </div>
 
-            <button className="back-btn" onClick={onBack}>
-              <svg 
-                className="back-icon" 
-                width="16" 
-                height="16" 
-                viewBox="0 0 24 24" 
-                fill="none" 
-                stroke="#ffffff" 
-                strokeWidth="2.5" 
-                strokeLinecap="round" 
-                strokeLinejoin="round"
-              >
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-              </svg>
-              <span>Back</span>
-            </button>
+            <div className="back-btn-wrapper">
+              <button className="back-btn" onClick={onBack}>
+                <svg 
+                  className="back-icon" 
+                  width="14" 
+                  height="14" 
+                  viewBox="0 0 24 24" 
+                  fill="none" 
+                  stroke="#ffffff" 
+                  strokeWidth="2.5" 
+                  strokeLinecap="round" 
+                  strokeLinejoin="round"
+                >
+                  <line x1="19" y1="12" x2="5" y2="12"></line>
+                  <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Back</span>
+              </button>
+            </div>
           </div>
 
-          {/* Inner Message Body Card */}
+          {/* Inner Message Body Container (Border Preserved, Text Unbordered & Centered) */}
           <div className="inner-body-card">
-            <p className="message-text">{messageData.content}</p>
+            <span className="message-text">{messageData.content}</span>
           </div>
 
         </div>
