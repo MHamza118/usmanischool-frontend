@@ -43,7 +43,7 @@
   z-index: 2;
 }
 
-/* Page Layout - Shifted content downward */
+/* Page Layout */
 .message-center-content {
   position: relative;
   z-index: 3;
@@ -263,8 +263,12 @@
   transform: scale(1.15);
 }
 
-.mail-btn svg {
-  filter: drop-shadow(0 0 5px #60a5fa);
+/* Image replacement styling for messages.png */
+.msg-icon-img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 5px rgba(96, 165, 250, 0.8));
 }
 
 /* Ensure video spans the full body on all screen sizes */

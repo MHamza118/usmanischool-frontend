@@ -97,11 +97,7 @@ const MessageCenter = () => {
                   <span className="msg-status text-center">{msg.status}</span>
                   <span className="msg-action text-right">
                     <button className="mail-btn" title="Open Message">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" strokeWidth="2">
-                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                        <polyline points="22,6 12,13 2,6"></polyline>
-                        <polyline points="9 11 12 14 15 11"></polyline>
-                      </svg>
+                      <img src="/messages.png" alt="Message Icon" className="msg-icon-img" />
                     </button>
                   </span>
                 </div>
