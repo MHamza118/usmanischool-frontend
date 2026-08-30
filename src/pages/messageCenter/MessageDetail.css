@@ -1,0 +1,185 @@
+/* Break out of layout wrappers */
+.page-container:has(.message-detail-container) {
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.message-detail-container {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 72px);
+  overflow: hidden;
+  background-color: #030a16;
+  color: #ffffff;
+}
+
+/* Background Video Styling */
+.bg-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.bg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(3, 10, 22, 0.45);
+  z-index: 2;
+}
+
+/* Main Content Positioning */
+.message-detail-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 120px 20px 40px;
+  height: 100%;
+}
+
+/* Outer Glowing Frame */
+.outer-card {
+  width: 100%;
+  max-width: 850px;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.25);
+  background: rgba(8, 24, 48, 0.25);
+  backdrop-filter: blur(4px);
+  padding: 24px 28px 28px;
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Header Row - Aligns tight table to left, back button to right */
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+/* Metadata Group - Tight Inline Widths with Explicit Column Column Spacing */
+.meta-group {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.meta-row {
+  display: grid;
+  grid-template-columns: 110px 90px 110px;
+  align-items: center;
+}
+
+.meta-header {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+  letter-spacing: 0.5px;
+}
+
+.meta-body {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.col-msg {
+  text-align: left;
+}
+
+.col-status {
+  text-align: center;
+}
+
+.col-opened {
+  text-align: right;
+}
+
+/* Back Button - Compact Pill Styling */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #0f2744;
+  border: 1.5px solid #ffffff;
+  color: #ffffff;
+  padding: 5px 14px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.4);
+  transition: all 0.2s ease;
+  width: auto;
+  align-self: center;
+}
+
+.back-btn:hover {
+  background: #17375e;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+}
+
+.back-icon {
+  display: block;
+}
+
+/* Inner Solid Content Box */
+.inner-body-card {
+  width: 100%;
+  min-height: 260px;
+  background: rgba(12, 36, 62, 0.85);
+  border: 1.5px solid #ffffff;
+  padding: 30px;
+  display: flex;
+  align-items: flex-start;
+}
+
+.message-text {
+  font-size: 1.05rem;
+  color: #ffffff;
+  line-height: 1.5;
+  letter-spacing: 0.2px;
+}
+
+/* Mobile Layout */
+@media (max-width: 640px) {
+  .header-row {
+    flex-direction: column-reverse;
+    gap: 16px;
+    align-items: flex-end;
+  }
+  
+  .meta-group {
+    width: 100%;
+  }
+
+  .meta-row {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .inner-body-card {
+    min-height: 180px;
+    padding: 20px;
+  }
+}

@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import "./MessageCenter.css";
+import MessageDetail from "./MessageDetail";
 
 const MessageCenter = () => {
   const [searchDate, setSearchDate] = useState("8/28/2026");
+  const [selectedMessage, setSelectedMessage] = useState(null);
 
   const operationsData = [
     { id: 1, name: "Timestamp Operations", implemented: true },
@@ -17,6 +19,10 @@ const MessageCenter = () => {
     { id: 2, date: "8/19/2026", status: "Not Read" },
     { id: 3, date: "8/12/2026", status: "Not Read" },
   ];
+
+  if (selectedMessage) {
+    return <MessageDetail onBack={() => setSelectedMessage(null)} />;
+  }
 
   return (
     <div className="message-center-container">
@@ -95,11 +101,15 @@ const MessageCenter = () => {
                 <div key={msg.id} className="msg-row">
                   <span className="msg-date text-left">{msg.date}</span>
                   <span className="msg-status text-center">{msg.status}</span>
-                  <span className="msg-action text-right">
-                    <button className="mail-btn" title="Open Message">
-                      <img src="/messages.png" alt="Message Icon" className="msg-icon-img" />
-                    </button>
-                  </span>
+                   <span className="msg-action text-right">
+                     <button
+                       className="mail-btn"
+                       title="Open Message"
+                       onClick={() => setSelectedMessage(msg)}
+                     >
+                       <img src="/messages.png" alt="Message Icon" className="msg-icon-img" />
+                     </button>
+                   </span>
                 </div>
               ))}
             </div>
