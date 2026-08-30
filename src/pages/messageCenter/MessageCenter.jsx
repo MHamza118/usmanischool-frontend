@@ -27,11 +27,11 @@ const MessageCenter = () => {
   };
 
   const operationsData = [
-    { id: 1, name: "Timestamp Operations", implemented: true },
-    { id: 2, name: "QR Code Routing Operations", implemented: true },
-    { id: 3, name: "Verified Conversions Operations", implemented: true },
-    { id: 4, name: "Attention Assurance Operations", implemented: true },
-    { id: 5, name: "Wallet Reconciliation Operations", implemented: true },
+    { id: 1, name: "Timestamp Operations", implemented: true, apiCount: 3 },
+    { id: 2, name: "QR Code Routing Operations", implemented: true, apiCount: 2 },
+    { id: 3, name: "Verified Conversions Operations", implemented: true, apiCount: 3 },
+    { id: 4, name: "Attention Assurance Operations", implemented: true, apiCount: 3 },
+    { id: 5, name: "Wallet Reconciliation Operations", implemented: true, apiCount: 4 },
   ];
 
   const messagesData = [
@@ -94,7 +94,7 @@ const MessageCenter = () => {
               <div key={op.id} className="op-row">
                 <div className="op-name flex-2">{op.name}</div>
                 <div className="op-control flex-1 text-center">
-                  <span className="bracket-box">[ &nbsp; ]</span>
+                  <span className="bracket-box">[ &nbsp; {op.apiCount} &nbsp; ]</span>
                 </div>
                 <div className="op-verified flex-1 text-center">
                   <div className="shield-icon">
