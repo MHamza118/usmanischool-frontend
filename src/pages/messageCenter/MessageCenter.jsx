@@ -6,6 +6,26 @@ const MessageCenter = () => {
   const [searchDate, setSearchDate] = useState("8/28/2026");
   const [selectedMessage, setSelectedMessage] = useState(null);
 
+  const READ_KEY = "messageCenterReadIds";
+
+  const [readIds, setReadIds] = useState(() => {
+    try {
+      return new Set(JSON.parse(sessionStorage.getItem(READ_KEY)) || []);
+    } catch {
+      return new Set();
+    }
+  });
+
+  const markAsRead = (id) => {
+    setReadIds((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      sessionStorage.setItem(READ_KEY, JSON.stringify([...next]));
+      return next;
+    });
+  };
+
   const operationsData = [
     { id: 1, name: "Timestamp Operations", implemented: true },
     { id: 2, name: "QR Code Routing Operations", implemented: true },
@@ -15,10 +35,12 @@ const MessageCenter = () => {
   ];
 
   const messagesData = [
-    { id: 1, date: "8/28/2026", status: "Not Read" },
-    { id: 2, date: "8/19/2026", status: "Not Read" },
-    { id: 3, date: "8/12/2026", status: "Not Read" },
-  ];
+    { id: 1, date: "8/28/2026" },
+    { id: 2, date: "8/19/2026" },
+    { id: 3, date: "8/12/2026" },
+  ]
+    .filter((m) => !readIds.has(m.id))
+    .map((m) => ({ ...m, status: "Not Read" }));
 
   if (selectedMessage) {
     return <MessageDetail onBack={() => setSelectedMessage(null)} />;
@@ -105,7 +127,10 @@ const MessageCenter = () => {
                      <button
                        className="mail-btn"
                        title="Open Message"
-                       onClick={() => setSelectedMessage(msg)}
+                       onClick={() => {
+                         markAsRead(msg.id);
+                         setSelectedMessage(msg);
+                       }}
                      >
                        <img src="/messages.png" alt="Message Icon" className="msg-icon-img" />
                      </button>
