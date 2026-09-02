@@ -5470,13 +5470,20 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           <div
                             style={{
                               fontSize: "14px",
-                              fontWeight: "normal",
-                              color: "#1e293b",
+                              fontWeight: selectedLogRow?.isDuplicate
+                                ? "600"
+                                : "normal",
+                              color: selectedLogRow?.isDuplicate
+                                ? "#ff0000"
+                                : "#1e293b",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            Not Detected
+                            {selectedLogRow?.isDuplicate
+                              ? "Invalid Traffic Detected"
+                              : "Not Detected"
+                            }
                           </div>
                         </div>
                         <div style={{ marginBottom: "28px" }}>
@@ -5612,13 +5619,22 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             style={{
                               display: "flex",
                               alignItems: "center",
+                              height: 20,
                               gap: "8px",
                             }}
                           >
-                            <CheckCircle
-                              size={20}
-                              style={{ color: "#1e293b" }}
-                            />
+                            {selectedLogRow?.isDuplicate ? (
+                             <img
+                               src="/invalidtraffic.png"
+                               alt="Invalid Traffic"
+                               style={{ width: 40, height: 40, objectFit: "contain" }}
+                             />
+                            ) : (
+                             <CheckCircle
+                               size={20}
+                               style={{ color: "#1e293b" }}
+                             />
+                            )}
                           </div>
                         </div>
                         <div style={{ marginBottom: "0px" }}>
@@ -6038,7 +6054,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Invalid Traffic</div>
-                              <div class="detail-value">Not Detected</div>
+                              <div class="detail-value" style="${selectedLogRow?.isDuplicate ? "color: #ff0000; font-weight: 600;" : "color: #1e293b; font-weight: normal;"}">${selectedLogRow?.isDuplicate ? "Invalid Traffic Detected" : "Not Detected"}</div>
                             </div>
                             <div class="detail-item verified-col">
                               <div class="detail-label">&nbsp;</div>

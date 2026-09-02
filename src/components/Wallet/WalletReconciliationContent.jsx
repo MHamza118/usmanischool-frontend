@@ -111,6 +111,7 @@ const WalletReconciliationContent = ({
   walletAccessVerified,
   todayActivity,
   tubiStats,
+  pendingVerification = 0,
   editableRates,
   editableCpcv,
   onRateChange,
@@ -170,7 +171,7 @@ const WalletReconciliationContent = ({
     { id: "cpvc", line1: "AVERAGE", line2: "CPVC", value: avgCpvc },
     { id: "fraud", line1: "TOTAL", line2: "FRAUD DETECTED", value: totalFraud.toLocaleString() },
     { id: "today", line1: "TODAY'S", line2: "ACTIVITY", value: todayActivity },
-    { id: "balance", line1: "WALLET", line2: "BALANCE", value: "ADD FUNDS" },
+    { id: "pending", line1: "PENDING", line2: "VERIFICATION", value: pendingVerification.toLocaleString() },
   ];
 
   return (
@@ -239,7 +240,7 @@ const WalletReconciliationContent = ({
                   </div>
                 </div>
 
-                {/* Value (no box) */}
+                {/* Value (with green border box for TODAY'S ACTIVITY) */}
                 <div
                   style={{
                     fontSize: `${14 * headingScale}px`,
@@ -247,6 +248,19 @@ const WalletReconciliationContent = ({
                     color: "#000000",
                     textAlign: "center",
                     whiteSpace: "nowrap",
+                    border:
+                      card.id === "today" && walletAccessVerified
+                        ? `2px solid #63cc27`
+                        : "none",
+                    borderRadius: "4px",
+                    padding:
+                      card.id === "today" && walletAccessVerified
+                        ? `${4 * headingScale}px ${10 * headingScale}px`
+                        : "0",
+                    boxShadow:
+                      card.id === "today" && walletAccessVerified
+                        ? "0 0 8px rgba(99, 204, 39, 0.4)"
+                        : "none",
                   }}
                 >
                   {card.value || ""}

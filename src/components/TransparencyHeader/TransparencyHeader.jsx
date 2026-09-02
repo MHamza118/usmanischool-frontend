@@ -1,11 +1,9 @@
 import React, { useEffect, useState, useContext } from "react";
-import { useNavigate } from "react-router-dom";
 import "./TransparencyHeader.css";
 import { QueueContext } from "../../context/QueueContext";
 import api from "../../services/api";
-import SecuredAccessBlock from "../Wallet/SecuredAccessBlock";
 
-const ADFUNDS_ACCESS_STORAGE_KEY = "ipauseads-addfunds-access-verified";
+const WALLET_ACCESS_STORAGE_KEY = "ipauseads-wallet-access-verified";
 const REVIEW_TRANSFER_STORAGE_KEY = "ipauseads-review-transfer-verified";
 const ADFUNDS_STORAGE_KEY = "ipauseads-addfunds-selection";
 const CPVC_STORAGE_KEY = "ipauseads-wallet-cpcv";
@@ -139,33 +137,13 @@ export default function TransparencyHeader({ showDivider = true }) {
   const isVerified = (() => {
     try {
       return (
-        sessionStorage.getItem(ADFUNDS_ACCESS_STORAGE_KEY) === "true" ||
+        sessionStorage.getItem(WALLET_ACCESS_STORAGE_KEY) === "true" ||
         sessionStorage.getItem(REVIEW_TRANSFER_STORAGE_KEY) === "true"
       );
     } catch {
       return false;
     }
   })();
-
-  const navigate = useNavigate();
-  const [headerVerified, setHeaderVerified] = useState(
-    (() => {
-      try {
-        return sessionStorage.getItem(ADFUNDS_ACCESS_STORAGE_KEY) === "true";
-      } catch {
-        return false;
-      }
-    })()
-  );
-
-  const handleHeaderAccessVerified = () => {
-    setHeaderVerified(true);
-    try {
-      sessionStorage.setItem(ADFUNDS_ACCESS_STORAGE_KEY, "true");
-    } catch {
-      // ignore storage errors
-    }
-  };
 
   const addFundsSelection = loadAdFundsSelection();
   const beginningBalance =
@@ -259,12 +237,6 @@ export default function TransparencyHeader({ showDivider = true }) {
               </div>
             ))}
           </div>
-          <SecuredAccessBlock
-            walletAccessVerified={headerVerified}
-            onAccessCodeVerified={handleHeaderAccessVerified}
-            onManageFunds={() => navigate("/add-funds")}
-            headingScale={headingScale}
-          />
         </div>
       </div>
       {showDivider && <div className="yellow-divider"></div>}

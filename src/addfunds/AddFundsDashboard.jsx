@@ -142,7 +142,7 @@ export default function AddFundsDashboard() {
   ]);
 
   const COMPLETED_TRANSFERS_KEY = "ipauseads-completed-transfers";
-  const ADFUNDS_ACCESS_STORAGE_KEY = "ipauseads-addfunds-access-verified";
+  const WALLET_ACCESS_STORAGE_KEY = "ipauseads-wallet-access-verified";
 
   const loadCompletedTransfers = () => {
     try {
@@ -283,7 +283,7 @@ export default function AddFundsDashboard() {
 
   const handleReviewTransfer = async () => {
     if (!secureChecked) return;
-    if (sessionStorage.getItem(ADFUNDS_ACCESS_STORAGE_KEY) !== "true") {
+    if (sessionStorage.getItem(WALLET_ACCESS_STORAGE_KEY) !== "true") {
       setAccessErr(true);
       setTimeout(() => setAccessErr(false), 3000);
       return;

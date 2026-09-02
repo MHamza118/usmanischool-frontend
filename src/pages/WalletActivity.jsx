@@ -160,6 +160,7 @@ export default function WalletActivity() {
   });
   const [transactions, setTransactions] = useState([]);
   const [tubiStats, setTubiStats] = useState({ verified: 0, fraud: 0, prevDayVerified: 0 });
+  const [pendingVerification, setPendingVerification] = useState(0);
   const [loading, setLoading] = useState(true);
   const [showRevenueModal, setShowRevenueModal] = useState(false);
   const [selectedPublisher, setSelectedPublisher] = useState(null);
@@ -294,6 +295,24 @@ export default function WalletActivity() {
         fraud: todayStats.fraud,
         prevDayVerified: prevDayStats.verified,
       });
+
+      // Pending verifications = non-duplicate scans from the two previous
+      // calendar days (yesterday + day before) that have not yet been
+      // verified/converted.  Today is excluded.
+      const now = new Date();
+      const startOfToday = new Date(now);
+      startOfToday.setHours(0, 0, 0, 0);
+      const startOfTwoDaysAgo = new Date(now);
+      startOfTwoDaysAgo.setDate(startOfTwoDaysAgo.getDate() - 2);
+      startOfTwoDaysAgo.setHours(0, 0, 0, 0);
+      const pendingFortyEight = rawScans.filter((s) => {
+        if (!s.timestamp) return false;
+        const t = new Date(s.timestamp);
+        if (t < startOfTwoDaysAgo || t >= startOfToday) return false;
+        if (s.duplicate) return false;
+        return !s.conversion;
+      }).length;
+      setPendingVerification(pendingFortyEight);
     } catch (error) {
       console.error("Error fetching Tubi stats:", error);
     }
@@ -564,6 +583,7 @@ export default function WalletActivity() {
     } catch {
       // ignore storage errors
     }
+    navigate("/add-funds");
   };
 
   if (loading) {
@@ -576,6 +596,7 @@ export default function WalletActivity() {
         walletAccessVerified={walletAccessVerified}
         todayActivity={todayActivity}
         tubiStats={tubiStats}
+        pendingVerification={pendingVerification}
         editableRates={editableRates}
         editableCpcv={editableCpcv}
         onRateChange={handleRateChange}
