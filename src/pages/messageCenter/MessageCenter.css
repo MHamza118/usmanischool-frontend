@@ -177,15 +177,24 @@
   font-family: monospace;
   font-size: 1.05rem;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  padding: 1px 6px;
-  background: rgba(0, 0, 0, 0.2);
   text-shadow: 0 0 5px rgba(255, 255, 255, 0.6);
 }
 
 /* White icons for SYSTEM VERIFIED column */
 .shield-icon svg {
   filter: drop-shadow(0 0 6px #ffffff);
+  animation: shield-pop 0.4s ease-out;
+}
+
+@keyframes shield-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* Message Center Panel */

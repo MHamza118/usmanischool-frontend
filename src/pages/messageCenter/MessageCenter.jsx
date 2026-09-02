@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./MessageCenter.css";
 import MessageDetail from "./MessageDetail";
 
@@ -27,12 +27,56 @@ const MessageCenter = () => {
   };
 
   const operationsData = [
-    { id: 1, name: "Timestamp Operations", implemented: true, apiCount: 3 },
-    { id: 2, name: "QR Code Routing Operations", implemented: true, apiCount: 2 },
-    { id: 3, name: "Verified Conversions Operations", implemented: true, apiCount: 3 },
-    { id: 4, name: "Attention Assurance Operations", implemented: true, apiCount: 3 },
-    { id: 5, name: "Wallet Reconciliation Operations", implemented: true, apiCount: 4 },
+    { id: 1, name: "Timestamp Operations", implemented: true, apiCount: 120 },
+    { id: 2, name: "QR Code Routing Operations", implemented: true, apiCount: 165 },
+    { id: 3, name: "Verified Conversions Operations", implemented: true, apiCount: 187 },
+    { id: 4, name: "Attention Assurance Operations", implemented: true, apiCount: 152 },
+    { id: 5, name: "Wallet Reconciliation Operations", implemented: true, apiCount: 194 },
   ];
+
+  const [displayCounts, setDisplayCounts] = useState(operationsData.map(() => 0));
+  const [revealedRows, setRevealedRows] = useState(operationsData.map(() => false));
+  const rafRef = useRef(null);
+
+  useEffect(() => {
+    let canceled = false;
+    let rafId;
+    const duration = 1500;
+    const delays = operationsData.map((_, i) => i * duration);
+
+    operationsData.forEach((_, index) => {
+      const startDelay = delays[index];
+      setTimeout(() => {
+        if (canceled) return;
+        const startTime = performance.now();
+        const animate = (time) => {
+          if (canceled) return;
+          const progress = Math.min((time - startTime) / duration, 1);
+          setDisplayCounts((prev) => {
+            const next = [...prev];
+            next[index] = Math.round(progress * operationsData[index].apiCount);
+            return next;
+          });
+          if (progress < 1) {
+            rafRef.current = requestAnimationFrame(animate);
+          } else {
+            setRevealedRows((prev) => {
+              const next = [...prev];
+              next[index] = true;
+              return next;
+            });
+          }
+        };
+        rafId = requestAnimationFrame(animate);
+      }, startDelay);
+    });
+
+    return () => {
+      canceled = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   const messagesData = [
     { id: 1, date: "8/28/2026" },
@@ -83,19 +127,21 @@ const MessageCenter = () => {
           </div>
 
           <div className="operations-list">
-            {operationsData.map((op) => (
+            {operationsData.map((op, idx) => (
               <div key={op.id} className="op-row">
                 <div className="op-name flex-2">{op.name}</div>
                 <div className="op-control flex-1 text-center">
-                  <span className="bracket-box">[ &nbsp; {op.apiCount} &nbsp; ]</span>
+                  <span className="bracket-box">[ &nbsp; {displayCounts[idx]} &nbsp; ]</span>
                 </div>
                 <div className="op-verified flex-1 text-center">
-                  <div className="shield-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2">
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                      <polyline points="9 12 11 14 15 10"></polyline>
-                    </svg>
-                  </div>
+                  {revealedRows[idx] && (
+                    <div className="shield-icon">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <polyline points="9 12 11 14 15 10"></polyline>
+                      </svg>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
