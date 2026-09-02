@@ -1,12 +1,21 @@
 import React from "react";
 import "./MessageDetail.css";
 
-const MessageDetail = ({ onBack }) => {
+const formatDate = (iso) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
+};
+
+const MessageDetail = ({ message, onBack }) => {
+  const msg = message || {};
   const messageData = {
-    date: "8/28/2026",
-    status: "Read",
-    opened: "8/29/2026",
-    content: "This message was delivered on 8/28/2026 and was opened on 8/29/206",
+    date: msg.date || formatDate(msg.timestamp) || "",
+    status: msg.status || "Read",
+    opened: msg.opened || formatDate(new Date().toISOString()),
+    content:
+      msg.content || msg.title || "No additional details for this notification.",
+    title: msg.title || "Notification",
   };
 
   return (
@@ -33,9 +42,9 @@ const MessageDetail = ({ onBack }) => {
                 <span>OPENED</span>
               </div>
               <div className="meta-row meta-body">
-                <span>{messageData.date}</span>
+                <span>{messageData.title}</span>
                 <span>{messageData.status}</span>
-                <span>{messageData.opened}</span>
+                <span>{messageData.date}</span>
               </div>
             </div>
 

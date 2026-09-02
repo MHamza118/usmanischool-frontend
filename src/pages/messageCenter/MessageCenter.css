@@ -233,19 +233,49 @@
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   align-items: center;
+  text-align: center;
   font-size: 0.75rem;
   font-weight: 700;
   color: #ffffff;
   text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
   border-bottom: 1px solid rgba(255, 255, 255, 0.3);
   padding-bottom: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
+
+.messages-header .text-left { text-align: left; }
+.messages-header .text-right { text-align: right; }
 
 .messages-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.4) rgba(255, 255, 255, 0.1);
+}
+
+.messages-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.messages-list::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.messages-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 3px;
+}
+
+.messages-empty {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: center;
+  padding: 20px 0;
 }
 
 .msg-row {
@@ -257,6 +287,14 @@
 
 .msg-date, .msg-status {
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.msg-row.unread .msg-status {
+  color: #60a5fa;
+  text-shadow: 0 0 6px rgba(96, 165, 250, 0.9);
 }
 
 .msg-action {

@@ -1,6 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import "./MessageCenter.css";
 import MessageDetail from "./MessageDetail";
+import api from "../../services/api";
+
+const formatDate = (iso) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
+};
 
 const MessageCenter = () => {
   const [searchDate, setSearchDate] = useState("8/28/2026");
@@ -16,6 +23,9 @@ const MessageCenter = () => {
     }
   });
 
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   const markAsRead = (id) => {
     setReadIds((prev) => {
       if (prev.has(id)) return prev;
@@ -25,6 +35,26 @@ const MessageCenter = () => {
       return next;
     });
   };
+
+  const loadNotifications = async () => {
+    try {
+      const res = await api.get("/api/notifications", { params: { limit: 200 } });
+      const items = Array.isArray(res.data?.notifications)
+        ? res.data.notifications
+        : [];
+      setNotifications(items);
+    } catch (err) {
+      console.error("Failed to load notifications:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadNotifications();
+    const interval = setInterval(loadNotifications, 5000);
+    return () => clearInterval(interval);
+  }, []);
 
   const operationsData = [
     { id: 1, name: "Timestamp Operations", implemented: true, apiCount: 120 },
@@ -78,16 +108,25 @@ const MessageCenter = () => {
     };
   }, []);
 
-  const messagesData = [
-    { id: 1, date: "8/28/2026" },
-    { id: 2, date: "8/19/2026" },
-    { id: 3, date: "8/12/2026" },
-  ]
-    .filter((m) => !readIds.has(m.id))
-    .map((m) => ({ ...m, status: "Not Read" }));
+  const messagesData = notifications
+    .filter((n) => !readIds.has(n._id))
+    .map((n) => ({
+      id: n._id,
+      date: formatDate(n.timestamp),
+      status: readIds.has(n._id) ? "Read" : "Not Read",
+      title: n.title,
+      content: n.content || "",
+      type: n.type,
+      details: n.details || {},
+    }));
 
   if (selectedMessage) {
-    return <MessageDetail onBack={() => setSelectedMessage(null)} />;
+    return (
+      <MessageDetail
+        message={selectedMessage}
+        onBack={() => setSelectedMessage(null)}
+      />
+    );
   }
 
   return (
@@ -158,10 +197,16 @@ const MessageCenter = () => {
               <span className="text-right">OPEN TO READ</span>
             </div>
             <div className="messages-list">
+              {loading && <div className="messages-empty">Loading notifications...</div>}
+              {!loading && messagesData.length === 0 && (
+                <div className="messages-empty">No notifications yet</div>
+              )}
               {messagesData.map((msg) => (
-                <div key={msg.id} className="msg-row">
+                <div key={msg.id} className={`msg-row ${msg.status === "Not Read" ? "unread" : ""}`}>
                   <span className="msg-date text-left">{msg.date}</span>
-                  <span className="msg-status text-center">{msg.status}</span>
+                  <span className="msg-status text-center" title={msg.title}>
+                    {msg.status}
+                  </span>
                    <span className="msg-action text-right">
                      <button
                        className="mail-btn"
