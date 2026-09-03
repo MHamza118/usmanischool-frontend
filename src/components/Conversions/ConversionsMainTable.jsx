@@ -9,6 +9,8 @@ import tieinVideo from "../../assets/tiein.mp4";
 import axeVideo from "../../assets/axe.mp4";
 import campbellVideo from "../../assets/campbell.mp4";
 import tacobellVideo from "../../assets/tacobell.mp4";
+import sourpatchVideo from "../../assets/sourpatch001.mp4";
+import bigelowVideo from "../../assets/bigelow001.mp4";
 
 const resolveVideoSrc = (qrCode) => {
   const id = (qrCode || "").toString().toLowerCase().trim();
@@ -18,6 +20,8 @@ const resolveVideoSrc = (qrCode) => {
   if (id.includes("campbells") || id.includes("cambells")) return campbellVideo;
   if (id.includes("taco")) return tacobellVideo;
   if (id.includes("tie-in") || id.includes("tiein")) return tieinVideo;
+  if (id.includes("sourpatch")) return sourpatchVideo;
+  if (id.includes("bigelow")) return bigelowVideo;
   if (id.includes("stbks") && id.includes("(s)")) return stbks001SVideo;
   if (id.includes("stbks")) return stbks001Video;
   return qrCodeIdVideo;
