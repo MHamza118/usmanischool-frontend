@@ -470,21 +470,6 @@ html, body, #root {
   padding: 12px;
 }
 
-.message-center-queue .search-box-status-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.message-center-queue .search-box-status-list li {
-  font-size: clamp(0.58rem, 1.4vw, 0.7rem);
-  color: #000000 !important;
-  text-shadow: none !important;
-}
-
 .message-center-queue .glass-box {
   background: #ffffff !important;
   backdrop-filter: none !important;
@@ -626,14 +611,15 @@ html, body, #root {
   }
 }
 
-/* Static message-detail card inside the queue modal (no full-screen/video) */
+/* Static message-detail card inside the queue modal — clean white style */
 .mc-queue-detail {
   width: 100%;
-  background-color: #030a16;
-  color: #ffffff;
-  border-radius: 0;
+  background-color: #ffffff;
+  color: #000000;
+  border-radius: 8px;
   padding: 12px;
   margin: 0;
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 .mc-queue-detail .back-btn {
@@ -641,29 +627,29 @@ html, body, #root {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: #0d233e;
-  border: 1.5px solid #ffffff;
-  color: #ffffff;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
   padding: 5px 14px;
   border-radius: 6px;
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.4);
+  box-shadow: none;
 }
 
 .mc-queue-detail .back-btn:hover {
-  background: #15345b;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+  background: #f1f5f9;
+  border-color: #94a3b8;
 }
 
 .mc-queue-detail .outer-card {
   max-width: 850px;
-  border: 1.5px solid #ffffff;
-  box-shadow: 0 0 15px rgba(255, 255, 255, 0.25);
-  background: rgba(8, 24, 48, 0.5);
+  border: 1px solid #e2e8f0;
+  box-shadow: none;
+  background: #ffffff;
   padding: 20px 24px 24px;
-  border-radius: 2px;
+  border-radius: 8px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -701,33 +687,34 @@ html, body, #root {
 .mc-queue-detail .meta-header {
   font-size: 0.88rem;
   font-weight: 700;
-  color: #ffffff;
-  text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+  color: #000000;
+  text-shadow: none;
   letter-spacing: 0.5px;
 }
 
 .mc-queue-detail .meta-body {
   font-size: 0.9rem;
   font-weight: 500;
-  color: #ffffff;
-  text-shadow: 0 0 4px rgba(255, 255, 255, 0.4);
+  color: #000000;
+  text-shadow: none;
 }
 
 .mc-queue-detail .inner-body-card {
   width: 100%;
   min-height: 200px;
-  background: rgba(12, 36, 62, 0.85);
-  border: 1.5px solid #ffffff;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
   padding: 24px;
   display: flex;
   justify-content: center;
   align-items: center;
   text-align: center;
+  border-radius: 4px;
 }
 
 .mc-queue-detail .message-text {
   font-size: 1rem;
-  color: #ffffff;
+  color: #000000;
   line-height: 1.5;
   letter-spacing: 0.2px;
 }

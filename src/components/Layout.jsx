@@ -1741,6 +1741,111 @@ const Layout = ({ children }) => {
     }, 500);
   };
 
+  const handlePrintQueue = () => {
+    const printDate = new Date().toLocaleString();
+    const now = new Date();
+    const dateLabel = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
+
+    const queueRowsHTML =
+      queuedItems.length > 0
+        ? queuedItems
+            .map(
+              (item) => `
+          <tr>
+            <td style="text-align: left;">${item.date || "N/A"}</td>
+            <td style="text-align: left;">${item.qrCode || item.qrCodeId || "N/A"}</td>
+            <td style="text-align: left;">${item.publisher || "N/A"}</td>
+            <td style="text-align: center;"><span style="background: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 4px; font-size: 11px;">Queued</span></td>
+          </tr>
+        `,
+            )
+            .join("")
+        : `
+        <tr>
+          <td colspan="4" style="text-align: center; color: #64748b; padding: 40px;">Report is empty</td>
+        </tr>
+      `;
+
+    const queueHTML = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Report Builder</title>
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body { background: white; font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+            @media print {
+              @page { margin: 10mm; size: A4; }
+              body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            }
+            .header { margin-bottom: 24px; text-align: center; }
+            .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+            .header p { font-size: 12px; color: #64748b; }
+            .section-title { font-size: 14px; font-weight: 700; color: #000000; margin-bottom: 10px; margin-top: 24px; text-transform: uppercase; letter-spacing: 0.05em; }
+            table { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin-bottom: 20px; font-size: 11px; }
+            th { background: #e8e8e8; padding: 8px 12px; text-align: left; font-weight: 700; color: #000000; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+            td { padding: 8px 12px; color: #000000; background: #f1f5f9; text-align: left; font-size: 11px; }
+            .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>Report Builder</h1>
+            <p>${queuedItems.length} item${queuedItems.length !== 1 ? "s" : ""} in report &middot; Generated on ${printDate}</p>
+          </div>
+
+          <div class="section-title">Queued Reports</div>
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align: left;">Date</th>
+                <th style="text-align: left;">QR Code</th>
+                <th style="text-align: left;">Publisher</th>
+                <th style="text-align: center;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${queueRowsHTML}
+            </tbody>
+          </table>
+
+          <p style="font-size: 11px; color: #64748b;">As of ${dateLabel}</p>
+
+          <div class="footer">
+            <p>iPause Ads — Report Builder</p>
+            <p>Generated ${printDate}</p>
+          </div>
+        </body>
+      </html>
+    `;
+
+    const existingIframe = document.getElementById("print-iframe");
+    if (existingIframe) existingIframe.remove();
+
+    const iframe = document.createElement("iframe");
+    iframe.id = "print-iframe";
+    iframe.style.position = "fixed";
+    iframe.style.top = "-9999px";
+    iframe.style.left = "-9999px";
+    iframe.style.width = "1px";
+    iframe.style.height = "1px";
+    iframe.style.border = "none";
+    iframe.style.opacity = "0";
+    document.body.appendChild(iframe);
+
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(queueHTML);
+    iframe.contentDocument.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => {
+        iframe.remove();
+      }, 1000);
+    }, 500);
+  };
+
   const handleExportAllSaved = () => {
     if (savedItems.length === 0) {
       alert("No saved items to export");
@@ -2005,7 +2110,9 @@ const Layout = ({ children }) => {
                                       ? "Account Profile"
                                       : activeTab === "messages"
                                         ? "Message Center"
-                                        : activeTab === "conversions"
+                                        : activeTab === "queue"
+                                          ? "Report Builder"
+                                          : activeTab === "conversions"
                                 ? "Verified QR Conversions"
                                 : currentView === "SETTLEMENT_DETAIL"
                                   ? "Executive Summary"
@@ -2062,6 +2169,10 @@ const Layout = ({ children }) => {
                         null
                       ) : activeTab === "messages" ? (
                         null
+                      ) : activeTab === "queue" ? (
+                        <span style={{ fontSize: "13px", color: "#64748b" }}>
+                          {queuedItems.length} item{queuedItems.length !== 1 ? "s" : ""} in report
+                        </span>
                       ) : activeTab === "conversions" ? (
                         <span
                           style={{ fontSize: "13px", color: "#64748b" }}
@@ -4363,6 +4474,49 @@ const Layout = ({ children }) => {
                     ) : activeTab === "messages" ? (
                       /* MESSAGE CENTER QUEUE CONTENT — mirrors live message center data */
                       <MessageCenterQueueModal />
+                    ) : activeTab === "queue" ? (
+                      /* REPORT BUILDER CONTENT — mirrors the Report Builder page table */
+                      <div style={{ padding: "8px" }}>
+                        <table
+                          style={{
+                            width: "100%",
+                            borderCollapse: "separate",
+                            borderSpacing: "0 6px",
+                            fontSize: "12px",
+                            fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            tableLayout: "auto",
+                          }}
+                        >
+                          <thead>
+                            <tr style={{ background: "#e8e8e8" }}>
+                              <th style={{ padding: "10px 14px", textAlign: "left", fontWeight: "700", color: "#000000", fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.05em" }}>Date</th>
+                              <th style={{ padding: "10px 14px", textAlign: "left", fontWeight: "700", color: "#000000", fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.05em" }}>QR Code</th>
+                              <th style={{ padding: "10px 14px", textAlign: "left", fontWeight: "700", color: "#000000", fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.05em" }}>Publisher</th>
+                              <th style={{ padding: "10px 14px", textAlign: "left", fontWeight: "700", color: "#000000", fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.05em" }}>Status</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {queuedItems.length === 0 ? (
+                              <tr>
+                                <td colSpan="4" style={{ textAlign: "center", padding: "40px", color: "#64748b", background: "#f8fafc" }}>
+                                  Report is empty
+                                </td>
+                              </tr>
+                            ) : (
+                              queuedItems.map((item, idx) => (
+                                <tr key={idx}>
+                                  <td style={{ padding: "10px 14px", color: "#000000", background: "#f1f5f9", fontSize: "12px" }}>{item.date || "N/A"}</td>
+                                  <td style={{ padding: "10px 14px", color: "#000000", background: "#f1f5f9", fontSize: "12px" }}>{item.qrCode || item.qrCodeId || "N/A"}</td>
+                                  <td style={{ padding: "10px 14px", color: "#000000", background: "#f1f5f9", fontSize: "12px" }}>{item.publisher || "N/A"}</td>
+                                  <td style={{ padding: "10px 14px", background: "#f1f5f9", fontSize: "12px" }}>
+                                    <span style={{ background: "#dcfce7", color: "#166534", padding: "4px 8px", borderRadius: "4px", fontSize: "12px" }}>Queued</span>
+                                  </td>
+                                </tr>
+                              ))
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
                     ) : /* CONVERSION LOGS CONTENT */
                       queuedItems.length === 0 ? (
                         <div
@@ -4846,6 +5000,8 @@ const Layout = ({ children }) => {
                           handlePrintAccountProfile();
                         } else if (activeTab === "messages") {
                           handlePrintMessages();
+                        } else if (activeTab === "queue") {
+                          handlePrintQueue();
                         } else if (isLedgerAgenda) {
                           handlePrintLedgerAgenda();
                         } else {
@@ -4974,6 +5130,8 @@ const Layout = ({ children }) => {
                           handlePrintAccountProfile();
                         } else if (activeTab === "messages") {
                           handlePrintMessages();
+                        } else if (activeTab === "queue") {
+                          handlePrintQueue();
                         } else if (isLedgerAgenda) {
                           handlePrintLedgerAgenda();
                         } else if (
