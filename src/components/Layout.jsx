@@ -23,6 +23,7 @@ import WalletReconciliationContent, {
 import ConversionsMainTable from "./Conversions/ConversionsMainTable";
 import MessageCenterQueueModal from "./MessageCenter/MessageCenterQueueModal";
 import { getCapturedSnapshot } from "../services/captureStore";
+import api from "../services/api";
 
 const ADFUNDS_STORAGE_KEY = "ipauseads-addfunds-selection";
 
@@ -1567,29 +1568,85 @@ const Layout = ({ children }) => {
     }, 500);
   };
 
-  const handlePrintMessages = () => {
-    const statusItems = [
-      "Timestamps Operations",
-      "QR Code Routing Operational",
-      "Verified Conversions Operational",
-      "Attention Spotlight Operational",
-      "Your Wallet Operational",
+  const handlePrintMessages = async () => {
+    const operationsData = [
+      { name: "Timestamp Operations", apiCount: 120 },
+      { name: "QR Code Routing Operations", apiCount: 165 },
+      { name: "Verified Conversions Operations", apiCount: 187 },
+      { name: "Attention Assurance Operations", apiCount: 152 },
+      { name: "Wallet Reconciliation Operations", apiCount: 194 },
     ];
+
+    const READ_KEY = "messageCenterReadIds";
+    let readIds = new Set();
+    try {
+      readIds = new Set(JSON.parse(sessionStorage.getItem(READ_KEY)) || []);
+    } catch {
+      readIds = new Set();
+    }
+
+    let notifications = [];
+    try {
+      const res = await api.get("/api/notifications", {
+        params: { limit: 200 },
+      });
+      notifications = Array.isArray(res.data?.notifications)
+        ? res.data.notifications
+        : [];
+    } catch (err) {
+      console.error("Failed to load notifications for print:", err);
+    }
+
+    const formatDate = (iso) => {
+      if (!iso) return "";
+      const d = new Date(iso);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getMonth() + 1}/${pad(d.getDate())}/${d.getFullYear()}`;
+    };
+
+    const messagesData = notifications
+      .filter((n) => !readIds.has(n._id))
+      .map((n) => ({
+        id: n._id,
+        date: formatDate(n.timestamp),
+        status: readIds.has(n._id) ? "Read" : "Not Read",
+        title: n.title || "Notification",
+      }));
 
     const now = new Date();
     const dateLabel = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
     const printDate = new Date().toLocaleString();
 
-    const statusRowsHTML = statusItems
+    const operationsRowsHTML = operationsData
       .map(
-        (item) => `
+        (op) => `
         <tr>
-          <td style="text-align: left;">${item}</td>
-          <td style="text-align: center;">&#10003; Operational</td>
+          <td style="text-align: left;">${op.name}</td>
+          <td style="text-align: center;">[ ${op.apiCount} ]</td>
+          <td style="text-align: center;">&#9989;</td>
         </tr>
       `,
       )
       .join("");
+
+    const messagesRowsHTML =
+      messagesData.length > 0
+        ? messagesData
+            .map(
+              (msg) => `
+          <tr>
+            <td style="text-align: left;">${msg.date}</td>
+            <td style="text-align: center;">${msg.status}</td>
+            <td style="text-align: left;">${msg.title}</td>
+          </tr>
+        `,
+            )
+            .join("")
+        : `
+        <tr>
+          <td colspan="3" style="text-align: center; color: #64748b;">No notifications</td>
+        </tr>
+      `;
 
     const messagesHTML = `
       <!DOCTYPE html>
@@ -1606,10 +1663,10 @@ const Layout = ({ children }) => {
             .header { margin-bottom: 24px; text-align: center; }
             .header h1 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; text-align: center; }
             .header p { font-size: 12px; color: #64748b; }
-            .section-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 12px; margin-top: 24px; }
-            table { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin-bottom: 24px; font-size: 11px; }
-            th { background: #e8e8e8; padding: 10px 14px; text-align: left; font-weight: 700; color: #000000; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
-            td { padding: 10px 14px; color: #1e293b; background: #e8e8e8; text-align: left; font-size: 11px; }
+            .section-title { font-size: 14px; font-weight: 700; color: #000000; margin-bottom: 10px; margin-top: 24px; text-transform: uppercase; letter-spacing: 0.05em; }
+            table { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin-bottom: 20px; font-size: 11px; }
+            th { background: #e8e8e8; padding: 8px 12px; text-align: left; font-weight: 700; color: #000000; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+            td { padding: 8px 12px; color: #000000; background: #f1f5f9; text-align: left; font-size: 11px; }
             .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; }
           </style>
         </head>
@@ -1619,16 +1676,17 @@ const Layout = ({ children }) => {
             <p>Generated on ${printDate}</p>
           </div>
 
-          <div class="section-title">System updates</div>
+          <div class="section-title">System Operations</div>
           <table>
             <thead>
               <tr>
-                <th style="text-align: left;">Service</th>
-                <th style="text-align: center;">Status</th>
+                <th style="text-align: left;">System Operations</th>
+                <th style="text-align: center;">Controls Implemented</th>
+                <th style="text-align: center;">System Verified</th>
               </tr>
             </thead>
             <tbody>
-              ${statusRowsHTML}
+              ${operationsRowsHTML}
             </tbody>
           </table>
 
@@ -1636,19 +1694,13 @@ const Layout = ({ children }) => {
           <table>
             <thead>
               <tr>
-                <th style="width: 30%; text-align: left;">Category</th>
-                <th style="text-align: left;">Update</th>
+                <th style="width: 20%; text-align: left;">Date</th>
+                <th style="width: 20%; text-align: center;">Status</th>
+                <th style="text-align: left;">Message</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td style="font-weight: 700;">Personal</td>
-                <td>No new personal messages</td>
-              </tr>
-              <tr>
-                <td style="font-weight: 700;">General</td>
-                <td>No new general messages</td>
-              </tr>
+              ${messagesRowsHTML}
             </tbody>
           </table>
 

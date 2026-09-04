@@ -392,101 +392,201 @@ html, body, #root {
 }
 
 /* ===== Message Center Queue Modal (static report view) ===== */
-/* The "Add to Report" queue modal mirrors the full Message Center page as a
-   static, responsive snapshot. These overrides tune the shared MessageCenter
-   CSS classes so they fit inside the modal correctly. */
+/* Clean white report modal — matches the Verified QR Conversions queue modal. */
 .message-center-queue {
-  /* Flush the dark background to the modal-body edges so no white spacing
-     shows on the left/right. The queue modal wraps content in
-     .modal-body (20px padding) + an inner 12px padding. */
-  width: auto;
-  margin-left: -32px;
-  margin-right: -32px;
+  width: 100%;
+  margin: 0;
+  font-family: 'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 .message-center-queue .message-center-content {
   position: static;
-  z-index: auto;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 18px;
-  padding: 6px !important;
-  height: auto;
+  display: grid;
+  grid-template-columns: 24% 44% 27%;
+  align-items: stretch;
+  gap: 12px;
+  padding: 4px !important;
+  width: 100%;
+  min-height: 360px;
+  height: 100%;
   overflow: visible;
-  background-color: #030a16;
-  color: #ffffff;
-  border-radius: 8px;
+  background: transparent;
+  color: #000000;
+  border-radius: 0;
 }
 
-.message-center-queue .search-panel {
-  width: 24%;
-  background-color: #04121f;
-  border-radius: 8px;
-  padding: 14px;
-}
-
-.message-center-queue .operations-panel {
-  width: 44%;
-  background-color: #04121f;
+/* All three panels are solid white cards */
+.message-center-queue .panel {
+  position: relative;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0;
   border-radius: 8px;
   padding: 14px;
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  color: #000000;
 }
 
+.message-center-queue .search-panel,
+.message-center-queue .operations-panel,
 .message-center-queue .messages-panel {
-  width: 27%;
-  background-color: #04121f;
-  border-radius: 8px;
-  padding: 14px;
+  width: 100%;
 }
 
 .message-center-queue .search-header-group {
   height: auto;
   margin-bottom: 8px;
+  flex-shrink: 0;
 }
 
-/* Reduced text sizes for the static report snapshot */
+/* Dark text on white backgrounds */
 .message-center-queue .panel-header h2 {
-  font-size: 0.72rem !important;
+  font-size: clamp(0.58rem, 1.4vw, 0.72rem) !important;
+  color: #000000 !important;
+  text-shadow: none !important;
+  font-weight: 700;
 }
 
 .message-center-queue .date-display {
-  font-size: 0.85rem !important;
+  font-size: clamp(0.68rem, 1.6vw, 0.85rem) !important;
+  color: #000000 !important;
+  text-shadow: none !important;
 }
 
+/* Search box — white with dark border */
 .message-center-queue .search-box {
-  font-size: 0.7rem !important;
+  position: relative;
+  overflow: hidden;
+  flex: 1 1 auto;
+  min-height: 180px;
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: none !important;
+  border-radius: 4px;
+  padding: 12px;
 }
 
+.message-center-queue .search-box-status-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.message-center-queue .search-box-status-list li {
+  font-size: clamp(0.58rem, 1.4vw, 0.7rem);
+  color: #000000 !important;
+  text-shadow: none !important;
+}
+
+.message-center-queue .glass-box {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+}
+
+.message-center-queue .panel-header,
+.message-center-queue .center-header,
+.message-center-queue .calendar-icon {
+  background: transparent !important;
+}
+
+/* Operations table — clean light rows like conversions modal */
 .message-center-queue .col-title {
-  font-size: 0.68rem !important;
+  font-size: clamp(0.5rem, 1.1vw, 0.62rem) !important;
+  color: #000000 !important;
+  text-shadow: none !important;
+  line-height: 1.15;
 }
 
 .message-center-queue .op-name {
-  font-size: 0.78rem !important;
+  font-size: clamp(0.52rem, 1.2vw, 0.66rem) !important;
+  color: #000000 !important;
+  text-shadow: none !important;
 }
 
 .message-center-queue .bracket-box {
-  font-size: 0.85rem !important;
+  font-size: clamp(0.55rem, 1.3vw, 0.72rem) !important;
+  color: #000000 !important;
+  text-shadow: none !important;
 }
 
+.message-center-queue .op-row {
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 4px;
+  padding: clamp(3px, 0.8vw, 6px) clamp(6px, 1.2vw, 10px);
+}
+
+.message-center-queue .shield-icon svg {
+  width: clamp(12px, 1.6vw, 18px);
+  height: clamp(12px, 1.6vw, 18px);
+  stroke: #16a34a !important;
+  filter: none !important;
+}
+
+.message-center-queue .operations-list {
+  gap: clamp(4px, 0.9vw, 8px);
+}
+
+.message-center-queue .table-header {
+  height: auto;
+  margin-bottom: clamp(4px, 0.8vw, 8px);
+}
+
+/* Messages panel — clean light styling */
 .message-center-queue .messages-title {
-  font-size: 0.75rem !important;
+  font-size: clamp(0.6rem, 1.5vw, 0.75rem) !important;
+  color: #000000 !important;
+  text-shadow: none !important;
+  height: auto;
+  margin-bottom: 8px;
+}
+
+.message-center-queue .messages-box {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: none !important;
+  border-radius: 4px;
+  height: auto;
+  min-height: 180px;
+  margin-top: 0;
 }
 
 .message-center-queue .messages-header {
-  font-size: 0.62rem !important;
+  font-size: clamp(0.52rem, 1.2vw, 0.62rem) !important;
+  color: #000000 !important;
+  text-shadow: none !important;
+  border-bottom: 1px solid #e2e8f0 !important;
 }
 
 .message-center-queue .msg-date,
 .message-center-queue .msg-status {
-  font-size: 0.68rem !important;
+  font-size: clamp(0.55rem, 1.3vw, 0.68rem) !important;
+  color: #000000 !important;
+  text-shadow: none !important;
 }
 
-.message-center-queue .shield-icon svg {
-  width: 16px;
-  height: 16px;
+.message-center-queue .msg-row.unread .msg-status {
+  color: #2563eb !important;
+  text-shadow: none !important;
+}
+
+.message-center-queue .msg-icon-img {
+  width: clamp(16px, 2vw, 22px);
+  height: auto;
+  filter: none !important;
+}
+
+.message-center-queue .calendar-icon-img {
+  width: clamp(26px, 3vw, 38px);
+  height: auto;
 }
 
 .message-center-queue .search-box,
@@ -496,34 +596,14 @@ html, body, #root {
   margin-top: 0;
 }
 
-.message-center-queue .table-header {
-  height: auto;
-  margin-bottom: 8px;
-}
-
-.message-center-queue .messages-title {
-  height: auto;
-  margin-bottom: 8px;
-}
-
-.message-center-queue .operations-list {
-  gap: 8px;
-}
-
-.message-center-queue .op-row {
-  padding: 5px 10px;
-}
-
 .message-center-queue .messages-list {
   max-height: 190px;
 }
 
 /* Responsive: stack panels for smaller screens */
 @media (max-width: 1100px) {
-  .message-center-queue .search-panel,
-  .message-center-queue .operations-panel,
-  .message-center-queue .messages-panel {
-    width: 100%;
+  .message-center-queue .message-center-content {
+    grid-template-columns: 1fr;
   }
 
   .message-center-queue .operations-panel {
@@ -551,8 +631,9 @@ html, body, #root {
   width: 100%;
   background-color: #030a16;
   color: #ffffff;
-  border-radius: 8px;
+  border-radius: 0;
   padding: 12px;
+  margin: 0;
 }
 
 .mc-queue-detail .back-btn {

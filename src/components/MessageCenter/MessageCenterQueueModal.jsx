@@ -29,15 +29,6 @@ const operationsData = [
   { name: "Wallet Reconciliation Operations", apiCount: 194 },
 ];
 
-// Static status items — mirrors the "Search Status Reports" panel.
-const statusItems = [
-  "Timestamps Operations",
-  "QR Code Routing Operational",
-  "Verified Conversions Operational",
-  "Attention Spotlight Operational",
-  "Your Wallet Operational",
-];
-
 const MessageCenterQueueModal = () => {
   const { messageCenterSelectedMessage, setMessageCenterSelectedMessage } =
     useContext(QueueContext);
@@ -151,31 +142,7 @@ const MessageCenterQueueModal = () => {
             </div>
             <div className="date-display">{dateLabel}</div>
           </div>
-          <div className="glass-box search-box">
-            <ul
-              style={{
-                listStyle: "none",
-                margin: 0,
-                padding: 0,
-                display: "flex",
-                flexDirection: "column",
-                gap: "12px",
-              }}
-            >
-              {statusItems.map((item, i) => (
-                <li
-                  key={i}
-                  style={{
-                    fontSize: "0.7rem",
-                    color: "#ffffff",
-                    textShadow: "0 0 5px rgba(255,255,255,0.5)",
-                  }}
-                >
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <div className="glass-box search-box"></div>
         </div>
 
         {/* Center Column: System Operations */}
