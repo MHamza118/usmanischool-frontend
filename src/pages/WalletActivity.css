@@ -636,6 +636,12 @@
     white-space: nowrap;
 }
 
+.publisher-icon-wide {
+    width: 80px;
+    height: 28px;
+    object-fit: contain;
+}
+
 .publisher-icon-placeholder {
     width: 28px;
     height: 28px;

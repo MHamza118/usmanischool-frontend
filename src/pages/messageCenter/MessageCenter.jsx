@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
 import "./MessageCenter.css";
-import MessageDetail from "./MessageDetail";
 import api from "../../services/api";
 import { QueueContext } from "../../context/QueueContext";
 
@@ -10,9 +9,59 @@ const formatDate = (iso) => {
   return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
 };
 
+// Hardcoded weekly system update data
+const weeklyUpdates = [
+  {
+    id: "week-8-23-26",
+    weekOf: "8/23/26 – 8/29/26",
+    status: "COMPLETED",
+    updatesCompleted: 3,
+    issuesDetected: 2,
+    issues: [
+      { issue: "Bot Detection Repair", action: "Corrected" },
+      { issue: "Report Display", action: "Corrected" },
+    ],
+  },
+];
+
+const WEEKLY_READ_KEY = "weeklyUpdateReadIds";
+const WEEKLY_OPEN_DATES_KEY = "weeklyUpdateOpenDates";
+
 const MessageCenter = () => {
-  const { setActiveTab, messageCenterSelectedMessage, setMessageCenterSelectedMessage } = useContext(QueueContext);
+  const { setActiveTab, messageCenterSelectedMessage, setMessageCenterSelectedMessage, setHasUnreadNotifications } = useContext(QueueContext);
   const [searchDate, setSearchDate] = useState("8/28/2026");
+
+  // Weekly update read state (session storage)
+  const [weeklyReadIds, setWeeklyReadIds] = useState(() => {
+    try {
+      return new Set(JSON.parse(sessionStorage.getItem(WEEKLY_READ_KEY)) || []);
+    } catch {
+      return new Set();
+    }
+  });
+  const [weeklyOpenDates, setWeeklyOpenDates] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(WEEKLY_OPEN_DATES_KEY)) || {};
+    } catch {
+      return {};
+    }
+  });
+  const [expandedWeeklyId, setExpandedWeeklyId] = useState(null);
+
+  const markWeeklyRead = (id) => {
+    setWeeklyReadIds((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      sessionStorage.setItem(WEEKLY_READ_KEY, JSON.stringify([...next]));
+      return next;
+    });
+    setWeeklyOpenDates((prev) => {
+      const next = { ...prev, [id]: formatDate(new Date().toISOString()) };
+      sessionStorage.setItem(WEEKLY_OPEN_DATES_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
 
   useEffect(() => {
     setActiveTab("messages");
@@ -115,25 +164,33 @@ const MessageCenter = () => {
   }, []);
 
   const messagesData = notifications
-    .filter((n) => !readIds.has(n._id))
-    .map((n) => ({
-      id: n._id,
-      date: formatDate(n.timestamp),
-      status: readIds.has(n._id) ? "Read" : "Not Read",
-      title: n.title,
-      content: n.content || "",
-      type: n.type,
-      details: n.details || {},
-    }));
+    .map((n) => {
+      const isRead = readIds.has(n._id);
+      return {
+        id: n._id,
+        date: formatDate(n.timestamp),
+        status: isRead ? "READ ON" : "NOT READ",
+        isRead,
+        title: n.title,
+        content: n.content || "",
+        type: n.type,
+        details: n.details || {},
+        timestamp: n.timestamp,
+      };
+    })
+    .sort((a, b) => {
+      // Unread messages always at the top
+      if (a.isRead !== b.isRead) return a.isRead ? 1 : -1;
+      // Within the same read status, newest first
+      return new Date(b.timestamp) - new Date(a.timestamp);
+    });
 
-  if (messageCenterSelectedMessage) {
-    return (
-      <MessageDetail
-        message={messageCenterSelectedMessage}
-        onBack={() => setMessageCenterSelectedMessage(null)}
-      />
-    );
-  }
+  // Update the bell icon state based on whether there are unread messages
+  useEffect(() => {
+    if (loading) return;
+    const hasUnread = notifications.some((n) => !readIds.has(n._id));
+    setHasUnreadNotifications(hasUnread);
+  }, [notifications, readIds, loading, setHasUnreadNotifications]);
 
   return (
     <div className="message-center-container">
@@ -149,18 +206,99 @@ const MessageCenter = () => {
       {/* Main Content Layout */}
       <div className="message-center-content">
         
-        {/* Left Column: Search Status Reports */}
+        {/* Left Column: Weekly System Update */}
         <div className="panel search-panel">
           <div className="search-header-group">
             <div className="panel-header center-header">
-              <div className="calendar-icon">
-                <img src="/calendar.png" alt="Calendar" className="calendar-icon-img" />
-              </div>
-              <h2>SEARCH STATUS REPORTS</h2>
+              <h2>WEEKLY SYSTEM UPDATE</h2>
             </div>
-            <div className="date-display">{searchDate}</div>
           </div>
-          <div className="glass-box search-box"></div>
+          <div className="glass-box search-box">
+            <div className="weekly-update-list">
+              <div className="weekly-update-col-headers">
+                <span className="wuch-week">WEEK OF</span>
+                <span className="wuch-status">STATUS</span>
+                <span className="wuch-open">OPEN</span>
+              </div>
+              {weeklyUpdates.map((w) => {
+                const isRead = weeklyReadIds.has(w.id);
+                const openDate = weeklyOpenDates[w.id] || "";
+                const isExpanded = expandedWeeklyId === w.id;
+                return (
+                  <div key={w.id} className={`weekly-update-item ${!isRead ? "unread" : ""}`}>
+                    {/* Header row */}
+                    <div className="weekly-update-header">
+                      <span className="wu-col wu-week">{w.weekOf}</span>
+                      <span className="wu-col wu-status">{w.status}</span>
+                      <span className="wu-col wu-open">
+                        {!isRead ? (
+                          <button
+                            className="mail-btn"
+                            title="Open Update"
+                            onClick={() => {
+                              markWeeklyRead(w.id);
+                              setExpandedWeeklyId(w.id);
+                            }}
+                          >
+                            <img src="/messages1.png" alt="Open" className="msg-icon-img" />
+                          </button>
+                        ) : isExpanded ? (
+                          <button
+                            className="mail-btn"
+                            title="Close"
+                            onClick={() => setExpandedWeeklyId(null)}
+                          >
+                            <img src="/messages.png" alt="Close" className="msg-icon-img" />
+                          </button>
+                        ) : (
+                          <span
+                            className="wu-open-date"
+                            onClick={() => setExpandedWeeklyId(w.id)}
+                            style={{ cursor: "pointer" }}
+                          >
+                            {openDate}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+
+                    {/* Expanded detail */}
+                    {isExpanded && (
+                      <div className="weekly-activity">
+                        <div className="weekly-activity-title">WEEKLY ACTIVITY</div>
+                        <div className="weekly-activity-stats">
+                          <div className="wa-stat">
+                            <span className="wa-stat-label">Updates Completed</span>
+                            <span className="wa-stat-value">{w.updatesCompleted}</span>
+                          </div>
+                          <div className="wa-stat">
+                            <span className="wa-stat-label">Issues Detected</span>
+                            <span className="wa-stat-value">{w.issuesDetected}</span>
+                          </div>
+                        </div>
+                        <table className="weekly-issues-table">
+                          <thead>
+                            <tr>
+                              <th>ISSUE</th>
+                              <th>ACTION</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {w.issues.map((item, i) => (
+                              <tr key={i}>
+                                <td>{item.issue}</td>
+                                <td>{item.action}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* Center Column: System Operations */}
@@ -195,39 +333,60 @@ const MessageCenter = () => {
 
         {/* Right Column: Message Center Header & Messages */}
         <div className="panel messages-panel">
-          <h1 className="messages-title">MESSAGES</h1>
+          <h1 className="messages-title">YOUR MESSAGES</h1>
           <div className="glass-box messages-box">
-            <div className="messages-header">
-              <span className="text-left">DATE</span>
-              <span className="text-center">STATUS</span>
-              <span className="text-right">OPEN TO READ</span>
-            </div>
-            <div className="messages-list">
-              {loading && <div className="messages-empty">Loading notifications...</div>}
-              {!loading && messagesData.length === 0 && (
-                <div className="messages-empty">No notifications yet</div>
-              )}
-              {messagesData.map((msg) => (
-                <div key={msg.id} className={`msg-row ${msg.status === "Not Read" ? "unread" : ""}`}>
-                  <span className="msg-date text-left">{msg.date}</span>
-                  <span className="msg-status text-center" title={msg.title}>
-                    {msg.status}
-                  </span>
-                   <span className="msg-action text-right">
-                     <button
-                       className="mail-btn"
-                       title="Open Message"
-                       onClick={() => {
-                          markAsRead(msg.id);
-                          setMessageCenterSelectedMessage(msg);
-                        }}
-                     >
-                       <img src="/messages.png" alt="Message Icon" className="msg-icon-img" />
-                     </button>
-                   </span>
+            {messageCenterSelectedMessage ? (
+              /* Inline message detail — expands within the same messages box */
+              <div className="msg-inline-detail">
+                <div className="msg-inline-header">
+                  <span className="msg-inline-status">READ ON</span>
                 </div>
-              ))}
-            </div>
+                <div className="msg-inline-body">
+                  <div className="msg-inline-title">{messageCenterSelectedMessage.title}</div>
+                  <div className="msg-inline-content">{messageCenterSelectedMessage.content || messageCenterSelectedMessage.title}</div>
+                </div>
+                <button
+                  className="msg-inline-back"
+                  onClick={() => setMessageCenterSelectedMessage(null)}
+                >
+                  Back
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="messages-header">
+                  <span className="text-left">DATE</span>
+                  <span className="text-center">STATUS</span>
+                  <span className="text-right">OPEN</span>
+                </div>
+                <div className="messages-list">
+                  {loading && <div className="messages-empty">Loading notifications...</div>}
+                  {!loading && messagesData.length === 0 && (
+                    <div className="messages-empty">No notifications yet</div>
+                  )}
+                  {messagesData.map((msg) => (
+                    <div key={msg.id} className={`msg-row ${!msg.isRead ? "unread" : ""}`}>
+                      <span className="msg-date text-left">{msg.date}</span>
+                      <span className="msg-status text-center" title={msg.title}>
+                        {msg.status}
+                      </span>
+                       <span className="msg-action text-right">
+                         <button
+                           className="mail-btn"
+                           title="Open Message"
+                           onClick={() => {
+                              if (!msg.isRead) markAsRead(msg.id);
+                              setMessageCenterSelectedMessage(msg);
+                            }}
+                         >
+                           <img src={msg.isRead ? "/messages.png" : "/messages1.png"} alt="Message Icon" className="msg-icon-img" />
+                         </button>
+                       </span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </div>
 

@@ -292,9 +292,27 @@
   text-overflow: ellipsis;
 }
 
+.msg-row.unread .msg-date,
 .msg-row.unread .msg-status {
-  color: #60a5fa;
-  text-shadow: 0 0 6px rgba(96, 165, 250, 0.9);
+  color: #fbbf24;
+  text-shadow: 0 0 6px rgba(251, 191, 36, 0.9);
+  font-weight: 700;
+}
+
+.msg-row.unread .msg-icon-img {
+  filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.8));
+}
+
+/* Read messages — white/normal styling */
+.msg-row:not(.unread) .msg-date,
+.msg-row:not(.unread) .msg-status {
+  color: #ffffff;
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.4);
+  font-weight: 600;
+}
+
+.msg-row:not(.unread) .msg-icon-img {
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.4));
 }
 
 .msg-action {
@@ -322,6 +340,262 @@
   height: 22px;
   object-fit: contain;
   filter: drop-shadow(0 0 5px rgba(96, 165, 250, 0.8));
+}
+
+/* ===== Weekly System Update ===== */
+.weekly-update-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+}
+
+.weekly-update-item {
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+/* Column headers */
+.weekly-update-col-headers {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  padding: 6px 8px;
+  font-size: clamp(0.5rem, 1.1vw, 0.62rem);
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  text-transform: uppercase;
+}
+
+.weekly-update-col-headers .wuch-week { text-align: left; }
+.weekly-update-col-headers .wuch-status { text-align: center; }
+.weekly-update-col-headers .wuch-open { text-align: right; display: flex; justify-content: flex-end; }
+
+/* Unread — gold text */
+.weekly-update-item.unread .wu-col {
+  color: #fbbf24;
+  text-shadow: 0 0 6px rgba(251, 191, 36, 0.9);
+  font-weight: 700;
+}
+
+.weekly-update-item.unread .msg-icon-img {
+  filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.8));
+}
+
+/* Read — white text */
+.weekly-update-item:not(.unread) .wu-col {
+  color: #ffffff;
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.4);
+  font-weight: 600;
+}
+
+.weekly-update-item:not(.unread) .msg-icon-img {
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.4));
+}
+
+/* Header row */
+.weekly-update-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  padding: 6px 8px;
+  background: transparent;
+  font-size: clamp(0.5rem, 1.1vw, 0.62rem);
+}
+
+.wu-col {
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wu-week {
+  text-align: left;
+}
+
+.wu-open {
+  text-align: right;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.wu-open-date {
+  font-size: clamp(0.5rem, 1.1vw, 0.62rem);
+}
+
+/* Smaller icon in weekly update rows */
+.weekly-update-item .msg-icon-img {
+  width: clamp(14px, 1.8vw, 20px);
+  height: clamp(14px, 1.8vw, 20px);
+}
+
+/* Expanded weekly activity section */
+.weekly-activity {
+  padding: 12px 10px;
+  background: rgba(8, 24, 48, 0.6);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.weekly-activity-title {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+  letter-spacing: 1px;
+  background: rgba(13, 35, 62, 0.85);
+  padding: 4px 12px;
+  border-radius: 2px;
+  display: inline-block;
+  margin: 0 auto 12px;
+}
+
+.weekly-activity {
+  text-align: center;
+}
+
+.weekly-activity-title {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 12px;
+}
+
+.weekly-activity-stats {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 14px;
+}
+
+.wa-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wa-stat-label {
+  font-size: 0.72rem;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.wa-stat-value {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  padding: 2px 10px;
+  border-radius: 2px;
+  min-width: 28px;
+  text-align: center;
+}
+
+.weekly-issues-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+}
+
+.weekly-issues-table th {
+  text-align: left;
+  font-weight: 700;
+  color: #ffffff;
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.weekly-issues-table td {
+  text-align: left;
+  color: #ffffff;
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Inline message detail — expands within the messages box */
+.msg-inline-detail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 200px;
+}
+
+.msg-inline-header {
+  background: #0d233e;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+  padding: 10px 16px;
+  text-align: center;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+.msg-inline-status {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+  letter-spacing: 1px;
+}
+
+.msg-inline-body {
+  flex: 1 1 auto;
+  background: rgba(12, 36, 62, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.msg-inline-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+}
+
+.msg-inline-content {
+  font-size: 0.9rem;
+  color: #ffffff;
+  line-height: 1.5;
+  letter-spacing: 0.2px;
+}
+
+.msg-inline-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #0d233e;
+  border: 1.5px solid #ffffff;
+  color: #ffffff;
+  padding: 5px 14px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.4);
+  margin-top: 12px;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.msg-inline-back:hover {
+  background: #15345b;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
 }
 
 /* Ensure video spans the full body on all screen sizes */
@@ -459,7 +733,7 @@ html, body, #root {
 /* Search box — white with dark border */
 .message-center-queue .search-box {
   position: relative;
-  overflow: hidden;
+  overflow: auto;
   flex: 1 1 auto;
   min-height: 180px;
   background: #ffffff !important;
@@ -468,6 +742,40 @@ html, body, #root {
   box-shadow: none !important;
   border-radius: 4px;
   padding: 12px;
+}
+
+/* Weekly update in queue modal — black text on white */
+.message-center-queue .weekly-update-item {
+  border: none !important;
+}
+
+.message-center-queue .weekly-update-col-headers {
+  color: #000000 !important;
+  text-shadow: none !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.message-center-queue .weekly-update-item.unread .wu-col,
+.message-center-queue .weekly-update-item:not(.unread) .wu-col {
+  color: #000000 !important;
+  text-shadow: none !important;
+}
+
+.message-center-queue .weekly-update-item.unread .wu-col {
+  color: #b45309 !important;
+  font-weight: 700;
+}
+
+.message-center-queue .weekly-update-header {
+  background: transparent !important;
+}
+
+.message-center-queue .wu-open-date {
+  color: #000000 !important;
+}
+
+.message-center-queue .msg-icon-img {
+  filter: none !important;
 }
 
 .message-center-queue .glass-box {
@@ -558,8 +866,10 @@ html, body, #root {
   text-shadow: none !important;
 }
 
+.message-center-queue .msg-row.unread .msg-date,
 .message-center-queue .msg-row.unread .msg-status {
-  color: #2563eb !important;
+  color: #b45309 !important;
+  font-weight: 700;
   text-shadow: none !important;
 }
 

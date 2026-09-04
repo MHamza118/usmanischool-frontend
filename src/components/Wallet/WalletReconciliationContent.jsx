@@ -26,6 +26,7 @@ export const clampRateString = (raw) => {
 export const PUBLISHERS = [
   "Tubi",
   "Roku Channel",
+  "Fox One",
   "Samsung TV +",
   "LG Channel",
   "Netflix",
@@ -40,6 +41,7 @@ export const getPublisherRowData = (
 ) => {
   const isTubi = pubName.trim().toLowerCase() === "tubi";
   const isRoku = pubName.toLowerCase().includes("roku");
+  const isFox = pubName.toLowerCase().includes("fox");
   const verified = isTubi ? tubiStats?.verified || 0 : 0;
   const appliedCpcv = (() => {
     const raw = editableCpcv?.[pubName];
@@ -59,10 +61,10 @@ export const getPublisherRowData = (
   const pauseCell = isTubi
     ? Math.round(verified / (conversionRate / 100)).toLocaleString()
     : "";
-  return { isTubi, isRoku, verified, appliedCpcv, conversionRate, pauseCell };
+  return { isTubi, isRoku, isFox, verified, appliedCpcv, conversionRate, pauseCell };
 };
 
-const PublisherIcon = ({ name }) => {
+const PublisherIcon = ({ name, wide }) => {
   const [broken, setBroken] = useState(false);
 
   const normalizedName = (name || "").trim();
@@ -74,6 +76,7 @@ const PublisherIcon = ({ name }) => {
   const iconMap = {
     Tubi: "/tubi.jpg",
     "Roku Channel": "/roku.png",
+    "Fox One": "/fox.png",
     "Samsung TV +": "/samsung.png",
     "LG Channel": "/lg.png",
     Netflix: "/netflix-logo-icon.svg",
@@ -100,8 +103,9 @@ const PublisherIcon = ({ name }) => {
     <img
       src={src}
       alt={normalizedName || "Publisher"}
-      width="28"
-      height="28"
+      width={wide ? undefined : 28}
+      height={wide ? undefined : 28}
+      className={wide ? "publisher-icon-wide" : undefined}
       onError={() => setBroken(true)}
     />
   );
@@ -299,8 +303,9 @@ const WalletReconciliationContent = ({
             </thead>
             <tbody>
               {PUBLISHERS.map((pubName, idx) => {
-                const { isTubi, isRoku, verified, appliedCpcv, conversionRate, pauseCell } =
+                const { isTubi, isRoku, isFox, verified, appliedCpcv, conversionRate, pauseCell } =
                   getPublisherRowData(pubName, tubiStats, editableRates, editableCpcv);
+                const isTbdRow = isRoku || isFox;
                 const rateValue =
                   editableRates?.[pubName] !== undefined &&
                   editableRates?.[pubName] !== null
@@ -314,15 +319,15 @@ const WalletReconciliationContent = ({
                 return (
                   <tr key={idx}>
                     <td className="publisher-cell">
-                      {(isTubi || isRoku) && (
+                      {(isTubi || isTbdRow) && (
                         <>
-                          <PublisherIcon name={pubName} />
-                          {pubName}
+                          <PublisherIcon name={pubName} wide={isFox} />
+                          {!isFox && pubName}
                         </>
                       )}
                     </td>
-                    <td>{isTubi ? pauseCell : isRoku ? "[TBD]" : ""}</td>
-                    <td>{isTubi ? verified.toLocaleString() : isRoku ? "[TBD]" : ""}</td>
+                    <td>{isTubi ? pauseCell : isTbdRow ? "[TBD]" : ""}</td>
+                    <td>{isTubi ? verified.toLocaleString() : isTbdRow ? "[TBD]" : ""}</td>
                     <td>
                       {isTubi ? (
                         onRateChange ? (
@@ -340,7 +345,7 @@ const WalletReconciliationContent = ({
                         ) : (
                           <span>{rateValue}%</span>
                         )
-                      ) : isRoku ? (
+                      ) : isTbdRow ? (
                         "[TBD]"
                       ) : (
                         ""
@@ -368,7 +373,7 @@ const WalletReconciliationContent = ({
                             <span>{cpcvValue}</span>
                           </span>
                         )
-                      ) : isRoku ? (
+                      ) : isTbdRow ? (
                         "[TBD]"
                       ) : (
                         ""
@@ -377,14 +382,14 @@ const WalletReconciliationContent = ({
                     <td>
                       {isTubi ? (
                         (tubiStats?.fraud || 0).toLocaleString()
-                      ) : isRoku ? (
+                      ) : isTbdRow ? (
                         "[TBD]"
                       ) : (
                         ""
                       )}
                     </td>
                     <td className="revenue-distribution-cell">
-                      {onViewDetails && (isTubi || isRoku) && (
+                      {onViewDetails && (isTubi || isTbdRow) && (
                         <button
                           className="btn-view-details"
                           onClick={() => onViewDetails(pubName)}

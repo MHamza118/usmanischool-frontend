@@ -13,6 +13,24 @@ import "../../pages/messageCenter/MessageCenter.css";
 
 const READ_KEY = "messageCenterReadIds";
 
+// Hardcoded weekly system update data (same as MessageCenter page)
+const weeklyUpdates = [
+  {
+    id: "week-8-23-26",
+    weekOf: "8/23/26 – 8/29/26",
+    status: "COMPLETED",
+    updatesCompleted: 3,
+    issuesDetected: 2,
+    issues: [
+      { issue: "Bot Detection Repair", action: "Corrected" },
+      { issue: "Report Display", action: "Corrected" },
+    ],
+  },
+];
+
+const WEEKLY_READ_KEY = "weeklyUpdateReadIds";
+const WEEKLY_OPEN_DATES_KEY = "weeklyUpdateOpenDates";
+
 const formatDate = (iso) => {
   if (!iso) return "";
   const d = new Date(iso);
@@ -65,15 +83,39 @@ const MessageCenterQueueModal = () => {
     }
   })();
 
+  // Weekly update read state (session storage — static snapshot)
+  const weeklyReadIds = (() => {
+    try {
+      return new Set(JSON.parse(sessionStorage.getItem(WEEKLY_READ_KEY)) || []);
+    } catch {
+      return new Set();
+    }
+  })();
+  const weeklyOpenDates = (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(WEEKLY_OPEN_DATES_KEY)) || {};
+    } catch {
+      return {};
+    }
+  })();
+
   const messagesData = notifications
-    .filter((n) => !readIds.has(n._id))
-    .map((n) => ({
-      id: n._id,
-      date: formatDate(n.timestamp),
-      status: readIds.has(n._id) ? "Read" : "Not Read",
-      title: n.title,
-      content: n.content || "",
-    }));
+    .map((n) => {
+      const isRead = readIds.has(n._id);
+      return {
+        id: n._id,
+        date: formatDate(n.timestamp),
+        status: isRead ? "READ ON" : "NOT READ",
+        isRead,
+        title: n.title,
+        content: n.content || "",
+        timestamp: n.timestamp,
+      };
+    })
+    .sort((a, b) => {
+      if (a.isRead !== b.isRead) return a.isRead ? 1 : -1;
+      return new Date(b.timestamp) - new Date(a.timestamp);
+    });
 
   const now = new Date();
   const dateLabel = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
@@ -127,22 +169,41 @@ const MessageCenterQueueModal = () => {
     <div className="message-center-queue">
       {/* Main Content Layout */}
       <div className="message-center-content">
-        {/* Left Column: Search Status Reports */}
+        {/* Left Column: Weekly System Update */}
         <div className="panel search-panel">
           <div className="search-header-group">
             <div className="panel-header center-header">
-              <div className="calendar-icon">
-                <img
-                  src="/calendar.png"
-                  alt="Calendar"
-                  className="calendar-icon-img"
-                />
-              </div>
-              <h2>SEARCH STATUS REPORTS</h2>
+              <h2>WEEKLY SYSTEM UPDATE</h2>
             </div>
-            <div className="date-display">{dateLabel}</div>
           </div>
-          <div className="glass-box search-box"></div>
+          <div className="glass-box search-box">
+            <div className="weekly-update-list">
+              <div className="weekly-update-col-headers">
+                <span className="wuch-week">WEEK OF</span>
+                <span className="wuch-status">STATUS</span>
+                <span className="wuch-open">OPEN</span>
+              </div>
+              {weeklyUpdates.map((w) => {
+                const isRead = weeklyReadIds.has(w.id);
+                const openDate = weeklyOpenDates[w.id] || "";
+                return (
+                  <div key={w.id} className={`weekly-update-item ${!isRead ? "unread" : ""}`}>
+                    <div className="weekly-update-header">
+                      <span className="wu-col wu-week">{w.weekOf}</span>
+                      <span className="wu-col wu-status">{w.status}</span>
+                      <span className="wu-col wu-open">
+                        {!isRead ? (
+                          <img src="/messages1.png" alt="Open" className="msg-icon-img" />
+                        ) : (
+                          <span className="wu-open-date">{openDate}</span>
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* Center Column: System Operations */}
@@ -192,12 +253,12 @@ const MessageCenterQueueModal = () => {
 
         {/* Right Column: Messages */}
         <div className="panel messages-panel">
-          <h1 className="messages-title">MESSAGES</h1>
+          <h1 className="messages-title">YOUR MESSAGES</h1>
           <div className="glass-box messages-box">
             <div className="messages-header">
               <span className="text-left">DATE</span>
               <span className="text-center">STATUS</span>
-              <span className="text-right">OPEN TO READ</span>
+              <span className="text-right">OPEN</span>
             </div>
             <div className="messages-list">
               {loading && (
@@ -209,7 +270,7 @@ const MessageCenterQueueModal = () => {
               {messagesData.map((msg) => (
                 <div
                   key={msg.id}
-                  className={`msg-row ${msg.status === "Not Read" ? "unread" : ""}`}
+                  className={`msg-row ${!msg.isRead ? "unread" : ""}`}
                 >
                   <span className="msg-date text-left">{msg.date}</span>
                   <span className="msg-status text-center" title={msg.title}>
@@ -217,7 +278,7 @@ const MessageCenterQueueModal = () => {
                   </span>
                   <span className="msg-action text-right">
                     <img
-                      src="/messages.png"
+                      src={msg.isRead ? "/messages.png" : "/messages1.png"}
                       alt="Message Icon"
                       className="msg-icon-img"
                     />

@@ -615,7 +615,7 @@ const Layout = ({ children }) => {
               `$${r.appliedCpcv.toFixed(2)}`,
               (wd.tubiStats?.fraud || 0).toLocaleString(),
             ]
-          : r.isRoku
+          : r.isRoku || r.isFox
             ? ["[TBD]", "[TBD]", "[TBD]", "[TBD]", "[TBD]"]
             : ["", "", "", "", ""];
         return `
