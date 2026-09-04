@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useContext } from "react";
 import "./MessageCenter.css";
 import MessageDetail from "./MessageDetail";
 import api from "../../services/api";
+import { QueueContext } from "../../context/QueueContext";
 
 const formatDate = (iso) => {
   if (!iso) return "";
@@ -10,8 +11,13 @@ const formatDate = (iso) => {
 };
 
 const MessageCenter = () => {
+  const { setActiveTab, messageCenterSelectedMessage, setMessageCenterSelectedMessage } = useContext(QueueContext);
   const [searchDate, setSearchDate] = useState("8/28/2026");
-  const [selectedMessage, setSelectedMessage] = useState(null);
+
+  useEffect(() => {
+    setActiveTab("messages");
+    return () => setActiveTab(null);
+  }, [setActiveTab]);
 
   const READ_KEY = "messageCenterReadIds";
 
@@ -120,11 +126,11 @@ const MessageCenter = () => {
       details: n.details || {},
     }));
 
-  if (selectedMessage) {
+  if (messageCenterSelectedMessage) {
     return (
       <MessageDetail
-        message={selectedMessage}
-        onBack={() => setSelectedMessage(null)}
+        message={messageCenterSelectedMessage}
+        onBack={() => setMessageCenterSelectedMessage(null)}
       />
     );
   }
@@ -212,9 +218,9 @@ const MessageCenter = () => {
                        className="mail-btn"
                        title="Open Message"
                        onClick={() => {
-                         markAsRead(msg.id);
-                         setSelectedMessage(msg);
-                       }}
+                          markAsRead(msg.id);
+                          setMessageCenterSelectedMessage(msg);
+                        }}
                      >
                        <img src="/messages.png" alt="Message Icon" className="msg-icon-img" />
                      </button>

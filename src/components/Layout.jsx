@@ -21,6 +21,7 @@ import WalletReconciliationContent, {
   getPublisherRowData,
 } from "./Wallet/WalletReconciliationContent";
 import ConversionsMainTable from "./Conversions/ConversionsMainTable";
+import MessageCenterQueueModal from "./MessageCenter/MessageCenterQueueModal";
 import { getCapturedSnapshot } from "../services/captureStore";
 
 const ADFUNDS_STORAGE_KEY = "ipauseads-addfunds-selection";
@@ -1893,7 +1894,9 @@ const Layout = ({ children }) => {
                             ? "min(1250px, 96vw)"
                             : activeTab === "conversions"
                           ? "min(1250px, 96vw)"
-                          : "1000px",
+                          : activeTab === "messages"
+                            ? "min(1250px, 96vw)"
+                            : "1000px",
                 display: "flex",
                 height: "auto",
                 maxHeight: "70vh",
@@ -4217,188 +4220,6 @@ const Layout = ({ children }) => {
                           </div>
                         );
                       })()
-                    ) : activeTab === "messages" ? (
-                      /* MESSAGE CENTER CONTENT — mirrors the Message Center page */
-                      (() => {
-                        const aptos =
-                          "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-                        const statusItems = [
-                          "Timestamps Operations",
-                          "QR Code Routing Operational",
-                          "Verified Conversions Operational",
-                          "Attention Spotlight Operational",
-                          "Your Wallet Operational",
-                        ];
-                        const now = new Date();
-                        const dateLabel = `${
-                          now.getMonth() + 1
-                        }/${now.getDate()}/${now.getFullYear()}`;
-                        return (
-                          <div
-                            style={{
-                              display: "grid",
-                              gridTemplateColumns: "1fr 1fr",
-                              gap: "20px",
-                              alignItems: "start",
-                            }}
-                          >
-                            {/* LEFT: System updates */}
-                            <div
-                              style={{
-                                border: "1px solid #e2e8f0",
-                                borderRadius: "8px",
-                                padding: "20px",
-                                background: "#ffffff",
-                              }}
-                            >
-                              <div
-                                style={{
-                                  fontSize: "15px",
-                                  fontWeight: "700",
-                                  color: "#0f172a",
-                                  marginBottom: "8px",
-                                  fontFamily: aptos,
-                                }}
-                              >
-                                System updates
-                              </div>
-                              <hr
-                                style={{
-                                  border: "none",
-                                  borderTop: "1px solid #e2e8f0",
-                                  margin: "0 0 12px 0",
-                                }}
-                              />
-                              <ul
-                                style={{
-                                  listStyle: "none",
-                                  margin: 0,
-                                  padding: 0,
-                                  display: "flex",
-                                  flexDirection: "column",
-                                  gap: "10px",
-                                }}
-                              >
-                                {statusItems.map((item, i) => (
-                                  <li
-                                    key={i}
-                                    style={{
-                                      fontSize: "12px",
-                                      color: "#1e293b",
-                                      fontFamily: aptos,
-                                    }}
-                                  >
-                                    {item}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-
-                            {/* RIGHT: Messages box */}
-                            <div
-                              style={{
-                                border: "1px solid #e2e8f0",
-                                borderRadius: "8px",
-                                padding: "20px",
-                                background: "#ffffff",
-                              }}
-                            >
-                              <div
-                                style={{
-                                  display: "flex",
-                                  justifyContent: "space-between",
-                                  alignItems: "center",
-                                  marginBottom: "14px",
-                                }}
-                              >
-                                <span
-                                  style={{
-                                    fontSize: "15px",
-                                    fontWeight: "700",
-                                    color: "#0f172a",
-                                    fontFamily: aptos,
-                                  }}
-                                >
-                                  Messages
-                                </span>
-                                <span
-                                  style={{
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    gap: "6px",
-                                    border: "1px solid #d1d5db",
-                                    borderRadius: "6px",
-                                    padding: "5px 10px",
-                                    fontSize: "12px",
-                                    fontWeight: 600,
-                                    color: "#1e293b",
-                                    fontFamily: aptos,
-                                  }}
-                                >
-                                  <img
-                                    src="/calendar.png"
-                                    alt="Calendar"
-                                    style={{ width: "13px", height: "13px" }}
-                                  />
-                                  {dateLabel}
-                                </span>
-                              </div>
-                              <div
-                                style={{
-                                  display: "flex",
-                                  flexDirection: "column",
-                                  gap: "12px",
-                                }}
-                              >
-                                <div>
-                                  <div
-                                    style={{
-                                      fontSize: "12px",
-                                      fontWeight: "700",
-                                      color: "#1e293b",
-                                      marginBottom: "2px",
-                                      fontFamily: aptos,
-                                    }}
-                                  >
-                                    Personal:
-                                  </div>
-                                  <div
-                                    style={{
-                                      fontSize: "12px",
-                                      color: "#64748b",
-                                      fontFamily: aptos,
-                                    }}
-                                  >
-                                    No new personal messages
-                                  </div>
-                                </div>
-                                <div>
-                                  <div
-                                    style={{
-                                      fontSize: "12px",
-                                      fontWeight: "700",
-                                      color: "#1e293b",
-                                      marginBottom: "2px",
-                                      fontFamily: aptos,
-                                    }}
-                                  >
-                                    General:
-                                  </div>
-                                  <div
-                                    style={{
-                                      fontSize: "12px",
-                                      color: "#64748b",
-                                      fontFamily: aptos,
-                                    }}
-                                  >
-                                    No new general messages
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })()
                     ) : isLedgerAgenda ? (
                       /* PERFORMANCE LEDGER AGENDA CONTENT — mirrors the dashboard */
                       <div style={{ padding: "8px" }}>
@@ -4487,6 +4308,9 @@ const Layout = ({ children }) => {
                           No conversions data available
                         </div>
                       )
+                    ) : activeTab === "messages" ? (
+                      /* MESSAGE CENTER QUEUE CONTENT — mirrors live message center data */
+                      <MessageCenterQueueModal />
                     ) : /* CONVERSION LOGS CONTENT */
                       queuedItems.length === 0 ? (
                         <div

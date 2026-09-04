@@ -390,3 +390,282 @@ html, body, #root {
     min-height: 200px;
   }
 }
+
+/* ===== Message Center Queue Modal (static report view) ===== */
+/* The "Add to Report" queue modal mirrors the full Message Center page as a
+   static, responsive snapshot. These overrides tune the shared MessageCenter
+   CSS classes so they fit inside the modal correctly. */
+.message-center-queue {
+  /* Flush the dark background to the modal-body edges so no white spacing
+     shows on the left/right. The queue modal wraps content in
+     .modal-body (20px padding) + an inner 12px padding. */
+  width: auto;
+  margin-left: -32px;
+  margin-right: -32px;
+}
+
+.message-center-queue .message-center-content {
+  position: static;
+  z-index: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 6px !important;
+  height: auto;
+  overflow: visible;
+  background-color: #030a16;
+  color: #ffffff;
+  border-radius: 8px;
+}
+
+.message-center-queue .search-panel {
+  width: 24%;
+  background-color: #04121f;
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.message-center-queue .operations-panel {
+  width: 44%;
+  background-color: #04121f;
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.message-center-queue .messages-panel {
+  width: 27%;
+  background-color: #04121f;
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.message-center-queue .search-header-group {
+  height: auto;
+  margin-bottom: 8px;
+}
+
+/* Reduced text sizes for the static report snapshot */
+.message-center-queue .panel-header h2 {
+  font-size: 0.72rem !important;
+}
+
+.message-center-queue .date-display {
+  font-size: 0.85rem !important;
+}
+
+.message-center-queue .search-box {
+  font-size: 0.7rem !important;
+}
+
+.message-center-queue .col-title {
+  font-size: 0.68rem !important;
+}
+
+.message-center-queue .op-name {
+  font-size: 0.78rem !important;
+}
+
+.message-center-queue .bracket-box {
+  font-size: 0.85rem !important;
+}
+
+.message-center-queue .messages-title {
+  font-size: 0.75rem !important;
+}
+
+.message-center-queue .messages-header {
+  font-size: 0.62rem !important;
+}
+
+.message-center-queue .msg-date,
+.message-center-queue .msg-status {
+  font-size: 0.68rem !important;
+}
+
+.message-center-queue .shield-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.message-center-queue .search-box,
+.message-center-queue .messages-box {
+  height: auto;
+  min-height: 180px;
+  margin-top: 0;
+}
+
+.message-center-queue .table-header {
+  height: auto;
+  margin-bottom: 8px;
+}
+
+.message-center-queue .messages-title {
+  height: auto;
+  margin-bottom: 8px;
+}
+
+.message-center-queue .operations-list {
+  gap: 8px;
+}
+
+.message-center-queue .op-row {
+  padding: 5px 10px;
+}
+
+.message-center-queue .messages-list {
+  max-height: 190px;
+}
+
+/* Responsive: stack panels for smaller screens */
+@media (max-width: 1100px) {
+  .message-center-queue .search-panel,
+  .message-center-queue .operations-panel,
+  .message-center-queue .messages-panel {
+    width: 100%;
+  }
+
+  .message-center-queue .operations-panel {
+    order: -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .message-center-queue .message-center-content {
+    gap: 12px;
+    padding: 4px !important;
+  }
+
+  .message-center-queue .panel-header h2 {
+    font-size: 0.8rem;
+  }
+
+  .message-center-queue .search-box {
+    min-height: 140px;
+  }
+}
+
+/* Static message-detail card inside the queue modal (no full-screen/video) */
+.mc-queue-detail {
+  width: 100%;
+  background-color: #030a16;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.mc-queue-detail .back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #0d233e;
+  border: 1.5px solid #ffffff;
+  color: #ffffff;
+  padding: 5px 14px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.4);
+}
+
+.mc-queue-detail .back-btn:hover {
+  background: #15345b;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+}
+
+.mc-queue-detail .outer-card {
+  max-width: 850px;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.25);
+  background: rgba(8, 24, 48, 0.5);
+  padding: 20px 24px 24px;
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0 auto;
+}
+
+.mc-queue-detail .header-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: 50px;
+}
+
+.mc-queue-detail .meta-group-centered {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 360px;
+  max-width: 100%;
+}
+
+.mc-queue-detail .meta-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  align-items: center;
+  gap: 4px;
+}
+
+.mc-queue-detail .meta-header {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+  letter-spacing: 0.5px;
+}
+
+.mc-queue-detail .meta-body {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #ffffff;
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.4);
+}
+
+.mc-queue-detail .inner-body-card {
+  width: 100%;
+  min-height: 200px;
+  background: rgba(12, 36, 62, 0.85);
+  border: 1.5px solid #ffffff;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.mc-queue-detail .message-text {
+  font-size: 1rem;
+  color: #ffffff;
+  line-height: 1.5;
+  letter-spacing: 0.2px;
+}
+
+@media (max-width: 640px) {
+  .mc-queue-detail .header-row {
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .mc-queue-detail .meta-group-centered {
+    position: static;
+    transform: none;
+    width: 100%;
+  }
+
+  .mc-queue-detail .inner-body-card {
+    min-height: 150px;
+    padding: 16px;
+  }
+}
