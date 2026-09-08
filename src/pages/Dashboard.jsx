@@ -151,29 +151,23 @@ function Dashboard() {
   const parseDeviceInfo = (deviceString) => {
     if (!deviceString) return { deviceType: "N/A", os: "N/A", browser: "N/A" };
 
-    // deviceString format: "Mobile / Android 10 / Mobile Chrome 143.0.0.0 / K" or "Android / Chrome" etc.
-    // Split by "/" to get parts
     const parts = deviceString.split("/").map((p) => p.trim());
 
-    // Determine if first part is "Mobile" (device type indicator)
     let os = "N/A";
     let browser = "N/A";
     let deviceType = "N/A";
 
     if (parts[0].toLowerCase() === "mobile") {
-      // Format: "Mobile / Android 10 / Mobile Chrome 143.0.0.0 / K"
       os = parts[1] || "N/A";
-      browser = parts[2] || "N/A";
+      browser = (parts[2] || "N/A").replace(/^Mobile\s+/, "");
       deviceType = "Mobile";
     } else {
-      // Format: "Android / Chrome" or "iOS / Safari"
       os = parts[0] || "N/A";
-      browser = parts[1] || "N/A";
+      browser = (parts[1] || "N/A").replace(/^Mobile\s+/, "");
 
-      if (
-        os.toLowerCase().includes("android") ||
-        os.toLowerCase().includes("ios")
-      ) {
+      if (os.toLowerCase().includes("android")) {
+        deviceType = "Mobile";
+      } else if (os.toLowerCase().includes("ios")) {
         deviceType = "Mobile";
       } else if (
         os.toLowerCase().includes("windows") ||
@@ -181,17 +175,32 @@ function Dashboard() {
         os.toLowerCase().includes("linux")
       ) {
         deviceType = "Desktop";
+      } else if (deviceType === "N/A") {
+        deviceType = "Mobile";
       }
     }
 
-    // Extract browser and remove "Mobile " prefix if present
-    const browserRaw = browser;
-    const browserClean = browserRaw.replace(/^Mobile\s+/, "");
+    // Build a specific deviceType label for the Device field:
+    //   Android scanned → "Android"
+    //   iOS scanned → "iOS Safari" (or "iOS Chrome" etc.)
+    //   Desktop → "Desktop / BrowserName"
+    const browserClean = browser;
+    let specificDevice = deviceType;
+    const osLower = os.toLowerCase();
+    if (osLower.includes("android")) {
+      specificDevice = "Android";
+    } else if (osLower.includes("ios")) {
+      specificDevice = "iOS " + browserClean;
+    } else if (deviceType === "Desktop") {
+      specificDevice = "Desktop " + browserClean;
+    } else if (deviceType === "Mobile") {
+      specificDevice = os !== "N/A" ? os : "Mobile";
+    }
 
     return {
-      deviceType: deviceType, // Mobile, Desktop, Tablet, etc.
-      os: os, // Android, iOS, Windows, Mac, etc.
-      browser: browserClean, // Chrome, Safari, Firefox, etc. (without "Mobile" prefix)
+      deviceType: specificDevice,
+      os: os,
+      browser: browserClean,
     };
   };
   const [summary, setSummary] = useState({

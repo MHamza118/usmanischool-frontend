@@ -1,2 +1,2 @@
-/api/*  https://api.ipauseads.com/:splat  200
+/api/*  https://test1945.ipauseads.com/api/:splat  200
 /*      /index.html   200

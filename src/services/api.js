@@ -19,12 +19,13 @@
 import axios from "axios";
 
 // Use the backend URL from env or fallback to localhost based on common dev ports
-// Production: https://api.ipauseads.com
+// Production: same-origin (served by nginx reverse proxy on the deployed domain,
+// e.g. https://test1945.ipauseads.com/api/... -> backend on localhost:4000)
 const API_URL =
   import.meta.env.VITE_API_BASE_URL ||
   (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
     ? 'http://localhost:4000'
-    : 'https://api.ipauseads.com');
+    : ''); // empty string = same origin in production
 
 const api = axios.create({
   baseURL: API_URL,
