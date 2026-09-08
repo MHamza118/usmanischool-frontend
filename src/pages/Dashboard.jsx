@@ -76,6 +76,20 @@ const formatTimestamp = (timestamp) => {
   }
 };
 
+// Build a readable location from stored geo data, dropping "Unknown" placeholders.
+// iCloud Private Relay / VPN users can present a country-only IP (no city), so
+// fall back city -> region -> country instead of surfacing "Unknown, US".
+const buildLocation = (geo) => {
+  if (!geo) return "Unknown Location";
+  const city = geo.city && geo.city !== "Unknown" ? geo.city : "";
+  const region = geo.region && geo.region !== "Unknown" ? geo.region : "";
+  const country = geo.country && geo.country !== "Unknown" ? geo.country : "";
+  if (!city && !region && !country) return "Unknown Location";
+  if (city) return [city, country].filter(Boolean).join(", ");
+  if (region) return [region, country].filter(Boolean).join(", ");
+  return country;
+};
+
 const PublisherIcon = ({ name }) => {
   const [broken, setBroken] = useState(false);
 
@@ -1289,7 +1303,7 @@ function Dashboard() {
           time: new Date(scan.timestamp).toLocaleTimeString(),
           qrCode: scan.qrId || "Unknown",
           timestamp: scan.timestamp,
-          city: `${scan.deviceInfo?.geo?.city || "Unknown"}, ${scan.deviceInfo?.geo?.country || "Unknown"}`,
+          city: buildLocation(scan.deviceInfo?.geo),
           campaign: scan.campaign || "N/A",
           program: scan.program && scan.program !== "(TBD)" ? scan.program : (scan.campaign || "The Z Suite (S)1 (E)1"),
           device: `${scan.deviceInfo?.os || "Unknown"} / ${scan.deviceInfo?.browser || "Unknown"}`,
