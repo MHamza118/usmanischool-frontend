@@ -217,6 +217,31 @@ function Dashboard() {
       browser: browserClean,
     };
   };
+
+  // PAUSE SOURCE value: "Mobile" for scans from a mobile device, "CTV" for
+  // desktop / connected-TV (Windows/macOS/Linux) scans.
+  const getPauseSource = (deviceString) => {
+    if (!deviceString) return "N/A";
+    const info = parseDeviceInfo(deviceString);
+    const os = String(info.os || "").toLowerCase();
+    const type = String(info.deviceType || "").toLowerCase();
+    if (
+      os.includes("android") ||
+      os.includes("ios") ||
+      os.includes("mobile")
+    ) {
+      return "Mobile";
+    }
+    if (
+      os.includes("windows") ||
+      os.includes("mac") ||
+      os.includes("linux") ||
+      type.includes("desktop")
+    ) {
+      return "CTV";
+    }
+    return info.os !== "N/A" ? info.os : "N/A";
+  };
   const [summary, setSummary] = useState({
     total: 0,
     registered: 0,
@@ -5193,7 +5218,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               marginBottom: "6px",
                             }}
                           >
-                            Operating System
+                            PAUSE SOURCE
                           </div>
                           <div
                             style={{
@@ -5204,7 +5229,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            {parseDeviceInfo(selectedLogRow?.device).os}
+                            {getPauseSource(selectedLogRow?.device)}
                           </div>
                         </div>
                         <div style={{ marginBottom: "28px" }}>
@@ -6076,8 +6101,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
 
                           <div class="detail-grid">
                             <div class="detail-item">
-                              <div class="detail-label">Operating System</div>
-                              <div class="detail-value">${deviceInfo.os || "N/A"}</div>
+                              <div class="detail-label">PAUSE SOURCE</div>
+                              <div class="detail-value">${getPauseSource(selectedLogRow?.device) || "N/A"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Program - Episode</div>
