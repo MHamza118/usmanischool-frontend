@@ -163,6 +163,7 @@ const TopBar = ({
       wallet: "Wallet Reconciliation",
       guide: "Guide & Insights",
       settings: "Settings",
+      systemhealth: "System Health Analysis",
     };
     return tabMap[activeTab] || null;
   };
@@ -207,14 +208,6 @@ const TopBar = ({
               {(user?.fullName || "User").split(" ")[0]}
             </span>
           </span>
-          <div className="notification-bell" style={{ display: "flex", alignItems: "center", lineHeight: 0 }}>
-            <img
-              src={hasUnreadNotifications ? "/bell1.png" : "/bell.png"}
-              alt="Notifications"
-              style={{ cursor: "pointer", display: "block", height: "32px", width: "32px", objectFit: "contain" }}
-              onClick={() => { setHasUnreadNotifications(false); navigate('/messages'); }}
-            />
-          </div>
           <button
             onClick={handleLogout}
             className="logout-link"
@@ -396,6 +389,18 @@ const TopBar = ({
             <button className="breadcrumb-btn queue-btn" onClick={onQueueClick}>
               Add to Report
             </button>
+            <img
+              src="/bell.png"
+              alt="Notifications"
+              className="breadcrumb-icon"
+              onClick={() => { setHasUnreadNotifications(false); navigate('/messages'); }}
+            />
+            <img
+              src="/syshealth.png"
+              alt="System Health"
+              className="breadcrumb-icon"
+              onClick={() => navigate("/system-health")}
+            />
             <button
               className="breadcrumb-btn help-btn"
               onClick={() => navigate("/guide")}

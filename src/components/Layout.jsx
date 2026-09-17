@@ -22,6 +22,7 @@ import WalletReconciliationContent, {
 } from "./Wallet/WalletReconciliationContent";
 import ConversionsMainTable from "./Conversions/ConversionsMainTable";
 import MessageCenterQueueModal from "./MessageCenter/MessageCenterQueueModal";
+import { SYSTEM_HEALTH_OPERATIONS } from "../pages/systemHealth/SystemHealth";
 import { getCapturedSnapshot } from "../services/captureStore";
 import api from "../services/api";
 
@@ -2110,6 +2111,8 @@ const Layout = ({ children }) => {
                                       ? "Account Profile"
                                       : activeTab === "messages"
                                         ? "Message Center"
+                                        : activeTab === "systemhealth"
+                                          ? "System Health Analysis"
                                         : activeTab === "queue"
                                           ? "Report Builder"
                                           : activeTab === "conversions"
@@ -2168,6 +2171,8 @@ const Layout = ({ children }) => {
                       ) : activeTab === "accountprofile" ? (
                         null
                       ) : activeTab === "messages" ? (
+                        null
+                      ) : activeTab === "systemhealth" ? (
                         null
                       ) : activeTab === "queue" ? (
                         <span style={{ fontSize: "13px", color: "#64748b" }}>
@@ -4474,6 +4479,35 @@ const Layout = ({ children }) => {
                     ) : activeTab === "messages" ? (
                       /* MESSAGE CENTER QUEUE CONTENT — mirrors live message center data */
                       <MessageCenterQueueModal />
+                    ) : activeTab === "systemhealth" ? (
+                      <div style={{ padding: "8px 12px" }}>
+                        <table
+                          style={{
+                            width: "100%",
+                            borderCollapse: "separate",
+                            borderSpacing: "0 8px",
+                            fontSize: "13px",
+                            fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                          }}
+                        >
+                          <thead>
+                            <tr style={{ background: "#e8e8e8" }}>
+                              <th style={{ padding: "10px 14px", textAlign: "left", fontWeight: "700", color: "#000000", fontSize: "11px", textTransform: "uppercase" }}>System Operations</th>
+                              <th style={{ padding: "10px 14px", textAlign: "center", fontWeight: "700", color: "#000000", fontSize: "11px", textTransform: "uppercase" }}>Controls Checked</th>
+                              <th style={{ padding: "10px 14px", textAlign: "center", fontWeight: "700", color: "#000000", fontSize: "11px", textTransform: "uppercase" }}>System Verified</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {SYSTEM_HEALTH_OPERATIONS.map((op) => (
+                              <tr key={op.id}>
+                                <td style={{ padding: "10px 14px", color: "#000000", background: "#f8fafc", fontWeight: "600" }}>{op.name}</td>
+                                <td style={{ padding: "10px 14px", textAlign: "center", color: "#000000", background: "#f8fafc" }}>[ {op.apiCount} ]</td>
+                                <td style={{ padding: "10px 14px", textAlign: "center", color: "#000000", background: "#f8fafc" }}>Verified</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     ) : activeTab === "queue" ? (
                       /* REPORT BUILDER CONTENT — mirrors the Report Builder page table */
                       <div style={{ padding: "8px" }}>

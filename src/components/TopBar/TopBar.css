@@ -361,6 +361,15 @@
     margin-left: auto;
 }
 
+.breadcrumb-icon {
+    height: 36px;
+    width: 36px;
+    object-fit: contain;
+    cursor: pointer;
+    display: block;
+    flex-shrink: 0;
+}
+
 .breadcrumb-btn {
     display: flex;
     flex-direction: row;

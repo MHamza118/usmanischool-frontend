@@ -17,6 +17,7 @@ import PublisherOnboarding from "./pages/PublisherOnboarding";
 import QRLanding from "./pages/QRLanding";
 import AccountProfile from "./pages/AccountProfile";
 import Messages from "./pages/messageCenter/MessageCenter";
+import SystemHealth from "./pages/systemHealth/SystemHealth";
 import PauseOpportunities from "./pages/PauseOpportunities/PauseOpportunities";
 import Navbar from "./components/Navbar";
 import Layout from "./components/Layout";
@@ -155,6 +156,14 @@ function App() {
             <ProtectedRoute>
               <Layout>
                 <Messages />
+              </Layout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/system-health" element={
+            <ProtectedRoute>
+              <Layout>
+                <SystemHealth />
               </Layout>
             </ProtectedRoute>
           } />
