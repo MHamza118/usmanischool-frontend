@@ -219,9 +219,23 @@ function Dashboard() {
     };
   };
 
-  // PAUSE SOURCE value: "Mobile" for scans from a mobile device, "CTV" for
-  // desktop / connected-TV (Windows/macOS/Linux) scans.
-  const getPauseSource = (deviceString) => {
+  // PAUSE SOURCE: Join Now from a stream player (iPauseAd and similar) is
+  // "Stream - CTV". A manual camera QR scan is "Stream - Mobile".
+  const STREAM_SOURCE_HINTS = ["stream", "ctv", "player", "ipausead", "pause-ad", "join"];
+  const getPauseSource = (scan) => {
+    if (!scan) return "N/A";
+    const tagged = [scan.source, scan.referrer]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    if (STREAM_SOURCE_HINTS.some((h) => tagged.includes(h))) {
+      return "Stream - CTV";
+    }
+    const src = String(scan.source || "").toLowerCase();
+    if (src === "qr" || src === "mobile") {
+      return "Stream - Mobile";
+    }
+    const deviceString = typeof scan === "string" ? scan : scan.device;
     if (!deviceString) return "N/A";
     const info = parseDeviceInfo(deviceString);
     const os = String(info.os || "").toLowerCase();
@@ -231,7 +245,7 @@ function Dashboard() {
       os.includes("ios") ||
       os.includes("mobile")
     ) {
-      return "Mobile";
+      return "Stream - Mobile";
     }
     if (
       os.includes("windows") ||
@@ -239,9 +253,9 @@ function Dashboard() {
       os.includes("linux") ||
       type.includes("desktop")
     ) {
-      return "CTV";
+      return "Stream - CTV";
     }
-    return info.os !== "N/A" ? info.os : "N/A";
+    return "N/A";
   };
   const [summary, setSummary] = useState({
     total: 0,
@@ -1338,6 +1352,8 @@ function Dashboard() {
           browser: scan.deviceInfo?.browser || "Unknown",
           ip: scan.ip || scan.hashedIp,
           duplicate: !!scan.duplicate,
+          source: scan.source || null,
+          referrer: scan.referrer || null,
           // security comes from the API at top level (analytics /scans) with
           // a meta.security fallback for other/embedded response shapes
           security: scan.security || scan.meta?.security || null,
@@ -5231,7 +5247,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            {getPauseSource(selectedLogRow?.device)}
+                            {getPauseSource(selectedLogRow)}
                           </div>
                         </div>
                         <div style={{ marginBottom: "28px" }}>
@@ -6104,7 +6120,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           <div class="detail-grid">
                             <div class="detail-item">
                               <div class="detail-label">PAUSE SOURCE</div>
-                              <div class="detail-value">${getPauseSource(selectedLogRow?.device) || "N/A"}</div>
+                              <div class="detail-value">${getPauseSource(selectedLogRow) || "N/A"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Program - Episode</div>
