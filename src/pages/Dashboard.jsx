@@ -155,6 +155,7 @@ function Dashboard() {
     setTotalScansCount,
     todayScansCount,
     setTodayScansCount,
+    setConversionsTotalCount,
     currentView,
     setCurrentView,
   } = useContext(QueueContext);
@@ -1513,6 +1514,7 @@ function Dashboard() {
       return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === filterKey;
     });
     setTodayScansCount(filtered.filter((s) => !s.isDuplicate).length);
+    setConversionsTotalCount(filtered.length);
     const pending = filtered.filter((s) => !s.conversion).length;
     setTodayPendingCount(pending);
     const uniqueQr = new Set(filtered.map((s) => {
@@ -1530,7 +1532,7 @@ function Dashboard() {
       ...prev,
       invalidTraffic: { total: invalidCount, categories: {}, logs: [] },
     }));
-  }, [qrScansData, selectedDate, setTodayScansCount]);
+  }, [qrScansData, selectedDate, setTodayScansCount, setConversionsTotalCount]);
 
   // Filter states (still used for analytics summary)
 

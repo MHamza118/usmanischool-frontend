@@ -18,7 +18,7 @@ const TopBar = ({
   onDateChange,
 }) => {
   const navigate = useNavigate();
-  const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, unreadNotificationCount, setUnreadNotificationCount, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, todayScansCount, setCurrentView } = useContext(QueueContext);
+  const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, unreadNotificationCount, setUnreadNotificationCount, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, todayScansCount, conversionsTotalCount, setCurrentView } = useContext(QueueContext);
   const today = new Date();
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
@@ -351,7 +351,7 @@ const TopBar = ({
                   fontSize: "clamp(14px, 1.8vw, 18px)",
                   lineHeight: 1.2,
                 }}>
-                  Last [{conversionsPageCount}] of [{todayScansCount.toLocaleString()}]
+                  Last [{conversionsPageCount}] of [{(conversionsTotalCount || todayScansCount).toLocaleString()}]
                 </span>
               </div>
               <button

@@ -42,9 +42,8 @@ export const getPublisherRowData = (
   const isTubi = pubName.trim().toLowerCase() === "tubi";
   const isRoku = pubName.toLowerCase().includes("roku");
   const isFox = pubName.toLowerCase().includes("fox");
-  const verified = isTubi
-    ? Math.max(0, (tubiStats?.verified || 0) - (tubiStats?.fraud || 0))
-    : 0;
+  // verified is already unique (duplicates are counted separately as fraud)
+  const verified = isTubi ? (tubiStats?.verified || 0) : 0;
   const appliedCpcv = (() => {
     const raw = editableCpcv?.[pubName];
     if (raw === undefined || raw === null || String(raw).trim() === "") return 5;
