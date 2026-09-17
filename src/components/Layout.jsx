@@ -1570,14 +1570,6 @@ const Layout = ({ children }) => {
   };
 
   const handlePrintMessages = async () => {
-    const operationsData = [
-      { name: "Timestamp Operations", apiCount: 120 },
-      { name: "QR Code Routing Operations", apiCount: 165 },
-      { name: "Verified Conversions Operations", apiCount: 187 },
-      { name: "Attention Assurance Operations", apiCount: 152 },
-      { name: "Wallet Reconciliation Operations", apiCount: 194 },
-    ];
-
     const READ_KEY = "messageCenterReadIds";
     let readIds = new Set();
     try {
@@ -1606,29 +1598,25 @@ const Layout = ({ children }) => {
     };
 
     const messagesData = notifications
-      .filter((n) => !readIds.has(n._id))
-      .map((n) => ({
-        id: n._id,
-        date: formatDate(n.timestamp),
-        status: readIds.has(n._id) ? "Read" : "Not Read",
-        title: n.title || "Notification",
-      }));
+      .map((n) => {
+        const isRead = readIds.has(n._id);
+        return {
+          id: n._id,
+          date: formatDate(n.timestamp),
+          status: isRead ? "READ ON" : "NOT READ",
+          title: n.title || "Notification",
+          isRead,
+          timestamp: n.timestamp,
+        };
+      })
+      .sort((a, b) => {
+        if (a.isRead !== b.isRead) return a.isRead ? 1 : -1;
+        return new Date(b.timestamp) - new Date(a.timestamp);
+      });
 
     const now = new Date();
     const dateLabel = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
     const printDate = new Date().toLocaleString();
-
-    const operationsRowsHTML = operationsData
-      .map(
-        (op) => `
-        <tr>
-          <td style="text-align: left;">${op.name}</td>
-          <td style="text-align: center;">[ ${op.apiCount} ]</td>
-          <td style="text-align: center;">&#9989;</td>
-        </tr>
-      `,
-      )
-      .join("");
 
     const messagesRowsHTML =
       messagesData.length > 0
@@ -1677,21 +1665,7 @@ const Layout = ({ children }) => {
             <p>Generated on ${printDate}</p>
           </div>
 
-          <div class="section-title">System Operations</div>
-          <table>
-            <thead>
-              <tr>
-                <th style="text-align: left;">System Operations</th>
-                <th style="text-align: center;">Controls Implemented</th>
-                <th style="text-align: center;">System Verified</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${operationsRowsHTML}
-            </tbody>
-          </table>
-
-          <div class="section-title">Messages</div>
+          <div class="section-title">Your Messages</div>
           <table>
             <thead>
               <tr>

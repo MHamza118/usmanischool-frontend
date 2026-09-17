@@ -48,9 +48,8 @@
   position: relative;
   z-index: 3;
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: flex-start;
-  gap: 30px;
   padding: 155px 40px 40px;
   height: 100%;
   overflow-y: auto;
@@ -199,7 +198,7 @@
 
 /* Message Center Panel */
 .messages-panel {
-  width: 27%;
+  width: min(420px, 92%);
   align-items: stretch;
 }
 
@@ -519,83 +518,36 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* Inline message detail — expands within the messages box */
-.msg-inline-detail {
+.messages-box.is-open {
+  height: auto;
+  min-height: 270px;
+}
+
+.messages-box.is-open .messages-list {
+  max-height: none;
+  overflow: visible;
+}
+
+.msg-open-block {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  min-height: 200px;
 }
 
-.msg-inline-header {
-  background: #0d233e;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 2px;
-  padding: 10px 16px;
-  text-align: center;
-  margin-bottom: 12px;
-  flex-shrink: 0;
-}
-
-.msg-inline-status {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #ffffff;
-  text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
-  letter-spacing: 1px;
-}
-
-.msg-inline-body {
-  flex: 1 1 auto;
-  background: rgba(12, 36, 62, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 2px;
-  padding: 20px;
+.msg-open-body {
+  margin-top: 10px;
+  background: #1a5d72;
+  border: 2px solid #ffffff;
+  padding: 42px 22px;
+  min-height: 160px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 12px;
-  overflow-y: auto;
-}
-
-.msg-inline-title {
-  font-size: 1rem;
-  font-weight: 700;
   color: #ffffff;
-  text-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
-}
-
-.msg-inline-content {
-  font-size: 0.9rem;
-  color: #ffffff;
-  line-height: 1.5;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.55;
   letter-spacing: 0.2px;
-}
-
-.msg-inline-back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: #0d233e;
-  border: 1.5px solid #ffffff;
-  color: #ffffff;
-  padding: 5px 14px;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.4);
-  margin-top: 12px;
-  flex-shrink: 0;
-  align-self: center;
-}
-
-.msg-inline-back:hover {
-  background: #15345b;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
 }
 
 /* Ensure video spans the full body on all screen sizes */
@@ -609,36 +561,23 @@ html, body, #root {
 /* Responsive Layout */
 @media (max-width: 1024px) {
   .message-center-content {
-    flex-wrap: wrap;
     justify-content: center;
     align-items: flex-start;
-    gap: 30px;
     padding: 130px 20px 30px;
     overflow-y: auto;
   }
 
-  .search-panel,
   .messages-panel {
-    width: 45%;
-  }
-
-  .operations-panel {
-    width: 100%;
-    order: -1;
+    width: min(420px, 90%);
   }
 }
 
 @media (max-width: 640px) {
   .message-center-content {
-    flex-direction: column;
-    align-items: stretch;
     padding: 110px 16px 20px;
-    gap: 24px;
     overflow-y: auto;
   }
 
-  .search-panel,
-  .operations-panel,
   .messages-panel {
     width: 100%;
   }
@@ -675,14 +614,14 @@ html, body, #root {
 
 .message-center-queue .message-center-content {
   position: static;
-  display: grid;
-  grid-template-columns: 24% 44% 27%;
-  align-items: stretch;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
   gap: 12px;
   padding: 4px !important;
   width: 100%;
   min-height: 360px;
-  height: 100%;
+  height: auto;
   overflow: visible;
   background: transparent;
   color: #000000;
@@ -707,7 +646,7 @@ html, body, #root {
 .message-center-queue .search-panel,
 .message-center-queue .operations-panel,
 .message-center-queue .messages-panel {
-  width: 100%;
+  width: min(420px, 100%);
 }
 
 .message-center-queue .search-header-group {
@@ -898,11 +837,8 @@ html, body, #root {
 /* Responsive: stack panels for smaller screens */
 @media (max-width: 1100px) {
   .message-center-queue .message-center-content {
-    grid-template-columns: 1fr;
-  }
-
-  .message-center-queue .operations-panel {
-    order: -1;
+    display: flex;
+    justify-content: center;
   }
 }
 

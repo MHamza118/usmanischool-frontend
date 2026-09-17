@@ -18,11 +18,36 @@ const TopBar = ({
   onDateChange,
 }) => {
   const navigate = useNavigate();
-  const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, hasUnreadNotifications, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, todayScansCount, setCurrentView } = useContext(QueueContext);
+  const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, unreadNotificationCount, setUnreadNotificationCount, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, todayScansCount, setCurrentView } = useContext(QueueContext);
   const today = new Date();
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const calendarRef = useRef(null);
+  const READ_KEY = "messageCenterReadIds";
+
+  useEffect(() => {
+    const loadUnreadCount = async () => {
+      try {
+        const res = await api.get("/api/notifications", { params: { limit: 200 } });
+        const items = Array.isArray(res.data?.notifications) ? res.data.notifications : [];
+        let readIds = new Set();
+        try {
+          readIds = new Set(JSON.parse(sessionStorage.getItem(READ_KEY)) || []);
+        } catch {
+          readIds = new Set();
+        }
+        const count = items.filter((n) => !readIds.has(n._id)).length;
+        setUnreadNotificationCount(count);
+        setHasUnreadNotifications(count > 0);
+      } catch (err) {
+        console.error("Failed to load unread notification count:", err);
+      }
+    };
+
+    loadUnreadCount();
+    const interval = setInterval(loadUnreadCount, 5000);
+    return () => clearInterval(interval);
+  }, [setUnreadNotificationCount, setHasUnreadNotifications]);
 
   const formatDate = (d) => {
     const mm = d.getMonth() + 1;
@@ -389,24 +414,33 @@ const TopBar = ({
             <button className="breadcrumb-btn queue-btn" onClick={onQueueClick}>
               Add to Report
             </button>
-            <img
-              src="/bell.png"
-              alt="Notifications"
-              className="breadcrumb-icon"
-              onClick={() => { setHasUnreadNotifications(false); navigate('/messages'); }}
-            />
+            <div
+              className="breadcrumb-bell"
+              onClick={() => navigate("/messages")}
+            >
+              <img
+                src="/bell.png"
+                alt="Notifications"
+                className="breadcrumb-icon"
+              />
+              {unreadNotificationCount > 0 && (
+                <span className="breadcrumb-bell-badge">
+                  {unreadNotificationCount}
+                </span>
+              )}
+            </div>
             <img
               src="/syshealth.png"
               alt="System Health"
               className="breadcrumb-icon"
               onClick={() => navigate("/system-health")}
             />
-            <button
-              className="breadcrumb-btn help-btn"
+            <img
+              src="/guideinsight.png"
+              alt="Guide & Insights"
+              className="breadcrumb-icon"
               onClick={() => navigate("/guide")}
-            >
-              <span>?</span>
-            </button>
+            />
           </div>
         </div>
       </div>
