@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { Menu } from "lucide-react";
+import { Menu, Asterisk } from "lucide-react";
 import api from "../../services/api";
 import { QueueContext } from "../../context/QueueContext";
 import "./TopBar.css";
@@ -28,7 +28,7 @@ const TopBar = ({
   useEffect(() => {
     const loadUnreadCount = async () => {
       try {
-        const res = await api.get("/api/notifications", { params: { limit: 200 } });
+        const res = await api.get("/api/notifications", { params: { limit: 200, type: "message" } });
         const items = Array.isArray(res.data?.notifications) ? res.data.notifications : [];
         let readIds = new Set();
         try {
@@ -268,6 +268,14 @@ const TopBar = ({
           }}
         >
           <div className="breadcrumb-left-controls">
+            <button
+              type="button"
+              className="breadcrumb-asterisk"
+              onClick={() => navigate("/messages?compose=1")}
+              aria-label="Post a message"
+            >
+              <Asterisk size={28} strokeWidth={3} />
+            </button>
             <button className="breadcrumb-toggle-btn" onClick={onToggleSidebar}>
               <Menu size={24} />
             </button>
@@ -416,7 +424,7 @@ const TopBar = ({
             </button>
             <div
               className="breadcrumb-bell"
-              onClick={() => navigate("/messages")}
+              onClick={() => navigate({ pathname: "/messages", search: "" })}
             >
               <img
                 src="/bell.png"

@@ -216,6 +216,10 @@
   text-transform: uppercase;
 }
 
+.messages-title.is-spacer {
+  visibility: hidden;
+}
+
 /* White Box Border for Messages Box */
 .messages-box {
   width: 100%;
@@ -548,6 +552,59 @@
   font-weight: 500;
   line-height: 1.55;
   letter-spacing: 0.2px;
+}
+
+.compose-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.compose-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.compose-post-btn {
+  background: #8ecae6;
+  color: #112c4e;
+  border: 2px solid #3a6d94;
+  border-radius: 3px;
+  padding: 7px 22px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.2;
+}
+
+.compose-post-btn:hover:not(:disabled) {
+  background: #7ec0de;
+}
+
+.compose-post-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.compose-textarea {
+  flex: 1;
+  width: 100%;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-family: inherit;
+}
+
+.compose-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.55);
 }
 
 /* Ensure video spans the full body on all screen sizes */

@@ -1581,7 +1581,7 @@ const Layout = ({ children }) => {
     let notifications = [];
     try {
       const res = await api.get("/api/notifications", {
-        params: { limit: 200 },
+        params: { limit: 200, type: "message" },
       });
       notifications = Array.isArray(res.data?.notifications)
         ? res.data.notifications

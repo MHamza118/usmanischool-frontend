@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useContext } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import "./MessageCenter.css";
 import api from "../../services/api";
 import { QueueContext } from "../../context/QueueContext";
@@ -10,12 +11,26 @@ const formatDate = (iso) => {
 };
 
 const MessageCenter = () => {
-  const { setActiveTab, messageCenterSelectedMessage, setMessageCenterSelectedMessage, setHasUnreadNotifications, setUnreadNotificationCount } = useContext(QueueContext);
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const isCompose = searchParams.get("compose") === "1";
+  const {
+    setActiveTab,
+    setOnBackCallback,
+    messageCenterSelectedMessage,
+    setMessageCenterSelectedMessage,
+    setHasUnreadNotifications,
+    setUnreadNotificationCount,
+  } = useContext(QueueContext);
 
   useEffect(() => {
     setActiveTab("messages");
-    return () => setActiveTab(null);
-  }, [setActiveTab]);
+    setOnBackCallback(() => () => navigate("/dashboard"));
+    return () => {
+      setActiveTab(null);
+      setOnBackCallback(null);
+    };
+  }, [setActiveTab, setOnBackCallback, navigate]);
 
   const READ_KEY = "messageCenterReadIds";
 
@@ -29,6 +44,8 @@ const MessageCenter = () => {
 
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [draft, setDraft] = useState("");
+  const [posting, setPosting] = useState(false);
 
   const markAsRead = (id) => {
     setReadIds((prev) => {
@@ -42,7 +59,9 @@ const MessageCenter = () => {
 
   const loadNotifications = async () => {
     try {
-      const res = await api.get("/api/notifications", { params: { limit: 200 } });
+      const res = await api.get("/api/notifications", {
+        params: { limit: 200, type: "message" },
+      });
       const items = Array.isArray(res.data?.notifications)
         ? res.data.notifications
         : [];
@@ -55,10 +74,11 @@ const MessageCenter = () => {
   };
 
   useEffect(() => {
+    if (isCompose) return undefined;
     loadNotifications();
     const interval = setInterval(loadNotifications, 5000);
     return () => clearInterval(interval);
-  }, []);
+  }, [isCompose]);
 
   const messagesData = notifications
     .map((n) => {
@@ -81,11 +101,40 @@ const MessageCenter = () => {
     });
 
   useEffect(() => {
-    if (loading) return;
+    if (isCompose || loading) return;
     const unreadCount = notifications.filter((n) => !readIds.has(n._id)).length;
     setHasUnreadNotifications(unreadCount > 0);
     setUnreadNotificationCount(unreadCount);
-  }, [notifications, readIds, loading, setHasUnreadNotifications, setUnreadNotificationCount]);
+  }, [
+    notifications,
+    readIds,
+    loading,
+    isCompose,
+    setHasUnreadNotifications,
+    setUnreadNotificationCount,
+  ]);
+
+  const handlePost = async () => {
+    const content = draft.trim();
+    if (!content || posting) return;
+    setPosting(true);
+    try {
+      await api.post("/api/notifications", {
+        type: "message",
+        title: content.slice(0, 80),
+        content,
+      });
+      setDraft("");
+      setHasUnreadNotifications(true);
+      setUnreadNotificationCount((count) => Math.max(1, (count || 0) + 1));
+      await loadNotifications();
+      navigate({ pathname: "/messages", search: "" });
+    } catch (err) {
+      console.error("Failed to post message:", err);
+    } finally {
+      setPosting(false);
+    }
+  };
 
   return (
     <div className="message-center-container">
@@ -98,57 +147,97 @@ const MessageCenter = () => {
 
       <div className="message-center-content">
         <div className="panel messages-panel">
-          <h1 className="messages-title">YOUR MESSAGES</h1>
-          <div className={`glass-box messages-box${messageCenterSelectedMessage ? " is-open" : ""}`}>
-            <div className="messages-header">
-              <span className="text-left">DATE</span>
-              <span className="text-center">STATUS</span>
-              <span className="text-right">OPEN</span>
+          <h1 className={`messages-title${isCompose ? " is-spacer" : ""}`}>
+            YOUR MESSAGES
+          </h1>
+          {isCompose ? (
+            <div className="glass-box messages-box compose-box">
+              <div className="compose-toolbar">
+                <button
+                  type="button"
+                  className="compose-post-btn"
+                  onClick={handlePost}
+                  disabled={posting || !draft.trim()}
+                >
+                  {posting ? "POSTING..." : "POST"}
+                </button>
+              </div>
+              <textarea
+                className="compose-textarea"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder="Type a message..."
+                aria-label="Message"
+              />
             </div>
-            <div className="messages-list">
-              {loading && <div className="messages-empty">Loading notifications...</div>}
-              {!loading && messagesData.length === 0 && (
-                <div className="messages-empty">No notifications yet</div>
-              )}
-              {(messageCenterSelectedMessage
-                ? messagesData.filter((msg) => msg.id === messageCenterSelectedMessage.id)
-                : messagesData
-              ).map((msg) => {
-                const isOpen = messageCenterSelectedMessage?.id === msg.id;
-                return (
-                  <div key={msg.id} className="msg-open-block">
-                    <div className={`msg-row ${!msg.isRead && !isOpen ? "unread" : ""}`}>
-                      <span className="msg-date text-left">{msg.date}</span>
-                      <span className="msg-status text-center" title={msg.title}>
-                        {isOpen ? "READ" : msg.status}
-                      </span>
-                      <span className="msg-action text-right">
-                        <button
-                          className="mail-btn"
-                          title={isOpen ? "Close Message" : "Open Message"}
-                          onClick={() => {
-                            if (isOpen) {
-                              setMessageCenterSelectedMessage(null);
-                              return;
-                            }
-                            if (!msg.isRead) markAsRead(msg.id);
-                            setMessageCenterSelectedMessage(msg);
-                          }}
-                        >
-                          <img src={msg.isRead || isOpen ? "/messages.png" : "/messages1.png"} alt="Message Icon" className="msg-icon-img" />
-                        </button>
-                      </span>
-                    </div>
-                    {isOpen && (
-                      <div className="msg-open-body">
-                        {msg.content || msg.title}
+          ) : (
+            <div
+              className={`glass-box messages-box${messageCenterSelectedMessage ? " is-open" : ""}`}
+            >
+              <div className="messages-header">
+                <span className="text-left">DATE</span>
+                <span className="text-center">STATUS</span>
+                <span className="text-right">OPEN</span>
+              </div>
+              <div className="messages-list">
+                {loading && (
+                  <div className="messages-empty">Loading messages...</div>
+                )}
+                {!loading && messagesData.length === 0 && (
+                  <div className="messages-empty">No messages yet</div>
+                )}
+                {(messageCenterSelectedMessage
+                  ? messagesData.filter(
+                      (msg) => msg.id === messageCenterSelectedMessage.id,
+                    )
+                  : messagesData
+                ).map((msg) => {
+                  const isOpen = messageCenterSelectedMessage?.id === msg.id;
+                  return (
+                    <div key={msg.id} className="msg-open-block">
+                      <div
+                        className={`msg-row ${!msg.isRead && !isOpen ? "unread" : ""}`}
+                      >
+                        <span className="msg-date text-left">{msg.date}</span>
+                        <span className="msg-status text-center" title={msg.title}>
+                          {isOpen ? "READ" : msg.status}
+                        </span>
+                        <span className="msg-action text-right">
+                          <button
+                            className="mail-btn"
+                            title={isOpen ? "Close Message" : "Open Message"}
+                            onClick={() => {
+                              if (isOpen) {
+                                setMessageCenterSelectedMessage(null);
+                                return;
+                              }
+                              if (!msg.isRead) markAsRead(msg.id);
+                              setMessageCenterSelectedMessage(msg);
+                            }}
+                          >
+                            <img
+                              src={
+                                msg.isRead || isOpen
+                                  ? "/messages.png"
+                                  : "/messages1.png"
+                              }
+                              alt="Message Icon"
+                              className="msg-icon-img"
+                            />
+                          </button>
+                        </span>
                       </div>
-                    )}
-                  </div>
-                );
-              })}
+                      {isOpen && (
+                        <div className="msg-open-body">
+                          {msg.content || msg.title}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

@@ -405,32 +405,6 @@ export default function ReviewTransfer() {
           "ipauseads-completed-transfers",
           JSON.stringify(existing),
         );
-
-        // Push a notification into the Message Center (non-blocking).
-        try {
-          const fromLabel = snap.fromLabel || saved.fromAccount || "Sender Account";
-          const toLabel = snap.toLabel || saved.toAccount || "iPauseAds Brand Wallet";
-          api
-            .post("/api/notifications", {
-              type: "transfer",
-              title: "Transfer Completed",
-              content: `A transfer of ${amount} was completed successfully (${ref}).`,
-              details: {
-                amount,
-                from: fromLabel,
-                to: toLabel,
-                ref,
-                status: "Completed",
-                date,
-                time,
-              },
-            })
-            .catch(() => {
-              // ignore notification failure
-            });
-        } catch {
-          // ignore notification failure
-        }
       } catch {
         // ignore storage errors
       }

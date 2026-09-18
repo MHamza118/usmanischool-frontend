@@ -183,8 +183,26 @@
     left: 24px;
     display: flex;
     align-items: center;
-    gap: 0px;
+    gap: 8px;
     flex-shrink: 0;
+}
+
+.breadcrumb-asterisk {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    color: #112c4e;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.breadcrumb-asterisk svg {
+    display: block;
 }
 
 .breadcrumb-toggle-btn {
@@ -574,6 +592,17 @@
 
     .breadcrumb-left-controls {
         left: 12px;
+        gap: 6px;
+    }
+
+    .breadcrumb-asterisk {
+        width: 32px;
+        height: 32px;
+    }
+
+    .breadcrumb-asterisk svg {
+        width: 22px;
+        height: 22px;
     }
 
     .breadcrumb-date-wrapper {
@@ -636,6 +665,17 @@
 
     .breadcrumb-left-controls {
         left: 8px;
+        gap: 4px;
+    }
+
+    .breadcrumb-asterisk {
+        width: 28px;
+        height: 28px;
+    }
+
+    .breadcrumb-asterisk svg {
+        width: 18px;
+        height: 18px;
     }
 
     .breadcrumb-toggle-btn {

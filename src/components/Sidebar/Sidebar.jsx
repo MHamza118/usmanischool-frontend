@@ -131,7 +131,11 @@ const Sidebar = ({ isOpen, onNavClick }) => {
                 className="sidebar-nav-item"
               >
                 <NavLink
-                  to={item.path}
+                  to={
+                    item.path === "/messages"
+                      ? { pathname: "/messages", search: "" }
+                      : item.path
+                  }
                   className={({ isActive }) =>
                     `nav-item ${isActive ? "active" : ""}`
                   }
