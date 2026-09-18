@@ -423,12 +423,12 @@ const TopBar = ({
               Add to Report
             </button>
             <div
-              className="breadcrumb-bell"
+              className="breadcrumb-bell breadcrumb-tip"
               onClick={() => navigate({ pathname: "/messages", search: "" })}
             >
               <img
                 src="/bell.png"
-                alt="Notifications"
+                alt="Messages"
                 className="breadcrumb-icon"
               />
               {unreadNotificationCount > 0 && (
@@ -436,19 +436,30 @@ const TopBar = ({
                   {unreadNotificationCount}
                 </span>
               )}
+              <span className="breadcrumb-tooltip">MESSAGES</span>
             </div>
-            <img
-              src="/syshealth.png"
-              alt="System Health"
-              className="breadcrumb-icon"
+            <div
+              className="breadcrumb-tip"
               onClick={() => navigate("/system-health")}
-            />
-            <img
-              src="/guideinsight.png"
-              alt="Guide & Insights"
-              className="breadcrumb-icon"
+            >
+              <img
+                src="/syshealth.png"
+                alt="System Health"
+                className="breadcrumb-icon"
+              />
+              <span className="breadcrumb-tooltip">SYSTEM HEALTH</span>
+            </div>
+            <div
+              className="breadcrumb-tip"
               onClick={() => navigate("/guide")}
-            />
+            >
+              <img
+                src="/guideinsight.png"
+                alt="Guide & Insights"
+                className="breadcrumb-icon"
+              />
+              <span className="breadcrumb-tooltip breadcrumb-tooltip-end">GUIDE & INSIGHTS</span>
+            </div>
           </div>
         </div>
       </div>
