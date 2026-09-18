@@ -219,43 +219,79 @@ function Dashboard() {
     };
   };
 
-  // PAUSE SOURCE: Join Now from a stream player (iPauseAd and similar) is
-  // "Stream - CTV". A manual camera QR scan is "Stream - Mobile".
-  const STREAM_SOURCE_HINTS = ["stream", "ctv", "player", "ipausead", "pause-ad", "join"];
-  const getPauseSource = (scan) => {
-    if (!scan) return "N/A";
+  // Device: Join Now from the stream website → "Mobile".
+  // Phone-camera QR scan → "CTV". Desktop cannot be a camera scan.
+  const STREAM_SOURCE_HINTS = ["stream", "ctv", "player", "ipausead", "testqr", "pause-ad", "join"];
+  const isStreamJoinNow = (scan) => {
+    if (!scan) return false;
     const tagged = [scan.source, scan.referrer]
       .filter(Boolean)
       .join(" ")
       .toLowerCase();
-    if (STREAM_SOURCE_HINTS.some((h) => tagged.includes(h))) {
-      return "Stream - CTV";
-    }
-    const src = String(scan.source || "").toLowerCase();
-    if (src === "qr" || src === "mobile") {
-      return "Stream - Mobile";
-    }
+    if (STREAM_SOURCE_HINTS.some((h) => tagged.includes(h))) return true;
     const deviceString = typeof scan === "string" ? scan : scan.device;
-    if (!deviceString) return "N/A";
+    if (!deviceString) return false;
     const info = parseDeviceInfo(deviceString);
     const os = String(info.os || "").toLowerCase();
     const type = String(info.deviceType || "").toLowerCase();
-    if (
-      os.includes("android") ||
-      os.includes("ios") ||
-      os.includes("mobile")
-    ) {
-      return "Stream - Mobile";
-    }
+    if (os.includes("android") || os.includes("ios")) return false;
     if (
       os.includes("windows") ||
       os.includes("mac") ||
       os.includes("linux") ||
       type.includes("desktop")
     ) {
-      return "Stream - CTV";
+      return true;
     }
-    return "N/A";
+    return false;
+  };
+  const getDeviceCategory = (scan) => {
+    if (!scan) return "N/A";
+    return isStreamJoinNow(scan) ? "Mobile" : "CTV";
+  };
+  const getPauseSource = (scan) => {
+    if (!scan) return "N/A";
+    const deviceString = typeof scan === "string" ? scan : scan.device;
+    if (!deviceString) return "N/A";
+    const info = parseDeviceInfo(deviceString);
+    const os = String(info.os || "").toLowerCase();
+    const type = String(info.deviceType || "").toLowerCase();
+    if (os.includes("android")) return "Android";
+    if (os.includes("ios")) return "iOS";
+    if (
+      os.includes("windows") ||
+      os.includes("mac") ||
+      os.includes("linux") ||
+      type.includes("desktop")
+    ) {
+      return "Desktop";
+    }
+    return info.os !== "N/A" ? info.os : "N/A";
+  };
+  const getBrowserLabel = (scan) => {
+    const deviceString = typeof scan === "string" ? scan : scan?.device;
+    const raw = (
+      parseDeviceInfo(deviceString).browser ||
+      scan?.browser ||
+      ""
+    )
+      .toString()
+      .replace(/^Mobile\s+/i, "")
+      .trim();
+    const b = raw.toLowerCase();
+    if (!b || b === "n/a") return "N/A";
+    if (b.includes("safari") && !b.includes("chrome") && !b.includes("crios")) {
+      return "Safari";
+    }
+    if (
+      b.includes("chrome") ||
+      b.includes("crios") ||
+      b.includes("chromium") ||
+      b.includes("edg")
+    ) {
+      return "Chrome";
+    }
+    return raw;
   };
   const [summary, setSummary] = useState({
     total: 0,
@@ -5223,7 +5259,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            {parseDeviceInfo(selectedLogRow?.device).deviceType}
+                            {getDeviceCategory(selectedLogRow)}
                           </div>
                         </div>
                         <div style={{ marginBottom: "28px" }}>
@@ -5271,7 +5307,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            {parseDeviceInfo(selectedLogRow?.device).browser}
+                            {getBrowserLabel(selectedLogRow)}
                           </div>
                         </div>
                       </div>
@@ -6016,9 +6052,6 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                     <button
                       onClick={() => {
                         if (selectedLogRow) {
-                          const deviceInfo = parseDeviceInfo(
-                            selectedLogRow?.device,
-                          );
                           const printHTML = `
                       <!DOCTYPE html>
                       <html>
@@ -6101,7 +6134,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           <div class="detail-grid">
                             <div class="detail-item">
                               <div class="detail-label">Device</div>
-                              <div class="detail-value">${deviceInfo.deviceType || "N/A"}</div>
+                              <div class="detail-value">${getDeviceCategory(selectedLogRow) || "N/A"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">IP Region</div>
@@ -6139,7 +6172,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           <div class="detail-grid">
                             <div class="detail-item">
                               <div class="detail-label">Browser</div>
-                              <div class="detail-value">${deviceInfo.browser || (selectedLogRow?.browser ? selectedLogRow.browser.replace(/^Mobile\s+/, "") : "N/A")}</div>
+                              <div class="detail-value">${getBrowserLabel(selectedLogRow) || "N/A"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">QR Code ID</div>
