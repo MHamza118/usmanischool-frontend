@@ -119,16 +119,11 @@ const MessageCenter = () => {
     if (!content || posting) return;
     setPosting(true);
     try {
-      const token = localStorage.getItem("token");
-      const res = await api.post(
-        "/api/notifications",
-        {
-          type: "message",
-          title: content.slice(0, 80),
-          content,
-        },
-        token ? { headers: { Authorization: `Bearer ${token}` } } : undefined,
-      );
+      const res = await api.post("/api/notifications", {
+        type: "message",
+        title: content.slice(0, 80),
+        content,
+      });
       const created = res.data?.notification;
       setDraft("");
       setHasUnreadNotifications(true);
@@ -141,7 +136,7 @@ const MessageCenter = () => {
       }
       navigate({ pathname: "/messages", search: "" });
     } catch (err) {
-      console.error("Failed to post message:", err.response?.data || err);
+      console.error("Failed to post message:", err);
     } finally {
       setPosting(false);
     }
