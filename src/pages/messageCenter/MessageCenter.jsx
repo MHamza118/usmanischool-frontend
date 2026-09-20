@@ -125,9 +125,9 @@ const MessageCenter = () => {
 
   useEffect(() => {
     if (isCompose || isIdle || loading) return;
-    const unreadCount = notifications.filter((n) => !readIds.has(n._id)).length;
-    setHasUnreadNotifications(unreadCount > 0);
-    setUnreadNotificationCount(unreadCount);
+    const hasUnread = notifications.some((n) => !readIds.has(n._id));
+    setHasUnreadNotifications(hasUnread);
+    setUnreadNotificationCount(hasUnread ? 1 : 0);
   }, [
     notifications,
     readIds,
@@ -151,9 +151,9 @@ const MessageCenter = () => {
       const created = res.data?.notification;
       setDraft("");
       setHasUnreadNotifications(true);
-      setUnreadNotificationCount((count) => Math.max(1, (count || 0) + 1));
+      setUnreadNotificationCount(1);
       if (created) {
-        setNotifications((prev) => [created, ...prev.filter((n) => n._id !== created._id)]);
+        setNotifications([created]);
         setLoading(false);
       } else {
         await loadNotifications();
