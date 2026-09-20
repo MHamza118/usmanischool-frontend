@@ -33,8 +33,16 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((cfg) => {
-  const token = localStorage.getItem("token");
-  if (token) cfg.headers.Authorization = `Bearer ${token}`;
+  const token =
+    localStorage.getItem("token") || sessionStorage.getItem("token");
+  if (token) {
+    if (typeof cfg.headers?.set === "function") {
+      cfg.headers.set("Authorization", `Bearer ${token}`);
+    } else {
+      cfg.headers = cfg.headers || {};
+      cfg.headers.Authorization = `Bearer ${token}`;
+    }
+  }
   return cfg;
 });
 

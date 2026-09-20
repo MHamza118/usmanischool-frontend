@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import "./MessageCenter.css";
 import api from "../../services/api";
 import { QueueContext } from "../../context/QueueContext";
@@ -12,8 +12,12 @@ const formatDate = (iso) => {
 
 const MessageCenter = () => {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
-  const isCompose = searchParams.get("compose") === "1";
+  const composeMode = searchParams.get("compose");
+  const isCompose = composeMode === "1";
+  const isIdle = composeMode === "idle";
+  const composeNonce = location.state?.composeNonce;
   const {
     setActiveTab,
     setOnBackCallback,
@@ -47,6 +51,25 @@ const MessageCenter = () => {
   const [draft, setDraft] = useState("");
   const [posting, setPosting] = useState(false);
 
+  useEffect(() => {
+    if (!isCompose) return;
+    try {
+      if (
+        !composeNonce &&
+        sessionStorage.getItem("messageCenterComposeIdle") === "1"
+      ) {
+        navigate(
+          { pathname: "/messages", search: "?compose=idle" },
+          { replace: true },
+        );
+        return;
+      }
+      sessionStorage.removeItem("messageCenterComposeIdle");
+    } catch {
+      /* ignore */
+    }
+  }, [isCompose, composeNonce, navigate]);
+
   const markAsRead = (id) => {
     setReadIds((prev) => {
       if (prev.has(id)) return prev;
@@ -74,11 +97,11 @@ const MessageCenter = () => {
   };
 
   useEffect(() => {
-    if (isCompose) return undefined;
+    if (isCompose || isIdle) return undefined;
     loadNotifications();
     const interval = setInterval(loadNotifications, 5000);
     return () => clearInterval(interval);
-  }, [isCompose]);
+  }, [isCompose, isIdle]);
 
   const messagesData = notifications
     .map((n) => {
@@ -101,7 +124,7 @@ const MessageCenter = () => {
     });
 
   useEffect(() => {
-    if (isCompose || loading) return;
+    if (isCompose || isIdle || loading) return;
     const unreadCount = notifications.filter((n) => !readIds.has(n._id)).length;
     setHasUnreadNotifications(unreadCount > 0);
     setUnreadNotificationCount(unreadCount);
@@ -110,6 +133,7 @@ const MessageCenter = () => {
     readIds,
     loading,
     isCompose,
+    isIdle,
     setHasUnreadNotifications,
     setUnreadNotificationCount,
   ]);
@@ -134,7 +158,15 @@ const MessageCenter = () => {
       } else {
         await loadNotifications();
       }
-      navigate({ pathname: "/messages", search: "" });
+      try {
+        sessionStorage.setItem("messageCenterComposeIdle", "1");
+      } catch {
+        /* ignore */
+      }
+      navigate(
+        { pathname: "/messages", search: "?compose=idle" },
+        { replace: true },
+      );
     } catch (err) {
       console.error("Failed to post message:", err);
     } finally {
@@ -152,6 +184,7 @@ const MessageCenter = () => {
       <div className="bg-overlay"></div>
 
       <div className="message-center-content">
+        {isIdle ? null : (
         <div className="panel messages-panel">
           <h1 className={`messages-title${isCompose ? " is-spacer" : ""}`}>
             YOUR MESSAGES
@@ -245,6 +278,7 @@ const MessageCenter = () => {
             </div>
           )}
         </div>
+        )}
       </div>
     </div>
   );

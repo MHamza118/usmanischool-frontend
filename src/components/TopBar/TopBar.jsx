@@ -150,6 +150,7 @@ const TopBar = ({
 
   const handleLogout = () => {
     localStorage.removeItem("token");
+    sessionStorage.removeItem("token");
     localStorage.removeItem("user");
     sessionStorage.removeItem("ipauseads-wallet-access-verified");
     sessionStorage.removeItem("ipauseads-review-transfer-verified");
@@ -271,7 +272,17 @@ const TopBar = ({
             <button
               type="button"
               className="breadcrumb-asterisk"
-              onClick={() => navigate("/messages?compose=1")}
+              onClick={() => {
+                try {
+                  sessionStorage.removeItem("messageCenterComposeIdle");
+                } catch {
+                  /* ignore */
+                }
+                navigate(
+                  { pathname: "/messages", search: "?compose=1" },
+                  { state: { composeNonce: Date.now() } },
+                );
+              }}
               aria-label="Post a message"
             >
               <Asterisk size={28} strokeWidth={3} />

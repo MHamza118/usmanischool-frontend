@@ -17,6 +17,7 @@ export default function Login() {
     try {
       const res = await api.post("/auth/login", { email, password });
       localStorage.setItem("token", res.data.token);
+      sessionStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
       // Always set to false for existing users logging in (not first time)
       localStorage.setItem('isFirstTimeUser', 'false');

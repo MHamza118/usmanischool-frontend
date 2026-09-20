@@ -43,6 +43,7 @@ export default function Navbar() {
 
   const handleLogout = () => {
     localStorage.removeItem("token");
+    sessionStorage.removeItem("token");
     localStorage.removeItem("user");
     sessionStorage.removeItem("ipauseads-wallet-access-verified");
     sessionStorage.removeItem("ipauseads-review-transfer-verified");
