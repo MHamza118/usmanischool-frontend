@@ -321,26 +321,26 @@ const ExecutiveSummary = () => {
     const todayActivity = `$${Math.round(dayStats.tubiStats.verified * headerCpcv).toLocaleString("en-US")}`;
 
     return [
-      { label: "Total\nPublishers", value: String(dayStats.publishers) },
+      { label: "TOTAL\nPUBLISHERS", value: String(dayStats.publishers) },
       {
-        label: "Total\nPause Opportunities",
+        label: "TOTAL\nPAUSE OPPORTUNITIES",
         value: tubiRow?.pauseCell || "0",
       },
       {
-        label: "Total\nVerified Conversions",
+        label: "TOTAL\nVERIFIED CONVERSIONS",
         value: totalVerified.toLocaleString(),
       },
       {
-        label: "Total\nFraud Detected",
+        label: "TOTAL\nFRAUD DETECTED",
         value: String(dayStats.tubiStats.fraud || 0),
       },
-      { label: "Today's\nActivity", value: todayActivity },
+      { label: "TODAY'S\nACTIVITY", value: todayActivity },
       {
-        label: "Pending\nVerifications",
+        label: "PENDING\nVERIFICATIONS",
         value: dayStats.pending.toLocaleString(),
       },
-      { label: "Average\nConversion Rate", value: avgConversionRate },
-      { label: "Average\nCPVC", value: avgCpvc },
+      { label: "AVERAGE\nCONVERSION RATE", value: avgConversionRate },
+      { label: "AVERAGE\nCPVC", value: avgCpvc },
     ];
   }, [dayStats, editableRates, editableCpcv]);
 

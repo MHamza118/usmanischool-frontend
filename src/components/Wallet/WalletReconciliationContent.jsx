@@ -171,12 +171,12 @@ const WalletReconciliationContent = ({
   const statCards = [
     { id: "publishers", line1: "TOTAL", line2: "PUBLISHERS", value: totalPublishers.toLocaleString() },
     { id: "pause", line1: "TOTAL", line2: "PAUSE OPPORTUNITIES", value: totalPauseOpportunities },
-    { id: "verified", line1: "TOTAL", line2: "VERIFIED QR CONVERSIONS", value: totalVerified.toLocaleString() },
-    { id: "convrate", line1: "AVERAGE", line2: "CONVERSION RATE", value: avgConversionRate },
-    { id: "cpvc", line1: "AVERAGE", line2: "CPVC", value: avgCpvc },
+    { id: "verified", line1: "TOTAL", line2: "VERIFIED CONVERSIONS", value: totalVerified.toLocaleString() },
     { id: "fraud", line1: "TOTAL", line2: "FRAUD DETECTED", value: totalFraud.toLocaleString() },
     { id: "today", line1: "TODAY'S", line2: "ACTIVITY", value: todayActivity },
-    { id: "pending", line1: "PENDING", line2: "VERIFICATION", value: pendingVerification.toLocaleString() },
+    { id: "pending", line1: "PENDING", line2: "VERIFICATIONS", value: pendingVerification.toLocaleString() },
+    { id: "convrate", line1: "AVERAGE", line2: "CONVERSION RATE", value: avgConversionRate },
+    { id: "cpvc", line1: "AVERAGE", line2: "CPVC", value: avgCpvc },
   ];
 
   return (
