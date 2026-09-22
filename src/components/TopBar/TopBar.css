@@ -192,7 +192,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
+    width: 32px;
     height: 40px;
     color: #112c4e;
     background: none;
@@ -204,6 +204,12 @@
 
 .breadcrumb-asterisk svg {
     display: block;
+}
+
+.breadcrumb-actions-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .breadcrumb-toggle-btn {

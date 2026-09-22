@@ -270,24 +270,6 @@ const TopBar = ({
           }}
         >
           <div className="breadcrumb-left-controls">
-            <button
-              type="button"
-              className="breadcrumb-asterisk"
-              onClick={() => {
-                try {
-                  sessionStorage.removeItem("messageCenterComposeIdle");
-                } catch {
-                  /* ignore */
-                }
-                navigate(
-                  { pathname: "/messages", search: "?compose=1" },
-                  { state: { composeNonce: Date.now() } },
-                );
-              }}
-              aria-label="Post a message"
-            >
-              <Asterisk size={28} strokeWidth={3} />
-            </button>
             <button className="breadcrumb-toggle-btn" onClick={onToggleSidebar}>
               <Menu size={24} />
             </button>
@@ -428,12 +410,32 @@ const TopBar = ({
               marginRight: "24px",
             }}
           >
+            <div className="breadcrumb-actions-main">
             <button className="breadcrumb-btn back-btn" onClick={handleBack}>
               <span>⇦</span> Back
+            </button>
+            <button
+              type="button"
+              className="breadcrumb-asterisk"
+              onClick={() => {
+                try {
+                  sessionStorage.removeItem("messageCenterComposeIdle");
+                } catch {
+                  /* ignore */
+                }
+                navigate(
+                  { pathname: "/messages", search: "?compose=1" },
+                  { state: { composeNonce: Date.now() } },
+                );
+              }}
+              aria-label="Post a message"
+            >
+              <Asterisk size={28} strokeWidth={3} />
             </button>
             <button className="breadcrumb-btn queue-btn" onClick={onQueueClick}>
               Add to Report
             </button>
+            </div>
             <div
               className="breadcrumb-bell breadcrumb-tip"
               onClick={() => navigate({ pathname: "/messages", search: "" })}
