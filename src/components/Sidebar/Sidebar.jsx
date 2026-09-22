@@ -88,6 +88,7 @@ const Sidebar = ({ isOpen, onNavClick }) => {
       name: "Account Profile",
       path: "/account-profile",
       icon: <UserCircle size={20} />,
+      variant: "account",
       number: isFirstTime ? 1 : null,
     },
   ];
@@ -112,7 +113,7 @@ const Sidebar = ({ isOpen, onNavClick }) => {
                 <NavLink
                   to={item.path}
                   className={({ isActive }) =>
-                    `nav-item${item.variant === "executive" ? " nav-item-executive" : ""}${isActive ? " active" : ""}`
+                    `nav-item${item.variant === "executive" ? " nav-item-executive" : ""}${item.variant === "account" ? " nav-item-account" : ""}${isActive ? " active" : ""}`
                   }
                   onClick={() => {
                     handleNavClick();
@@ -128,6 +129,23 @@ const Sidebar = ({ isOpen, onNavClick }) => {
                         src="/executivesummary.png"
                         alt="Executive Summary"
                         className="nav-exec-img"
+                      />
+                    </>
+                  ) : item.variant === "account" ? (
+                    <>
+                      <span className="nav-account-row">
+                        <span className="nav-icon">{item.icon}</span>
+                        <span className="nav-text">{item.name}</span>
+                        <img
+                          src="/current.png"
+                          alt="Current"
+                          className="nav-account-btn"
+                        />
+                      </span>
+                      <img
+                        src="/update.png"
+                        alt="Update"
+                        className="nav-account-btn nav-account-update"
                       />
                     </>
                   ) : (
@@ -148,7 +166,7 @@ const Sidebar = ({ isOpen, onNavClick }) => {
                     }
                   >
                     <img
-                      src={`/arrow${item.number}.${item.number === 1 ? "png" : "jpeg"}`}
+                      src={`/arrow${item.number}.png`}
                       alt="arrow"
                       className="nav-arrow-img"
                     />
