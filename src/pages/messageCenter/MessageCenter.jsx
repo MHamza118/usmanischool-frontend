@@ -126,23 +126,27 @@ const MessageCenter = () => {
         );
         return stillThere ? prev : null;
       });
-      const serverRead = items.filter((n) => n.read).map((n) => n._id || n.id);
-      if (serverRead.length) {
-        setReadIds((prev) => {
-          const next = new Set(prev);
-          let changed = false;
-          serverRead.forEach((id) => {
-            const key = String(id);
+      setReadIds((prev) => {
+        const next = new Set(prev);
+        let changed = false;
+        items.forEach((n) => {
+          const id = n._id || n.id;
+          const key = String(id);
+          if (n.read) {
             if (!next.has(key) && !next.has(id)) {
               next.add(key);
               changed = true;
             }
-          });
-          if (!changed) return prev;
-          persistReadIds(next);
-          return next;
+          } else if (next.has(key) || next.has(id)) {
+            next.delete(key);
+            next.delete(id);
+            changed = true;
+          }
         });
-      }
+        if (!changed) return prev;
+        persistReadIds(next);
+        return next;
+      });
     } catch (err) {
       console.error("Failed to load notifications:", err);
     } finally {
@@ -220,7 +224,15 @@ const MessageCenter = () => {
       setHasUnreadNotifications(true);
       setUnreadNotificationCount(1);
       if (created) {
-        setNotifications([created]);
+        const createdId = created._id || created.id;
+        setReadIds((prev) => {
+          const next = new Set(prev);
+          next.delete(createdId);
+          next.delete(String(createdId));
+          persistReadIds(next);
+          return next;
+        });
+        setNotifications([{ ...created, read: false }]);
         setLoading(false);
       }
       await loadNotifications();

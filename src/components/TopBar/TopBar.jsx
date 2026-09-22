@@ -45,7 +45,7 @@ const TopBar = ({
             /* ignore */
           }
         }
-        const hasUnread = items.some((n) => !n.read && !readIds.has(n._id));
+        const hasUnread = items.some((n) => !n.read);
         const count = hasUnread ? 1 : 0;
         setUnreadNotificationCount(count);
         setHasUnreadNotifications(hasUnread);
