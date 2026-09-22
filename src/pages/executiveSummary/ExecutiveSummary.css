@@ -1,18 +1,20 @@
 .es-page {
-  min-height: calc(100vh - 0px);
+  min-height: calc(100vh - 48px);
   background: #ffffff;
   display: flex;
   flex-direction: column;
   font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #1e3a5f;
+  padding-bottom: 16px;
 }
 
 .es-topbar {
   position: relative;
   height: 78px;
   flex-shrink: 0;
-  overflow: hidden;
+  overflow: visible;
   color: #ffffff;
+  z-index: 50;
 }
 
 .es-topbar-video {
@@ -21,6 +23,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  overflow: hidden;
+  clip-path: inset(0);
 }
 
 .es-topbar-overlay {
@@ -55,16 +59,20 @@
 }
 
 .es-title {
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-  line-height: 1.1;
+  font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+  margin: 0;
 }
 
 .es-date {
-  font-size: 15px;
-  font-weight: 600;
+  font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
   margin-top: 2px;
+  letter-spacing: 0.5px;
 }
 
 .es-right {
@@ -84,10 +92,110 @@
   justify-content: center;
 }
 
+.es-search-wrap {
+  position: relative;
+  z-index: 30;
+}
+
 .es-search-img {
   width: 42px;
   height: 42px;
   object-fit: contain;
+}
+
+.es-calendar-dropdown {
+  position: fixed;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  padding: 12px;
+  width: 260px;
+  z-index: 100000;
+}
+
+.es-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.es-calendar-nav {
+  background: none;
+  border: none;
+  font-size: 20px;
+  font-weight: 700;
+  color: #112c4e;
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.es-calendar-nav:hover {
+  background-color: #e2e8f0;
+}
+
+.es-calendar-month {
+  font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #112c4e;
+}
+
+.es-calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 4px;
+}
+
+.es-calendar-weekday {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  padding: 2px 0;
+  text-transform: uppercase;
+}
+
+.es-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.es-calendar-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e293b;
+  cursor: pointer;
+  margin: 0 auto;
+}
+
+.es-calendar-day:hover:not(:disabled) {
+  background-color: #e2e8f0;
+}
+
+.es-calendar-day:disabled {
+  cursor: default;
+}
+
+.es-calendar-day.today {
+  font-weight: 700;
+  color: #112c4e;
+}
+
+.es-calendar-day.selected {
+  background-color: #112c4e;
+  color: #ffffff;
 }
 
 .es-live {
@@ -98,14 +206,16 @@
 }
 
 .es-live-label {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.8px;
+  font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
 }
 
 .es-live-time {
-  font-size: 13px;
-  font-weight: 600;
+  font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .es-print-icon {
@@ -119,7 +229,7 @@
 }
 
 .es-body {
-  flex: 1;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -167,23 +277,25 @@
 }
 
 .es-section-title {
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: 1.2px;
-  color: #1e3a5f;
-  line-height: 1.15;
+  font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #1f2937;
+  line-height: 1.2;
 }
 
 .es-section-sub {
-  font-size: 12px;
-  font-weight: 600;
-  color: #334155;
+  font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  font-weight: normal;
+  color: #000000;
   margin-top: 2px;
 }
 
 .es-panel {
   background: #f3f4f6;
-  padding: 16px 24px 18px;
+  padding: 16px 24px 14px;
 }
 
 .es-stats-grid {
@@ -194,18 +306,20 @@
 }
 
 .es-stat-label {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-  color: #1e3a5f;
+  font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: #000000;
   text-transform: uppercase;
   margin-bottom: 10px;
 }
 
 .es-stat-value {
-  font-size: 22px;
-  font-weight: 500;
-  color: #111827;
+  font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  color: #000000;
 }
 
 .es-aa-table {
@@ -216,11 +330,14 @@
 
 .es-aa-table th {
   text-align: left;
+  font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 14px;
   font-weight: 700;
-  color: #1e3a5f;
+  color: #1f2937;
   padding: 6px 12px 12px;
   white-space: nowrap;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .es-aa-table th:last-child,
@@ -229,14 +346,20 @@
 }
 
 .es-aa-table td {
+  font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 14px;
-  color: #111827;
+  font-weight: normal;
+  color: #1f2937;
   padding: 7px 12px;
   white-space: nowrap;
 }
 
 .es-aa-table td:first-child {
-  font-weight: 600;
+  font-weight: normal;
+}
+
+.es-aa-table td:nth-child(4) {
+  font-weight: 700;
 }
 
 .es-wallet-grid {
@@ -247,18 +370,20 @@
 }
 
 .es-wallet-label {
-  font-size: 11px;
-  font-weight: 800;
-  color: #1e3a5f;
+  font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #000000;
   line-height: 1.2;
   text-transform: none;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
 .es-wallet-value {
-  font-size: 18px;
-  font-weight: 600;
-  color: #111827;
+  font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #000000;
 }
 
 @media print {

@@ -219,7 +219,7 @@ const TopBar = ({
           <div className="topbar-title-wrapper">
             {currentTime && (
               <div className="topbar-last-updated">
-                <span className="topbar-last-updated-label">LAST UPDATED</span>
+                <span className="topbar-last-updated-label">LIVE UPDATES</span>
                 <span className="topbar-last-updated-time">
                   {currentTime} EST
                 </span>
