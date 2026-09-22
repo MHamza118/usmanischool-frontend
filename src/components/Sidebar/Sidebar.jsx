@@ -1,9 +1,8 @@
 import React from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { useContext, useState, useEffect } from "react";
 import { QueueContext } from "../../context/QueueContext";
 import {
-  MessageSquare,
   PauseCircle,
   QrCode,
   Target,
@@ -14,10 +13,9 @@ import {
 import "./Sidebar.css";
 
 const Sidebar = ({ isOpen, onNavClick }) => {
-  const { queueCount, showLedger } = useContext(QueueContext);
+  const { showLedger } = useContext(QueueContext);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [isFirstTime, setIsFirstTime] = useState(true);
-  const location = useLocation();
 
   useEffect(() => {
     const firstTimeFlag = localStorage.getItem("isFirstTimeUser");
@@ -57,21 +55,9 @@ const Sidebar = ({ isOpen, onNavClick }) => {
       ),
     },
     {
-      name: "Report Builder",
-      path: "/queue",
-      icon: (
-        <img
-          src="/reportbuilder.svg"
-          alt="Report Builder"
-          style={{ width: 20, height: 20 }}
-        />
-      ),
-      badge: queueCount.toString(),
-    },
-    {
-      name: "Message Center",
-      path: "/messages",
-      icon: <MessageSquare size={20} />,
+      name: "Executive Summary",
+      path: "/executive-summary",
+      variant: "executive",
     },
     { name: "divider", type: "divider" },
     // {
@@ -131,13 +117,9 @@ const Sidebar = ({ isOpen, onNavClick }) => {
                 className="sidebar-nav-item"
               >
                 <NavLink
-                  to={
-                    item.path === "/messages"
-                      ? { pathname: "/messages", search: "" }
-                      : item.path
-                  }
+                  to={item.path}
                   className={({ isActive }) =>
-                    `nav-item ${isActive ? "active" : ""}`
+                    `nav-item${item.variant === "executive" ? " nav-item-executive" : ""}${isActive ? " active" : ""}`
                   }
                   onClick={() => {
                     handleNavClick();
@@ -146,10 +128,23 @@ const Sidebar = ({ isOpen, onNavClick }) => {
                     }
                   }}
                 >
-                  <span className="nav-icon">{item.icon}</span>
-                  <span className="nav-text">{item.name}</span>
-                  {item.badge && (
-                    <span className="nav-badge">{item.badge}</span>
+                  {item.variant === "executive" ? (
+                    <>
+                      <span className="nav-text">{item.name}</span>
+                      <img
+                        src="/executivesummary.png"
+                        alt="Executive Summary"
+                        className="nav-exec-img"
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <span className="nav-icon">{item.icon}</span>
+                      <span className="nav-text">{item.name}</span>
+                      {item.badge && (
+                        <span className="nav-badge">{item.badge}</span>
+                      )}
+                    </>
                   )}
                 </NavLink>
                 {item.number !== null && item.number !== undefined && (

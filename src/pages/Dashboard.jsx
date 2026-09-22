@@ -334,7 +334,11 @@ function Dashboard() {
       setCurrentView('MAIN_TABLE');
     } else if (path.includes("/verified-engagements")) {
       setContextActiveTab("conversions");
-      setCurrentView('MAIN_TABLE');
+      if (new URLSearchParams(location.search).get("summary") === "1") {
+        setCurrentView('SETTLEMENT_DETAIL');
+      } else {
+        setCurrentView('MAIN_TABLE');
+      }
     }
   }, [location]);
 
@@ -1715,13 +1719,17 @@ function Dashboard() {
   };
 
   useEffect(() => {
+    const isSummary =
+      new URLSearchParams(location.search).get("summary") === "1";
     if (activeTab !== 'conversions') {
       setCurrentView('MAIN_TABLE');
       setBreadcrumbOverride(null);
+    } else if (isSummary) {
+      setCurrentView('SETTLEMENT_DETAIL');
     } else if (activeTab === 'conversions' && currentView !== 'SETTLEMENT_DETAIL') {
       setCurrentView('MAIN_TABLE');
     }
-  }, [activeTab, setBreadcrumbOverride]);
+  }, [activeTab, location.search, setBreadcrumbOverride]);
 
   useEffect(() => {
     if (currentView === 'SETTLEMENT_DETAIL') {

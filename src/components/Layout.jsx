@@ -95,6 +95,7 @@ const Layout = ({ children }) => {
   const location = useLocation();
   const isLedgerAgenda =
     !activeTab && location.pathname === "/dashboard";
+  const isExecutiveSummary = location.pathname === "/executive-summary";
 
   // Handle window resize for responsive sidebar
   useEffect(() => {
@@ -1959,7 +1960,7 @@ const Layout = ({ children }) => {
 
   return (
     <div
-      className={`layout-container ${!isSidebarOpen ? "sidebar-collapsed" : ""}`}
+      className={`layout-container ${!isSidebarOpen ? "sidebar-collapsed" : ""}${isExecutiveSummary ? " executive-summary-layout" : ""}`}
     >
       <Sidebar isOpen={isSidebarOpen} onNavClick={closeSidebarOnNavigation} />
       {isSidebarOpen && (
@@ -1971,12 +1972,13 @@ const Layout = ({ children }) => {
             inset: 0,
             backgroundColor: isMobile ? "rgba(0, 0, 0, 0.5)" : "transparent",
             zIndex: 999,
-            top: "72px",
+            top: isExecutiveSummary ? "0" : "72px",
             pointerEvents: "auto",
           }}
         />
       )}
       <div className="main-content">
+        {!isExecutiveSummary && (
         <TopBar
           onToggleSidebar={toggleSidebar}
           user={user}
@@ -1999,10 +2001,11 @@ const Layout = ({ children }) => {
           selectedDate={selectedDate}
           onDateChange={(d) => setSelectedDate(d)}
         />
+        )}
         <main className="page-container" ref={pageContainerRef}>
           {children}
         </main>
-        <div className="status-bar"></div>
+        {!isExecutiveSummary && <div className="status-bar"></div>}
 
         {showQueueModal && (
           <div

@@ -19,6 +19,7 @@ import AccountProfile from "./pages/AccountProfile";
 import Messages from "./pages/messageCenter/MessageCenter";
 import SystemHealth from "./pages/systemHealth/SystemHealth";
 import PauseOpportunities from "./pages/PauseOpportunities/PauseOpportunities";
+import ExecutiveSummary from "./pages/executiveSummary/ExecutiveSummary";
 import Navbar from "./components/Navbar";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -132,6 +133,14 @@ function App() {
             <ProtectedRoute>
               <Layout>
                 <Dashboard />
+              </Layout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/executive-summary" element={
+            <ProtectedRoute>
+              <Layout>
+                <ExecutiveSummary />
               </Layout>
             </ProtectedRoute>
           } />

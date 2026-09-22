@@ -86,6 +86,26 @@
     justify-content: center;
 }
 
+.nav-item-executive {
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px 8px 24px;
+    min-height: 88px;
+    overflow: visible;
+}
+
+.nav-item-executive .nav-text {
+    flex: 1;
+    white-space: nowrap;
+}
+
+.nav-exec-img {
+    width: 78px;
+    height: 78px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
 .nav-badge {
     background-color: #f1f5f9;
     color: #1e293b;

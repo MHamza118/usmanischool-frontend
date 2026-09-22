@@ -39,6 +39,26 @@
     overflow: hidden;
 }
 
+.layout-container.executive-summary-layout {
+    margin-top: 0;
+}
+
+.layout-container.executive-summary-layout .page-container {
+    padding: 0 !important;
+    margin-top: 0 !important;
+    padding-bottom: 0 !important;
+    overflow: auto;
+}
+
+.layout-container.executive-summary-layout .sidebar {
+    top: 0;
+    height: 100vh;
+}
+
+.layout-container.executive-summary-layout .sidebar-bottom-divider {
+    display: none;
+}
+
 .page-container:has(.success-screen) {
     overflow: hidden !important;
     padding: 0 !important;
