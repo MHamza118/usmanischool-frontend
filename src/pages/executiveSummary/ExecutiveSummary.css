@@ -322,10 +322,23 @@
   color: #000000;
 }
 
+.es-panel-aa {
+  background: #ffffff;
+  padding: 8px 0;
+}
+
 .es-aa-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0 10px;
   background: transparent;
+}
+
+.es-aa-table thead tr,
+.es-aa-table tbody tr,
+.es-aa-table th,
+.es-aa-table td {
+  background-color: #e8e8e8 !important;
 }
 
 .es-aa-table th {
@@ -334,15 +347,22 @@
   font-size: 14px;
   font-weight: 700;
   color: #1f2937;
-  padding: 6px 12px 12px;
+  padding: 8px 16px;
   white-space: nowrap;
   letter-spacing: 0;
   text-transform: none;
+  background-color: #e8e8e8;
+}
+
+.es-aa-table th:first-child,
+.es-aa-table td:first-child {
+  padding-left: 24px;
 }
 
 .es-aa-table th:last-child,
 .es-aa-table td:last-child {
   text-align: right;
+  padding-right: 24px;
 }
 
 .es-aa-table td {
@@ -350,8 +370,9 @@
   font-size: 14px;
   font-weight: normal;
   color: #1f2937;
-  padding: 7px 12px;
+  padding: 8px 16px;
   white-space: nowrap;
+  background-color: #e8e8e8;
 }
 
 .es-aa-table td:first-child {
@@ -360,6 +381,22 @@
 
 .es-aa-table td:nth-child(4) {
   font-weight: 700;
+}
+
+.es-metric-table th,
+.es-metric-table td {
+  text-align: center;
+  font-weight: 700;
+  white-space: normal;
+}
+
+.es-metric-table th:last-child,
+.es-metric-table td:last-child {
+  text-align: center;
+}
+
+.es-metric-table td {
+  font-weight: 400;
 }
 
 .es-wallet-grid {

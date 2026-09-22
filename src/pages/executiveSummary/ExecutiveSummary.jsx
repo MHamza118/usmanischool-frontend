@@ -321,26 +321,26 @@ const ExecutiveSummary = () => {
     const todayActivity = `$${Math.round(dayStats.tubiStats.verified * headerCpcv).toLocaleString("en-US")}`;
 
     return [
-      { label: "TOTAL\nPUBLISHERS", value: String(dayStats.publishers) },
+      { label: "Total Publishers", value: String(dayStats.publishers) },
       {
-        label: "TOTAL\nPAUSE OPPORTUNITIES",
+        label: "Total Pause Opportunities",
         value: tubiRow?.pauseCell || "0",
       },
       {
-        label: "TOTAL\nVERIFIED CONVERSIONS",
+        label: "Total Verified Conversions",
         value: totalVerified.toLocaleString(),
       },
       {
-        label: "TOTAL\nFRAUD DETECTED",
+        label: "Total Fraud Detected",
         value: String(dayStats.tubiStats.fraud || 0),
       },
-      { label: "TODAY'S\nACTIVITY", value: todayActivity },
+      { label: "Today's Activity", value: todayActivity },
       {
-        label: "PENDING\nVERIFICATIONS",
+        label: "Pending Verifications",
         value: dayStats.pending.toLocaleString(),
       },
-      { label: "AVERAGE\nCONVERSION RATE", value: avgConversionRate },
-      { label: "AVERAGE\nCPVC", value: avgCpvc },
+      { label: "Average Conversion Rate", value: avgConversionRate },
+      { label: "Average CPVC", value: avgCpvc },
     ];
   }, [dayStats, editableRates, editableCpcv]);
 
@@ -387,29 +387,27 @@ const ExecutiveSummary = () => {
 
     const origin = window.location.origin;
     const vcCells = [
-      ["PUBLISHERS", dayStats.publishers],
-      ["INVALID TRAFFIC DETECTED", dayStats.invalid],
-      ["QR CODE ID", dayStats.qrIds],
-      ["VERIFIED TIMESTAMP CONVERSIONS", dayStats.verified],
+      ["Publishers", dayStats.publishers],
+      ["Invalid Traffic Detected", dayStats.invalid],
+      ["QR Code ID", dayStats.qrIds],
+      ["Verified Timestamp Conversions", dayStats.verified],
     ];
-    const vcHtml = vcCells
-      .map(
-        ([label, value]) =>
-          `<div class="cell"><div class="lbl">${label}</div><div class="val">${value}</div></div>`,
-      )
-      .join("");
+    const vcHtml = `<thead><tr>${vcCells
+      .map(([label]) => `<th>${label}</th>`)
+      .join("")}</tr></thead><tbody><tr>${vcCells
+      .map(([, value]) => `<td>${value}</td>`)
+      .join("")}</tr></tbody>`;
     const aaHtml = attentionRows
       .map(
         (row) =>
           `<tr><td>${row.metric}</td><td>${row.description}</td><td>${row.range}</td><td>${row.performance}</td><td>${row.result}</td></tr>`,
       )
       .join("");
-    const walletHtml = walletCards
-      .map((card) => {
-        const label = card.label.split("\n").join("<br>");
-        return `<div class="cell"><div class="wlbl">${label}</div><div class="wval">${card.value}</div></div>`;
-      })
-      .join("");
+    const walletHtml = `<thead><tr>${walletCards
+      .map((card) => `<th>${card.label}</th>`)
+      .join("")}</tr></thead><tbody><tr>${walletCards
+      .map((card) => `<td>${card.value}</td>`)
+      .join("")}</tr></tbody>`;
 
     const html = `<!DOCTYPE html>
 <html>
@@ -448,20 +446,23 @@ const ExecutiveSummary = () => {
     }
     .htitle { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; color: #1f2937; }
     .hsub { font-size: 16px; font-weight: 400; color: #000; margin-top: 2px; }
-    .panel { background: #f3f4f6; padding: 14px 20px; }
-    .grid4, .grid8 { display: grid; text-align: center; gap: 8px; }
+    .panel { background: #ffffff; padding: 8px 0; }
+    .grid4, .grid8 { display: grid; text-align: center; gap: 8px; background: #e8e8e8; padding: 12px 24px; }
     .grid4 { grid-template-columns: repeat(4, 1fr); }
     .grid8 { grid-template-columns: repeat(8, 1fr); }
     .lbl { font-size: 13px; font-weight: 700; letter-spacing: 0.6px; color: #000; margin-bottom: 8px; }
     .val { font-size: 20px; font-weight: 400; color: #000; }
     .wlbl { font-size: 12px; font-weight: 700; color: #000; line-height: 1.2; margin-bottom: 4px; }
     .wval { font-size: 14px; font-weight: 700; color: #000; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; font-size: 14px; padding: 6px 10px; white-space: nowrap; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+    th, td { text-align: left; font-size: 14px; padding: 8px 16px; white-space: nowrap; background: #e8e8e8; }
     th { font-weight: 700; }
     td { font-weight: 400; }
     td:nth-child(4) { font-weight: 700; }
     th:last-child, td:last-child { text-align: right; }
+    table.metric th, table.metric td { text-align: center; white-space: normal; }
+    table.metric th:last-child, table.metric td:last-child { text-align: center; }
+    table.metric td { font-weight: 400; }
     @media print {
       @page { size: A4 landscape; margin: 8mm; }
       body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -484,7 +485,7 @@ const ExecutiveSummary = () => {
     </div>
     <div class="gold"></div>
     <div class="head"><div class="htitle">VERIFIED CONVERSIONS</div></div>
-    <div class="panel"><div class="grid4">${vcHtml}</div></div>
+    <div class="panel"><table class="metric">${vcHtml}</table></div>
     <div class="gold"></div>
     <div class="head">
       <div class="htitle">ATTENTION ASSURANCE</div>
@@ -506,7 +507,7 @@ const ExecutiveSummary = () => {
     </div>
     <div class="gold"></div>
     <div class="head"><div class="htitle">WALLET RECONCILIATION</div></div>
-    <div class="panel"><div class="grid8">${walletHtml}</div></div>
+    <div class="panel"><table class="metric">${walletHtml}</table></div>
     <div class="gold"></div>
   </div>
 </body>
@@ -632,25 +633,25 @@ const ExecutiveSummary = () => {
               <div className="es-section-title">VERIFIED CONVERSIONS</div>
             </div>
           </div>
-          <div className="es-panel">
-            <div className="es-stats-grid">
-              <div>
-                <div className="es-stat-label">PUBLISHERS</div>
-                <div className="es-stat-value">{dayStats.publishers}</div>
-              </div>
-              <div>
-                <div className="es-stat-label">INVALID TRAFFIC DETECTED</div>
-                <div className="es-stat-value">{dayStats.invalid}</div>
-              </div>
-              <div>
-                <div className="es-stat-label">QR CODE ID</div>
-                <div className="es-stat-value">{dayStats.qrIds}</div>
-              </div>
-              <div>
-                <div className="es-stat-label">VERIFIED TIMESTAMP CONVERSIONS</div>
-                <div className="es-stat-value">{dayStats.verified}</div>
-              </div>
-            </div>
+          <div className="es-panel es-panel-aa">
+            <table className="es-aa-table es-metric-table">
+              <thead>
+                <tr>
+                  <th>Publishers</th>
+                  <th>Invalid Traffic Detected</th>
+                  <th>QR Code ID</th>
+                  <th>Verified Timestamp Conversions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>{dayStats.publishers}</td>
+                  <td>{dayStats.invalid}</td>
+                  <td>{dayStats.qrIds}</td>
+                  <td>{dayStats.verified}</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
           <div className="es-gold-bar" />
         </section>
@@ -672,7 +673,7 @@ const ExecutiveSummary = () => {
               </div>
             </div>
           </div>
-          <div className="es-panel">
+          <div className="es-panel es-panel-aa">
             <table className="es-aa-table">
               <thead>
                 <tr>
@@ -713,19 +714,23 @@ const ExecutiveSummary = () => {
               <div className="es-section-title">WALLET RECONCILIATION</div>
             </div>
           </div>
-          <div className="es-panel">
-            <div className="es-wallet-grid">
-              {walletCards.map((card) => (
-                <div key={card.label}>
-                  <div className="es-wallet-label">
-                    {card.label.split("\n").map((line) => (
-                      <div key={line}>{line}</div>
-                    ))}
-                  </div>
-                  <div className="es-wallet-value">{card.value}</div>
-                </div>
-              ))}
-            </div>
+          <div className="es-panel es-panel-aa">
+            <table className="es-aa-table es-metric-table">
+              <thead>
+                <tr>
+                  {walletCards.map((card) => (
+                    <th key={card.label}>{card.label}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  {walletCards.map((card) => (
+                    <td key={card.label}>{card.value}</td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
           </div>
           <div className="es-gold-bar" />
         </section>
