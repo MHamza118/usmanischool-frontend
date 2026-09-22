@@ -119,14 +119,22 @@ const MessageCenter = () => {
         ? res.data.notifications
         : [];
       setNotifications(items);
-      const serverRead = items.filter((n) => n.read).map((n) => n._id);
+      setMessageCenterSelectedMessage((prev) => {
+        if (!prev) return prev;
+        const stillThere = items.some(
+          (n) => String(n._id || n.id) === String(prev.id),
+        );
+        return stillThere ? prev : null;
+      });
+      const serverRead = items.filter((n) => n.read).map((n) => n._id || n.id);
       if (serverRead.length) {
         setReadIds((prev) => {
           const next = new Set(prev);
           let changed = false;
           serverRead.forEach((id) => {
-            if (!next.has(id)) {
-              next.add(id);
+            const key = String(id);
+            if (!next.has(key) && !next.has(id)) {
+              next.add(key);
               changed = true;
             }
           });
@@ -150,9 +158,10 @@ const MessageCenter = () => {
 
   const messagesData = notifications
     .map((n) => {
-      const isRead = Boolean(n.read) || readIds.has(n._id);
+      const id = n._id || n.id;
+      const isRead = Boolean(n.read) || readIds.has(id) || readIds.has(String(id));
       return {
-        id: n._id,
+        id,
         date: formatDate(n.timestamp),
         status: isRead ? "READ ON" : "NOT READ",
         isRead,
@@ -163,16 +172,26 @@ const MessageCenter = () => {
         timestamp: n.timestamp,
       };
     })
+    .filter((msg) => msg.id)
     .sort((a, b) => {
       if (a.isRead !== b.isRead) return a.isRead ? 1 : -1;
       return new Date(b.timestamp) - new Date(a.timestamp);
     });
 
+  const openId = messageCenterSelectedMessage?.id;
+  const openStillExists =
+    openId &&
+    messagesData.some((msg) => String(msg.id) === String(openId));
+  const visibleMessages = openStillExists
+    ? messagesData.filter((msg) => String(msg.id) === String(openId))
+    : messagesData;
+
   useEffect(() => {
     if (isCompose || isIdle || loading) return;
-    const hasUnread = notifications.some(
-      (n) => !n.read && !readIds.has(n._id),
-    );
+    const hasUnread = notifications.some((n) => {
+      const id = n._id || n.id;
+      return !n.read && !readIds.has(id) && !readIds.has(String(id));
+    });
     setHasUnreadNotifications(hasUnread);
     setUnreadNotificationCount(hasUnread ? 1 : 0);
   }, [
@@ -197,14 +216,14 @@ const MessageCenter = () => {
       });
       const created = res.data?.notification;
       setDraft("");
+      setMessageCenterSelectedMessage(null);
       setHasUnreadNotifications(true);
       setUnreadNotificationCount(1);
       if (created) {
         setNotifications([created]);
         setLoading(false);
-      } else {
-        await loadNotifications();
       }
+      await loadNotifications();
       try {
         sessionStorage.setItem("messageCenterComposeIdle", "1");
       } catch {
@@ -272,13 +291,8 @@ const MessageCenter = () => {
                 {!loading && messagesData.length === 0 && (
                   <div className="messages-empty">No messages yet</div>
                 )}
-                {(messageCenterSelectedMessage
-                  ? messagesData.filter(
-                      (msg) => msg.id === messageCenterSelectedMessage.id,
-                    )
-                  : messagesData
-                ).map((msg) => {
-                  const isOpen = messageCenterSelectedMessage?.id === msg.id;
+                {visibleMessages.map((msg) => {
+                  const isOpen = String(messageCenterSelectedMessage?.id || "") === String(msg.id);
                   return (
                     <div key={msg.id} className="msg-open-block">
                       <div
