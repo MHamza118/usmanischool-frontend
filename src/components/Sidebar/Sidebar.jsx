@@ -7,7 +7,6 @@ import {
   QrCode,
   Target,
   Wallet,
-  HelpCircle,
   UserCircle,
 } from "lucide-react";
 import "./Sidebar.css";
@@ -85,12 +84,6 @@ const Sidebar = ({ isOpen, onNavClick }) => {
       number: !isFirstTime ? 3 : null,
     },
     { name: "divider", type: "divider" },
-    {
-      name: "Guide & Insights",
-      path: "/guide",
-      icon: <HelpCircle size={20} />,
-      number: isFirstTime ? 2 : null,
-    },
     {
       name: "Account Profile",
       path: "/account-profile",

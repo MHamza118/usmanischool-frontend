@@ -1734,7 +1734,7 @@ function Dashboard() {
   useEffect(() => {
     if (currentView === 'SETTLEMENT_DETAIL') {
       setOnBackCallback(() => () => setCurrentView('MAIN_TABLE'));
-      setBreadcrumbOverride('Executive Summary');
+      setBreadcrumbOverride('Verification Overview');
     } else {
       setOnBackCallback(null);
       setBreadcrumbOverride(null);
@@ -2770,7 +2770,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   whiteSpace: "nowrap",
                                 }}
                               >
-                                VERIFIED TIMESTAMP CONVERSIONS
+                                INVALID TRAFFIC DETECTED
                               </div>
                             </div>
                             <div style={{ textAlign: "center" }}>
@@ -2800,7 +2800,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   whiteSpace: "nowrap",
                                 }}
                               >
-                                INVALID TRAFFIC DETECTED
+                                VERIFIED TIMESTAMP CONVERSIONS
                               </div>
                             </div>
                           </div>
@@ -2842,7 +2842,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   fontWeight: "400",
                                 }}
                               >
-                                {verifiedConversionsCount.toLocaleString() || "0"}
+                                {invalidTrafficTotal.toLocaleString() || "0"}
                               </div>
                             </div>
                             <div style={{ textAlign: "center" }}>
@@ -2866,7 +2866,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   fontWeight: "400",
                                 }}
                               >
-                                {invalidTrafficTotal.toLocaleString() || "0"}
+                                {verifiedConversionsCount.toLocaleString() || "0"}
                               </div>
                             </div>
                           </div>
