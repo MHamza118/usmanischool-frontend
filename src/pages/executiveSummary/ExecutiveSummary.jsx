@@ -381,6 +381,158 @@ const ExecutiveSummary = () => {
     },
   ];
 
+  const handlePrint = () => {
+    const existing = document.getElementById("es-print-iframe");
+    if (existing) existing.remove();
+
+    const origin = window.location.origin;
+    const vcCells = [
+      ["PUBLISHERS", dayStats.publishers],
+      ["INVALID TRAFFIC DETECTED", dayStats.invalid],
+      ["QR CODE ID", dayStats.qrIds],
+      ["VERIFIED TIMESTAMP CONVERSIONS", dayStats.verified],
+    ];
+    const vcHtml = vcCells
+      .map(
+        ([label, value]) =>
+          `<div class="cell"><div class="lbl">${label}</div><div class="val">${value}</div></div>`,
+      )
+      .join("");
+    const aaHtml = attentionRows
+      .map(
+        (row) =>
+          `<tr><td>${row.metric}</td><td>${row.description}</td><td>${row.range}</td><td>${row.performance}</td><td>${row.result}</td></tr>`,
+      )
+      .join("");
+    const walletHtml = walletCards
+      .map((card) => {
+        const label = card.label.split("\n").join("<br>");
+        return `<div class="cell"><div class="wlbl">${label}</div><div class="wval">${card.value}</div></div>`;
+      })
+      .join("");
+
+    const html = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Executive Summary ${headerDate}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Aptos, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #ffffff;
+      color: #1f2937;
+    }
+    .page { width: 100%; }
+    .topbar {
+      background: #0c2a4d;
+      color: #ffffff;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 8px 16px;
+      min-height: 64px;
+    }
+    .topbar img { height: 52px; width: auto; }
+    .title-wrap { text-align: center; }
+    .title { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+    .date { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .live { text-align: right; }
+    .live-label { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; display: block; }
+    .live-time { font-size: 14px; font-weight: 700; }
+    .gold { height: 6px; background: #f5b323; }
+    .head {
+      background: #cfd3d8;
+      text-align: center;
+      padding: 10px 16px;
+    }
+    .htitle { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; color: #1f2937; }
+    .hsub { font-size: 16px; font-weight: 400; color: #000; margin-top: 2px; }
+    .panel { background: #f3f4f6; padding: 14px 20px; }
+    .grid4, .grid8 { display: grid; text-align: center; gap: 8px; }
+    .grid4 { grid-template-columns: repeat(4, 1fr); }
+    .grid8 { grid-template-columns: repeat(8, 1fr); }
+    .lbl { font-size: 13px; font-weight: 700; letter-spacing: 0.6px; color: #000; margin-bottom: 8px; }
+    .val { font-size: 20px; font-weight: 400; color: #000; }
+    .wlbl { font-size: 12px; font-weight: 700; color: #000; line-height: 1.2; margin-bottom: 4px; }
+    .wval { font-size: 14px; font-weight: 700; color: #000; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; font-size: 14px; padding: 6px 10px; white-space: nowrap; }
+    th { font-weight: 700; }
+    td { font-weight: 400; }
+    td:nth-child(4) { font-weight: 700; }
+    th:last-child, td:last-child { text-align: right; }
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div><img src="${origin}/logo.png" alt="iPause Ledger" /></div>
+      <div class="title-wrap">
+        <div class="title">Executive Summary</div>
+        <div class="date">${headerDate}</div>
+      </div>
+      <div class="live">
+        <span class="live-label">LIVE UPDATES</span>
+        <span class="live-time">${liveTime}</span>
+      </div>
+    </div>
+    <div class="gold"></div>
+    <div class="head"><div class="htitle">VERIFIED CONVERSIONS</div></div>
+    <div class="panel"><div class="grid4">${vcHtml}</div></div>
+    <div class="gold"></div>
+    <div class="head">
+      <div class="htitle">ATTENTION ASSURANCE</div>
+      <div class="hsub">Aggregated From ${dayStats.verified} Verified Conversions</div>
+    </div>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Description of Metric</th>
+            <th>QR Conversion Range</th>
+            <th>Performance Analysis</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>${aaHtml}</tbody>
+      </table>
+    </div>
+    <div class="gold"></div>
+    <div class="head"><div class="htitle">WALLET RECONCILIATION</div></div>
+    <div class="panel"><div class="grid8">${walletHtml}</div></div>
+    <div class="gold"></div>
+  </div>
+</body>
+</html>`;
+
+    const iframe = document.createElement("iframe");
+    iframe.id = "es-print-iframe";
+    iframe.setAttribute("aria-hidden", "true");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    document.body.appendChild(iframe);
+    const doc = iframe.contentDocument;
+    doc.open();
+    doc.write(html);
+    doc.close();
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => iframe.remove(), 1000);
+    }, 400);
+  };
+
   return (
     <div className="es-page">
       <header className="es-topbar">
@@ -415,7 +567,7 @@ const ExecutiveSummary = () => {
               type="button"
               className="es-icon-btn"
               aria-label="Print"
-              onClick={() => window.print()}
+              onClick={handlePrint}
             >
               <Printer size={28} className="es-print-icon" />
             </button>
