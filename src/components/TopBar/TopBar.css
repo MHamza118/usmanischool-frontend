@@ -192,7 +192,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
+    width: 12px;
     height: 40px;
     color: #112c4e;
     background: none;
@@ -202,14 +202,19 @@
     flex-shrink: 0;
 }
 
-.breadcrumb-asterisk svg {
+.breadcrumb-dot {
     display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #112c4e;
+    flex-shrink: 0;
 }
 
 .breadcrumb-actions-main {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 2px;
 }
 
 .breadcrumb-toggle-btn {
@@ -646,13 +651,8 @@
     }
 
     .breadcrumb-asterisk {
-        width: 32px;
+        width: 12px;
         height: 32px;
-    }
-
-    .breadcrumb-asterisk svg {
-        width: 22px;
-        height: 22px;
     }
 
     .breadcrumb-date-wrapper {
@@ -719,13 +719,8 @@
     }
 
     .breadcrumb-asterisk {
-        width: 28px;
+        width: 12px;
         height: 28px;
-    }
-
-    .breadcrumb-asterisk svg {
-        width: 18px;
-        height: 18px;
     }
 
     .breadcrumb-toggle-btn {

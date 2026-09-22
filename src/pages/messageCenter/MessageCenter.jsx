@@ -38,13 +38,26 @@ const MessageCenter = () => {
 
   const READ_KEY = "messageCenterReadIds";
 
-  const [readIds, setReadIds] = useState(() => {
+  const loadStoredReadIds = () => {
     try {
-      return new Set(JSON.parse(sessionStorage.getItem(READ_KEY)) || []);
+      const local = JSON.parse(localStorage.getItem(READ_KEY));
+      if (Array.isArray(local)) return new Set(local);
     } catch {
-      return new Set();
+      /* ignore */
     }
-  });
+    try {
+      const session = JSON.parse(sessionStorage.getItem(READ_KEY));
+      if (Array.isArray(session)) {
+        localStorage.setItem(READ_KEY, JSON.stringify(session));
+        return new Set(session);
+      }
+    } catch {
+      /* ignore */
+    }
+    return new Set();
+  };
+
+  const [readIds, setReadIds] = useState(loadStoredReadIds);
 
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -70,13 +83,30 @@ const MessageCenter = () => {
     }
   }, [isCompose, composeNonce, navigate]);
 
+  const persistReadIds = (next) => {
+    const ids = [...next];
+    try {
+      localStorage.setItem(READ_KEY, JSON.stringify(ids));
+    } catch {
+      /* ignore */
+    }
+    try {
+      sessionStorage.setItem(READ_KEY, JSON.stringify(ids));
+    } catch {
+      /* ignore */
+    }
+  };
+
   const markAsRead = (id) => {
     setReadIds((prev) => {
       if (prev.has(id)) return prev;
       const next = new Set(prev);
       next.add(id);
-      sessionStorage.setItem(READ_KEY, JSON.stringify([...next]));
+      persistReadIds(next);
       return next;
+    });
+    api.patch(`/api/notifications/${id}/read`).catch((err) => {
+      console.error("Failed to mark message as read:", err);
     });
   };
 
@@ -89,6 +119,22 @@ const MessageCenter = () => {
         ? res.data.notifications
         : [];
       setNotifications(items);
+      const serverRead = items.filter((n) => n.read).map((n) => n._id);
+      if (serverRead.length) {
+        setReadIds((prev) => {
+          const next = new Set(prev);
+          let changed = false;
+          serverRead.forEach((id) => {
+            if (!next.has(id)) {
+              next.add(id);
+              changed = true;
+            }
+          });
+          if (!changed) return prev;
+          persistReadIds(next);
+          return next;
+        });
+      }
     } catch (err) {
       console.error("Failed to load notifications:", err);
     } finally {
@@ -97,15 +143,14 @@ const MessageCenter = () => {
   };
 
   useEffect(() => {
-    if (isCompose || isIdle) return undefined;
     loadNotifications();
     const interval = setInterval(loadNotifications, 5000);
     return () => clearInterval(interval);
-  }, [isCompose, isIdle]);
+  }, []);
 
   const messagesData = notifications
     .map((n) => {
-      const isRead = readIds.has(n._id);
+      const isRead = Boolean(n.read) || readIds.has(n._id);
       return {
         id: n._id,
         date: formatDate(n.timestamp),
@@ -125,7 +170,9 @@ const MessageCenter = () => {
 
   useEffect(() => {
     if (isCompose || isIdle || loading) return;
-    const hasUnread = notifications.some((n) => !readIds.has(n._id));
+    const hasUnread = notifications.some(
+      (n) => !n.read && !readIds.has(n._id),
+    );
     setHasUnreadNotifications(hasUnread);
     setUnreadNotificationCount(hasUnread ? 1 : 0);
   }, [

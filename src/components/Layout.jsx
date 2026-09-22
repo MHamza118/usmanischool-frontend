@@ -1574,9 +1574,18 @@ const Layout = ({ children }) => {
     const READ_KEY = "messageCenterReadIds";
     let readIds = new Set();
     try {
-      readIds = new Set(JSON.parse(sessionStorage.getItem(READ_KEY)) || []);
+      const local = JSON.parse(localStorage.getItem(READ_KEY));
+      if (Array.isArray(local)) readIds = new Set(local);
     } catch {
       readIds = new Set();
+    }
+    if (readIds.size === 0) {
+      try {
+        const session = JSON.parse(sessionStorage.getItem(READ_KEY));
+        if (Array.isArray(session)) readIds = new Set(session);
+      } catch {
+        /* ignore */
+      }
     }
 
     let notifications = [];
@@ -1600,7 +1609,7 @@ const Layout = ({ children }) => {
 
     const messagesData = notifications
       .map((n) => {
-        const isRead = readIds.has(n._id);
+        const isRead = Boolean(n.read) || readIds.has(n._id);
         return {
           id: n._id,
           date: formatDate(n.timestamp),

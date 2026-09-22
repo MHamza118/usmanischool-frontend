@@ -254,24 +254,8 @@
   flex-direction: column;
   gap: 10px;
   max-height: 180px;
-  overflow-y: auto;
+  overflow: hidden;
   padding-right: 4px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.4) rgba(255, 255, 255, 0.1);
-}
-
-.messages-list::-webkit-scrollbar {
-  width: 6px;
-}
-
-.messages-list::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 3px;
-}
-
-.messages-list::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.4);
-  border-radius: 3px;
 }
 
 .messages-empty {
@@ -321,6 +305,7 @@
 .msg-action {
   display: flex;
   justify-content: flex-end;
+  overflow: hidden;
 }
 
 .mail-btn {
@@ -330,11 +315,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.2s ease;
-}
-
-.mail-btn:hover {
-  transform: scale(1.15);
+  overflow: hidden;
+  transform: none;
 }
 
 /* Image replacement styling for messages.png */

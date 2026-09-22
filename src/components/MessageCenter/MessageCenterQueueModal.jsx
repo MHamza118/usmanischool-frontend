@@ -44,6 +44,12 @@ const MessageCenterQueueModal = () => {
 
   const readIds = (() => {
     try {
+      const local = JSON.parse(localStorage.getItem(READ_KEY));
+      if (Array.isArray(local)) return new Set(local);
+    } catch {
+      /* ignore */
+    }
+    try {
       return new Set(JSON.parse(sessionStorage.getItem(READ_KEY)) || []);
     } catch {
       return new Set();
@@ -52,7 +58,7 @@ const MessageCenterQueueModal = () => {
 
   const messagesData = notifications
     .map((n) => {
-      const isRead = readIds.has(n._id);
+      const isRead = Boolean(n.read) || readIds.has(n._id);
       return {
         id: n._id,
         date: formatDate(n.timestamp),

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { Menu, Asterisk } from "lucide-react";
+import { Menu } from "lucide-react";
 import api from "../../services/api";
 import { QueueContext } from "../../context/QueueContext";
 import "./TopBar.css";
@@ -32,11 +32,20 @@ const TopBar = ({
         const items = Array.isArray(res.data?.notifications) ? res.data.notifications : [];
         let readIds = new Set();
         try {
-          readIds = new Set(JSON.parse(sessionStorage.getItem(READ_KEY)) || []);
+          const local = JSON.parse(localStorage.getItem(READ_KEY));
+          if (Array.isArray(local)) readIds = new Set(local);
         } catch {
           readIds = new Set();
         }
-        const hasUnread = items.some((n) => !readIds.has(n._id));
+        if (readIds.size === 0) {
+          try {
+            const session = JSON.parse(sessionStorage.getItem(READ_KEY));
+            if (Array.isArray(session)) readIds = new Set(session);
+          } catch {
+            /* ignore */
+          }
+        }
+        const hasUnread = items.some((n) => !n.read && !readIds.has(n._id));
         const count = hasUnread ? 1 : 0;
         setUnreadNotificationCount(count);
         setHasUnreadNotifications(hasUnread);
@@ -430,7 +439,7 @@ const TopBar = ({
               }}
               aria-label="Post a message"
             >
-              <Asterisk size={28} strokeWidth={3} />
+              <span className="breadcrumb-dot" />
             </button>
             <button className="breadcrumb-btn queue-btn" onClick={onQueueClick}>
               Add to Report
