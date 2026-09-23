@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Menu } from "lucide-react";
 import api from "../../services/api";
 import { QueueContext } from "../../context/QueueContext";
@@ -18,6 +18,8 @@ const TopBar = ({
   onDateChange,
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const isDashboard = location.pathname === "/dashboard";
   const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, unreadNotificationCount, setUnreadNotificationCount, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, todayScansCount, conversionsTotalCount, setCurrentView } = useContext(QueueContext);
   const today = new Date();
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -423,6 +425,7 @@ const TopBar = ({
             <button className="breadcrumb-btn back-btn" onClick={handleBack}>
               <span>⇦</span> Back
             </button>
+            {isDashboard && (
             <button
               type="button"
               className="breadcrumb-asterisk"
@@ -441,6 +444,7 @@ const TopBar = ({
             >
               <span className="breadcrumb-dot" />
             </button>
+            )}
             <button className="breadcrumb-btn queue-btn" onClick={onQueueClick}>
               Add to Report
             </button>
