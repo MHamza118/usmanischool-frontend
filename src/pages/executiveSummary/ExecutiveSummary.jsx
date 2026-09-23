@@ -168,7 +168,9 @@ const ExecutiveSummary = () => {
     };
   }, [filterKey]);
 
-  const goDashboard = () => navigate("/dashboard");
+  const goVerifiedConversions = () => navigate("/verified-engagements");
+  const goAttentionAssurance = () => navigate("/spotlight");
+  const goWalletActivity = () => navigate("/wallet-activity");
 
   const headerDate = `${activeDate.getMonth() + 1}/${activeDate.getDate()} ${activeDate.getFullYear()}`;
 
@@ -611,8 +613,8 @@ const ExecutiveSummary = () => {
             <button
               type="button"
               className="es-exit"
-              onClick={goDashboard}
-              aria-label="Back to dashboard"
+              onClick={goVerifiedConversions}
+              aria-label="Verified QR Conversions"
             >
               <img src="/exit.png" alt="" />
             </button>
@@ -648,8 +650,8 @@ const ExecutiveSummary = () => {
             <button
               type="button"
               className="es-exit"
-              onClick={goDashboard}
-              aria-label="Back to dashboard"
+              onClick={goAttentionAssurance}
+              aria-label="Attention Assurance"
             >
               <img src="/exit.png" alt="" />
             </button>
@@ -692,8 +694,8 @@ const ExecutiveSummary = () => {
             <button
               type="button"
               className="es-exit"
-              onClick={goDashboard}
-              aria-label="Back to dashboard"
+              onClick={goWalletActivity}
+              aria-label="Wallet Reconciliation"
             >
               <img src="/exit.png" alt="" />
             </button>
