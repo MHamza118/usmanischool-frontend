@@ -219,35 +219,26 @@ function Dashboard() {
     };
   };
 
-  // Device: Join Now from the stream website → "Mobile".
-  // Phone-camera QR scan → "CTV". Desktop cannot be a camera scan.
-  const STREAM_SOURCE_HINTS = ["stream", "ctv", "player", "ipausead", "testqr", "pause-ad", "join"];
-  const isStreamJoinNow = (scan) => {
-    if (!scan) return false;
-    const tagged = [scan.source, scan.referrer]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
-    if (STREAM_SOURCE_HINTS.some((h) => tagged.includes(h))) return true;
+  const getDeviceCategory = (scan) => {
+    if (!scan) return "N/A";
     const deviceString = typeof scan === "string" ? scan : scan.device;
-    if (!deviceString) return false;
     const info = parseDeviceInfo(deviceString);
     const os = String(info.os || "").toLowerCase();
     const type = String(info.deviceType || "").toLowerCase();
-    if (os.includes("android") || os.includes("ios")) return false;
-    if (
-      os.includes("windows") ||
-      os.includes("mac") ||
-      os.includes("linux") ||
-      type.includes("desktop")
-    ) {
-      return true;
-    }
-    return false;
-  };
-  const getDeviceCategory = (scan) => {
-    if (!scan) return "N/A";
-    return isStreamJoinNow(scan) ? "Mobile" : "CTV";
+    const rawType = String(
+      (typeof scan === "object" && scan.deviceInfo?.deviceType) || "",
+    ).toLowerCase();
+    const isMobile =
+      os.includes("android") ||
+      os.includes("ios") ||
+      type.includes("android") ||
+      type.includes("ios") ||
+      type.includes("mobile") ||
+      rawType === "mobile" ||
+      rawType === "tablet" ||
+      (typeof scan === "object" && scan.deviceInfo?.isMobile);
+    if (isMobile) return "Mobile";
+    return "CTV";
   };
   const getPauseSource = (scan) => {
     if (!scan) return "N/A";
