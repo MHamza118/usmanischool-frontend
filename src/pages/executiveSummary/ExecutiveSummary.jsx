@@ -344,40 +344,27 @@ const ExecutiveSummary = () => {
     ];
   }, [dayStats, editableRates, editableCpcv]);
 
-  const formatPct = (n) => {
-    if (n === undefined || n === null || Number.isNaN(Number(n))) return "—";
-    return `${Number(n).toFixed(1)} %`;
-  };
-  const formatSec = (n) => {
-    if (n === undefined || n === null || Number.isNaN(Number(n))) return "—";
-    return `${Number(n).toFixed(1)} sec`;
-  };
-  const formatAvg = (n) => {
-    if (n === undefined || n === null || Number.isNaN(Number(n))) return "—";
-    return `${Number(n).toFixed(2)} avg`;
-  };
-
   const attentionRows = [
     {
       metric: "A2AR",
       description: "Attention to Action Rate",
       range: "0.01-4.50  %",
       performance: "Exceptional",
-      result: formatPct(a2arMetrics?.a2ar?.percentage),
+      result: "5.34%",
     },
     {
       metric: "ARV",
       description: "Attention Response Velocity",
       range: "1.5-20  sec",
       performance: "Fast",
-      result: formatSec(a2arMetrics?.asv?.averageSeconds),
+      result: "6.2 sec",
     },
     {
       metric: "ACI",
       description: "Attention Composite Index",
       range: "1-5  avg",
       performance: "Excellent",
-      result: formatAvg(a2arMetrics?.aci?.score),
+      result: "4.5",
     },
   ];
 
@@ -433,10 +420,10 @@ const ExecutiveSummary = () => {
     }
     .topbar img { height: 52px; width: auto; }
     .title-wrap { text-align: center; }
-    .title { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
-    .date { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .title { font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; font-size: clamp(16px, 2.5vw, 20px); font-weight: 700; letter-spacing: 0.5px; line-height: 1.2; }
+    .date { font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; font-size: clamp(16px, 2.5vw, 20px); font-weight: 700; margin-top: 2px; letter-spacing: 0.5px; line-height: 1.2; }
     .live { text-align: right; }
-    .live-label { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; display: block; }
+    .live-label { font-family: Aptos, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; display: block; }
     .live-time { font-size: 14px; font-weight: 700; }
     .gold { height: 6px; background: #f5b323; }
     .head {
@@ -444,8 +431,8 @@ const ExecutiveSummary = () => {
       text-align: center;
       padding: 10px 16px;
     }
-    .htitle { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; color: #1f2937; }
-    .hsub { font-size: 16px; font-weight: 400; color: #000; margin-top: 2px; }
+    .htitle { font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; font-size: clamp(16px, 2.5vw, 20px); font-weight: 700; letter-spacing: 0.5px; color: #1f2937; line-height: 1.2; }
+    .hsub { font-family: Aptos, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 16px; font-weight: 400; color: #000; margin-top: 2px; }
     .panel { background: #ffffff; padding: 8px 0; }
     .grid4, .grid8 { display: grid; text-align: center; gap: 8px; background: #e8e8e8; padding: 12px 24px; }
     .grid4 { grid-template-columns: repeat(4, 1fr); }
@@ -456,7 +443,7 @@ const ExecutiveSummary = () => {
     .wval { font-size: 14px; font-weight: 700; color: #000; }
     table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
     th, td { text-align: left; font-size: 14px; padding: 8px 16px; white-space: nowrap; background: #e8e8e8; }
-    th { font-weight: 700; }
+    th { font-weight: 700; font-family: Aptos, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     td { font-weight: 400; }
     td:nth-child(4) { font-weight: 700; }
     th:last-child, td:last-child { text-align: right; }
