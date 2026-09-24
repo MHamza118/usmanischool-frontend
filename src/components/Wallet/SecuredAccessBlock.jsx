@@ -37,51 +37,34 @@ export default function SecuredAccessBlock({
     }
   };
 
+  const s = headingScale;
+
   return (
     <div className="secured-content">
       <div
+        className="wallet-access-shell"
+        onClick={() => {
+          if (walletAccessVerified && onManageFunds) onManageFunds();
+        }}
         style={{
-          display: "flex",
-          alignItems: "center",
-          backgroundColor: "#0a192f",
-          width: "fit-content",
+          height: `${80 * s}px`,
+          width: `${248 * s}px`,
           maxWidth: "100%",
-          fontFamily: "sans-serif",
-          overflow: "hidden",
-          borderRadius: "6px",
-          padding: `${Math.max(4, 6 * headingScale)}px ${Math.max(6, 10 * headingScale)}px`,
-          gap: `${10 * headingScale}px`,
+          cursor: walletAccessVerified ? "pointer" : "default",
         }}
       >
-        <img
-          src={walletAccessVerified ? "/managefunds1.png" : "/managefunds.png"}
-          alt="Wallet with Red Padlock"
-          onClick={() => {
-            if (walletAccessVerified && onManageFunds) onManageFunds();
-          }}
-          style={{
-            height: `${36 * headingScale}px`,
-            width: "auto",
-            minWidth: 0,
-            objectFit: "contain",
-            display: "block",
-            flexShrink: 0,
-            cursor: walletAccessVerified ? "pointer" : "default",
-          }}
-        />
         <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-            alignItems: "center",
-            gap: `${4 * headingScale}px`,
-          }}
+          className="wallet-access-fields"
+          onClick={(e) => e.stopPropagation()}
         >
           <div
             style={{
-              color: walletAccessVerified ? "#63cc27" : accessError ? "#ff0000" : "#ffffff",
-              fontSize: `${Math.max(6, 9 * headingScale)}px`,
+              color: walletAccessVerified
+                ? "#63cc27"
+                : accessError
+                  ? "#ff0000"
+                  : "#ffffff",
+              fontSize: `${Math.max(7, 10 * s)}px`,
               fontWeight: "700",
               letterSpacing: "0.04em",
             }}
@@ -89,10 +72,10 @@ export default function SecuredAccessBlock({
             {walletAccessVerified
               ? "ACCESS VERIFIED"
               : accessError
-              ? "ACCESS DENIED"
-              : "ACCESS CODE"}
+                ? "ACCESS DENIED"
+                : "ACCESS CODE"}
           </div>
-          <div style={{ display: "flex", gap: `${4 * headingScale}px` }}>
+          <div style={{ display: "flex", gap: `${4 * s}px` }}>
             {[0, 1, 2, 3, 4].map((i) => (
               <input
                 key={i}
@@ -106,13 +89,13 @@ export default function SecuredAccessBlock({
                 inputMode="numeric"
                 disabled={walletAccessVerified}
                 style={{
-                  width: `${22 * headingScale}px`,
-                  height: `${26 * headingScale}px`,
+                  width: `${22 * s}px`,
+                  height: `${18 * s}px`,
                   textAlign: "center",
-                  fontSize: `${Math.max(10, 14 * headingScale)}px`,
+                  fontSize: `${Math.max(10, 13 * s)}px`,
                   fontWeight: "bold",
-                  border: `1px solid ${accessError ? "#ff0000" : "#3a4a5a"}`,
-                  borderRadius: "4px",
+                  border: `1px solid ${accessError ? "#ff0000" : "#dbeafe"}`,
+                  borderRadius: "3px",
                   backgroundColor: "#ffffff",
                   color: "#000000",
                   padding: 0,
@@ -128,7 +111,7 @@ export default function SecuredAccessBlock({
               }}
               style={{
                 color: "#63cc27",
-                fontSize: `${Math.max(5, 8 * headingScale)}px`,
+                fontSize: `${Math.max(5, 8 * s)}px`,
                 fontWeight: "700",
                 cursor: "pointer",
               }}
@@ -144,8 +127,9 @@ export default function SecuredAccessBlock({
                 color: "#ffffff",
                 border: "none",
                 borderRadius: "4px",
-                padding: `${3 * headingScale}px ${10 * headingScale}px`,
-                fontSize: `${Math.max(6, 9 * headingScale)}px`,
+                padding: `${3 * s}px ${12 * s}px`,
+                fontSize: `${Math.max(8, 9 * s)}px`,
+                lineHeight: 1.2,
                 fontWeight: "700",
                 cursor: "pointer",
                 letterSpacing: "0.04em",

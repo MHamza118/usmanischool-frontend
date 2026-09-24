@@ -94,6 +94,30 @@
     align-self: center;
 }
 
+.wallet-access-shell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    padding: 4px 10px 4px 86px;
+    background-color: transparent;
+    background-image: url("/wallet.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+}
+
+.wallet-access-fields {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    width: auto;
+    margin: -6px 0 0;
+}
+
 .scope-icon {
     width: 40px;
     height: 40px;

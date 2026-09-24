@@ -14,14 +14,14 @@ const ADFUNDS_SELECTION_KEY = "ipauseads-addfunds-selection";
 
 const AccessVerificationButton = ({ verified, onClick }) => (
   <div
-    onClick={onClick}
+    onClick={verified ? undefined : onClick}
     style={{
       display: "flex",
       alignItems: "center",
       backgroundColor: "#0a192f",
       width: "fit-content",
       fontFamily: "sans-serif",
-      cursor: "pointer",
+      cursor: verified ? "default" : "pointer",
     }}
   >
     <div
@@ -52,28 +52,49 @@ const AccessVerificationButton = ({ verified, onClick }) => (
         padding: "0 20px",
       }}
     >
-      <div
-        style={{
-          color: verified ? "#63cc27" : "#ffffff",
-          fontSize: "12px",
-          fontWeight: "bold",
-          textAlign: "center",
-          paddingBottom: "4px",
-        }}
-      >
-        {verified ? "Verification Successful" : "Access Verification"}
-      </div>
-      <div
-        style={{
-          color: verified ? "#63cc27" : "#ffffff",
-          fontSize: "10px",
-          fontWeight: "bold",
-          textAlign: "center",
-          paddingTop: "4px",
-        }}
-      >
-        click
-      </div>
+      {verified ? (
+        <>
+          <div
+            style={{
+              color: "#63cc27",
+              fontSize: "12px",
+              fontWeight: "bold",
+              textAlign: "center",
+              paddingBottom: "4px",
+            }}
+          >
+            Verification Successful
+          </div>
+          <div
+            style={{
+              color: "#63cc27",
+              fontSize: "10px",
+              fontWeight: "bold",
+              textAlign: "center",
+              paddingTop: "4px",
+            }}
+          >
+            Transfer Funds
+          </div>
+        </>
+      ) : (
+        <div
+          style={{
+            color: "#ffffff",
+            fontSize: "10px",
+            fontWeight: 600,
+            textAlign: "center",
+            lineHeight: 1.15,
+          }}
+        >
+          <span style={{ whiteSpace: "nowrap" }}>
+            <span style={{ fontSize: "13px", fontWeight: 600 }}>2</span>
+            <sup style={{ fontSize: "0.55em", fontWeight: 400 }}>nd</sup> ACCESS
+          </span>
+          <br />
+          VERIFICATION
+        </div>
+      )}
     </div>
   </div>
 );
@@ -330,8 +351,10 @@ export default function ReviewTransfer() {
                       <img src="${window.location.origin + imgSrc}" alt="Wallet" style="height:60px;object-fit:contain;display:block;" />
                     </div>
                     <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;background-color:#0c2238;padding:0 20px;">
-                      <div style="color:${verified ? "#63cc27" : "#ffffff"};font-size:12px;font-weight:bold;text-align:center;padding-bottom:4px;">${verified ? "Verification Successful" : "Access Verification"}</div>
-                      <div style="color:${verified ? "#63cc27" : "#ffffff"};font-size:10px;font-weight:bold;text-align:center;padding-top:4px;">click</div>
+                      ${verified
+                        ? `<div style="color:#63cc27;font-size:12px;font-weight:bold;text-align:center;padding-bottom:4px;">Verification Successful</div>
+                      <div style="color:#63cc27;font-size:10px;font-weight:bold;text-align:center;padding-top:4px;">Transfer Funds</div>`
+                        : `<div style="color:#ffffff;font-size:10px;font-weight:600;text-align:center;line-height:1.15;"><span style="white-space:nowrap;"><span style="font-size:13px;font-weight:600;">2</span><sup style="font-size:0.55em;font-weight:400;">nd</sup> ACCESS</span><br>VERIFICATION</div>`}
                     </div>
                   </div>
                 </div>
@@ -498,10 +521,7 @@ export default function ReviewTransfer() {
               </h3>
 
               {walletAccessVerified ? (
-                <AccessVerificationButton
-                  verified
-                  onClick={() => navigate("/wallet-activity")}
-                />
+                <AccessVerificationButton verified />
               ) : !showForm ? (
                 <AccessVerificationButton verified={false} onClick={openForm} />
               ) : otpStep === "phone" ? (

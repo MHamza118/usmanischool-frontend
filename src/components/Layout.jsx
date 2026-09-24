@@ -1213,8 +1213,10 @@ const Layout = ({ children }) => {
                       <img src="${window.location.origin + (reviewVerified ? "/managefunds1.png" : "/managefunds.png")}" alt="Wallet" style="height:60px;object-fit:contain;display:block;" />
                     </div>
                     <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;background-color:#0c2238;padding:0 20px;">
-                      <div style="color:${reviewVerified ? "#63cc27" : "#ffffff"};font-size:12px;font-weight:bold;text-align:center;padding-bottom:4px;">${reviewVerified ? "Verification Successful" : "Access Verification"}</div>
-                      <div style="color:${reviewVerified ? "#63cc27" : "#ffffff"};font-size:10px;font-weight:bold;text-align:center;padding-top:4px;">click</div>
+                      ${reviewVerified
+                        ? `<div style="color:#63cc27;font-size:12px;font-weight:bold;text-align:center;padding-bottom:4px;">Verification Successful</div>
+                      <div style="color:#63cc27;font-size:10px;font-weight:bold;text-align:center;padding-top:4px;">Transfer Funds</div>`
+                        : `<div style="color:#ffffff;font-size:10px;font-weight:600;text-align:center;line-height:1.15;"><span style="white-space:nowrap;"><span style="font-size:13px;font-weight:600;">2</span><sup style="font-size:0.55em;font-weight:400;">nd</sup> ACCESS</span><br>VERIFICATION</div>`}
                     </div>
                   </div>
                 </div>
@@ -3947,34 +3949,64 @@ const Layout = ({ children }) => {
                                       padding: "0 20px",
                                     }}
                                   >
-                                    <div
-                                      style={{
-                                        color: reviewVerified
-                                          ? "#63cc27"
-                                          : "#ffffff",
-                                        fontSize: "12px",
-                                        fontWeight: "bold",
-                                        textAlign: "center",
-                                        paddingBottom: "4px",
-                                      }}
-                                    >
-                                      {reviewVerified
-                                        ? "Verification Successful"
-                                        : "Access Verification"}
-                                    </div>
-                                    <div
-                                      style={{
-                                        color: reviewVerified
-                                          ? "#63cc27"
-                                          : "#ffffff",
-                                        fontSize: "10px",
-                                        fontWeight: "bold",
-                                        textAlign: "center",
-                                        paddingTop: "4px",
-                                      }}
-                                    >
-                                      click
-                                    </div>
+                                    {reviewVerified ? (
+                                      <>
+                                        <div
+                                          style={{
+                                            color: "#63cc27",
+                                            fontSize: "12px",
+                                            fontWeight: "bold",
+                                            textAlign: "center",
+                                            paddingBottom: "4px",
+                                          }}
+                                        >
+                                          Verification Successful
+                                        </div>
+                                        <div
+                                          style={{
+                                            color: "#63cc27",
+                                            fontSize: "10px",
+                                            fontWeight: "bold",
+                                            textAlign: "center",
+                                            paddingTop: "4px",
+                                          }}
+                                        >
+                                          Transfer Funds
+                                        </div>
+                                      </>
+                                    ) : (
+                                      <div
+                                        style={{
+                                          color: "#ffffff",
+                                          fontSize: "10px",
+                                          fontWeight: 600,
+                                          textAlign: "center",
+                                          lineHeight: 1.15,
+                                        }}
+                                      >
+                                        <span style={{ whiteSpace: "nowrap" }}>
+                                          <span
+                                            style={{
+                                              fontSize: "13px",
+                                              fontWeight: 600,
+                                            }}
+                                          >
+                                            2
+                                          </span>
+                                          <sup
+                                            style={{
+                                              fontSize: "0.55em",
+                                              fontWeight: 400,
+                                            }}
+                                          >
+                                            nd
+                                          </sup>{" "}
+                                          ACCESS
+                                        </span>
+                                        <br />
+                                        VERIFICATION
+                                      </div>
+                                    )}
                                   </div>
                                 </div>
                               </div>
