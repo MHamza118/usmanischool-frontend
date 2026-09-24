@@ -38,6 +38,21 @@ const normalizeDevice = (d) => {
   return `${os || ""}/${br || ""}`;
 };
 
+const getDeviceCategory = (scan) => {
+  if (!scan) return "N/A";
+  const deviceString = typeof scan === "string" ? scan : scan.device;
+  const blob = `${deviceString || ""} ${scan?.deviceInfo?.deviceType || ""} ${scan?.deviceInfo?.os || ""}`.toLowerCase();
+  if (!blob.trim()) return "N/A";
+  const isMobile =
+    blob.includes("android") ||
+    blob.includes("ios") ||
+    blob.includes("iphone") ||
+    blob.includes("ipad") ||
+    blob.includes("mobile") ||
+    scan?.deviceInfo?.isMobile;
+  return isMobile ? "Mobile" : "CTV";
+};
+
 const ITEMS_PER_PAGE = 10;
 
 const ConversionsMainTable = ({ scansData, inModal, onPageCountChange, onQrCodeClick, onViewVerified, onViewSettlement }) => {
@@ -165,7 +180,7 @@ const ConversionsMainTable = ({ scansData, inModal, onPageCountChange, onQrCodeC
                       style={{ ...tdStyleTable, color: (scan.qrCode || scan.qrId || "").toString().toLowerCase().trim() === "stbks-001(s)" ? "#1b5e20" : "#2563eb", textDecoration: "underline", cursor: "pointer", fontWeight: "700" }}
                       onClick={(e) => { e.stopPropagation(); handleQrCodeClick(scan); }}
                     >{scan.qrCode || "N/A"}</td>
-                    <td style={tdStyleTable}>{scan.device ? scan.device.replace(/\/\s*Mobile\s+/i, "/ ") : "N/A"}</td>
+                    <td style={tdStyleTable}>{getDeviceCategory(scan)}</td>
                     <td style={{ ...tdStyleTable, padding: `${10 * s}px ${4 * s}px`, verticalAlign: "middle" }}>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%" }}>
                         <button
