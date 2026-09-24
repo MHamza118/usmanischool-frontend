@@ -380,34 +380,16 @@ const TopBar = ({
               marginRight: "24px",
             }}
           >
+            {location.pathname !== "/dashboard" && (
             <div className="breadcrumb-actions-main">
             <button className="breadcrumb-btn back-btn" onClick={handleBack} aria-label="Back">
               <img src="/back.png" alt="Back" className="breadcrumb-btn-img" />
             </button>
-            {location.pathname === "/dashboard" && (
-            <button
-              type="button"
-              className="breadcrumb-asterisk"
-              onClick={() => {
-                try {
-                  sessionStorage.removeItem("messageCenterComposeIdle");
-                } catch {
-                  /* ignore */
-                }
-                navigate(
-                  { pathname: "/messages", search: "?compose=1" },
-                  { state: { composeNonce: Date.now() } },
-                );
-              }}
-              aria-label="Post a message"
-            >
-              <span className="breadcrumb-dot" />
-            </button>
-            )}
             <button className="breadcrumb-btn queue-btn" onClick={onQueueClick} aria-label="Add to Report">
               <img src="/addtoreport.png" alt="Add to Report" className="breadcrumb-btn-img" />
             </button>
             </div>
+            )}
             <div
               className="breadcrumb-bell breadcrumb-tip"
               onClick={() => navigate({ pathname: "/messages", search: "" })}
@@ -446,6 +428,26 @@ const TopBar = ({
               />
               <span className="breadcrumb-tooltip breadcrumb-tooltip-end">GUIDE & INSIGHTS</span>
             </div>
+            {location.pathname === "/dashboard" && (
+            <button
+              type="button"
+              className="breadcrumb-asterisk"
+              onClick={() => {
+                try {
+                  sessionStorage.removeItem("messageCenterComposeIdle");
+                } catch {
+                  /* ignore */
+                }
+                navigate(
+                  { pathname: "/messages", search: "?compose=1" },
+                  { state: { composeNonce: Date.now() } },
+                );
+              }}
+              aria-label="Post a message"
+            >
+              <span className="breadcrumb-dot" />
+            </button>
+            )}
           </div>
         </div>
       </div>

@@ -232,7 +232,13 @@ const MessageCenter = () => {
           persistReadIds(next);
           return next;
         });
-        setNotifications([{ ...created, read: false }]);
+        setNotifications((prev) => {
+          const exists = prev.some(
+            (n) => String(n._id || n.id) === String(createdId),
+          );
+          if (exists) return prev;
+          return [{ ...created, read: false }, ...prev];
+        });
         setLoading(false);
       }
       await loadNotifications();

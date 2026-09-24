@@ -172,7 +172,7 @@ const ExecutiveSummary = () => {
   const goAttentionAssurance = () => navigate("/spotlight");
   const goWalletActivity = () => navigate("/wallet-activity");
 
-  const headerDate = `${activeDate.getMonth() + 1}/${activeDate.getDate()} ${activeDate.getFullYear()}`;
+  const headerDate = `${activeDate.getMonth() + 1}/${activeDate.getDate()}/${activeDate.getFullYear()}`;
 
   const calendarDays = (() => {
     const first = new Date(viewYear, viewMonth, 1);
@@ -422,8 +422,8 @@ const ExecutiveSummary = () => {
     }
     .topbar img { height: 52px; width: auto; }
     .title-wrap { text-align: center; }
-    .title { font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; font-size: clamp(16px, 2.5vw, 20px); font-weight: 700; letter-spacing: 0.5px; line-height: 1.2; }
-    .date { font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; font-size: clamp(16px, 2.5vw, 20px); font-weight: 700; margin-top: 2px; letter-spacing: 0.5px; line-height: 1.2; }
+    .title { font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; font-size: clamp(26px, 3.2vw, 32px); font-weight: 700; letter-spacing: 0.5px; line-height: 1.15; }
+    .date { font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; font-size: clamp(15px, 1.8vw, 17px); font-weight: 600; margin-top: 4px; letter-spacing: 0.4px; line-height: 1.2; }
     .live { text-align: right; }
     .live-label { font-family: Aptos, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; display: block; }
     .live-time { font-size: 14px; font-weight: 700; }
@@ -433,7 +433,7 @@ const ExecutiveSummary = () => {
       text-align: center;
       padding: 10px 16px;
     }
-    .htitle { font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; font-size: clamp(16px, 2.5vw, 20px); font-weight: 700; letter-spacing: 0.5px; color: #1f2937; line-height: 1.2; }
+    .htitle { font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; font-size: clamp(16px, 2.5vw, 20px); font-weight: 700; letter-spacing: 0.5px; color: #1b4e7e; line-height: 1.2; }
     .hsub { font-family: Aptos, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 16px; font-weight: 400; color: #000; margin-top: 2px; }
     .panel { background: #ffffff; padding: 8px 0; }
     .grid4, .grid8 { display: grid; text-align: center; gap: 8px; background: #e8e8e8; padding: 12px 24px; }
@@ -539,6 +539,14 @@ const ExecutiveSummary = () => {
             <div className="es-date">{headerDate}</div>
           </div>
           <div className="es-right">
+            <button
+              type="button"
+              className="es-icon-btn"
+              aria-label="Back"
+              onClick={() => navigate("/dashboard")}
+            >
+              <img src="/back1.png" alt="" className="es-back-img" />
+            </button>
             <div className="es-search-wrap" ref={calendarRef}>
               <button
                 type="button"
