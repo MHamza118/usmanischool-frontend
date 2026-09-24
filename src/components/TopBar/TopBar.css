@@ -214,11 +214,13 @@
 .breadcrumb-actions-main {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 8px;
+    flex: 0 0 auto;
+    flex-shrink: 0;
 }
 
 .breadcrumb-toggle-btn {
-    background-color: #112c4e;
+    background: none;
     border: none;
     color: #ffffff;
     cursor: pointer;
@@ -233,12 +235,16 @@
     flex-shrink: 0;
 }
 
-.breadcrumb-toggle-btn svg {
+.breadcrumb-toggle-btn svg,
+.breadcrumb-toggle-img {
     display: block;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
 }
 
 .breadcrumb-toggle-btn:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+    background: none;
 }
 
 .breadcrumb-date-wrapper {
@@ -379,9 +385,16 @@
     font-weight: 600;
     color: #ffffff;
     white-space: nowrap;
-    background-color: #112c4e;
-    padding: 6px 14px;
-    border-radius: 4px;
+    background-color: transparent;
+    background-image: url("/datebg.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+    padding: 0 14px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
 }
 
 .breadcrumb-actions {
@@ -390,6 +403,9 @@
     align-items: center;
     margin-left: auto;
     overflow: visible;
+    flex: 0 0 auto;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
 }
 
 .breadcrumb-icon {
@@ -502,40 +518,31 @@
     font-weight: 700;
 }
 
-.back-btn {
-    background-color: #112c4e !important;
-    color: #ffffff !important;
-    border-color: #112c4e !important;
-    padding: 6px 12px !important;
-    font-size: 14px !important;
-    font-weight: 700 !important;
-    gap: 6px !important;
-}
-
-.back-btn:hover {
-    background-color: #1a3a5c !important;
-    border-color: #1a3a5c !important;
-}
-
-.back-btn span {
-    font-size: 18px;
-    margin-right: 4px;
-}
-
+.back-btn,
 .queue-btn {
-    background-color: #112c4e;
-    color: #ffffff;
-    border-color: #112c4e;
-    padding: 8px 24px;
-    font-size: 14px;
-    font-weight: 700;
-    white-space: nowrap;
-    min-width: 140px;
+    background: none !important;
+    border: none !important;
+    padding: 0 !important;
+    min-width: auto !important;
+    width: auto !important;
+    height: auto !important;
+    gap: 0 !important;
+    flex: 0 0 auto !important;
+    overflow: visible;
 }
 
+.back-btn:hover,
 .queue-btn:hover {
-    background-color: #1a3a5c;
-    border-color: #1a3a5c;
+    background: none !important;
+    border: none !important;
+}
+
+.breadcrumb-btn-img {
+    display: block;
+    height: 36px;
+    width: auto;
+    max-width: none;
+    object-fit: contain;
 }
 
 .help-btn {
@@ -660,13 +667,14 @@
     }
 
     .breadcrumb-toggle-btn {
-        width: 32px;
-        height: 32px;
+        width: 40px;
+        height: 40px;
     }
 
-    .breadcrumb-toggle-btn svg {
-        width: 20px;
-        height: 20px;
+    .breadcrumb-toggle-btn svg,
+    .breadcrumb-toggle-img {
+        width: 40px;
+        height: 40px;
     }
 
     .breadcrumb-text {
@@ -684,6 +692,12 @@
         font-size: 12px;
         flex: 1;
         justify-content: center;
+    }
+
+    .back-btn,
+    .queue-btn {
+        flex: 0 0 auto !important;
+        padding: 0 !important;
     }
 
     .help-btn {
@@ -724,13 +738,14 @@
     }
 
     .breadcrumb-toggle-btn {
-        width: 28px;
-        height: 28px;
+        width: 40px;
+        height: 40px;
     }
 
-    .breadcrumb-toggle-btn svg {
-        width: 18px;
-        height: 18px;
+    .breadcrumb-toggle-btn svg,
+    .breadcrumb-toggle-img {
+        width: 40px;
+        height: 40px;
     }
 
     .breadcrumb-actions {

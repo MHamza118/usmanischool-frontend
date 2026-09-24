@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Menu } from "lucide-react";
 import api from "../../services/api";
 import { QueueContext } from "../../context/QueueContext";
 import "./TopBar.css";
@@ -19,7 +18,6 @@ const TopBar = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const isDashboard = location.pathname === "/dashboard";
   const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, unreadNotificationCount, setUnreadNotificationCount, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, todayScansCount, conversionsTotalCount, setCurrentView } = useContext(QueueContext);
   const today = new Date();
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -282,7 +280,7 @@ const TopBar = ({
         >
           <div className="breadcrumb-left-controls">
             <button className="breadcrumb-toggle-btn" onClick={onToggleSidebar}>
-              <Menu size={24} />
+              <img src="/menu.png" alt="Menu" className="breadcrumb-toggle-img" />
             </button>
             <div className="breadcrumb-date-wrapper" ref={calendarRef}>
               <button
@@ -292,7 +290,7 @@ const TopBar = ({
                 <img
                   src="/calendar.png"
                   alt="Calendar"
-                  style={{ height: "40px", width: "40px" }}
+                  style={{ height: "34px", width: "34px" }}
                 />
                 <span className="breadcrumb-date-text">{currentDate}</span>
               </button>
@@ -422,10 +420,10 @@ const TopBar = ({
             }}
           >
             <div className="breadcrumb-actions-main">
-            <button className="breadcrumb-btn back-btn" onClick={handleBack}>
-              <span>⇦</span> Back
+            <button className="breadcrumb-btn back-btn" onClick={handleBack} aria-label="Back">
+              <img src="/back.png" alt="Back" className="breadcrumb-btn-img" />
             </button>
-            {isDashboard && (
+            {location.pathname === "/dashboard" && (
             <button
               type="button"
               className="breadcrumb-asterisk"
@@ -445,8 +443,8 @@ const TopBar = ({
               <span className="breadcrumb-dot" />
             </button>
             )}
-            <button className="breadcrumb-btn queue-btn" onClick={onQueueClick}>
-              Add to Report
+            <button className="breadcrumb-btn queue-btn" onClick={onQueueClick} aria-label="Add to Report">
+              <img src="/addtoreport.png" alt="Add to Report" className="breadcrumb-btn-img" />
             </button>
             </div>
             <div
