@@ -191,6 +191,10 @@ const TopBar = ({
       return metricNames[selectedMetric] || "Attention Assurance";
     }
 
+    if (!activeTab && location.pathname === "/dashboard") {
+      return "Ledger Overview";
+    }
+
     const tabMap = {
       pause: "Pause Opportunities",
       queue: "Report Builder",
@@ -203,6 +207,13 @@ const TopBar = ({
     };
     return tabMap[activeTab] || null;
   };
+
+  const breadcrumbText = getBreadcrumbText();
+  const isPlainBlueTitle =
+    breadcrumbOverride === "Verification Overview" ||
+    activeTab === "spotlight" ||
+    activeTab === "wallet" ||
+    breadcrumbText === "Ledger Overview";
 
   return (
     <>
@@ -355,17 +366,17 @@ const TopBar = ({
                 transform: "translate(-50%, -50%)",
               }}
             >
-              {getBreadcrumbText() && (
+              {breadcrumbText && (
                 <span style={{
                   fontSize: (breadcrumbOverride || activeTab !== "conversions") ? "clamp(16px, 2.5vw, 20px)" : "clamp(11px, 1.8vw, 13px)",
                   fontWeight: "700",
-                  color: (breadcrumbOverride === "Verification Overview" || activeTab === "spotlight" || activeTab === "wallet") ? "#1b4e7e" : "#ffffff",
-                  letterSpacing: "0.5px",
+                  color: isPlainBlueTitle ? "#1b4e7e" : "#ffffff",
+                  letterSpacing: breadcrumbText === "Ledger Overview" ? "0.3px" : "0.5px",
                   lineHeight: 1.2,
-                  backgroundColor: (breadcrumbOverride === "Verification Overview" || activeTab === "spotlight" || activeTab === "wallet") ? "transparent" : "#a0a6ad",
-                  padding: (breadcrumbOverride === "Verification Overview" || activeTab === "spotlight" || activeTab === "wallet") ? "0" : "10px 22px",
+                  backgroundColor: isPlainBlueTitle ? "transparent" : "#a0a6ad",
+                  padding: isPlainBlueTitle ? "0" : "10px 22px",
                 }}>
-                  {getBreadcrumbText()}
+                  {breadcrumbText}
                 </span>
               )}
             </div>

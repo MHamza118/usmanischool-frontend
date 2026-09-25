@@ -4108,7 +4108,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             $5.00
                           </div>
                         </div>
-                        {/* Row 2: Device/OS */}
+                        {/* Row 2: PAUSE DEVICE */}
                         <div>
                           <div
                             style={{
@@ -4122,7 +4122,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            Device/OS
+                            PAUSE DEVICE
                           </div>
                           <div
                             style={{
@@ -4150,7 +4150,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            INCLUDED
+                            CAMPAIGNS INCLUDED
                           </div>
                           <div
                             style={{
@@ -4161,7 +4161,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            + IVPP VIDEO
+                            iVPP Micro-Com Video
                           </div>
                           <div
                             style={{
@@ -4172,7 +4172,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            + Targeted Programs
+                            Targeted Programs
                           </div>
                         </div>
                         {/* Row 2: Status */}
@@ -4209,7 +4209,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               : "Pending Verification"}
                           </div>
                         </div>
-                        {/* Row 3: Browser */}
+                        {/* Row 3: OPERATING SYSTEM */}
                         <div>
                           <div
                             style={{
@@ -4223,7 +4223,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            Browser
+                            OPERATING SYSTEM
                           </div>
                           <div
                             style={{
@@ -4916,13 +4916,13 @@ const renderExecutiveSummaryContent = (opts = {}) => {
 
                             <div class="detail-grid-3col">
                               <div class="detail-item">
-                                <div class="detail-label">Device/OS</div>
+                                <div class="detail-label">PAUSE DEVICE</div>
                                 <div class="detail-value">${logRowToPrint?.device ? (parseDeviceInfo ? parseDeviceInfo(logRowToPrint.device).os : logRowToPrint.device) : "N/A"}</div>
                               </div>
                               <div class="detail-item">
-                                <div class="detail-label">INCLUDED</div>
-                                <div class="detail-value">+ IVPP VIDEO</div>
-                                <div class="detail-value">+ Targeted Programs</div>
+                                <div class="detail-label">CAMPAIGNS INCLUDED</div>
+                                <div class="detail-value">iVPP Micro-Com Video</div>
+                                <div class="detail-value">Targeted Programs</div>
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">Status</div>
@@ -4932,7 +4932,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
 
                             <div class="detail-grid-3col">
                               <div class="detail-item">
-                                <div class="detail-label">Browser</div>
+                                <div class="detail-label">OPERATING SYSTEM</div>
                                 <div class="detail-value">${(logRowToPrint?.browser || "N/A").replace(/^Mobile\s+/, "")}</div>
                               </div>
                               <div class="detail-item">
