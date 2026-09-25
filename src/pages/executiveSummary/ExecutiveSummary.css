@@ -293,6 +293,71 @@
   line-height: 1.2;
 }
 
+.es-tip {
+  position: relative;
+  display: inline-block;
+  cursor: help;
+}
+
+.es-section-title.es-tip {
+  display: inline-block;
+}
+
+.es-tip-bubble {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+  z-index: 40;
+  width: max-content;
+  max-width: 320px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+}
+
+.es-tip:hover .es-tip-bubble {
+  display: block;
+}
+
+.es-aa-table td:has(.es-tip) {
+  overflow: visible;
+  position: relative;
+  z-index: 1;
+}
+
+.es-aa-table td:has(.es-tip:hover) {
+  z-index: 30;
+}
+
+.es-tip-title {
+  display: block;
+  font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.3;
+  margin-bottom: 4px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.es-tip-body {
+  display: block;
+  font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: #64748b;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .es-section-sub {
   font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 16px;

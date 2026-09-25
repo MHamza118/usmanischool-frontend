@@ -353,6 +353,9 @@ const ExecutiveSummary = () => {
       range: "0.01-4.50  %",
       performance: "Exceptional",
       result: "5.34%",
+      tipTitle: "Attention-to-Action Rate (A2AR)",
+      tipBody:
+        "Measures the percentage of a QR opportunities a viewer converts following exposure to the QR code.",
     },
     {
       metric: "ARV",
@@ -360,6 +363,9 @@ const ExecutiveSummary = () => {
       range: "1.5-20  sec",
       performance: "Fast",
       result: "6.2 sec",
+      tipTitle: "Attention Response Velocity (ARV)",
+      tipBody:
+        "Measures the immediacy of viewer response speed at which attention becomes action",
     },
     {
       metric: "ACI",
@@ -367,6 +373,9 @@ const ExecutiveSummary = () => {
       range: "1-5  avg",
       performance: "Excellent",
       result: "4.5",
+      tipTitle: "Attention Composite Index (ACI)",
+      tipBody:
+        "Combines the results from both the A2AR and ARV that provides a composite assessment of the quality of the attention.",
     },
   ];
 
@@ -664,7 +673,15 @@ const ExecutiveSummary = () => {
               <img src="/exit.png" alt="" />
             </button>
             <div className="es-section-titles">
-              <div className="es-section-title">ATTENTION ASSURANCE</div>
+              <div className="es-section-title es-tip">
+                ATTENTION ASSURANCE
+                <span className="es-tip-bubble">
+                  <span className="es-tip-title">Attention Assurance</span>
+                  <span className="es-tip-body">
+                    Provides three metrics on attention performance in relation to QR code conversions
+                  </span>
+                </span>
+              </div>
               <div className="es-section-sub">
                 Aggregated From {dayStats.verified} Verified Conversions
               </div>
@@ -685,7 +702,15 @@ const ExecutiveSummary = () => {
                 {attentionRows.map((row) => (
                   <tr key={row.metric}>
                     <td>{row.metric}</td>
-                    <td>{row.description}</td>
+                    <td>
+                      <span className="es-tip">
+                        {row.description}
+                        <span className="es-tip-bubble">
+                          <span className="es-tip-title">{row.tipTitle}</span>
+                          <span className="es-tip-body">{row.tipBody}</span>
+                        </span>
+                      </span>
+                    </td>
                     <td>{row.range}</td>
                     <td>{row.performance}</td>
                     <td>{row.result}</td>
