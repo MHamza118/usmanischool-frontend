@@ -5075,99 +5075,99 @@ const renderExecutiveSummaryContent = (opts = {}) => {
               <div
                 style={{ flex: 1, display: "flex", flexDirection: "column" }}
               >
-                <header className="modal-header-simple">
+                <header className="modal-header-simple" style={{ padding: 0, borderBottom: "none" }}>
                   <div style={{ width: "100%" }}>
                     <div
                       style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginBottom: "8px",
+                        height: "36px",
+                        width: "100%",
+                        backgroundImage: "url(/picture2.png)",
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                        position: "relative",
                       }}
                     >
-                      <div style={{ flex: 1, textAlign: "center", fontSize: "18px", fontWeight: "700", color: "#0f172a" }}>
-                        Verification Performance Record
-                      </div>
-                      <div
+                      <button
+                        type="button"
+                        onClick={() => setShowVerifiedModal(false)}
                         style={{
+                          position: "absolute",
+                          right: "10px",
+                          top: "50%",
+                          transform: "translateY(-50%)",
+                          width: "28px",
+                          height: "28px",
+                          border: "2px solid #ffffff",
+                          borderRadius: "4px",
+                          padding: "0",
+                          backgroundColor: "transparent",
+                          cursor: "pointer",
+                          zIndex: 5,
                           display: "flex",
                           alignItems: "center",
-                          gap: "12px",
+                          justifyContent: "center",
                         }}
                       >
-                        <button
-                          className="close-btn"
-                          onClick={() => setShowVerifiedModal(false)}
-                          style={{
-                            border: "2px solid #1e293b",
-                            padding: "4px 8px",
-                            borderRadius: "4px",
-                            backgroundColor: "transparent",
-                            cursor: "pointer",
-                          }}
-                        >
-                          ✕
-                        </button>
+                        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                          <path
+                            d="M2 2L12 12M12 2L2 12"
+                            stroke="#ffffff"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            fill="none"
+                          />
+                        </svg>
+                      </button>
+                    </div>
+                    <div
+                      style={{
+                        height: "36px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        backgroundColor: "#e8eaed",
+                      }}
+                    >
+                      <div style={{ fontSize: "18px", fontWeight: "700", color: "#0f172a" }}>
+                        Verification Performance Details
                       </div>
                     </div>
                     <div
                       style={{
-                        borderBottom: "3px solid #112c4e",
-                        width: "100%",
-                        marginBottom: "12px",
-                      }}
-                    ></div>
-                    <div
-                      style={{
-                        fontSize: "14px",
-                        color: "#1e293b",
-                        fontFamily:
-                          "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                        marginBottom: "12px",
-                        fontWeight: "bold",
-                      }}
-                    >
-                      Publisher verifies the iPause QR code was rendered on the
-                      viewer's screen and provides the following data
-                    </div>
-                    <div
-                      style={{
-                        borderBottom: "1px solid #e2e8f0",
-                        width: "100%",
-                        marginBottom: "12px",
-                      }}
-                    ></div>
-                    <div
-                      style={{
+                        height: "52px",
                         display: "flex",
                         alignItems: "center",
                         gap: "12px",
-                        marginBottom: "12px",
+                        padding: "0 16px",
+                        backgroundColor: "#ffffff",
                       }}
                     >
-                      <span
+                      <img
+                        src="/tubi.jpg"
+                        alt="Tubi"
+                        style={{ height: "36px", width: "auto", objectFit: "contain", display: "block" }}
+                      />
+                      <div
                         style={{
-                          fontSize: "16px",
-                          fontWeight: "bold",
-                          color: "#1e293b",
-                          border: "2px solid #000000",
-                          padding: "4px 12px",
-                          borderRadius: "2px",
+                          fontSize: "12px",
+                          color: "#0f172a",
+                          fontFamily:
+                            "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                          fontWeight: "700",
+                          letterSpacing: "0.02em",
+                          textTransform: "uppercase",
                         }}
                       >
-                        {(selectedLogRow?.publisher || "N/A").split("/")[0].trim().toUpperCase()}
-                      </span>
-                      <CheckCircle size={20} style={{ color: "#1e293b" }} />
-                      <span
-                        style={{
-                          fontSize: "16px",
-                          fontWeight: "bold",
-                          color: "#1e293b",
-                        }}
-                      >
-                        Verified
-                      </span>
+                        Publisher verifying the iPause QR code was rendered on CTV screen and provides the following data
+                      </div>
                     </div>
+                    <div
+                      style={{
+                        height: "5px",
+                        width: "100%",
+                        backgroundColor: "#f5b323",
+                      }}
+                    />
                   </div>
                 </header>
                 <div
@@ -5179,7 +5179,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                     maxHeight: "calc(80vh - 120px)",
                   }}
                 >
-                  <div style={{ padding: "8px 16px 16px 16px" }}>
+                  <div style={{ padding: "14px 20px 16px 20px" }}>
                     <div
                       style={{
                         display: "grid",
@@ -5787,7 +5787,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "stretch",
-                  justifyContent: "center",
+                  justifyContent: "flex-start",
                   position: "relative",
                   minHeight: "100%",
                   overflow: "hidden",
@@ -5827,15 +5827,12 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                     zIndex: 2,
                   }}
                 >
-                  {/* Header with iPause Ads */}
                   <div
                     style={{
-                      backgroundColor: "transparent",
                       padding: "12px 20px",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      gap: "12px",
                       position: "relative",
                       zIndex: 3,
                     }}
@@ -5847,13 +5844,12 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                     />
                   </div>
 
-                  {/* Report Builder Title */}
                   <div
                     style={{
-                      backgroundColor: "transparent",
-                      padding: "12px 20px",
-                      textAlign: "center",
-                      borderBottom: "3px solid #fbbf24",
+                      height: "52px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                       position: "relative",
                       zIndex: 3,
                     }}
@@ -5868,6 +5864,13 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       Report Builder
                     </div>
                   </div>
+                  <div
+                    style={{
+                      height: "5px",
+                      width: "100%",
+                      backgroundColor: "#f5b323",
+                    }}
+                  />
 
                   {/* Counter Section */}
                   <div

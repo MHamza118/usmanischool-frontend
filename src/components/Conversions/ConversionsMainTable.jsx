@@ -163,7 +163,7 @@ const ConversionsMainTable = ({ scansData, inModal, onPageCountChange, onQrCodeC
                   <th style={headerStyleTable}>PUBLISHER</th>
                   <th style={headerStyleTable}>PROGRAM</th>
                   <th style={headerStyleTable}>QR CODE ID</th>
-                  <th style={headerStyleTable}>DEVICE</th>
+                  <th style={headerStyleTable}>PAUSE DEVICE</th>
                   <th style={headerStyleTable}>VERIFIED CONVERSIONS</th>
                   <th style={headerStyleTable}>SETTLEMENT</th>
                 </tr>
