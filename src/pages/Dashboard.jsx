@@ -5081,12 +5081,26 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       style={{
                         height: "36px",
                         width: "100%",
-                        backgroundImage: "url(/picture2.png)",
-                        backgroundSize: "cover",
-                        backgroundPosition: "center",
                         position: "relative",
+                        overflow: "hidden",
                       }}
                     >
+                      <video
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                          zIndex: 0,
+                        }}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                      >
+                        <source src="/background.mp4" type="video/mp4" />
+                      </video>
                       <button
                         type="button"
                         onClick={() => setShowVerifiedModal(false)}

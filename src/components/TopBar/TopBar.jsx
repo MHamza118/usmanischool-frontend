@@ -218,6 +218,9 @@ const TopBar = ({
   return (
     <>
       <header className="topbar">
+        <video className="topbar-bg-video" autoPlay loop muted playsInline>
+          <source src="/background.mp4" type="video/mp4" />
+        </video>
         <div className="topbar-left">
           <div className="topbar-logo-text">
             <img
