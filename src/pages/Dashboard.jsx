@@ -5075,8 +5075,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
               <div
                 style={{ flex: 1, display: "flex", flexDirection: "column" }}
               >
-                <header className="modal-header-simple" style={{ padding: 0, borderBottom: "none" }}>
-                  <div style={{ width: "100%" }}>
+                <header className="modal-header-simple" style={{ padding: 0, borderBottom: "none", margin: 0, display: "flex", flexDirection: "column", alignItems: "stretch" }}>
+                  <div style={{ width: "100%", height: "124px", display: "flex", flexDirection: "column", boxSizing: "border-box" }}>
                     <div
                       style={{
                         height: "36px",
@@ -5161,14 +5161,15 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                         Publisher verifying the iPause QR code was rendered on CTV screen and provides the following data
                       </div>
                     </div>
+                  </div>
                     <div
                       style={{
                         height: "5px",
                         width: "100%",
                         backgroundColor: "#f5b323",
+                        flexShrink: 0,
                       }}
                     />
-                  </div>
                 </header>
                 <div
                   className="modal-body"
@@ -5829,18 +5830,28 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                 >
                   <div
                     style={{
-                      padding: "12px 20px",
+                      height: "124px",
+                      display: "flex",
+                      flexDirection: "column",
+                      boxSizing: "border-box",
+                    }}
+                  >
+                  <div
+                    style={{
+                      height: "72px",
+                      padding: 0,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                       position: "relative",
                       zIndex: 3,
+                      boxSizing: "border-box",
                     }}
                   >
                     <img
                       src="/logo.png"
                       alt="iPause Ads"
-                      style={{ height: "80px", width: "auto" }}
+                      style={{ height: "72px", width: "auto" }}
                     />
                   </div>
 
@@ -5852,6 +5863,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       justifyContent: "center",
                       position: "relative",
                       zIndex: 3,
+                      boxSizing: "border-box",
                     }}
                   >
                     <div
@@ -5864,11 +5876,13 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       Report Builder
                     </div>
                   </div>
+                  </div>
                   <div
                     style={{
                       height: "5px",
                       width: "100%",
                       backgroundColor: "#f5b323",
+                      flexShrink: 0,
                     }}
                   />
 
