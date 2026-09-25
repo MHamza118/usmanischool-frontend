@@ -5149,6 +5149,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       />
                       <div
                         style={{
+                          flex: 1,
+                          textAlign: "center",
                           fontSize: "12px",
                           color: "#0f172a",
                           fontFamily:
@@ -5248,7 +5250,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               marginBottom: "6px",
                             }}
                           >
-                            Device
+                            PAUSE DEVICE
                           </div>
                           <div
                             style={{
@@ -5272,7 +5274,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               marginBottom: "6px",
                             }}
                           >
-                            PAUSE SOURCE
+                            OPERATING SYSTEM
                           </div>
                           <div
                             style={{
@@ -6149,7 +6151,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
 
                           <div class="detail-grid">
                             <div class="detail-item">
-                              <div class="detail-label">Device</div>
+                              <div class="detail-label">PAUSE DEVICE</div>
                               <div class="detail-value">${getDeviceCategory(selectedLogRow) || "N/A"}</div>
                             </div>
                             <div class="detail-item">
@@ -6168,7 +6170,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
 
                           <div class="detail-grid">
                             <div class="detail-item">
-                              <div class="detail-label">PAUSE SOURCE</div>
+                              <div class="detail-label">OPERATING SYSTEM</div>
                               <div class="detail-value">${getPauseSource(selectedLogRow) || "N/A"}</div>
                             </div>
                             <div class="detail-item">
