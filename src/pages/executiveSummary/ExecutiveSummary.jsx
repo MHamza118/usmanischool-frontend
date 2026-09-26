@@ -641,6 +641,12 @@ const ExecutiveSummary = () => {
           </div>
           <div className="es-panel es-panel-aa">
             <table className="es-aa-table es-metric-table">
+              <colgroup>
+                <col style={{ width: "25%" }} />
+                <col style={{ width: "25%" }} />
+                <col style={{ width: "25%" }} />
+                <col style={{ width: "25%" }} />
+              </colgroup>
               <thead>
                 <tr>
                   <th>Publishers</th>
@@ -688,7 +694,14 @@ const ExecutiveSummary = () => {
             </div>
           </div>
           <div className="es-panel es-panel-aa">
-            <table className="es-aa-table">
+            <table className="es-aa-table es-aa-attention">
+              <colgroup>
+                <col style={{ width: "10%" }} />
+                <col style={{ width: "22%" }} />
+                <col style={{ width: "18%" }} />
+                <col style={{ width: "25%" }} />
+                <col style={{ width: "25%" }} />
+              </colgroup>
               <thead>
                 <tr>
                   <th>Metric</th>
@@ -737,7 +750,17 @@ const ExecutiveSummary = () => {
             </div>
           </div>
           <div className="es-panel es-panel-aa">
-            <table className="es-aa-table es-metric-table">
+            <table className="es-aa-table es-metric-table es-wallet-table">
+              <colgroup>
+                <col style={{ width: "12.5%" }} />
+                <col style={{ width: "12.5%" }} />
+                <col style={{ width: "12.5%" }} />
+                <col style={{ width: "12.5%" }} />
+                <col style={{ width: "12.5%" }} />
+                <col style={{ width: "12.5%" }} />
+                <col style={{ width: "12.5%" }} />
+                <col style={{ width: "12.5%" }} />
+              </colgroup>
               <thead>
                 <tr>
                   {walletCards.map((card) => (

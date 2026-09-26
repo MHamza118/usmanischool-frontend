@@ -3918,14 +3918,29 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                         Settlement Details
                       </h2>
                     </div>
-                    <div style={{ fontSize: "12px", color: "#000000", fontWeight: "bold", textAlign: "left", padding: "8px 0 0 16px", margin: 0, lineHeight: "1.4" }}>
-                      iPause verifies the TIMESTAMP was received with QR code as stated
+                    <div
+                      style={{
+                        height: "63px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: "12px",
+                        color: "#000000",
+                        fontWeight: "bold",
+                        textAlign: "center",
+                        padding: "0 16px",
+                        margin: 0,
+                        lineHeight: "1.4",
+                        boxSizing: "border-box",
+                      }}
+                    >
+                      iPAUSE CERTIFIES THAT THIS TRANSFER IS BASED ON THE FOLLOWING TIMESTAMP VERIFICATION
                     </div>
                     <div
                       style={{
                         borderBottom: "3px solid #fbbf24",
                         width: "100%",
-                        marginTop: "38px",
+                        marginTop: "0",
                         marginBottom: "16px",
                       }}
                     ></div>
@@ -5174,7 +5189,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           textTransform: "uppercase",
                         }}
                       >
-                        Publisher verifying the iPause QR code was rendered on CTV screen and provides the following data
+                        PUBLISHER VERIFIES THAT A TIMESTAMP WAS RENDERED PROVIDING THE FOLLOWING DATA
                       </div>
                     </div>
                   </div>
