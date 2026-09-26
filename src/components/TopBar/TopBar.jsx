@@ -349,6 +349,21 @@ const TopBar = ({
           </div>
           {activeTab === "conversions" && !breadcrumbOverride ? (
             <div className="breadcrumb-text breadcrumb-conversions">
+              <button
+                type="button"
+                className="breadcrumb-next"
+                onClick={() => {
+                  if (!setConversionsPage) return;
+                  setConversionsPage((prev) => {
+                    const current = prev || 1;
+                    const total = Math.max(1, conversionsTotalPages || 1);
+                    return current >= total ? 1 : current + 1;
+                  });
+                }}
+                aria-label="Next page"
+              >
+                <img src="/next.png" alt="Next" />
+              </button>
               <span className="breadcrumb-lastnm">
                 Last {conversionsPageCount} of {(conversionsTotalCount || todayScansCount).toLocaleString()}
               </span>

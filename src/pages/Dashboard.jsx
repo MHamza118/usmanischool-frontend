@@ -1726,11 +1726,29 @@ function Dashboard() {
     if (currentView === 'SETTLEMENT_DETAIL') {
       setOnBackCallback(() => () => setCurrentView('MAIN_TABLE'));
       setBreadcrumbOverride('Verification Overview');
+    } else if (activeTab === 'conversions') {
+      setOnBackCallback(
+        () => () => {
+          setConversionsPage((prev) => {
+            const current = prev || 1;
+            const total = Math.max(1, conversionsTotalPages || 1);
+            return current <= 1 ? total : current - 1;
+          });
+        },
+      );
+      setBreadcrumbOverride(null);
     } else {
       setOnBackCallback(null);
       setBreadcrumbOverride(null);
     }
-  }, [currentView, setOnBackCallback, setBreadcrumbOverride]);
+  }, [
+    currentView,
+    activeTab,
+    conversionsTotalPages,
+    setOnBackCallback,
+    setBreadcrumbOverride,
+    setConversionsPage,
+  ]);
 
   useEffect(() => {
     return () => {

@@ -60,6 +60,8 @@ const ConversionsMainTable = ({ scansData, inModal, onPageCountChange, onQrCodeC
     selectedDate,
     conversionsPage,
     setConversionsPage,
+    setConversionsTotalPages,
+    setConversionsTotalCount,
     setShowQRCodeVideoModal,
     setSelectedQRCodeId,
     setModalVideoSrc,
@@ -121,6 +123,26 @@ const ConversionsMainTable = ({ scansData, inModal, onPageCountChange, onQrCodeC
       onPageCountChange(paginatedScansTable.length);
     }
   }, [paginatedScansTable.length, onPageCountChange]);
+
+  useEffect(() => {
+    if (setConversionsTotalPages) {
+      setConversionsTotalPages(totalPages);
+    }
+    if (setConversionsTotalCount) {
+      setConversionsTotalCount(uniqueScansTable.length);
+    }
+    if (setConversionsPage && conversionsPage !== safePage) {
+      setConversionsPage(safePage);
+    }
+  }, [
+    totalPages,
+    safePage,
+    conversionsPage,
+    uniqueScansTable.length,
+    setConversionsTotalPages,
+    setConversionsTotalCount,
+    setConversionsPage,
+  ]);
 
   const handleQrCodeClick = (scan) => {
     const val = scan.qrCode || scan.qrId;
