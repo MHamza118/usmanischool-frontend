@@ -45,10 +45,12 @@ const TopBar = ({
             /* ignore */
           }
         }
-        const hasUnread = items.some((n) => !n.read);
-        const count = hasUnread ? 1 : 0;
+        const count = items.filter((n) => {
+          const id = n._id || n.id;
+          return !n.read && !readIds.has(id) && !readIds.has(String(id));
+        }).length;
         setUnreadNotificationCount(count);
-        setHasUnreadNotifications(hasUnread);
+        setHasUnreadNotifications(count > 0);
       } catch (err) {
         console.error("Failed to load unread notification count:", err);
       }

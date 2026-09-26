@@ -192,12 +192,12 @@ const MessageCenter = () => {
 
   useEffect(() => {
     if (isCompose || isIdle || loading) return;
-    const hasUnread = notifications.some((n) => {
+    const unreadCount = notifications.filter((n) => {
       const id = n._id || n.id;
       return !n.read && !readIds.has(id) && !readIds.has(String(id));
-    });
-    setHasUnreadNotifications(hasUnread);
-    setUnreadNotificationCount(hasUnread ? 1 : 0);
+    }).length;
+    setHasUnreadNotifications(unreadCount > 0);
+    setUnreadNotificationCount(unreadCount);
   }, [
     notifications,
     readIds,
@@ -222,7 +222,7 @@ const MessageCenter = () => {
       setDraft("");
       setMessageCenterSelectedMessage(null);
       setHasUnreadNotifications(true);
-      setUnreadNotificationCount(1);
+      setUnreadNotificationCount((c) => c + 1);
       if (created) {
         const createdId = created._id || created.id;
         setReadIds((prev) => {
