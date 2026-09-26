@@ -114,6 +114,7 @@ const PublisherIcon = ({ name, wide }) => {
 
 const WalletReconciliationContent = ({
   walletAccessVerified,
+  transferLocked = false,
   todayActivity,
   tubiStats,
   pendingVerification = 0,
@@ -276,6 +277,7 @@ const WalletReconciliationContent = ({
           {/* Secured Access — inline in the same row */}
           <SecuredAccessBlock
             walletAccessVerified={walletAccessVerified}
+            transferLocked={transferLocked}
             onAccessCodeVerified={onAccessCodeVerified}
             onManageFunds={onManageFunds}
             headingScale={headingScale}

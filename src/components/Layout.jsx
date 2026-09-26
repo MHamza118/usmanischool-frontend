@@ -3266,6 +3266,7 @@ const Layout = ({ children }) => {
                           walletAccessVerified={
                             walletReportData.walletAccessVerified
                           }
+                          transferLocked={walletReportData.transferLocked}
                           inModal={true}
                           beginningBalance={walletReportData.beginningBalance}
                           todayActivity={walletReportData.todayActivity}

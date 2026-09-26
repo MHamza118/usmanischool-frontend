@@ -118,6 +118,32 @@
     margin: -6px 0 0;
 }
 
+.wallet-access-boxes {
+    position: relative;
+}
+
+.wallet-transfer-locked-arrow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+    height: 14px;
+}
+
+.wallet-transfer-locked-label {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.wallet-access-shell.is-locked {
+    cursor: default;
+}
+
 .scope-icon {
     width: 40px;
     height: 40px;

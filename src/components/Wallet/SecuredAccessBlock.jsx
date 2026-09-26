@@ -2,6 +2,7 @@ import React, { useState, useRef } from "react";
 
 export default function SecuredAccessBlock({
   walletAccessVerified,
+  transferLocked = false,
   onAccessCodeVerified,
   onManageFunds,
   headingScale = 1,
@@ -11,6 +12,7 @@ export default function SecuredAccessBlock({
   const accessInputRefs = useRef([]);
 
   const handleAccessDigitChange = (idx, val) => {
+    if (transferLocked) return;
     const digit = val.replace(/\D/g, "").slice(-1);
     setAccessDigits((prev) => {
       const next = [...prev];
@@ -22,12 +24,14 @@ export default function SecuredAccessBlock({
   };
 
   const handleAccessDigitKeyDown = (idx, e) => {
+    if (transferLocked) return;
     if (e.key === "Backspace" && !accessDigits[idx] && idx > 0) {
       accessInputRefs.current[idx - 1]?.focus();
     }
   };
 
   const handleAccessSubmit = () => {
+    if (transferLocked) return;
     const code = accessDigits.join("");
     if (code === "12345") {
       setAccessError("");
@@ -38,19 +42,34 @@ export default function SecuredAccessBlock({
   };
 
   const s = headingScale;
+  const showVerified = walletAccessVerified && !transferLocked;
+  const titleColor = transferLocked
+    ? "#ffffff"
+    : showVerified
+      ? "#63cc27"
+      : accessError
+        ? "#ff0000"
+        : "#ffffff";
+  const titleText = transferLocked
+    ? "ACCESS CODE"
+    : showVerified
+      ? "ACCESS VERIFIED"
+      : accessError
+        ? "ACCESS DENIED"
+        : "ACCESS CODE";
 
   return (
     <div className="secured-content">
       <div
-        className="wallet-access-shell"
+        className={`wallet-access-shell${transferLocked ? " is-locked" : ""}`}
         onClick={() => {
-          if (walletAccessVerified && onManageFunds) onManageFunds();
+          if (showVerified && onManageFunds) onManageFunds();
         }}
         style={{
           height: `${80 * s}px`,
           width: `${248 * s}px`,
           maxWidth: "100%",
-          cursor: walletAccessVerified ? "pointer" : "default",
+          cursor: showVerified ? "pointer" : "default",
         }}
       >
         <div
@@ -59,42 +78,39 @@ export default function SecuredAccessBlock({
         >
           <div
             style={{
-              color: walletAccessVerified
-                ? "#63cc27"
-                : accessError
-                  ? "#ff0000"
-                  : "#ffffff",
+              color: titleColor,
               fontSize: `${Math.max(7, 10 * s)}px`,
               fontWeight: "700",
               letterSpacing: "0.04em",
             }}
           >
-            {walletAccessVerified
-              ? "ACCESS VERIFIED"
-              : accessError
-                ? "ACCESS DENIED"
-                : "ACCESS CODE"}
+            {titleText}
           </div>
-          <div style={{ display: "flex", gap: `${4 * s}px` }}>
+          <div
+            className="wallet-access-boxes"
+            style={{ display: "flex", gap: `${4 * s}px`, position: "relative" }}
+          >
             {[0, 1, 2, 3, 4].map((i) => (
               <input
                 key={i}
                 ref={(el) => {
                   accessInputRefs.current[i] = el;
                 }}
-                value={accessDigits[i] || ""}
+                value={transferLocked ? "" : accessDigits[i] || ""}
                 onChange={(e) => handleAccessDigitChange(i, e.target.value)}
                 onKeyDown={(e) => handleAccessDigitKeyDown(i, e)}
                 maxLength={1}
                 inputMode="numeric"
-                disabled={walletAccessVerified}
+                disabled={showVerified || transferLocked}
                 style={{
                   width: `${22 * s}px`,
                   height: `${18 * s}px`,
                   textAlign: "center",
                   fontSize: `${Math.max(10, 13 * s)}px`,
                   fontWeight: "bold",
-                  border: `1px solid ${accessError ? "#ff0000" : "#dbeafe"}`,
+                  border: `1px solid ${
+                    accessError && !transferLocked ? "#ff0000" : "#dbeafe"
+                  }`,
                   borderRadius: "3px",
                   backgroundColor: "#ffffff",
                   color: "#000000",
@@ -103,8 +119,47 @@ export default function SecuredAccessBlock({
                 }}
               />
             ))}
+            {transferLocked && (
+              <div className="wallet-transfer-locked-arrow" aria-hidden="true">
+                <svg viewBox="0 0 120 16" width="100%" height="14" preserveAspectRatio="none">
+                  <path
+                    d="M8 8 H112"
+                    stroke="#e10600"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M8 8 L16 3 M8 8 L16 13"
+                    stroke="#e10600"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                  <path
+                    d="M112 8 L104 3 M112 8 L104 13"
+                    stroke="#e10600"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                </svg>
+              </div>
+            )}
           </div>
-          {walletAccessVerified ? (
+          {transferLocked ? (
+            <div
+              className="wallet-transfer-locked-label"
+              style={{
+                color: "#ffffff",
+                fontSize: `${Math.max(5, 8 * s)}px`,
+                fontWeight: "700",
+                letterSpacing: "0.02em",
+                lineHeight: 1.2,
+              }}
+            >
+              Transfer Complete & Locked
+            </div>
+          ) : showVerified ? (
             <div
               onClick={() => {
                 if (onManageFunds) onManageFunds();

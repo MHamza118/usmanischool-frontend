@@ -48,6 +48,7 @@ export default function Navbar() {
     sessionStorage.removeItem("ipauseads-wallet-access-verified");
     sessionStorage.removeItem("ipauseads-review-transfer-verified");
     sessionStorage.removeItem("ipauseads-addfunds-verified");
+    sessionStorage.removeItem("ipauseads-transfer-locked");
     navigate("/login");
   };
 

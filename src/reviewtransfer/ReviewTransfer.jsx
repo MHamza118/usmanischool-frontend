@@ -428,6 +428,11 @@ export default function ReviewTransfer() {
           "ipauseads-completed-transfers",
           JSON.stringify(existing),
         );
+        try {
+          sessionStorage.setItem("ipauseads-transfer-locked", "true");
+        } catch {
+          // ignore storage errors
+        }
       } catch {
         // ignore storage errors
       }

@@ -135,6 +135,7 @@ export default function WalletActivity() {
   } = useContext(QueueContext);
   const navigate = useNavigate();
   const WALLET_ACCESS_STORAGE_KEY = "ipauseads-wallet-access-verified";
+  const TRANSFER_LOCKED_STORAGE_KEY = "ipauseads-transfer-locked";
   const ADFUNDS_STORAGE_KEY = "ipauseads-addfunds-selection";
   const RATES_STORAGE_KEY = "ipauseads-wallet-rates";
   const CPVC_STORAGE_KEY = "ipauseads-wallet-cpcv";
@@ -171,6 +172,13 @@ export default function WalletActivity() {
       return false;
     }
   });
+  const [transferLocked, setTransferLocked] = useState(() => {
+    try {
+      return sessionStorage.getItem(TRANSFER_LOCKED_STORAGE_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
   const [editableRates, setEditableRates] = useState(() => loadJson(RATES_STORAGE_KEY));
   const [editableCpcv, setEditableCpcv] = useState(() => loadJson(CPVC_STORAGE_KEY));
 
@@ -191,6 +199,21 @@ export default function WalletActivity() {
 
   useEffect(() => {
     fetchWalletData();
+  }, []);
+
+  useEffect(() => {
+    const syncTransferLock = () => {
+      try {
+        setTransferLocked(
+          sessionStorage.getItem(TRANSFER_LOCKED_STORAGE_KEY) === "true",
+        );
+      } catch {
+        // ignore
+      }
+    };
+    syncTransferLock();
+    window.addEventListener("focus", syncTransferLock);
+    return () => window.removeEventListener("focus", syncTransferLock);
   }, []);
 
   useEffect(() => {
@@ -521,6 +544,7 @@ export default function WalletActivity() {
       wallet,
       transactions,
       walletAccessVerified,
+      transferLocked,
       beginningBalance,
       todayActivity,
       endBalance,
@@ -532,6 +556,7 @@ export default function WalletActivity() {
     wallet,
     transactions,
     walletAccessVerified,
+    transferLocked,
     beginningBalance,
     todayActivity,
     endBalance,
@@ -594,6 +619,7 @@ export default function WalletActivity() {
     <>
       <WalletReconciliationContent
         walletAccessVerified={walletAccessVerified}
+        transferLocked={transferLocked}
         todayActivity={todayActivity}
         tubiStats={tubiStats}
         pendingVerification={pendingVerification}
