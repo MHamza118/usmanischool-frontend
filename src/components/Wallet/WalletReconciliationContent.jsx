@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import SecuredAccessBlock from "./SecuredAccessBlock";
 import { Eye } from "lucide-react";
 import "../../pages/WalletActivity.css";
@@ -130,6 +131,7 @@ const WalletReconciliationContent = ({
   inModal = false,
 }) => {
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  const [headingTip, setHeadingTip] = useState(null);
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
@@ -171,14 +173,55 @@ const WalletReconciliationContent = ({
 
   const statCards = [
     { id: "publishers", line1: "TOTAL", line2: "PUBLISHERS", value: totalPublishers.toLocaleString() },
-    { id: "pause", line1: "TOTAL", line2: "PAUSE OPPORTUNITIES", value: totalPauseOpportunities },
-    { id: "verified", line1: "TOTAL", line2: "VERIFIED CONVERSIONS", value: totalVerified.toLocaleString() },
+    {
+      id: "pause",
+      line1: "TOTAL",
+      line2: "PAUSE OPPORTUNITIES",
+      value: totalPauseOpportunities,
+      tipTitle: "TOTAL PAUSE OPPORTUNITIES",
+      tipBody: "The total number of eligible pauses made available by all publishers",
+    },
+    {
+      id: "verified",
+      line1: "TOTAL",
+      line2: "VERIFIED CONVERSIONS",
+      value: totalVerified.toLocaleString(),
+      tipTitle: "TOTAL VERIFIED CONVERSIONS",
+      tipBody: "The total number of conversions verified to date updated in real time",
+    },
     { id: "fraud", line1: "TOTAL", line2: "FRAUD DETECTED", value: totalFraud.toLocaleString() },
     { id: "today", line1: "TODAY'S", line2: "ACTIVITY", value: todayActivity },
     { id: "pending", line1: "PENDING", line2: "VERIFICATIONS", value: pendingVerification.toLocaleString() },
-    { id: "convrate", line1: "AVERAGE", line2: "CONVERSION RATE", value: avgConversionRate },
-    { id: "cpvc", line1: "AVERAGE", line2: "CPVC", value: avgCpvc },
+    {
+      id: "convrate",
+      line1: "AVERAGE",
+      line2: "CONVERSION RATE",
+      value: avgConversionRate,
+      tipTitle: "AVERAGE CONVERSION RATE",
+      tipBody:
+        "The percentage of pause opportunities that resulted in verified conversions across all publishers.",
+    },
+    {
+      id: "cpvc",
+      line1: "AVERAGE",
+      line2: "CPVC",
+      value: avgCpvc,
+      tipTitle: "AVERAGE CPVC (COST PER VERIFIED CONVERSION)",
+      tipBody:
+        "The average amount brands pay per verified conversions shared among publishers, iPause, and agencies",
+    },
   ];
+
+  const showHeadingTip = (e, card) => {
+    if (!card.tipTitle || !card.tipBody) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    setHeadingTip({
+      title: card.tipTitle,
+      body: card.tipBody,
+      top: rect.bottom + 8,
+      left: rect.left + rect.width / 2,
+    });
+  };
 
   return (
     <>
@@ -218,7 +261,10 @@ const WalletReconciliationContent = ({
                     flexDirection: "column",
                     alignItems: "center",
                     marginBottom: `${4 * headingScale}px`,
+                    cursor: card.tipTitle ? "help" : "default",
                   }}
+                  onMouseEnter={(e) => showHeadingTip(e, card)}
+                  onMouseLeave={() => setHeadingTip(null)}
                 >
                   <div
                     style={{
@@ -284,6 +330,19 @@ const WalletReconciliationContent = ({
           />
         </div>
       </div>
+
+      {headingTip &&
+        createPortal(
+          <div
+            className="wallet-heading-tooltip"
+            role="tooltip"
+            style={{ top: headingTip.top, left: headingTip.left }}
+          >
+            <div className="wallet-heading-tooltip-title">{headingTip.title}</div>
+            <div className="wallet-heading-tooltip-body">{headingTip.body}</div>
+          </div>,
+          document.body
+        )}
 
       {/* Yellow Divider */}
       <div className="yellow-divider"></div>

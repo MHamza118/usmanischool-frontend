@@ -1,4 +1,5 @@
 import React, { useState, useRef } from "react";
+import { createPortal } from "react-dom";
 
 export default function SecuredAccessBlock({
   walletAccessVerified,
@@ -9,6 +10,7 @@ export default function SecuredAccessBlock({
 }) {
   const [accessDigits, setAccessDigits] = useState(["", "", "", "", ""]);
   const [accessError, setAccessError] = useState("");
+  const [accessTip, setAccessTip] = useState(null);
   const accessInputRefs = useRef([]);
 
   const handleAccessDigitChange = (idx, val) => {
@@ -41,6 +43,14 @@ export default function SecuredAccessBlock({
     }
   };
 
+  const showAccessTip = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setAccessTip({
+      top: rect.bottom + 8,
+      left: rect.left + rect.width / 2,
+    });
+  };
+
   const s = headingScale;
   const showVerified = walletAccessVerified && !transferLocked;
   const titleColor = transferLocked
@@ -65,6 +75,8 @@ export default function SecuredAccessBlock({
         onClick={() => {
           if (showVerified && onManageFunds) onManageFunds();
         }}
+        onMouseEnter={showAccessTip}
+        onMouseLeave={() => setAccessTip(null)}
         style={{
           height: `${80 * s}px`,
           width: `${248 * s}px`,
@@ -195,6 +207,22 @@ export default function SecuredAccessBlock({
           )}
         </div>
       </div>
+      {accessTip &&
+        createPortal(
+          <div
+            className="wallet-heading-tooltip"
+            role="tooltip"
+            style={{ top: accessTip.top, left: accessTip.left }}
+          >
+            <div className="wallet-heading-tooltip-title">
+              WALLET ACCESS VERIFICATION
+            </div>
+            <div className="wallet-heading-tooltip-body">
+              Verifies a brand representative before a wallet transfer
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
