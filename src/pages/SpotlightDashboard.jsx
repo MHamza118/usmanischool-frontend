@@ -1,8 +1,24 @@
 // src/pages/SpotlightDashboard.jsx
 import React, { useEffect, useState, useContext } from 'react';
+import { createPortal } from 'react-dom';
 import api from '../services/api';
 import './SpotlightDashboard.css';
 import { QueueContext } from '../context/QueueContext';
+
+const METRIC_TIPS = {
+  a2ar: {
+    title: 'Attention-to-Action Rate (A2AR)',
+    body: 'Measures the percentage of a QR opportunities a viewer converts following exposure to the QR code.',
+  },
+  arv: {
+    title: 'Attention Response Velocity (ARV)',
+    body: 'Measures the immediacy of viewer response speed at which attention becomes action',
+  },
+  aci: {
+    title: 'Attention Composite Index (ACI)',
+    body: 'Combines the results from both the A2AR and ARV that provides a composite assessment of the quality of the attention.',
+  },
+};
 
 export default function SpotlightDashboard() {
   const { setActiveTab, setSpotlightReportData, setOnBackCallback, setSelectedMetric: setContextSelectedMetric, selectedDate, totalScansCount, setTotalScansCount, todayScansCount } = useContext(QueueContext);
@@ -18,6 +34,19 @@ export default function SpotlightDashboard() {
   const [publishers, setPublishers] = useState([]);
   const [timePeriod, setTimePeriod] = useState('7days');
   const [selectedMetric, setSelectedMetric] = useState(null);
+  const [metricTip, setMetricTip] = useState(null);
+
+  const showMetricTip = (e, key) => {
+    const tip = METRIC_TIPS[key];
+    if (!tip) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    setMetricTip({
+      title: tip.title,
+      body: tip.body,
+      top: rect.bottom + 8,
+      left: rect.left + rect.width / 2,
+    });
+  };
 
   // Metric details configuration
   const metricDetails = {
@@ -291,7 +320,13 @@ export default function SpotlightDashboard() {
           <tbody>
             <tr>
               <td className="metric-name">A2AR</td>
-              <td className="metric-description">Attention to Action Rate</td>
+              <td
+                className="metric-description metric-description-tip"
+                onMouseEnter={(e) => showMetricTip(e, 'a2ar')}
+                onMouseLeave={() => setMetricTip(null)}
+              >
+                Attention to Action Rate
+              </td>
 
               <td className="metric-performance">
                 <span className="performance-badge">
@@ -306,7 +341,13 @@ export default function SpotlightDashboard() {
             </tr>
             <tr>
               <td className="metric-name">ARV</td>
-              <td className="metric-description">Attention Response Velocity</td>
+              <td
+                className="metric-description metric-description-tip"
+                onMouseEnter={(e) => showMetricTip(e, 'arv')}
+                onMouseLeave={() => setMetricTip(null)}
+              >
+                Attention Response Velocity
+              </td>
 
               <td className="metric-performance">
                 <span className="performance-badge">
@@ -321,7 +362,13 @@ export default function SpotlightDashboard() {
             </tr>
             <tr>
               <td className="metric-name">ACI</td>
-              <td className="metric-description">Attention Composite Index</td>
+              <td
+                className="metric-description metric-description-tip"
+                onMouseEnter={(e) => showMetricTip(e, 'aci')}
+                onMouseLeave={() => setMetricTip(null)}
+              >
+                Attention Composite Index
+              </td>
 
               <td className="metric-performance">
                 <span className="performance-badge">
@@ -342,6 +389,18 @@ export default function SpotlightDashboard() {
           <p>Provides three metrics on attention performance in relation to QR code conversions</p>
         </div>
       </div>
+      {metricTip &&
+        createPortal(
+          <div
+            className="spotlight-metric-tooltip"
+            role="tooltip"
+            style={{ top: metricTip.top, left: metricTip.left }}
+          >
+            <div className="spotlight-metric-tooltip-title">{metricTip.title}</div>
+            <div className="spotlight-metric-tooltip-body">{metricTip.body}</div>
+          </div>,
+          document.body
+        )}
       {/* Moment Details Modal */}
       {selectedMoment && (
         <div className="modal-overlay" onClick={() => setSelectedMoment(null)}>

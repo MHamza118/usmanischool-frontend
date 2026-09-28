@@ -39,7 +39,7 @@ const TopBar = ({
 
   useEffect(() => {
     setHoverTip(null);
-  }, [currentView, activeTab, location.pathname, breadcrumbOverride]);
+  }, [currentView, activeTab, location.pathname, breadcrumbOverride, selectedMetric]);
 
   useEffect(() => {
     const loadUnreadCount = async () => {
@@ -428,15 +428,34 @@ const TopBar = ({
               }}
             >
               {breadcrumbText && (
-                <span style={{
-                  fontSize: (breadcrumbOverride || activeTab !== "conversions") ? "clamp(16px, 2.5vw, 20px)" : "clamp(11px, 1.8vw, 13px)",
-                  fontWeight: "700",
-                  color: isPlainBlueTitle ? "#1b4e7e" : "#ffffff",
-                  letterSpacing: breadcrumbText === "Ledger Overview" ? "0.3px" : "0.5px",
-                  lineHeight: 1.2,
-                  backgroundColor: isPlainBlueTitle ? "transparent" : "#a0a6ad",
-                  padding: isPlainBlueTitle ? "0" : "10px 22px",
-                }}>
+                <span
+                  style={{
+                    fontSize: (breadcrumbOverride || activeTab !== "conversions") ? "clamp(16px, 2.5vw, 20px)" : "clamp(11px, 1.8vw, 13px)",
+                    fontWeight: "700",
+                    color: isPlainBlueTitle ? "#1b4e7e" : "#ffffff",
+                    letterSpacing: breadcrumbText === "Ledger Overview" ? "0.3px" : "0.5px",
+                    lineHeight: 1.2,
+                    backgroundColor: isPlainBlueTitle ? "transparent" : "#a0a6ad",
+                    padding: isPlainBlueTitle ? "0" : "10px 22px",
+                    cursor:
+                      breadcrumbText === "Attention Assurance" ? "help" : "default",
+                  }}
+                  onMouseEnter={
+                    breadcrumbText === "Attention Assurance"
+                      ? (e) =>
+                          showDetailTip(
+                            e,
+                            "Attention Assurance",
+                            "Provides three metrics on attention performance in relation to QR code conversions"
+                          )
+                      : undefined
+                  }
+                  onMouseLeave={
+                    breadcrumbText === "Attention Assurance"
+                      ? () => setHoverTip(null)
+                      : undefined
+                  }
+                >
                   {breadcrumbText}
                 </span>
               )}
