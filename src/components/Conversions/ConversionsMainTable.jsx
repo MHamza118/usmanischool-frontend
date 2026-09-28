@@ -1,4 +1,5 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { QueueContext } from "../../context/QueueContext";
 import qrCodeIdVideo from "../../assets/qrcodeid.mp4";
 import stbks001SVideo from "../../assets/stbsk-001(S).mp4";
@@ -12,6 +13,7 @@ import tacobellVideo from "../../assets/tacobell.mp4";
 import sourpatchVideo from "../../assets/sourpatch001.mp4";
 import bigelowVideo from "../../assets/bigelow001.mp4";
 import dairyqueenVideo from "../../assets/dairyqueen001.mp4";
+import "./ConversionsMainTable.css";
 
 const resolveVideoSrc = (qrCode) => {
   const id = (qrCode || "").toString().toLowerCase().trim();
@@ -55,6 +57,41 @@ const getDeviceCategory = (scan) => {
 
 const ITEMS_PER_PAGE = 10;
 
+const COLUMN_TIPS = {
+  TIMESTAMP: {
+    title: "TIMESTAMP",
+    body: "The exact date and time a QR scan occurred , recorded for verification",
+  },
+  "QR SCAN ID": {
+    title: "QR SCAN ID",
+    body: "View the iVPP Micro-Com video that was Timestamped",
+  },
+  "PAUSE DEVICE": {
+    title: "PAUSE DEVICE",
+    body: "The device where the pause ad was shown CTV, Mobile or Laptop",
+  },
+  "VERIFIED CONVERSIONS": {
+    title: "VERIFIED CONVERSION",
+    body: "Each QR response is matched to the publisher's timestamp, identified by program, device, location and fraud detection",
+  },
+  SETTLEMENT: {
+    title: "SETTLEMENT",
+    body: "Shows the verified timestamp, CPVC amount, payment status, and transfer date",
+  },
+};
+
+const TABLE_HEADERS = [
+  "DATE",
+  "TIME",
+  "TIMESTAMP",
+  "PUBLISHER",
+  "PROGRAM",
+  "QR SCAN ID",
+  "PAUSE DEVICE",
+  "VERIFIED CONVERSIONS",
+  "SETTLEMENT",
+];
+
 const ConversionsMainTable = ({ scansData, inModal, onPageCountChange, onQrCodeClick, onViewVerified, onViewSettlement }) => {
   const {
     selectedDate,
@@ -66,6 +103,7 @@ const ConversionsMainTable = ({ scansData, inModal, onPageCountChange, onQrCodeC
     setSelectedQRCodeId,
     setModalVideoSrc,
   } = useContext(QueueContext);
+  const [activeTip, setActiveTip] = useState(null);
 
   const s = inModal ? 0.82 : 1;
   const headerStyleTable = {
@@ -156,6 +194,18 @@ const ConversionsMainTable = ({ scansData, inModal, onPageCountChange, onQrCodeC
     if (setShowQRCodeVideoModal) setShowQRCodeVideoModal(true);
   };
 
+  const showHeaderTip = (e, label) => {
+    const tip = COLUMN_TIPS[label];
+    if (!tip) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    setActiveTip({
+      title: tip.title,
+      body: tip.body,
+      top: rect.bottom + 8,
+      left: rect.left + rect.width / 2,
+    });
+  };
+
   return (
     <div style={{ height: inModal ? "auto" : "100%", display: "flex", flexDirection: "column" }}>
       <div style={{ flex: "1", overflowY: "auto", padding: inModal ? "0" : "0 20px", paddingBottom: inModal ? "0" : "80px" }}>
@@ -179,15 +229,22 @@ const ConversionsMainTable = ({ scansData, inModal, onPageCountChange, onQrCodeC
               </colgroup>
               <thead>
                 <tr>
-                  <th style={headerStyleTable}>DATE</th>
-                  <th style={headerStyleTable}>TIME</th>
-                  <th style={headerStyleTable}>TIMESTAMP</th>
-                  <th style={headerStyleTable}>PUBLISHER</th>
-                  <th style={headerStyleTable}>PROGRAM</th>
-                  <th style={headerStyleTable}>QR CODE ID</th>
-                  <th style={headerStyleTable}>PAUSE DEVICE</th>
-                  <th style={headerStyleTable}>VERIFIED CONVERSIONS</th>
-                  <th style={headerStyleTable}>SETTLEMENT</th>
+                  {TABLE_HEADERS.map((label) => {
+                    const hasTip = Boolean(COLUMN_TIPS[label]);
+                    return (
+                      <th
+                        key={label}
+                        style={{
+                          ...headerStyleTable,
+                          cursor: hasTip ? "help" : "default",
+                        }}
+                        onMouseEnter={hasTip ? (e) => showHeaderTip(e, label) : undefined}
+                        onMouseLeave={hasTip ? () => setActiveTip(null) : undefined}
+                      >
+                        {label}
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody>
@@ -230,6 +287,18 @@ const ConversionsMainTable = ({ scansData, inModal, onPageCountChange, onQrCodeC
           )}
         </div>
       </div>
+      {activeTip &&
+        createPortal(
+          <div
+            className="conversions-col-tooltip"
+            role="tooltip"
+            style={{ top: activeTip.top, left: activeTip.left }}
+          >
+            <div className="conversions-col-tooltip-title">{activeTip.title}</div>
+            <div className="conversions-col-tooltip-body">{activeTip.body}</div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

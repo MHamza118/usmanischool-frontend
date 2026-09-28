@@ -1614,6 +1614,7 @@ function Dashboard() {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [viewMonth, setViewMonth] = useState((selectedDate || new Date()).getMonth());
   const [viewYear, setViewYear] = useState((selectedDate || new Date()).getFullYear());
+  const [targetedSearchTip, setTargetedSearchTip] = useState(null);
   const todayCalendar = new Date();
 
   const calendarDays = (() => {
@@ -2928,10 +2929,68 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   color: "#000000",
                                   fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                                   padding: "4px 0 10px",
+                                  cursor: "help",
+                                  width: "fit-content",
                                 }}
+                                onMouseEnter={(e) => {
+                                  const rect = e.currentTarget.getBoundingClientRect();
+                                  setTargetedSearchTip({
+                                    top: rect.bottom + 8,
+                                    left: rect.left + rect.width / 2,
+                                  });
+                                }}
+                                onMouseLeave={() => setTargetedSearchTip(null)}
                               >
                                 Targeted Search
                               </div>
+                              {targetedSearchTip &&
+                                createPortal(
+                                  <div
+                                    role="tooltip"
+                                    style={{
+                                      position: "fixed",
+                                      top: targetedSearchTip.top,
+                                      left: targetedSearchTip.left,
+                                      transform: "translateX(-50%)",
+                                      width: "max-content",
+                                      maxWidth: "300px",
+                                      background: "#c1e5f5",
+                                      color: "#0f172a",
+                                      border: "1px solid #000000",
+                                      padding: "10px 12px",
+                                      pointerEvents: "none",
+                                      zIndex: 10000,
+                                      textAlign: "center",
+                                      whiteSpace: "normal",
+                                      boxShadow: "0 4px 14px rgba(15, 23, 42, 0.18)",
+                                      fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    }}
+                                  >
+                                    <div
+                                      style={{
+                                        fontSize: "12px",
+                                        fontWeight: "700",
+                                        textTransform: "uppercase",
+                                        color: "#0f172a",
+                                        lineHeight: 1.3,
+                                        marginBottom: "4px",
+                                      }}
+                                    >
+                                      TARGETED SEARCH
+                                    </div>
+                                    <div
+                                      style={{
+                                        fontSize: "12px",
+                                        fontWeight: "400",
+                                        color: "#1e293b",
+                                        lineHeight: 1.35,
+                                      }}
+                                    >
+                                      Allows you search and filter reports by day, time, program and  QR scan ID,
+                                    </div>
+                                  </div>,
+                                  document.body
+                                )}
                               <div
                                 ref={calendarTriggerRef}
                                 style={{ display: "flex", alignItems: "center", gap: "12px" }}
@@ -3044,7 +3103,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                     padding: "2px 10px",
                                   }}
                                 >
-                                  QR Code ID
+                                  QR SCAN ID
                                 </div>
                                 {renderMultiSelectDropdown("qrCodeDropdown", selectedQrCodes, setSelectedQrCodes, ["All QR Codes", ...qrCodesList], "All QR Codes", "")}
                               </div>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate, useLocation } from "react-router-dom";
 import api from "../../services/api";
 import { QueueContext } from "../../context/QueueContext";
@@ -18,12 +19,27 @@ const TopBar = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, unreadNotificationCount, setUnreadNotificationCount, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, todayScansCount, conversionsTotalCount, setCurrentView } = useContext(QueueContext);
+  const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, unreadNotificationCount, setUnreadNotificationCount, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, todayScansCount, conversionsTotalCount, setCurrentView, currentView } = useContext(QueueContext);
   const today = new Date();
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+  const [hoverTip, setHoverTip] = useState(null);
   const calendarRef = useRef(null);
   const READ_KEY = "messageCenterReadIds";
+
+  const showDetailTip = (e, title, body) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setHoverTip({
+      title,
+      body,
+      top: rect.top - 8,
+      left: rect.left + rect.width / 2,
+    });
+  };
+
+  useEffect(() => {
+    setHoverTip(null);
+  }, [currentView, activeTab, location.pathname, breadcrumbOverride]);
 
   useEffect(() => {
     const loadUnreadCount = async () => {
@@ -384,7 +400,18 @@ const TopBar = ({
               <button
                 type="button"
                 className="breadcrumb-search1"
-                onClick={() => setCurrentView("SETTLEMENT_DETAIL")}
+                onClick={() => {
+                  setHoverTip(null);
+                  setCurrentView("SETTLEMENT_DETAIL");
+                }}
+                onMouseEnter={(e) =>
+                  showDetailTip(
+                    e,
+                    "SEARCH",
+                    "Search view and filter all Timestamps for the day"
+                  )
+                }
+                onMouseLeave={() => setHoverTip(null)}
                 aria-label="Search"
               >
                 <img src="/search1.png" alt="Search" />
@@ -430,7 +457,27 @@ const TopBar = ({
             <button className="breadcrumb-btn back-btn" onClick={handleBack} aria-label="Back">
               <img src="/back.png" alt="Back" className="breadcrumb-btn-img" />
             </button>
-            <button className="breadcrumb-btn queue-btn" onClick={onQueueClick} aria-label="Add to Report">
+            <button
+              className="breadcrumb-btn queue-btn"
+              onClick={(e) => {
+                setHoverTip(null);
+                if (onQueueClick) onQueueClick(e);
+              }}
+              onMouseEnter={
+                activeTab === "conversions"
+                  ? (e) =>
+                      showDetailTip(
+                        e,
+                        "ADD TO REPORT",
+                        "Captures this screen as a printable image for your custom report"
+                      )
+                  : undefined
+              }
+              onMouseLeave={
+                activeTab === "conversions" ? () => setHoverTip(null) : undefined
+              }
+              aria-label="Add to Report"
+            >
               <img src="/addtoreport.png" alt="Add to Report" className="breadcrumb-btn-img" />
             </button>
             </div>
@@ -496,6 +543,18 @@ const TopBar = ({
           </div>
         </div>
       </div>
+      {hoverTip &&
+        createPortal(
+          <div
+            className="breadcrumb-tooltip-portal"
+            role="tooltip"
+            style={{ top: hoverTip.top, left: hoverTip.left }}
+          >
+            <div className="breadcrumb-tooltip-portal-title">{hoverTip.title}</div>
+            <div className="breadcrumb-tooltip-portal-body">{hoverTip.body}</div>
+          </div>,
+          document.body
+        )}
     </>
   );
 };

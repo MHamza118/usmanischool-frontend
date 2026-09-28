@@ -496,6 +496,7 @@
     display: flex;
     align-items: center;
     flex-shrink: 0;
+    position: relative;
 }
 
 .breadcrumb-search1 img {
@@ -559,6 +560,94 @@
 .breadcrumb-tip:hover .breadcrumb-tooltip {
     opacity: 1;
     visibility: visible;
+}
+
+.breadcrumb-tooltip-detail {
+    background: #c1e5f5;
+    color: #0f172a;
+    border: 1px solid #000000;
+    padding: 10px 12px;
+    max-width: 260px;
+    white-space: normal;
+    text-align: center;
+    font-weight: 400;
+    letter-spacing: normal;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.breadcrumb-tooltip-detail-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #0f172a;
+    line-height: 1.3;
+}
+
+.breadcrumb-tooltip-detail-body {
+    font-size: 12px;
+    font-weight: 400;
+    color: #1e293b;
+    line-height: 1.35;
+    text-transform: none;
+}
+
+.breadcrumb-tooltip-portal {
+    position: fixed;
+    transform: translate(-50%, -100%);
+    width: max-content;
+    max-width: 280px;
+    background: #c1e5f5;
+    color: #0f172a;
+    border: 1px solid #000000;
+    padding: 10px 12px;
+    pointer-events: none;
+    z-index: 10000;
+    text-align: center;
+    white-space: normal;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+}
+
+.breadcrumb-tooltip-portal-title {
+    font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #0f172a;
+    line-height: 1.3;
+    margin-bottom: 4px;
+}
+
+.breadcrumb-tooltip-portal-body {
+    font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    color: #1e293b;
+    line-height: 1.35;
+}
+
+.breadcrumb-btn.breadcrumb-tip {
+    position: relative;
+}
+
+.breadcrumb-btn .breadcrumb-tooltip-detail,
+.breadcrumb-btn .breadcrumb-tooltip-detail-title,
+.breadcrumb-btn .breadcrumb-tooltip-detail-body {
+    font-size: 12px;
+}
+
+.breadcrumb-btn .breadcrumb-tooltip-detail-title {
+    font-weight: 700;
+}
+
+.breadcrumb-btn .breadcrumb-tooltip-detail-body {
+    font-weight: 400;
+}
+
+.breadcrumb-tooltip-add-report {
+    max-width: 270px;
+    bottom: calc(100% + 6px);
 }
 
 .breadcrumb-tooltip-end {
