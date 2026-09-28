@@ -15,6 +15,14 @@
     overflow: hidden;
 }
 
+.topbar.topbar-dashboard {
+    background-color: #112c4e;
+}
+
+.topbar.topbar-dashboard .topbar-bg-video {
+    display: none;
+}
+
 .topbar-bg-video {
     position: absolute;
     inset: 0;
@@ -201,6 +209,20 @@
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
+    overflow: visible;
+}
+
+.breadcrumb-toggle-btn.breadcrumb-tip,
+.breadcrumb-search-tip {
+    position: relative;
+    overflow: visible;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.breadcrumb-search-tip .breadcrumb-tooltip {
+    bottom: calc(100% + 6px);
 }
 
 .breadcrumb-asterisk {

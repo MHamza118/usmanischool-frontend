@@ -218,12 +218,16 @@ const TopBar = ({
     activeTab === "wallet" ||
     breadcrumbText === "Ledger Overview";
 
+  const isDashboardPage = location.pathname === "/dashboard";
+
   return (
     <>
-      <header className="topbar">
-        <video className="topbar-bg-video" autoPlay loop muted playsInline>
-          <source src="/background.mp4" type="video/mp4" />
-        </video>
+      <header className={`topbar${isDashboardPage ? " topbar-dashboard" : ""}`}>
+        {!isDashboardPage && (
+          <video className="topbar-bg-video" autoPlay loop muted playsInline>
+            <source src="/background.mp4" type="video/mp4" />
+          </video>
+        )}
         <div className="topbar-left">
           <div className="topbar-logo-text">
             <img
@@ -296,19 +300,28 @@ const TopBar = ({
           }}
         >
           <div className="breadcrumb-left-controls">
-            <button className="breadcrumb-toggle-btn" onClick={onToggleSidebar}>
+            <button
+              type="button"
+              className="breadcrumb-toggle-btn breadcrumb-tip"
+              onClick={onToggleSidebar}
+            >
               <img src="/menu.png" alt="Menu" className="breadcrumb-toggle-img" />
+              <span className="breadcrumb-tooltip">LEDGER MENU</span>
             </button>
             <div className="breadcrumb-date-wrapper" ref={calendarRef}>
               <button
+                type="button"
                 className="breadcrumb-date-btn"
                 onClick={() => setCalendarOpen(!calendarOpen)}
               >
-                <img
-                  src="/calendar.png"
-                  alt="Calendar"
-                  style={{ height: "34px", width: "34px" }}
-                />
+                <span className="breadcrumb-tip breadcrumb-search-tip">
+                  <img
+                    src="/calendar.png"
+                    alt="Calendar"
+                    style={{ height: "34px", width: "34px" }}
+                  />
+                  <span className="breadcrumb-tooltip">SEARCH</span>
+                </span>
                 <span className="breadcrumb-date-text">{currentDate}</span>
               </button>
               {calendarOpen && (

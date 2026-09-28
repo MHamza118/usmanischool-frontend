@@ -1,4 +1,5 @@
 import React from "react";
+import { createPortal } from "react-dom";
 import { NavLink } from "react-router-dom";
 import { useContext, useState, useEffect } from "react";
 import { QueueContext } from "../../context/QueueContext";
@@ -15,6 +16,7 @@ const Sidebar = ({ isOpen, onNavClick }) => {
   const { showLedger } = useContext(QueueContext);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [isFirstTime, setIsFirstTime] = useState(true);
+  const [activeTip, setActiveTip] = useState(null);
 
   useEffect(() => {
     const firstTimeFlag = localStorage.getItem("isFirstTimeUser");
@@ -29,6 +31,10 @@ const Sidebar = ({ isOpen, onNavClick }) => {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) setActiveTip(null);
+  }, [isOpen]);
 
   const handleNavClick = () => {
     if (isMobile && onNavClick) {
@@ -57,31 +63,36 @@ const Sidebar = ({ isOpen, onNavClick }) => {
       name: "Executive Summary",
       path: "/executive-summary",
       variant: "executive",
+      tipTitle: "Executive Summary",
+      tipBody:
+        "Shows Verified Conversions, Attention Performance, and Wallet Activity at-a-glance",
     },
     { name: "divider", type: "divider" },
-    // {
-    //   name: "Pause Opportunities",
-    //   path: "/pause-opportunities",
-    //   icon: <PauseCircle size={20} />,
-    //   number: !isFirstTime ? 1 : null,
-    // },
     {
       name: "Verified Conversions",
       path: "/verified-engagements",
       icon: <QrCode size={20} />,
       number: !isFirstTime ? 1 : null,
+      tipTitle: "Verified Conversions",
+      tipBody: "Are valid QR scans matched to a publisher's timestamp",
     },
     {
       name: "Attention Assurance",
       path: "/spotlight",
       icon: <Target size={20} />,
       number: !isFirstTime ? 2 : null,
+      tipTitle: "Attention Assurance",
+      tipBody:
+        "Provides three metrics on attention performance in relation to QR code conversion",
     },
     {
       name: "Wallet Reconciliation",
       path: "/wallet-activity",
       icon: <Wallet size={20} />,
       number: !isFirstTime ? 3 : null,
+      tipTitle: "Wallet Reconciliation",
+      tipBody:
+        "Matches verified QR scans to charges, wallet balances and publisher payments",
     },
     { name: "divider", type: "divider" },
     {
@@ -90,6 +101,9 @@ const Sidebar = ({ isOpen, onNavClick }) => {
       icon: <UserCircle size={20} />,
       variant: "account",
       number: isFirstTime ? 1 : null,
+      tipTitle: "Account Profile",
+      tipBody:
+        "Allows users to update their profile details for access clearance and iPause messaging",
     },
   ];
 
@@ -109,6 +123,17 @@ const Sidebar = ({ isOpen, onNavClick }) => {
               <div
                 key={item.name}
                 className="sidebar-nav-item"
+                onMouseEnter={(e) => {
+                  if (!item.tipTitle || !item.tipBody || !isOpen) return;
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setActiveTip({
+                    title: item.tipTitle,
+                    body: item.tipBody,
+                    top: rect.top + rect.height / 2,
+                    left: rect.right + 12,
+                  });
+                }}
+                onMouseLeave={() => setActiveTip(null)}
               >
                 <NavLink
                   to={item.path}
@@ -117,6 +142,7 @@ const Sidebar = ({ isOpen, onNavClick }) => {
                   }
                   onClick={() => {
                     handleNavClick();
+                    setActiveTip(null);
                     if (item.firstTimeNumber) {
                       handleFirstTimeItemClick();
                     }
@@ -184,6 +210,18 @@ const Sidebar = ({ isOpen, onNavClick }) => {
         )}
       </div>
       <div className="sidebar-bottom-divider"></div>
+      {activeTip &&
+        createPortal(
+          <div
+            className="sidebar-tooltip sidebar-tooltip-fixed"
+            role="tooltip"
+            style={{ top: activeTip.top, left: activeTip.left }}
+          >
+            <div className="sidebar-tooltip-title">{activeTip.title}</div>
+            <div className="sidebar-tooltip-body">{activeTip.body}</div>
+          </div>,
+          document.body
+        )}
     </aside>
   );
 };
