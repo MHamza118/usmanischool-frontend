@@ -42,30 +42,29 @@ const normalizeDevice = (d) => {
 
 const getDeviceCategory = (scan) => {
   if (!scan) return "N/A";
-  const src = String(scan?.source || scan?.medium || "").toLowerCase();
-  const ref = String(scan?.referrer || "").toLowerCase();
-  const isJoinNow =
-    src === "stream" ||
-    ["testqr", "stream", "join", "player", "pause-ad", "ipausead"].some((h) =>
-      ref.includes(h),
-    ) ||
-    ref.includes("ipauseads");
 
-  // Manual camera QR scan only: pause device is the CTV that showed the ad
-  if (!isJoinNow && src === "qr") return "CTV";
-
-  // Join Now (testqr / website button): Mobile on phone, CTV on laptop/desktop
   const deviceString = typeof scan === "string" ? scan : scan.device;
   const blob = `${deviceString || ""} ${scan?.deviceInfo?.deviceType || ""} ${scan?.deviceInfo?.os || ""}`.toLowerCase();
+  const isMobileDevice =
+    !!blob.trim() &&
+    (blob.includes("android") ||
+      blob.includes("ios") ||
+      blob.includes("iphone") ||
+      blob.includes("ipad") ||
+      blob.includes("mobile") ||
+      scan?.deviceInfo?.isMobile ||
+      scan?.deviceInfo?.isTablet);
+
+  // Scenario 1: Manual QR scan → always CTV
+  const src =
+    typeof scan === "object"
+      ? String(scan.source || scan.medium || "").toLowerCase()
+      : "";
+  if (src === "qr") return "CTV";
+
+  // Scenario 2: Website Join Now → Mobile on phone, CTV on laptop/desktop
   if (!blob.trim()) return "N/A";
-  const isMobile =
-    blob.includes("android") ||
-    blob.includes("ios") ||
-    blob.includes("iphone") ||
-    blob.includes("ipad") ||
-    blob.includes("mobile") ||
-    scan?.deviceInfo?.isMobile;
-  return isMobile ? "Mobile" : "CTV";
+  return isMobileDevice ? "Mobile" : "CTV";
 };
 
 const ITEMS_PER_PAGE = 10;

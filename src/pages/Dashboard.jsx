@@ -221,23 +221,7 @@ function Dashboard() {
 
   const getDeviceCategory = (scan) => {
     if (!scan) return "N/A";
-    const src = String(
-      (typeof scan === "object" && (scan.source || scan.medium)) || "",
-    ).toLowerCase();
-    const ref = String(
-      (typeof scan === "object" && scan.referrer) || "",
-    ).toLowerCase();
-    const isJoinNow =
-      src === "stream" ||
-      ["testqr", "stream", "join", "player", "pause-ad", "ipausead"].some((h) =>
-        ref.includes(h),
-      ) ||
-      ref.includes("ipauseads");
 
-    // Manual camera QR scan only: pause device is the CTV that showed the ad
-    if (!isJoinNow && src === "qr") return "CTV";
-
-    // Join Now (testqr / website button): Mobile on phone, CTV on laptop/desktop
     const deviceString = typeof scan === "string" ? scan : scan.device;
     const info = parseDeviceInfo(deviceString);
     const os = String(info.os || "").toLowerCase();
@@ -245,7 +229,10 @@ function Dashboard() {
     const rawType = String(
       (typeof scan === "object" && scan.deviceInfo?.deviceType) || "",
     ).toLowerCase();
-    const isMobile =
+    const rawOs = String(
+      (typeof scan === "object" && scan.deviceInfo?.os) || "",
+    ).toLowerCase();
+    const isMobileDevice =
       os.includes("android") ||
       os.includes("ios") ||
       type.includes("android") ||
@@ -253,9 +240,20 @@ function Dashboard() {
       type.includes("mobile") ||
       rawType === "mobile" ||
       rawType === "tablet" ||
-      (typeof scan === "object" && scan.deviceInfo?.isMobile);
-    if (isMobile) return "Mobile";
-    return "CTV";
+      rawOs.includes("android") ||
+      rawOs.includes("ios") ||
+      (typeof scan === "object" &&
+        (scan.deviceInfo?.isMobile || scan.deviceInfo?.isTablet));
+
+    // Scenario 1: Manual QR scan → always CTV
+    const src =
+      typeof scan === "object"
+        ? String(scan.source || scan.medium || "").toLowerCase()
+        : "";
+    if (src === "qr") return "CTV";
+
+    // Scenario 2: Website Join Now → Mobile on phone, CTV on laptop/desktop
+    return isMobileDevice ? "Mobile" : "CTV";
   };
   const getPauseSource = (scan) => {
     if (!scan) return "N/A";
@@ -1395,6 +1393,7 @@ function Dashboard() {
           campaign: scan.campaign || "N/A",
           program: scan.program && scan.program !== "(TBD)" ? scan.program : (scan.campaign || "The Z Suite (S)1 (E)1"),
           device: `${scan.deviceInfo?.os || "Unknown"} / ${scan.deviceInfo?.browser || "Unknown"}`,
+          deviceInfo: scan.deviceInfo || null,
           publisher: (scan.publisher || "Unknown").split("/")[0].trim(),
           status: scan.conversion ? "Converted" : "Not Converted",
           browser: scan.deviceInfo?.browser || "Unknown",
@@ -1403,6 +1402,13 @@ function Dashboard() {
           source: scan.source || null,
           medium: scan.medium || null,
           referrer: scan.referrer || null,
+          meta: scan.meta || null,
+          secFetchSite: scan.meta?.headers?.["sec-fetch-site"] || null,
+          sessionId:
+            scan.meta?.query?.sessionId ||
+            scan.meta?.query?.session_id ||
+            scan.meta?.query?.sid ||
+            null,
           // security comes from the API at top level (analytics /scans) with
           // a meta.security fallback for other/embedded response shapes
           security: scan.security || scan.meta?.security || null,
