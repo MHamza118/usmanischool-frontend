@@ -297,7 +297,7 @@ const TopBar = ({
       </header>
       <div className="yellow-accent-bar"></div>
       <div
-        className="breadcrumb-bar"
+        className={`breadcrumb-bar${activeTab === "conversions" && !breadcrumbOverride ? " breadcrumb-bar-conversions" : ""}`}
         style={{
           left: "0",
           right: "0",
@@ -306,6 +306,7 @@ const TopBar = ({
         }}
       >
         <div
+          className={`breadcrumb-bar-inner${activeTab === "conversions" && !breadcrumbOverride ? " breadcrumb-bar-inner-conversions" : ""}`}
           style={{
             display: "flex",
             alignItems: "center",
@@ -378,44 +379,27 @@ const TopBar = ({
           </div>
           {activeTab === "conversions" && !breadcrumbOverride ? (
             <div className="breadcrumb-text breadcrumb-conversions">
-              <button
-                type="button"
-                className="breadcrumb-next"
-                onClick={() => {
-                  if (!setConversionsPage) return;
-                  setConversionsPage((prev) => {
-                    const current = prev || 1;
-                    const total = Math.max(1, conversionsTotalPages || 1);
-                    return current >= total ? 1 : current + 1;
-                  });
-                }}
-                aria-label="Next page"
-              >
-                <img src="/next.png" alt="Next" />
-              </button>
-              <span className="breadcrumb-lastnm">
-                Last {conversionsPageCount} of {(conversionsTotalCount || todayScansCount).toLocaleString()}
-              </span>
+              <div className="breadcrumb-conversions-lead">
+                <button
+                  type="button"
+                  className="breadcrumb-next"
+                  onClick={() => {
+                    if (!setConversionsPage) return;
+                    setConversionsPage((prev) => {
+                      const current = prev || 1;
+                      const total = Math.max(1, conversionsTotalPages || 1);
+                      return current >= total ? 1 : current + 1;
+                    });
+                  }}
+                  aria-label="Next page"
+                >
+                  <img src="/next.png" alt="Next" />
+                </button>
+                <span className="breadcrumb-lastnm">
+                  Last {conversionsPageCount} of {(conversionsTotalCount || todayScansCount).toLocaleString()}
+                </span>
+              </div>
               <span className="breadcrumb-conversions-title">Verified Conversions</span>
-              <button
-                type="button"
-                className="breadcrumb-search1"
-                onClick={() => {
-                  setHoverTip(null);
-                  setCurrentView("SETTLEMENT_DETAIL");
-                }}
-                onMouseEnter={(e) =>
-                  showDetailTip(
-                    e,
-                    "SEARCH",
-                    "Search view and filter all Timestamps for the day"
-                  )
-                }
-                onMouseLeave={() => setHoverTip(null)}
-                aria-label="Search"
-              >
-                <img src="/search1.png" alt="Search" />
-              </button>
             </div>
           ) : (
             <div
@@ -473,6 +457,27 @@ const TopBar = ({
           >
             {location.pathname !== "/dashboard" && (
             <div className="breadcrumb-actions-main">
+            {activeTab === "conversions" && !breadcrumbOverride && (
+              <button
+                type="button"
+                className="breadcrumb-search1"
+                onClick={() => {
+                  setHoverTip(null);
+                  setCurrentView("SETTLEMENT_DETAIL");
+                }}
+                onMouseEnter={(e) =>
+                  showDetailTip(
+                    e,
+                    "SEARCH",
+                    "Search view and filter all Timestamps for the day"
+                  )
+                }
+                onMouseLeave={() => setHoverTip(null)}
+                aria-label="Search"
+              >
+                <img src="/search1.png" alt="Search" />
+              </button>
+            )}
             <button className="breadcrumb-btn back-btn" onClick={handleBack} aria-label="Back">
               <img src="/back.png" alt="Back" className="breadcrumb-btn-img" />
             </button>
