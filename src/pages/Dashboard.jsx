@@ -18,6 +18,7 @@ import axeVideo from "../assets/axe.mp4";
 import campbellVideo from "../assets/campbell.mp4";
 import tacobellVideo from "../assets/tacobell.mp4";
 import sourpatchVideo from "../assets/sourpatch001.mp4";
+import { getDeviceCategory } from "../utils/pauseDevice";
 import bigelowVideo from "../assets/bigelow001.mp4";
 import ConversionsMainTable from "../components/Conversions/ConversionsMainTable";
 import GuideAndInsights from "./GuideAndInsights/GuideAndInsights";
@@ -219,42 +220,6 @@ function Dashboard() {
     };
   };
 
-  const getDeviceCategory = (scan) => {
-    if (!scan) return "N/A";
-
-    const deviceString = typeof scan === "string" ? scan : scan.device;
-    const info = parseDeviceInfo(deviceString);
-    const os = String(info.os || "").toLowerCase();
-    const type = String(info.deviceType || "").toLowerCase();
-    const rawType = String(
-      (typeof scan === "object" && scan.deviceInfo?.deviceType) || "",
-    ).toLowerCase();
-    const rawOs = String(
-      (typeof scan === "object" && scan.deviceInfo?.os) || "",
-    ).toLowerCase();
-    const isMobileDevice =
-      os.includes("android") ||
-      os.includes("ios") ||
-      type.includes("android") ||
-      type.includes("ios") ||
-      type.includes("mobile") ||
-      rawType === "mobile" ||
-      rawType === "tablet" ||
-      rawOs.includes("android") ||
-      rawOs.includes("ios") ||
-      (typeof scan === "object" &&
-        (scan.deviceInfo?.isMobile || scan.deviceInfo?.isTablet));
-
-    // Scenario 1: Manual QR scan → always CTV
-    const src =
-      typeof scan === "object"
-        ? String(scan.source || scan.medium || "").toLowerCase()
-        : "";
-    if (src === "qr") return "CTV";
-
-    // Scenario 2: Website Join Now → Mobile on phone, CTV on laptop/desktop
-    return isMobileDevice ? "Mobile" : "CTV";
-  };
   const getPauseSource = (scan) => {
     if (!scan) return "N/A";
     const deviceString = typeof scan === "string" ? scan : scan.device;
@@ -4258,7 +4223,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            {parseDeviceInfo(selectedLogRow.device).os || "N/A"}
+                            {getDeviceCategory(selectedLogRow)}
                           </div>
                         </div>
                         {/* Row 2: Included */}
@@ -5042,7 +5007,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             <div class="detail-grid-3col">
                               <div class="detail-item">
                                 <div class="detail-label">PAUSE DEVICE</div>
-                                <div class="detail-value">${logRowToPrint?.device ? (parseDeviceInfo ? parseDeviceInfo(logRowToPrint.device).os : logRowToPrint.device) : "N/A"}</div>
+                                <div class="detail-value">${getDeviceCategory(logRowToPrint) || "N/A"}</div>
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">CAMPAIGNS INCLUDED</div>

@@ -14,6 +14,7 @@ import sourpatchVideo from "../../assets/sourpatch001.mp4";
 import bigelowVideo from "../../assets/bigelow001.mp4";
 import dairyqueenVideo from "../../assets/dairyqueen001.mp4";
 import "./ConversionsMainTable.css";
+import { getDeviceCategory } from "../../utils/pauseDevice";
 
 const resolveVideoSrc = (qrCode) => {
   const id = (qrCode || "").toString().toLowerCase().trim();
@@ -38,33 +39,6 @@ const normalizeDevice = (d) => {
   if (os && os.toLowerCase() === "mobile") { os = p[1]; br = p[2]; }
   br = br ? br.replace(/^Mobile\s+/, "") : "";
   return `${os || ""}/${br || ""}`;
-};
-
-const getDeviceCategory = (scan) => {
-  if (!scan) return "N/A";
-
-  const deviceString = typeof scan === "string" ? scan : scan.device;
-  const blob = `${deviceString || ""} ${scan?.deviceInfo?.deviceType || ""} ${scan?.deviceInfo?.os || ""}`.toLowerCase();
-  const isMobileDevice =
-    !!blob.trim() &&
-    (blob.includes("android") ||
-      blob.includes("ios") ||
-      blob.includes("iphone") ||
-      blob.includes("ipad") ||
-      blob.includes("mobile") ||
-      scan?.deviceInfo?.isMobile ||
-      scan?.deviceInfo?.isTablet);
-
-  // Scenario 1: Manual QR scan → always CTV
-  const src =
-    typeof scan === "object"
-      ? String(scan.source || scan.medium || "").toLowerCase()
-      : "";
-  if (src === "qr") return "CTV";
-
-  // Scenario 2: Website Join Now → Mobile on phone, CTV on laptop/desktop
-  if (!blob.trim()) return "N/A";
-  return isMobileDevice ? "Mobile" : "CTV";
 };
 
 const ITEMS_PER_PAGE = 10;
