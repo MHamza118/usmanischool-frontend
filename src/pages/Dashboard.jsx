@@ -1203,7 +1203,7 @@ function Dashboard() {
     const handleInlineMessagesToggle = () => {
       setShowInlineMessages((prev) => {
         if (!prev) {
-          setActiveTab(null);
+          setContextActiveTab(null);
         }
         return !prev;
       });
@@ -1695,7 +1695,7 @@ function Dashboard() {
   };
 
   const handleBackToMain = () => {
-    setActiveTab(null);
+    setContextActiveTab(null);
     setShowInlineMessages(false);
     setShowPauseOpportunitiesModal(false);
     setShowVerifiedConversionsModal(false);
@@ -1730,11 +1730,16 @@ function Dashboard() {
     } else if (activeTab === 'conversions') {
       setOnBackCallback(
         () => () => {
-          setConversionsPage((prev) => {
-            const current = prev || 1;
-            const total = Math.max(1, conversionsTotalPages || 1);
-            return current <= 1 ? total : current - 1;
-          });
+          const current = conversionsPage || 1;
+          if (current <= 1) {
+            setConversionsPage(1);
+            setContextActiveTab(null);
+            setCurrentView('MAIN_TABLE');
+            setBreadcrumbOverride(null);
+            navigate('/dashboard');
+            return;
+          }
+          setConversionsPage(current - 1);
         },
       );
       setBreadcrumbOverride(null);
@@ -1745,10 +1750,14 @@ function Dashboard() {
   }, [
     currentView,
     activeTab,
+    conversionsPage,
     conversionsTotalPages,
     setOnBackCallback,
     setBreadcrumbOverride,
     setConversionsPage,
+    setContextActiveTab,
+    setCurrentView,
+    navigate,
   ]);
 
   useEffect(() => {
