@@ -221,6 +221,13 @@ function Dashboard() {
 
   const getDeviceCategory = (scan) => {
     if (!scan) return "N/A";
+    // Manual camera QR scan: pause device is the CTV that showed the ad
+    const src = String(
+      (typeof scan === "object" && (scan.source || scan.medium)) || "",
+    ).toLowerCase();
+    if (src === "qr") return "CTV";
+
+    // Website / Join Now click: keep Mobile vs CTV from the clicker UA
     const deviceString = typeof scan === "string" ? scan : scan.device;
     const info = parseDeviceInfo(deviceString);
     const os = String(info.os || "").toLowerCase();
@@ -1384,6 +1391,7 @@ function Dashboard() {
           ip: scan.ip || scan.hashedIp,
           duplicate: !!scan.duplicate,
           source: scan.source || null,
+          medium: scan.medium || null,
           referrer: scan.referrer || null,
           // security comes from the API at top level (analytics /scans) with
           // a meta.security fallback for other/embedded response shapes

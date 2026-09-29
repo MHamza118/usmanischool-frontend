@@ -42,6 +42,11 @@ const normalizeDevice = (d) => {
 
 const getDeviceCategory = (scan) => {
   if (!scan) return "N/A";
+  // Manual camera QR scan: pause device is the CTV that showed the ad
+  const src = String(scan?.source || scan?.medium || "").toLowerCase();
+  if (src === "qr") return "CTV";
+
+  // Website / Join Now click: keep Mobile vs CTV from the clicker UA
   const deviceString = typeof scan === "string" ? scan : scan.device;
   const blob = `${deviceString || ""} ${scan?.deviceInfo?.deviceType || ""} ${scan?.deviceInfo?.os || ""}`.toLowerCase();
   if (!blob.trim()) return "N/A";
