@@ -221,13 +221,23 @@ function Dashboard() {
 
   const getDeviceCategory = (scan) => {
     if (!scan) return "N/A";
-    // Manual camera QR scan: pause device is the CTV that showed the ad
     const src = String(
       (typeof scan === "object" && (scan.source || scan.medium)) || "",
     ).toLowerCase();
-    if (src === "qr") return "CTV";
+    const ref = String(
+      (typeof scan === "object" && scan.referrer) || "",
+    ).toLowerCase();
+    const isJoinNow =
+      src === "stream" ||
+      ["testqr", "stream", "join", "player", "pause-ad", "ipausead"].some((h) =>
+        ref.includes(h),
+      ) ||
+      ref.includes("ipauseads");
 
-    // Website / Join Now click: keep Mobile vs CTV from the clicker UA
+    // Manual camera QR scan only: pause device is the CTV that showed the ad
+    if (!isJoinNow && src === "qr") return "CTV";
+
+    // Join Now (testqr / website button): Mobile on phone, CTV on laptop/desktop
     const deviceString = typeof scan === "string" ? scan : scan.device;
     const info = parseDeviceInfo(deviceString);
     const os = String(info.os || "").toLowerCase();
