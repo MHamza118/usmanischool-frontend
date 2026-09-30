@@ -473,12 +473,14 @@
     line-height: 1;
 }
 
-/* Conversions page: single flex row, scales with viewport — no absolute overlap */
+/* Conversions: banner stays under LIVE UPDATES; sides hug it — screenshot2 layout */
 .breadcrumb-bar-inner-conversions {
-    justify-content: flex-start !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    justify-content: center !important;
     align-items: center !important;
-    gap: clamp(4px, 0.7vw, 12px) !important;
-    padding: 0 clamp(6px, 1vw, 16px) !important;
+    gap: clamp(6px, 0.8vw, 14px) !important;
+    padding: 0 clamp(8px, 1.2vw, 20px) !important;
     box-sizing: border-box;
     width: 100%;
     overflow: visible;
@@ -487,9 +489,12 @@
 .breadcrumb-bar-conversions .breadcrumb-left-controls {
     position: static;
     left: auto;
-    flex: 0 1 auto;
-    gap: clamp(4px, 0.6vw, 8px);
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: clamp(6px, 0.8vw, 12px);
     min-width: 0;
+    flex: unset;
 }
 
 .breadcrumb-bar-conversions .breadcrumb-toggle-btn {
@@ -525,10 +530,11 @@
     right: auto;
     top: auto;
     transform: none;
-    justify-content: flex-start;
+    justify-self: center;
+    justify-content: center;
     gap: 0;
     pointer-events: auto;
-    flex: 0 1 auto;
+    flex: unset;
     min-width: 0;
     overflow: visible;
     z-index: 1;
@@ -617,19 +623,22 @@
 
 .breadcrumb-bar-conversions .breadcrumb-actions {
     position: static;
-    margin-left: auto !important;
-    margin-right: clamp(4px, 1vw, 16px) !important;
-    flex: 0 0 auto;
-    gap: clamp(4px, 0.6vw, 12px);
+    justify-self: start;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    flex: unset;
+    gap: clamp(6px, 0.8vw, 12px);
     z-index: 2;
     min-width: 0;
+    display: flex;
+    align-items: center;
 }
 
 .breadcrumb-bar-conversions .breadcrumb-actions-main {
-    gap: clamp(4px, 0.6vw, 12px);
+    gap: clamp(6px, 0.8vw, 12px);
     display: flex;
     align-items: center;
-    flex: 0 1 auto;
+    flex: 0 0 auto;
     min-width: 0;
 }
 
@@ -677,10 +686,57 @@
     flex-shrink: 0;
 }
 
+/* Large screens only: use full bar width (menu left, icons right); keep banner centered under LIVE UPDATES */
+@media (min-width: 1400px) {
+    .breadcrumb-bar-inner-conversions {
+        gap: clamp(10px, 1vw, 18px) !important;
+        padding: 0 clamp(16px, 1.5vw, 28px) !important;
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-left-controls {
+        justify-self: start;
+        gap: clamp(8px, 0.9vw, 14px);
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-actions {
+        justify-self: end;
+        gap: clamp(8px, 0.9vw, 14px);
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-actions-main {
+        gap: clamp(8px, 0.9vw, 14px);
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-search1 img {
+        height: 28px;
+        max-width: 220px;
+    }
+
+    .breadcrumb-verified-banner-img {
+        height: 40px;
+        max-width: 320px;
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-next img {
+        height: 40px;
+        max-width: 110px;
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-btn-img {
+        height: 36px;
+        max-width: 150px;
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-icon {
+        width: 32px;
+        height: 32px;
+    }
+}
+
 @media (max-width: 1280px) {
     .breadcrumb-bar-inner-conversions {
-        gap: clamp(3px, 0.5vw, 8px) !important;
-        padding: 0 clamp(4px, 0.8vw, 10px) !important;
+        gap: clamp(4px, 0.6vw, 10px) !important;
+        padding: 0 clamp(6px, 1vw, 14px) !important;
     }
 
     .breadcrumb-verified-banner-img {
@@ -691,11 +747,19 @@
 
 @media (max-width: 1024px) {
     .breadcrumb-bar-inner-conversions {
-        gap: clamp(2px, 0.4vw, 6px) !important;
+        gap: clamp(3px, 0.5vw, 8px) !important;
     }
 
     .breadcrumb-bar-conversions .breadcrumb-left-controls {
-        gap: clamp(2px, 0.4vw, 4px);
+        gap: clamp(3px, 0.5vw, 8px);
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-actions {
+        gap: clamp(3px, 0.5vw, 8px);
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-actions-main {
+        gap: clamp(3px, 0.5vw, 8px);
     }
 
     .breadcrumb-verified-banner-img {
@@ -721,9 +785,84 @@
     }
 }
 
+/* Below 900px: same continuous layout as 901px — images scale to fill side space, no edge split */
+@media (max-width: 900px) {
+    .breadcrumb-bar-inner-conversions {
+        gap: clamp(3px, 0.5vw, 8px) !important;
+        padding: 0 clamp(4px, 0.8vw, 10px) !important;
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-left-controls {
+        justify-self: end;
+        gap: clamp(3px, 0.5vw, 8px);
+        min-width: 0;
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-actions {
+        justify-self: start;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        gap: clamp(3px, 0.5vw, 8px) !important;
+        min-width: 0;
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-actions-main {
+        gap: clamp(3px, 0.5vw, 8px);
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-toggle-btn {
+        width: clamp(26px, 3.4vw, 36px);
+        height: clamp(26px, 3.4vw, 36px);
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-toggle-img {
+        width: clamp(26px, 3.4vw, 36px);
+        height: clamp(26px, 3.4vw, 36px);
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-calendar-img {
+        height: clamp(20px, 2.8vw, 30px);
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-date-text {
+        height: clamp(24px, 3.2vw, 34px);
+        padding: 0 clamp(6px, 1vw, 12px);
+        font-size: clamp(10px, 1.3vw, 13px);
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-search1 img {
+        height: clamp(18px, 2.8vw, 26px);
+        max-width: min(160px, 20vw);
+    }
+
+    .breadcrumb-verified-banner-img {
+        height: clamp(24px, 3.4vw, 32px);
+        max-width: min(240px, 30vw);
+    }
+
+    .breadcrumb-verified-n,
+    .breadcrumb-verified-m {
+        font-size: clamp(7px, 1vw, 11px);
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-next img {
+        height: clamp(24px, 3.4vw, 36px);
+        max-width: min(90px, 12vw);
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-btn-img {
+        height: clamp(24px, 3.2vw, 34px);
+        max-width: min(120px, 16vw);
+    }
+
+    .breadcrumb-bar-conversions .breadcrumb-icon {
+        width: clamp(20px, 2.8vw, 28px);
+        height: clamp(20px, 2.8vw, 28px);
+    }
+}
+
 @media (max-width: 760px) {
     .breadcrumb-bar-inner-conversions {
-        flex-wrap: nowrap;
         overflow-x: auto;
         overflow-y: hidden;
         -webkit-overflow-scrolling: touch;
@@ -732,11 +871,6 @@
 
     .breadcrumb-bar-inner-conversions::-webkit-scrollbar {
         display: none;
-    }
-
-    .breadcrumb-verified-banner-img {
-        height: 28px;
-        max-width: 220px;
     }
 }
 
@@ -753,16 +887,19 @@
         left: auto !important;
         top: auto !important;
         transform: none !important;
+        justify-self: center;
     }
 
     .breadcrumb-bar-conversions .breadcrumb-left-controls {
         position: static !important;
         left: auto !important;
+        justify-self: end;
     }
 
     .breadcrumb-bar-conversions .breadcrumb-actions {
-        flex: 0 0 auto !important;
-        margin-right: clamp(4px, 1vw, 12px) !important;
+        justify-self: start;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
         gap: clamp(2px, 0.5vw, 8px) !important;
     }
 
