@@ -335,7 +335,7 @@ const TopBar = ({
                   <img
                     src="/calendar.png"
                     alt="Calendar"
-                    style={{ height: "34px", width: "34px" }}
+                    className="breadcrumb-calendar-img"
                   />
                   <span className="breadcrumb-tooltip">SEARCH</span>
                 </span>
@@ -376,30 +376,30 @@ const TopBar = ({
                 </div>
               )}
             </div>
+            {activeTab === "conversions" && !breadcrumbOverride && (
+              <button
+                type="button"
+                className="breadcrumb-search1"
+                onClick={() => {
+                  setHoverTip(null);
+                  setCurrentView("SETTLEMENT_DETAIL");
+                }}
+                onMouseEnter={(e) =>
+                  showDetailTip(
+                    e,
+                    "SEARCH",
+                    "Search view and filter all Timestamps for the day"
+                  )
+                }
+                onMouseLeave={() => setHoverTip(null)}
+                aria-label="Search"
+              >
+                <img src="/search1.png" alt="Search" />
+              </button>
+            )}
           </div>
           {activeTab === "conversions" && !breadcrumbOverride ? (
             <div className="breadcrumb-text breadcrumb-conversions">
-              <div className="breadcrumb-conversions-lead">
-                <button
-                  type="button"
-                  className="breadcrumb-search1"
-                  onClick={() => {
-                    setHoverTip(null);
-                    setCurrentView("SETTLEMENT_DETAIL");
-                  }}
-                  onMouseEnter={(e) =>
-                    showDetailTip(
-                      e,
-                      "SEARCH",
-                      "Search view and filter all Timestamps for the day"
-                    )
-                  }
-                  onMouseLeave={() => setHoverTip(null)}
-                  aria-label="Search"
-                >
-                  <img src="/search1.png" alt="Search" />
-                </button>
-              </div>
               <div
                 className="breadcrumb-verified-banner"
                 aria-label={`Last ${conversionsPageCount} of ${(conversionsTotalCount || todayScansCount).toLocaleString()} Verified Conversions`}
