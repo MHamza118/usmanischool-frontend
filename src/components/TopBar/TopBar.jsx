@@ -382,24 +382,40 @@ const TopBar = ({
               <div className="breadcrumb-conversions-lead">
                 <button
                   type="button"
-                  className="breadcrumb-next"
+                  className="breadcrumb-search1"
                   onClick={() => {
-                    if (!setConversionsPage) return;
-                    setConversionsPage((prev) => {
-                      const current = prev || 1;
-                      const total = Math.max(1, conversionsTotalPages || 1);
-                      return current >= total ? 1 : current + 1;
-                    });
+                    setHoverTip(null);
+                    setCurrentView("SETTLEMENT_DETAIL");
                   }}
-                  aria-label="Next page"
+                  onMouseEnter={(e) =>
+                    showDetailTip(
+                      e,
+                      "SEARCH",
+                      "Search view and filter all Timestamps for the day"
+                    )
+                  }
+                  onMouseLeave={() => setHoverTip(null)}
+                  aria-label="Search"
                 >
-                  <img src="/next.png" alt="Next" />
+                  <img src="/search1.png" alt="Search" />
                 </button>
-                <span className="breadcrumb-lastnm">
-                  Last {conversionsPageCount} of {(conversionsTotalCount || todayScansCount).toLocaleString()}
+              </div>
+              <div
+                className="breadcrumb-verified-banner"
+                aria-label={`Last ${conversionsPageCount} of ${(conversionsTotalCount || todayScansCount).toLocaleString()} Verified Conversions`}
+              >
+                <img
+                  src="/verifiedconversions.png"
+                  alt=""
+                  className="breadcrumb-verified-banner-img"
+                />
+                <span className="breadcrumb-verified-n">
+                  {conversionsPageCount}
+                </span>
+                <span className="breadcrumb-verified-m">
+                  {(conversionsTotalCount || todayScansCount).toLocaleString()}
                 </span>
               </div>
-              <span className="breadcrumb-conversions-title">Verified Conversions</span>
             </div>
           ) : (
             <div
@@ -460,22 +476,18 @@ const TopBar = ({
             {activeTab === "conversions" && !breadcrumbOverride && (
               <button
                 type="button"
-                className="breadcrumb-search1"
+                className="breadcrumb-next"
                 onClick={() => {
-                  setHoverTip(null);
-                  setCurrentView("SETTLEMENT_DETAIL");
+                  if (!setConversionsPage) return;
+                  setConversionsPage((prev) => {
+                    const current = prev || 1;
+                    const total = Math.max(1, conversionsTotalPages || 1);
+                    return current >= total ? 1 : current + 1;
+                  });
                 }}
-                onMouseEnter={(e) =>
-                  showDetailTip(
-                    e,
-                    "SEARCH",
-                    "Search view and filter all Timestamps for the day"
-                  )
-                }
-                onMouseLeave={() => setHoverTip(null)}
-                aria-label="Search"
+                aria-label="Next page"
               >
-                <img src="/search1.png" alt="Search" />
+                <img src="/next.png" alt="Next" />
               </button>
             )}
             <button className="breadcrumb-btn back-btn" onClick={handleBack} aria-label="Back">
