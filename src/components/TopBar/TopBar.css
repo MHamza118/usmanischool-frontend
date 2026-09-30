@@ -305,6 +305,13 @@
         background-color 0.2s;
 }
 
+.breadcrumb-calendar-img {
+    display: block;
+    height: 34px;
+    width: auto;
+    object-fit: contain;
+}
+
 .calendar-dropdown {
     position: absolute;
     top: calc(100% + 6px);
