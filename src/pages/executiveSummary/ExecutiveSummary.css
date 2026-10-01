@@ -313,9 +313,9 @@
   width: max-content;
   max-width: 320px;
   padding: 10px 12px;
-  background: #ffffff;
-  border: 1px solid #d1d5db;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+  background: #c1e5f5;
+  border: 1px solid #000000;
+  box-shadow: none;
   text-align: left;
   white-space: normal;
   pointer-events: none;
@@ -340,7 +340,7 @@
   font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 13px;
   font-weight: 700;
-  color: #0f172a;
+  color: #112c4e;
   line-height: 1.3;
   margin-bottom: 4px;
   letter-spacing: 0;
@@ -352,7 +352,7 @@
   font-family: "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 12px;
   font-weight: 400;
-  color: #64748b;
+  color: #112c4e;
   line-height: 1.35;
   letter-spacing: 0;
   text-transform: none;

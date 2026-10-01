@@ -2793,7 +2793,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   whiteSpace: "nowrap",
                                 }}
                               >
-                                QR CODE ID
+                                QR SCAN ID
                               </div>
                             </div>
                             <div style={{ textAlign: "center" }}>
