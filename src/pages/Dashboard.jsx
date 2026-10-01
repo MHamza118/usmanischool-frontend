@@ -4324,10 +4324,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            {(selectedLogRow.browser || "N/A").replace(
-                              /^Mobile\s+/,
-                              "",
-                            )}
+                            {getPauseSource(selectedLogRow)}
                           </div>
                         </div>
                         {/* Row 3: QR Code ID */}
@@ -5023,7 +5020,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             <div class="detail-grid-3col">
                               <div class="detail-item">
                                 <div class="detail-label">OPERATING SYSTEM</div>
-                                <div class="detail-value">${(logRowToPrint?.browser || "N/A").replace(/^Mobile\s+/, "")}</div>
+                                <div class="detail-value">${getPauseSource(logRowToPrint) || "N/A"}</div>
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">QR Code ID</div>
