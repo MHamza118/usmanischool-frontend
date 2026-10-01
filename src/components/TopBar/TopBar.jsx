@@ -28,12 +28,13 @@ const TopBar = ({
   const hoverTipRef = useRef(null);
   const READ_KEY = "messageCenterReadIds";
 
-  const showDetailTip = (e, title, body) => {
+  const showDetailTip = (e, title, body, placement = "above") => {
     const rect = e.currentTarget.getBoundingClientRect();
     setHoverTip({
       title,
       body,
-      top: rect.top - 14,
+      placement,
+      top: placement === "below" ? rect.bottom + 10 : rect.top - 14,
       anchorX: rect.left + rect.width / 2,
     });
   };
@@ -49,7 +50,8 @@ const TopBar = ({
     if (left < pad) left = pad;
     el.style.left = `${Math.round(left)}px`;
     el.style.right = "auto";
-    el.style.transform = "translateY(-100%)";
+    el.style.transform =
+      hoverTip.placement === "below" ? "translateY(0)" : "translateY(-100%)";
   }, [hoverTip]);
 
   useEffect(() => {
@@ -403,7 +405,8 @@ const TopBar = ({
                   showDetailTip(
                     e,
                     "View All Verified Conversions",
-                    "View all verified conversions beyond the past 10 for the day"
+                    "View all verified conversions beyond the past 10 for the day",
+                    "below"
                   )
                 }
                 onMouseLeave={() => setHoverTip(null)}
@@ -520,7 +523,8 @@ const TopBar = ({
                       showDetailTip(
                         e,
                         "ADD TO REPORT",
-                        "Captures this screen as a printable image for your custom report"
+                        "Captures this screen as a printable image for your custom report",
+                        "below"
                       )
                   : undefined
               }
