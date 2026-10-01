@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useContext } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useContext } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useLocation } from "react-router-dom";
 import api from "../../services/api";
@@ -25,6 +25,7 @@ const TopBar = ({
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [hoverTip, setHoverTip] = useState(null);
   const calendarRef = useRef(null);
+  const hoverTipRef = useRef(null);
   const READ_KEY = "messageCenterReadIds";
 
   const showDetailTip = (e, title, body) => {
@@ -32,10 +33,24 @@ const TopBar = ({
     setHoverTip({
       title,
       body,
-      top: rect.top - 8,
-      left: rect.left + rect.width / 2,
+      top: rect.top - 14,
+      anchorX: rect.left + rect.width / 2,
     });
   };
+
+  useLayoutEffect(() => {
+    const el = hoverTipRef.current;
+    if (!hoverTip || !el) return;
+    const pad = 16;
+    const vw = document.documentElement.clientWidth;
+    const width = el.offsetWidth;
+    let left = hoverTip.anchorX - width / 2;
+    if (left + width > vw - pad) left = vw - pad - width;
+    if (left < pad) left = pad;
+    el.style.left = `${Math.round(left)}px`;
+    el.style.right = "auto";
+    el.style.transform = "translateY(-100%)";
+  }, [hoverTip]);
 
   useEffect(() => {
     setHoverTip(null);
@@ -387,14 +402,14 @@ const TopBar = ({
                 onMouseEnter={(e) =>
                   showDetailTip(
                     e,
-                    "SEARCH",
-                    "Search view and filter all Timestamps for the day"
+                    "View All Verified Conversions",
+                    "View all verified conversions beyond the past 10 for the day"
                   )
                 }
                 onMouseLeave={() => setHoverTip(null)}
-                aria-label="Search"
+                aria-label="View All Verified Conversions"
               >
-                <img src="/search1.png" alt="Search" />
+                <img src="/search1.png" alt="View All Verified Conversions" />
               </button>
             )}
           </div>
@@ -582,9 +597,15 @@ const TopBar = ({
       {hoverTip &&
         createPortal(
           <div
+            ref={hoverTipRef}
             className="breadcrumb-tooltip-portal"
             role="tooltip"
-            style={{ top: hoverTip.top, left: hoverTip.left }}
+            style={{
+              top: hoverTip.top,
+              left: 0,
+              border: "2px solid #000000",
+              maxWidth: "calc(100vw - 32px)",
+            }}
           >
             <div className="breadcrumb-tooltip-portal-title">{hoverTip.title}</div>
             <div className="breadcrumb-tooltip-portal-body">{hoverTip.body}</div>

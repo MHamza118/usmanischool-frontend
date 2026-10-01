@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useState, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { QueueContext } from "../../context/QueueContext";
 import qrCodeIdVideo from "../../assets/qrcodeid.mp4";
@@ -15,6 +15,7 @@ import bigelowVideo from "../../assets/bigelow001.mp4";
 import dairyqueenVideo from "../../assets/dairyqueen001.mp4";
 import "./ConversionsMainTable.css";
 import { getDeviceCategory } from "../../utils/pauseDevice";
+import { clampFixedTooltip } from "../../utils/tooltipPosition";
 
 const resolveVideoSrc = (qrCode) => {
   const id = (qrCode || "").toString().toLowerCase().trim();
@@ -56,9 +57,9 @@ const COLUMN_TIPS = {
     title: "PAUSE DEVICE",
     body: "The device where the pause ad was shown CTV, Mobile or Laptop",
   },
-  "VERIFIED CONVERSIONS": {
-    title: "VERIFIED CONVERSION",
-    body: "Each QR response is matched to the publisher's timestamp, identified by program, device, location and fraud detection",
+  PERFORMANCE: {
+    title: "PERFORMANCE",
+    body: "View publishers verified performance details",
   },
   SETTLEMENT: {
     title: "SETTLEMENT",
@@ -74,7 +75,7 @@ const TABLE_HEADERS = [
   "PROGRAM",
   "QR SCAN ID",
   "PAUSE DEVICE",
-  "VERIFIED CONVERSIONS",
+  "PERFORMANCE",
   "SETTLEMENT",
 ];
 
@@ -90,6 +91,25 @@ const ConversionsMainTable = ({ scansData, inModal, onPageCountChange, onQrCodeC
     setModalVideoSrc,
   } = useContext(QueueContext);
   const [activeTip, setActiveTip] = useState(null);
+  const tipRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!activeTip || activeTip._clamped || !tipRef.current) return;
+    const next = clampFixedTooltip(tipRef.current, activeTip, {
+      placement: "below",
+    });
+    setActiveTip((prev) =>
+      prev
+        ? {
+            ...prev,
+            left: next.left,
+            top: next.top,
+            placement: next.placement,
+            _clamped: true,
+          }
+        : prev
+    );
+  }, [activeTip]);
 
   const s = inModal ? 0.82 : 1;
   const headerStyleTable = {
@@ -189,6 +209,10 @@ const ConversionsMainTable = ({ scansData, inModal, onPageCountChange, onQrCodeC
       body: tip.body,
       top: rect.bottom + 8,
       left: rect.left + rect.width / 2,
+      triggerTop: rect.top,
+      triggerBottom: rect.bottom,
+      placement: "below",
+      _clamped: false,
     });
   };
 
@@ -276,7 +300,8 @@ const ConversionsMainTable = ({ scansData, inModal, onPageCountChange, onQrCodeC
       {activeTip &&
         createPortal(
           <div
-            className="conversions-col-tooltip"
+            ref={tipRef}
+            className={`conversions-col-tooltip${activeTip.placement === "above" ? " conversions-col-tooltip-above" : ""}`}
             role="tooltip"
             style={{ top: activeTip.top, left: activeTip.left }}
           >

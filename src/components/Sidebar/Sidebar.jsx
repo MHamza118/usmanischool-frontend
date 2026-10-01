@@ -1,7 +1,7 @@
 import React from "react";
 import { createPortal } from "react-dom";
 import { NavLink } from "react-router-dom";
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState, useEffect, useLayoutEffect, useRef } from "react";
 import { QueueContext } from "../../context/QueueContext";
 import {
   PauseCircle,
@@ -10,6 +10,7 @@ import {
   Wallet,
   UserCircle,
 } from "lucide-react";
+import { clampFixedTooltip } from "../../utils/tooltipPosition";
 import "./Sidebar.css";
 
 const Sidebar = ({ isOpen, onNavClick }) => {
@@ -17,11 +18,24 @@ const Sidebar = ({ isOpen, onNavClick }) => {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [isFirstTime, setIsFirstTime] = useState(true);
   const [activeTip, setActiveTip] = useState(null);
+  const tipRef = useRef(null);
 
   useEffect(() => {
     const firstTimeFlag = localStorage.getItem("isFirstTimeUser");
     setIsFirstTime(firstTimeFlag === null || firstTimeFlag === "true");
   }, []);
+
+  useLayoutEffect(() => {
+    if (!activeTip || activeTip._clamped || !tipRef.current) return;
+    const next = clampFixedTooltip(tipRef.current, activeTip, {
+      placement: "right",
+    });
+    setActiveTip((prev) =>
+      prev
+        ? { ...prev, left: next.left, top: next.top, _clamped: true }
+        : prev
+    );
+  }, [activeTip]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -63,7 +77,7 @@ const Sidebar = ({ isOpen, onNavClick }) => {
       name: "Executive Summary",
       path: "/executive-summary",
       variant: "executive",
-      tipTitle: "Executive Summary",
+      tipTitle: "EXECUTIVE SUMMARY",
       tipBody:
         "Shows Verified Conversions, Attention Performance, and Wallet Activity at-a-glance",
     },
@@ -73,7 +87,7 @@ const Sidebar = ({ isOpen, onNavClick }) => {
       path: "/verified-engagements",
       icon: <QrCode size={20} />,
       number: !isFirstTime ? 1 : null,
-      tipTitle: "Verified Conversions",
+      tipTitle: "VERIFIED CONVERSIONS",
       tipBody: "Are valid QR scans matched to a publisher's timestamp",
     },
     {
@@ -81,18 +95,18 @@ const Sidebar = ({ isOpen, onNavClick }) => {
       path: "/spotlight",
       icon: <Target size={20} />,
       number: !isFirstTime ? 2 : null,
-      tipTitle: "Attention Assurance",
+      tipTitle: "ATTENTION ASSURANCE",
       tipBody:
-        "Provides three metrics on attention performance in relation to QR code conversion",
+        "Provides three metrics on attention performance relation to QR code conversion",
     },
     {
       name: "Wallet Reconciliation",
       path: "/wallet-activity",
       icon: <Wallet size={20} />,
       number: !isFirstTime ? 3 : null,
-      tipTitle: "Wallet Reconciliation",
+      tipTitle: "WALLET RECONCILIATION",
       tipBody:
-        "Matches verified QR scans to charges, wallet balances and publisher payments",
+        "Matches verified QR scans to charges, wallet balances and publisher payments.",
     },
     { name: "divider", type: "divider" },
     {
@@ -101,9 +115,9 @@ const Sidebar = ({ isOpen, onNavClick }) => {
       icon: <UserCircle size={20} />,
       variant: "account",
       number: isFirstTime ? 1 : null,
-      tipTitle: "Account Profile",
+      tipTitle: "ACCOUNT PROFILE",
       tipBody:
-        "Allows users to update their profile details for access clearance and iPause messaging",
+        "Allows users to update their profile details for access clearance and iPause messaging.",
     },
   ];
 
@@ -131,6 +145,8 @@ const Sidebar = ({ isOpen, onNavClick }) => {
                     body: item.tipBody,
                     top: rect.top + rect.height / 2,
                     left: rect.right + 12,
+                    triggerLeft: rect.left,
+                    _clamped: false,
                   });
                 }}
                 onMouseLeave={() => setActiveTip(null)}
@@ -213,9 +229,14 @@ const Sidebar = ({ isOpen, onNavClick }) => {
       {activeTip &&
         createPortal(
           <div
+            ref={tipRef}
             className="sidebar-tooltip sidebar-tooltip-fixed"
             role="tooltip"
-            style={{ top: activeTip.top, left: activeTip.left }}
+            style={{
+              top: activeTip.top,
+              left: activeTip.left,
+              border: "1px solid #000000",
+            }}
           >
             <div className="sidebar-tooltip-title">{activeTip.title}</div>
             <div className="sidebar-tooltip-body">{activeTip.body}</div>
