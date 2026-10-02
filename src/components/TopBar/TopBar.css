@@ -661,22 +661,36 @@
     object-fit: contain;
 }
 
-.breadcrumb-bar-conversions .breadcrumb-next {
-    flex-shrink: 1;
+.breadcrumb-bar-conversions .breadcrumb-next,
+.breadcrumb-bar-conversions .back-btn {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+    width: auto !important;
+    height: auto !important;
 }
 
+.breadcrumb-bar-conversions .back-btn .breadcrumb-btn-img {
+    display: block;
+    height: 39px !important;
+    width: auto !important;
+    max-width: 108px !important;
+    object-fit: contain !important;
+}
+
+/* next.png has extra transparent padding — scale up so the arrow matches back.png visually */
 .breadcrumb-bar-conversions .breadcrumb-next img {
-    height: clamp(26px, 3.4vw, 40px);
-    width: auto;
-    max-width: min(110px, 12vw);
-    object-fit: contain;
+    display: block;
+    height: 42px !important;
+    width: auto !important;
+    max-width: 116px !important;
+    object-fit: contain !important;
 }
 
 .breadcrumb-bar-conversions .breadcrumb-btn {
     flex-shrink: 1;
 }
 
-.breadcrumb-bar-conversions .breadcrumb-btn-img {
+.breadcrumb-bar-conversions .queue-btn .breadcrumb-btn-img {
     height: clamp(26px, 3.2vw, 36px);
     width: auto;
     max-width: min(150px, 16vw);
@@ -724,12 +738,17 @@
         max-width: 320px;
     }
 
-    .breadcrumb-bar-conversions .breadcrumb-next img {
-        height: 40px;
-        max-width: 110px;
+    .breadcrumb-bar-conversions .back-btn .breadcrumb-btn-img {
+        height: 39px !important;
+        max-width: 108px !important;
     }
 
-    .breadcrumb-bar-conversions .breadcrumb-btn-img {
+    .breadcrumb-bar-conversions .breadcrumb-next img {
+        height: 42px !important;
+        max-width: 116px !important;
+    }
+
+    .breadcrumb-bar-conversions .queue-btn .breadcrumb-btn-img {
         height: 36px;
         max-width: 150px;
     }
@@ -783,11 +802,17 @@
         max-width: min(160px, 18vw);
     }
 
-    .breadcrumb-bar-conversions .breadcrumb-next img {
-        max-width: min(90px, 11vw);
+    .breadcrumb-bar-conversions .back-btn .breadcrumb-btn-img {
+        height: 35px !important;
+        max-width: 98px !important;
     }
 
-    .breadcrumb-bar-conversions .breadcrumb-btn-img {
+    .breadcrumb-bar-conversions .breadcrumb-next img {
+        height: 38px !important;
+        max-width: 104px !important;
+    }
+
+    .breadcrumb-bar-conversions .queue-btn .breadcrumb-btn-img {
         max-width: min(120px, 14vw);
     }
 }
@@ -852,12 +877,17 @@
         font-size: clamp(7px, 1vw, 11px);
     }
 
-    .breadcrumb-bar-conversions .breadcrumb-next img {
-        height: clamp(24px, 3.4vw, 36px);
-        max-width: min(90px, 12vw);
+    .breadcrumb-bar-conversions .back-btn .breadcrumb-btn-img {
+        height: 33px !important;
+        max-width: 92px !important;
     }
 
-    .breadcrumb-bar-conversions .breadcrumb-btn-img {
+    .breadcrumb-bar-conversions .breadcrumb-next img {
+        height: 36px !important;
+        max-width: 98px !important;
+    }
+
+    .breadcrumb-bar-conversions .queue-btn .breadcrumb-btn-img {
         height: clamp(24px, 3.2vw, 34px);
         max-width: min(120px, 16vw);
     }
