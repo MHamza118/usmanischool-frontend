@@ -19,7 +19,7 @@ const TopBar = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { setSelectedMetric, setOnBackCallback, breadcrumbOverride, unreadNotificationCount, setUnreadNotificationCount, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, todayScansCount, conversionsTotalCount, setCurrentView, currentView } = useContext(QueueContext);
+  const { setSelectedMetric, setOnBackCallback, setSelectedDate, breadcrumbOverride, unreadNotificationCount, setUnreadNotificationCount, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, todayScansCount, conversionsTotalCount, setCurrentView, currentView } = useContext(QueueContext);
   const today = new Date();
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
@@ -194,6 +194,7 @@ const TopBar = ({
   };
 
   const handleLogout = () => {
+    if (setSelectedDate) setSelectedDate(new Date());
     localStorage.removeItem("token");
     sessionStorage.removeItem("token");
     localStorage.removeItem("user");
