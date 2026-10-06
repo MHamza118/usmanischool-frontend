@@ -61,6 +61,15 @@ const normalizeStatusLabel = (label) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
+/** Settlement Details Status: Settled once 48h have passed since scan timestamp. */
+const getSettlementStatus = (scan) => {
+  if (scan?.isDuplicate) return "Repeat Scan Detected";
+  const ts = scan?.timestamp ? new Date(scan.timestamp).getTime() : NaN;
+  if (!Number.isFinite(ts)) return "Pending Verification";
+  const MS_48H = 48 * 60 * 60 * 1000;
+  return Date.now() - ts >= MS_48H ? "Settled" : "Pending Verification";
+};
+
 const formatTimestamp = (timestamp) => {
   if (!timestamp) return "N/A";
   try {
@@ -4294,9 +4303,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            {selectedLogRow?.isDuplicate
-                              ? "Repeat Scan Detected"
-                              : "Pending Verification"}
+                            {getSettlementStatus(selectedLogRow)}
                           </div>
                         </div>
                         {/* Row 3: OPERATING SYSTEM */}
@@ -5013,7 +5020,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">Status</div>
-                                <div class="detail-value" style="${logRowToPrint?.isDuplicate ? "color: #ff0000; font-weight: 600;" : "color: #1e293b; font-weight: normal;"}">${logRowToPrint?.isDuplicate ? "Repeat Scan Detected" : "Pending Verification"}</div>
+                                <div class="detail-value" style="${logRowToPrint?.isDuplicate ? "color: #ff0000; font-weight: 600;" : "color: #1e293b; font-weight: normal;"}">${getSettlementStatus(logRowToPrint)}</div>
                               </div>
                             </div>
 
