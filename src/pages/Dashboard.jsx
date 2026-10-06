@@ -1597,10 +1597,10 @@ function Dashboard() {
   const [fromHour, setFromHour] = useState("");
   const [toHour, setToHour] = useState("");
   const [filterDateInput, setFilterDateInput] = useState("");
-  const [filterQrInput, setFilterQrInput] = useState("All QR Codes");
+  const [filterQrInput, setFilterQrInput] = useState("All QR Scan ID's");
   const [filterProgram, setFilterProgram] = useState("All Programs");
   const [selectedPrograms, setSelectedPrograms] = useState(["All Programs"]);
-  const [selectedQrCodes, setSelectedQrCodes] = useState(["All QR Codes"]);
+  const [selectedQrCodes, setSelectedQrCodes] = useState(["All QR Scan ID's"]);
   const [qrCodesList, setQrCodesList] = useState([]);
   const [filterStatus, setFilterStatus] = useState("All");
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -2686,7 +2686,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                 const scanMinTotal = d.getHours() * 60 + d.getMinutes();
                 if (fromMinTotal !== null && scanMinTotal < fromMinTotal) return false;
                 if (toMinTotal !== null && scanMinTotal > toMinTotal) return false;
-                const qrMatches = selectedQrCodes.includes("All QR Codes") || selectedQrCodes.includes(scan.qrCode || scan.qrId || "");
+                const qrMatches = selectedQrCodes.includes("All QR Scan ID's") || selectedQrCodes.includes(scan.qrCode || scan.qrId || "");
                 if (!qrMatches) return false;
                 const progMatches = selectedPrograms.includes("All Programs") || selectedPrograms.includes(scan.program || "");
                 if (!progMatches) return false;
@@ -3073,12 +3073,12 @@ const renderExecutiveSummaryContent = (opts = {}) => {
 )}
 
                             <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                              {renderTimeDropdown("fromHour", fromHour, setFromHour, hours12Options, "From (Hours)")}
+                              {renderTimeDropdown("fromHour", fromHour, setFromHour, hours12Options, "From Time")}
                             </div>
 
                             {(!isMobileFilters || showMoreFilters) && (
                               <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                                {renderTimeDropdown("toHour", toHour, setToHour, hours12Options, "To (Hours)")}
+                                {renderTimeDropdown("toHour", toHour, setToHour, hours12Options, "To Time")}
                               </div>
                             )}
 
@@ -3112,7 +3112,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 >
                                   QR SCAN ID
                                 </div>
-                                {renderMultiSelectDropdown("qrCodeDropdown", selectedQrCodes, setSelectedQrCodes, ["All QR Codes", ...qrCodesList], "All QR Codes", "")}
+                                {renderMultiSelectDropdown("qrCodeDropdown", selectedQrCodes, setSelectedQrCodes, ["All QR Scan ID's", ...qrCodesList], "All QR Scan ID's", "")}
                               </div>
                             )}
 
@@ -3147,10 +3147,10 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               <button
                                 onClick={() => {
                                   setFilterDateInput("");
-                                  setFilterQrInput("All QR Codes");
+                                  setFilterQrInput("All QR Scan ID's");
                                   setFilterProgram("All Programs");
                                   setSelectedPrograms(["All Programs"]);
-                                  setSelectedQrCodes(["All QR Codes"]);
+                                  setSelectedQrCodes(["All QR Scan ID's"]);
                                   setFilterStatus("All");
                                   setFromHour("");
                                   setToHour("");
