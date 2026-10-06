@@ -282,6 +282,7 @@ const ExecutiveSummary = () => {
     });
     return {
       publishers: uniquePublishers.size,
+      totalTimestamps: dayRaw.length,
       invalid,
       qrIds: uniqueQr.size,
       verified,
@@ -385,10 +386,17 @@ const ExecutiveSummary = () => {
 
     const origin = window.location.origin;
     const vcCells = [
-      ["Publishers", dayStats.publishers],
-      ["Invalid Traffic Detected", dayStats.invalid],
-      ["QR Code ID", dayStats.qrIds],
-      ["Verified Timestamp Conversions", dayStats.verified],
+      ["Publishers", String(dayStats.publishers)],
+      ["QR Scan ID's", String(dayStats.qrIds)],
+      ["Total Timestamps Received", String(dayStats.totalTimestamps)],
+      [
+        "Invalid Traffic Detected",
+        String(dayStats.invalid),
+      ],
+      [
+        "Verified Timestamp Conversions",
+        String(dayStats.verified),
+      ],
     ];
     const vcHtml = `<thead><tr>${vcCells
       .map(([label]) => `<th>${label}</th>`)
@@ -642,24 +650,27 @@ const ExecutiveSummary = () => {
           <div className="es-panel es-panel-aa">
             <table className="es-aa-table es-metric-table">
               <colgroup>
-                <col style={{ width: "25%" }} />
-                <col style={{ width: "25%" }} />
-                <col style={{ width: "25%" }} />
-                <col style={{ width: "25%" }} />
+                <col style={{ width: "16%" }} />
+                <col style={{ width: "16%" }} />
+                <col style={{ width: "22%" }} />
+                <col style={{ width: "22%" }} />
+                <col style={{ width: "24%" }} />
               </colgroup>
               <thead>
                 <tr>
                   <th>Publishers</th>
+                  <th>QR Scan ID&apos;s</th>
+                  <th>Total Timestamps Received</th>
                   <th>Invalid Traffic Detected</th>
-                  <th>QR Code ID</th>
                   <th>Verified Timestamp Conversions</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>{dayStats.publishers}</td>
-                  <td>{dayStats.invalid}</td>
                   <td>{dayStats.qrIds}</td>
+                  <td>{dayStats.totalTimestamps}</td>
+                  <td>{dayStats.invalid}</td>
                   <td>{dayStats.verified}</td>
                 </tr>
               </tbody>

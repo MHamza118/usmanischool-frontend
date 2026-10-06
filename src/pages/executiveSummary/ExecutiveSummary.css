@@ -490,7 +490,16 @@
 }
 
 .es-metric-table td {
-  font-weight: 400;
+  font-weight: 700;
+  color: #000000;
+}
+
+.es-aa-table.es-metric-table td,
+.es-aa-table.es-metric-table td:first-child,
+.es-aa-table.es-metric-table td:nth-child(4),
+.es-aa-table.es-metric-table td:last-child {
+  color: #000000 !important;
+  font-weight: 700 !important;
 }
 
 .es-wallet-grid {
