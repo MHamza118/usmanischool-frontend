@@ -3116,7 +3116,35 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               </div>
                             )}
 
-                            <div style={{ display: "flex", flexDirection: "row", gap: "8px", alignItems: "flex-end", justifyContent: "space-evenly" }}>
+                            <div style={{ display: "flex", flexDirection: "column", gap: "2px", alignItems: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: "12px",
+                                  fontWeight: "700",
+                                  color: "#1E293B",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  padding: "2px 10px",
+                                  textAlign: "center",
+                                  width: "100%",
+                                }}
+                              >
+                                Actions
+                              </div>
+                              <div
+                                style={{
+                                  fontSize: "9px",
+                                  fontWeight: "500",
+                                  color: "#64748B",
+                                  fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  height: "9px",
+                                  lineHeight: "9px",
+                                  visibility: "hidden",
+                                  width: "100%",
+                                }}
+                              >
+                                .
+                              </div>
+                              <div style={{ display: "flex", flexDirection: "row", gap: "8px", alignItems: "flex-end", justifyContent: "center" }}>
                               <button
                                 onClick={() => {
                                   setFilterDateInput(filterDateInput || "");
@@ -3217,6 +3245,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               >
                                 Save
                               </button>
+                            </div>
                             </div>
 
                             {isMobileFilters && (
