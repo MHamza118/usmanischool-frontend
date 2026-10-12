@@ -13,6 +13,7 @@ import tacobellVideo from "../../assets/tacobell.mp4";
 import sourpatchVideo from "../../assets/sourpatch001.mp4";
 import bigelowVideo from "../../assets/bigelow001.mp4";
 import dairyqueenVideo from "../../assets/dairyqueen001.mp4";
+import oreoVideo from "../../assets/oreo001.mp4";
 import "./ConversionsMainTable.css";
 import { getDeviceCategory } from "../../utils/pauseDevice";
 import { clampFixedTooltip } from "../../utils/tooltipPosition";
@@ -28,6 +29,7 @@ const resolveVideoSrc = (qrCode) => {
   if (id.includes("sourpatch")) return sourpatchVideo;
   if (id.includes("bigelow")) return bigelowVideo;
   if (id.includes("dairyqueen")) return dairyqueenVideo;
+  if (id.includes("oreo")) return oreoVideo;
   if (id.includes("stbks") && id.includes("(s)")) return stbks001SVideo;
   if (id.includes("stbks")) return stbks001Video;
   return qrCodeIdVideo;

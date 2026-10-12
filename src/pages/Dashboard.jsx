@@ -20,6 +20,7 @@ import tacobellVideo from "../assets/tacobell.mp4";
 import sourpatchVideo from "../assets/sourpatch001.mp4";
 import { getDeviceCategory } from "../utils/pauseDevice";
 import bigelowVideo from "../assets/bigelow001.mp4";
+import oreoVideo from "../assets/oreo001.mp4";
 import ConversionsMainTable from "../components/Conversions/ConversionsMainTable";
 import GuideAndInsights from "./GuideAndInsights/GuideAndInsights";
 import "./SpotlightDashboard.css";
@@ -4441,6 +4442,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               else if (id.includes("tie-in") || id.includes("tiein")) src = tieinVideo;
                               else if (id.includes("sourpatch")) src = sourpatchVideo;
                               else if (id.includes("bigelow")) src = bigelowVideo;
+                              else if (id.includes("oreo")) src = oreoVideo;
                               else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
                               else if (id.includes("stbks")) src = stbks001Video;
                               else src = qrCodeIdVideo;
@@ -4648,6 +4650,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               else if (id.includes("tie-in") || id.includes("tiein")) src = tieinVideo;
                               else if (id.includes("sourpatch")) src = sourpatchVideo;
                               else if (id.includes("bigelow")) src = bigelowVideo;
+                              else if (id.includes("oreo")) src = oreoVideo;
                               else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
                                   else if (id.includes("stbks")) src = stbks001Video;
                                   else src = qrCodeIdVideo;
@@ -5631,6 +5634,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               else if (id.includes("tie-in") || id.includes("tiein")) src = tieinVideo;
                               else if (id.includes("sourpatch")) src = sourpatchVideo;
                               else if (id.includes("bigelow")) src = bigelowVideo;
+                              else if (id.includes("oreo")) src = oreoVideo;
                               else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
                               else if (id.includes("stbks")) src = stbks001Video;
                               else src = qrCodeIdVideo;
