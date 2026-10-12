@@ -1365,7 +1365,12 @@ function Dashboard() {
           timestamp: scan.timestamp,
           city: buildLocation(scan.deviceInfo?.geo),
           campaign: scan.campaign || "N/A",
-          program: scan.program && scan.program !== "(TBD)" ? scan.program : (scan.campaign || "The Z Suite (S)1 (E)1"),
+          // For now every QR program is The Z Suite — don't fall back to campaign names (Tubi/Hulu/N/A)
+          program: (() => {
+            const raw = (scan.program || "").trim();
+            if (raw && raw !== "(TBD)" && raw.toLowerCase() !== "n/a") return raw;
+            return "The Z Suite (S)1 (E)1";
+          })(),
           device: `${scan.deviceInfo?.os || "Unknown"} / ${scan.deviceInfo?.browser || "Unknown"}`,
           deviceInfo: scan.deviceInfo || null,
           publisher: (scan.publisher || "Unknown").split("/")[0].trim(),
@@ -2544,7 +2549,13 @@ function Dashboard() {
 
   const renderMultiSelectDropdown = (id, selectedValues, setSelectedValues, options, allLabel, label) => {
     const allSelected = selectedValues.includes(allLabel);
-    const displayText = allSelected ? allLabel : `${selectedValues.length} selected`;
+    const concreteSelected = selectedValues.filter((v) => v && v !== allLabel);
+    const displayText =
+      allSelected || concreteSelected.length === 0
+        ? allLabel
+        : concreteSelected.length === 1
+          ? concreteSelected[0]
+          : `${concreteSelected.length} selected`;
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: "2px", width: "100%" }}>
         <div style={{ fontSize: "9px", fontWeight: "500", color: "#64748B", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", height: "9px", lineHeight: "9px", visibility: label ? "visible" : "hidden" }}>
@@ -2688,7 +2699,27 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                 if (toMinTotal !== null && scanMinTotal > toMinTotal) return false;
                 const qrMatches = selectedQrCodes.includes("All QR Scan ID's") || selectedQrCodes.includes(scan.qrCode || scan.qrId || "");
                 if (!qrMatches) return false;
-                const progMatches = selectedPrograms.includes("All Programs") || selectedPrograms.includes(scan.program || "");
+                const scanProgram = (scan.program || "").trim();
+                const progMatches =
+                  selectedPrograms.includes("All Programs") ||
+                  selectedPrograms.some((sel) => {
+                    if (!sel || sel === "All Programs") return false;
+                    const selLower = sel.toLowerCase();
+                    const progLower = scanProgram.toLowerCase();
+                    if (progLower === selLower) return true;
+                    // Dropdown short name ("The Z Suite") vs full title ("The Z Suite (S)1 (E)1")
+                    if (progLower.startsWith(selLower) || progLower.includes(selLower)) return true;
+                    // Current data: all QR programs are The Z Suite (including empty / TBD leftovers)
+                    if (selLower === "the z suite") {
+                      return (
+                        !progLower ||
+                        progLower === "n/a" ||
+                        progLower === "(tbd)" ||
+                        progLower.includes("z suite")
+                      );
+                    }
+                    return false;
+                  });
                 if (!progMatches) return false;
                 if (filterStatus === "Verified" && !scan.conversion) return false;
                 if (filterStatus === "Pending" && scan.conversion) return false;
