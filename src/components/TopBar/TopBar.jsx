@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useNavigate, useLocation } from "react-router-dom";
 import api from "../../services/api";
 import { QueueContext } from "../../context/QueueContext";
+import ConversionsToolbar from "./ConversionsToolbar";
 import "./TopBar.css";
 
 const TopBar = ({
@@ -323,8 +324,54 @@ const TopBar = ({
           justifyContent: "center",
         }}
       >
+        {activeTab === "conversions" && !breadcrumbOverride ? (
+          <div className="breadcrumb-bar-inner breadcrumb-bar-inner-conversions cnv-toolbar-wrap">
+            <ConversionsToolbar
+              currentDate={currentDate}
+              calendarOpen={calendarOpen}
+              setCalendarOpen={setCalendarOpen}
+              calendarRef={calendarRef}
+              calendarDays={calendarDays}
+              monthNames={monthNames}
+              viewMonth={viewMonth}
+              viewYear={viewYear}
+              prevMonth={prevMonth}
+              nextMonth={nextMonth}
+              isSameDay={isSameDay}
+              isToday={isToday}
+              pickDate={pickDate}
+              shown={Math.max(
+                conversionsPageCount || 0,
+                Math.min((conversionsPage || 1) * 10, conversionsTotalCount || todayScansCount || 0),
+              )}
+              total={(conversionsTotalCount || todayScansCount || 0).toLocaleString()}
+              step={10}
+              fontSize={13}
+              unreadNotificationCount={unreadNotificationCount}
+              onMenu={onToggleSidebar}
+              onBack={handleBack}
+              onNext={() => {
+                if (!setConversionsPage) return;
+                setConversionsPage((prev) => {
+                  const current = prev || 1;
+                  const totalPages = Math.max(1, conversionsTotalPages || 1);
+                  return current >= totalPages ? 1 : current + 1;
+                });
+              }}
+              onViewAll={() => setCurrentView("SETTLEMENT_DETAIL")}
+              onAddToReport={(e) => {
+                if (onQueueClick) onQueueClick(e);
+              }}
+              onNotifications={() => navigate({ pathname: "/messages", search: "" })}
+              onMonitor={() => navigate("/system-health")}
+              onHelp={() => navigate("/guide")}
+              showDetailTip={showDetailTip}
+              setHoverTip={setHoverTip}
+            />
+          </div>
+        ) : (
         <div
-          className={`breadcrumb-bar-inner${activeTab === "conversions" && !breadcrumbOverride ? " breadcrumb-bar-inner-conversions" : ""}`}
+          className="breadcrumb-bar-inner"
           style={{
             display: "flex",
             alignItems: "center",
@@ -362,21 +409,15 @@ const TopBar = ({
               {calendarOpen && (
                 <div className="calendar-dropdown">
                   <div className="calendar-header">
-                    <button className="calendar-nav" onClick={prevMonth}>
-                      ‹
-                    </button>
+                    <button className="calendar-nav" onClick={prevMonth}>‹</button>
                     <span className="calendar-month-year">
                       {monthNames[viewMonth]} {viewYear}
                     </span>
-                    <button className="calendar-nav" onClick={nextMonth}>
-                      ›
-                    </button>
+                    <button className="calendar-nav" onClick={nextMonth}>›</button>
                   </div>
                   <div className="calendar-weekdays">
                     {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-                      <div key={d} className="calendar-weekday">
-                        {d}
-                      </div>
+                      <div key={d} className="calendar-weekday">{d}</div>
                     ))}
                   </div>
                   <div className="calendar-grid">
@@ -395,90 +436,6 @@ const TopBar = ({
               )}
             </div>
           </div>
-          {activeTab === "conversions" && !breadcrumbOverride ? (
-            <div className="breadcrumb-text breadcrumb-conversions">
-              {/* Screenshot order: Back → Last N of M → Next 10 → View All → Add to Report */}
-              <button
-                type="button"
-                className="breadcrumb-btn back-btn"
-                onClick={handleBack}
-                aria-label="Back"
-              >
-                <img src="/back.png" alt="Back" className="breadcrumb-btn-img" />
-              </button>
-              <div
-                className="breadcrumb-verified-banner"
-                aria-label={`Last ${conversionsPageCount} of ${(conversionsTotalCount || todayScansCount).toLocaleString()} Verified Conversions`}
-              >
-                <img
-                  src="/verifiedconversions.png"
-                  alt=""
-                  className="breadcrumb-verified-banner-img"
-                />
-                <span className="breadcrumb-verified-n">
-                  {conversionsPageCount}
-                </span>
-                <span className="breadcrumb-verified-m">
-                  {(conversionsTotalCount || todayScansCount).toLocaleString()}
-                </span>
-              </div>
-              <button
-                type="button"
-                className="breadcrumb-next"
-                onClick={() => {
-                  if (!setConversionsPage) return;
-                  setConversionsPage((prev) => {
-                    const current = prev || 1;
-                    const total = Math.max(1, conversionsTotalPages || 1);
-                    return current >= total ? 1 : current + 1;
-                  });
-                }}
-                aria-label="Next page"
-              >
-                <img src="/next.png" alt="Next 10" />
-              </button>
-              <button
-                type="button"
-                className="breadcrumb-search1"
-                onClick={() => {
-                  setHoverTip(null);
-                  setCurrentView("SETTLEMENT_DETAIL");
-                }}
-                onMouseEnter={(e) =>
-                  showDetailTip(
-                    e,
-                    "View All Verified Conversions",
-                    "View all verified conversions beyond the past 10 for the day",
-                    "below"
-                  )
-                }
-                onMouseLeave={() => setHoverTip(null)}
-                aria-label="View All Verified Conversions"
-              >
-                <img src="/search1.png" alt="View All Verified Conversions" />
-              </button>
-              <button
-                type="button"
-                className="breadcrumb-btn queue-btn"
-                onClick={(e) => {
-                  setHoverTip(null);
-                  if (onQueueClick) onQueueClick(e);
-                }}
-                onMouseEnter={(e) =>
-                  showDetailTip(
-                    e,
-                    "ADD TO REPORT",
-                    "Captures this screen as a printable image for your custom report",
-                    "below"
-                  )
-                }
-                onMouseLeave={() => setHoverTip(null)}
-                aria-label="Add to Report"
-              >
-                <img src="/addtoreport.png" alt="Add to Report" className="breadcrumb-btn-img" />
-              </button>
-            </div>
-          ) : (
             <div
               className="breadcrumb-text"
               style={{
@@ -521,7 +478,6 @@ const TopBar = ({
                 </span>
               )}
             </div>
-          )}
           <div
             className="breadcrumb-actions"
             style={{
@@ -532,8 +488,7 @@ const TopBar = ({
               marginRight: "24px",
             }}
           >
-            {location.pathname !== "/dashboard" &&
-              !(activeTab === "conversions" && !breadcrumbOverride) && (
+            {location.pathname !== "/dashboard" && (
             <div className="breadcrumb-actions-main">
             <button className="breadcrumb-btn back-btn" onClick={handleBack} aria-label="Back">
               <img src="/back.png" alt="Back" className="breadcrumb-btn-img" />
@@ -550,44 +505,44 @@ const TopBar = ({
             </button>
             </div>
             )}
-            <div
-              className="breadcrumb-bell breadcrumb-tip"
-              onClick={() => navigate({ pathname: "/messages", search: "" })}
-            >
-              <img
-                src="/bell.png"
-                alt="Messages"
-                className="breadcrumb-icon"
-              />
-              {unreadNotificationCount > 0 && (
-                <span className="breadcrumb-bell-badge">
-                  {unreadNotificationCount}
-                </span>
-              )}
-              <span className="breadcrumb-tooltip">MESSAGES</span>
-            </div>
-            <div
-              className="breadcrumb-tip"
-              onClick={() => navigate("/system-health")}
-            >
-              <img
-                src="/syshealth.png"
-                alt="System Health"
-                className="breadcrumb-icon"
-              />
-              <span className="breadcrumb-tooltip">SYSTEM HEALTH</span>
-            </div>
-            <div
-              className="breadcrumb-tip"
-              onClick={() => navigate("/guide")}
-            >
-              <img
-                src="/guideinsight.png"
-                alt="Guide & Insights"
-                className="breadcrumb-icon"
-              />
-              <span className="breadcrumb-tooltip breadcrumb-tooltip-end">GUIDE & INSIGHTS</span>
-            </div>
+                <div
+                  className="breadcrumb-bell breadcrumb-tip"
+                  onClick={() => navigate({ pathname: "/messages", search: "" })}
+                >
+                  <img
+                    src="/bell.png"
+                    alt="Messages"
+                    className="breadcrumb-icon"
+                  />
+                  {unreadNotificationCount > 0 && (
+                    <span className="breadcrumb-bell-badge">
+                      {unreadNotificationCount}
+                    </span>
+                  )}
+                  <span className="breadcrumb-tooltip">MESSAGES</span>
+                </div>
+                <div
+                  className="breadcrumb-tip"
+                  onClick={() => navigate("/system-health")}
+                >
+                  <img
+                    src="/syshealth.png"
+                    alt="System Health"
+                    className="breadcrumb-icon"
+                  />
+                  <span className="breadcrumb-tooltip">SYSTEM HEALTH</span>
+                </div>
+                <div
+                  className="breadcrumb-tip"
+                  onClick={() => navigate("/guide")}
+                >
+                  <img
+                    src="/guideinsight.png"
+                    alt="Guide & Insights"
+                    className="breadcrumb-icon"
+                  />
+                  <span className="breadcrumb-tooltip breadcrumb-tooltip-end">GUIDE & INSIGHTS</span>
+                </div>
             {location.pathname === "/dashboard" && (
             <button
               type="button"
@@ -610,6 +565,7 @@ const TopBar = ({
             )}
           </div>
         </div>
+        )}
       </div>
       {hoverTip &&
         createPortal(
