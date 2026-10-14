@@ -63,17 +63,6 @@ const Sidebar = ({ isOpen, onNavClick }) => {
 
   const navItems = [
     {
-      name: "Performance Ledger Agenda",
-      path: "/dashboard",
-      icon: (
-        <img
-          src="/lodger.svg"
-          alt="Performance Ledger Agenda"
-          style={{ width: 20, height: 20 }}
-        />
-      ),
-    },
-    {
       name: "Executive Summary",
       path: "/executive-summary",
       variant: "executive",

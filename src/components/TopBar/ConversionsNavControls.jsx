@@ -26,14 +26,16 @@ const faceGradient = `linear-gradient(180deg, ${FACE_STOPS.map(
 
 const textShadow = "0 1px 2px rgba(1,10,60,0.6)";
 
-const button3D = (fontSize) => ({
-  height: 40,
-  padding: "0 16px",
+const px = (n, scale, min = 1) => Math.max(min, Math.round(n * scale));
+
+const button3D = (fontSize, scale = 1) => ({
+  height: px(40, scale, 24),
+  padding: `0 ${px(16, scale, 6)}px`,
   boxSizing: "border-box",
-  border: `1.5px solid ${C.outline}`,
-  borderRadius: 14,
+  border: `${Math.max(1, 1.5 * scale)}px solid ${C.outline}`,
+  borderRadius: px(14, scale, 8),
   background: faceGradient,
-  boxShadow: `inset 0 2px 1px ${C.shine}, inset 0 -2px 0 ${C.bottomLine}, inset 0 0 0 3px ${C.rim}, 0 4px 0 ${C.lip}, 0 8px 14px rgba(2,11,66,0.45)`,
+  boxShadow: `inset 0 ${px(2, scale)}px 1px ${C.shine}, inset 0 -${px(2, scale)}px 0 ${C.bottomLine}, inset 0 0 0 ${px(3, scale, 2)}px ${C.rim}, 0 ${px(4, scale, 2)}px 0 ${C.lip}, 0 ${px(8, scale, 3)}px ${px(14, scale, 6)}px rgba(2,11,66,0.45)`,
   flexShrink: 0,
   color: "#FFFFFF",
   font: "inherit",
@@ -44,9 +46,9 @@ const button3D = (fontSize) => ({
   fontFamily: "'Saira Semi Condensed', 'Segoe UI', sans-serif",
 });
 
-const iconButton = {
-  width: 40,
-  height: 40,
+const iconButton = (scale = 1) => ({
+  width: px(40, scale, 24),
+  height: px(40, scale, 24),
   padding: 0,
   border: 0,
   background: "transparent",
@@ -55,23 +57,23 @@ const iconButton = {
   flexShrink: 0,
   alignItems: "center",
   justifyContent: "center",
-};
+});
 
-const divider = {
-  width: 2,
-  height: 30,
+const dividerStyle = (scale = 1) => ({
+  width: px(2, scale, 1),
+  height: px(30, scale, 16),
   flexShrink: 0,
   background: "#8890A0",
   boxShadow: "1px 0 0 #E6E9EE",
-};
+});
 
-const numberBox = (minWidth) => ({
-  minWidth,
-  height: 22,
-  padding: "0 8px",
+const numberBox = (minWidth, scale = 1) => ({
+  minWidth: px(minWidth, scale, 20),
+  height: px(22, scale, 14),
+  padding: `0 ${px(8, scale, 3)}px`,
   boxSizing: "border-box",
-  border: `1.5px solid ${C.rim}`,
-  borderRadius: 6,
+  border: `${Math.max(1, 1.5 * scale)}px solid ${C.rim}`,
+  borderRadius: px(6, scale, 3),
   background: "linear-gradient(180deg, #FFFFFF 0%, #DCE6F7 100%)",
   color: C.textDark,
   textShadow: "none",
@@ -89,16 +91,28 @@ const FaceGradient = ({ id }) => (
   </linearGradient>
 );
 
-export const ArrowButton = ({ direction, label, width = 96, fontSize = 13, onClick, className = "" }) => {
+export const ArrowButton = ({
+  direction,
+  label,
+  width = 96,
+  fontSize = 13,
+  scale = 1,
+  onClick,
+  className = "",
+}) => {
   const gid = useId().replace(/:/g, "");
-  const w = width;
-  const head = 28;
+  const w = px(width, scale, 56);
+  const h = px(44, scale, 28);
+  const head = px(28, scale, 16);
   const d =
     direction === "right"
-      ? `M2 9 H${w - head} V2 L${w - 2} 22 L${w - head} 42 V35 H2 Z`
-      : `M${w - 2} 9 H${head} V2 L2 22 L${head} 42 V35 H${w - 2} Z`;
+      ? `M2 ${px(9, scale, 5)} H${w - head} V2 L${w - 2} ${h / 2} L${w - head} ${h - 2} V${h - px(9, scale, 5)} H2 Z`
+      : `M${w - 2} ${px(9, scale, 5)} H${head} V2 L2 ${h / 2} L${head} ${h - 2} V${h - px(9, scale, 5)} H${w - 2} Z`;
   const shine =
-    direction === "right" ? `M4 11 H${w - head + 2} V6.5` : `M${w - 4} 11 H${head - 2} V6.5`;
+    direction === "right"
+      ? `M4 ${px(11, scale, 6)} H${w - head + 2} V${px(6.5, scale, 4)}`
+      : `M${w - 4} ${px(11, scale, 6)} H${head - 2} V${px(6.5, scale, 4)}`;
+  const tipPad = px(22, scale, 12);
 
   return (
     <button
@@ -109,8 +123,9 @@ export const ArrowButton = ({ direction, label, width = 96, fontSize = 13, onCli
         position: "relative",
         width: w,
         minWidth: w,
-        height: 44,
-        flexShrink: 0,
+        maxWidth: w,
+        height: h,
+        flexShrink: 1,
         padding: 0,
         border: 0,
         background: "transparent",
@@ -126,23 +141,40 @@ export const ArrowButton = ({ direction, label, width = 96, fontSize = 13, onCli
       <svg
         style={{ position: "absolute", inset: 0, overflow: "visible" }}
         width={w}
-        height={44}
-        viewBox={`0 0 ${w} 44`}
+        height={h}
+        viewBox={`0 0 ${w} ${h}`}
         aria-hidden="true"
       >
         <defs>
           <FaceGradient id={gid} />
         </defs>
-        <path d={d} fill="none" stroke={C.outline} strokeWidth={5} strokeLinejoin="round" />
-        <path d={d} fill={`url(#${gid})`} stroke={C.rim} strokeWidth={2.5} strokeLinejoin="round" />
-        <path d={shine} fill="none" stroke={C.shine} strokeWidth={1.6} />
+        <path
+          d={d}
+          fill="none"
+          stroke={C.outline}
+          strokeWidth={Math.max(2, 5 * scale)}
+          strokeLinejoin="round"
+        />
+        <path
+          d={d}
+          fill={`url(#${gid})`}
+          stroke={C.rim}
+          strokeWidth={Math.max(1.2, 2.5 * scale)}
+          strokeLinejoin="round"
+        />
+        <path
+          d={shine}
+          fill="none"
+          stroke={C.shine}
+          strokeWidth={Math.max(1, 1.6 * scale)}
+        />
       </svg>
       <span
         style={{
           position: "relative",
           display: "block",
           textAlign: "center",
-          ...(direction === "right" ? { paddingRight: 22 } : { paddingLeft: 22 }),
+          ...(direction === "right" ? { paddingRight: tipPad } : { paddingLeft: tipPad }),
         }}
       >
         {label}
@@ -151,11 +183,13 @@ export const ArrowButton = ({ direction, label, width = 96, fontSize = 13, onCli
   );
 };
 
-export const MenuIcon = () => {
+export const MenuIcon = ({ scale = 1 }) => {
   const face = useId().replace(/:/g, "");
   const bar = useId().replace(/:/g, "");
+  const w = px(42, scale, 24);
+  const h = px(40, scale, 22);
   return (
-    <svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true">
+    <svg width={w} height={h} viewBox="0 0 42 40" aria-hidden="true">
       <defs>
         <linearGradient id={bar} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={C.shine} />
@@ -173,10 +207,11 @@ export const MenuIcon = () => {
   );
 };
 
-export const SearchCalendarIcon = () => {
+export const SearchCalendarIcon = ({ scale = 1 }) => {
   const lens = useId().replace(/:/g, "");
+  const s = px(40, scale, 22);
   return (
-    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+    <svg width={s} height={s} viewBox="0 0 40 40" aria-hidden="true">
       <defs>
         <radialGradient id={lens} cx="0.4" cy="0.35" r="0.7">
           <stop offset="0" stopColor="#E8F1FF" />
@@ -200,25 +235,29 @@ export const SearchCalendarIcon = () => {
   );
 };
 
-export const ReportIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-    <path
-      d="M4 2.5h9.5l4.5 4.5v12.5a1.5 1.5 0 01-1.5 1.5H4a1.5 1.5 0 01-1.5-1.5V4A1.5 1.5 0 014 2.5z"
-      fill="#F4F5FA"
-      stroke="#C2C6D2"
-      strokeWidth="0.8"
-    />
-    <path d="M13.5 2.5V7H18" fill="#DCE0EA" stroke="#C2C6D2" strokeWidth="0.8" strokeLinejoin="round" />
-    <path d="M5.5 9h7M5.5 12h7M5.5 15h4" stroke="#1D40A4" strokeWidth="1.6" strokeLinecap="round" />
-    <circle cx="17" cy="17.5" r="5.5" fill="#163796" stroke="#FFFFFF" strokeWidth="1.6" />
-    <path d="M17 15v5M14.5 17.5h5" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
-  </svg>
-);
-
-export const BellIcon = () => {
-  const g = useId().replace(/:/g, "");
+export const ReportIcon = ({ scale = 1 }) => {
+  const s = px(22, scale, 14);
   return (
-    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+    <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M4 2.5h9.5l4.5 4.5v12.5a1.5 1.5 0 01-1.5 1.5H4a1.5 1.5 0 01-1.5-1.5V4A1.5 1.5 0 014 2.5z"
+        fill="#F4F5FA"
+        stroke="#C2C6D2"
+        strokeWidth="0.8"
+      />
+      <path d="M13.5 2.5V7H18" fill="#DCE0EA" stroke="#C2C6D2" strokeWidth="0.8" strokeLinejoin="round" />
+      <path d="M5.5 9h7M5.5 12h7M5.5 15h4" stroke="#1D40A4" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="17" cy="17.5" r="5.5" fill="#163796" stroke="#FFFFFF" strokeWidth="1.6" />
+      <path d="M17 15v5M14.5 17.5h5" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+};
+
+export const BellIcon = ({ scale = 1 }) => {
+  const g = useId().replace(/:/g, "");
+  const s = px(40, scale, 22);
+  return (
+    <svg width={s} height={s} viewBox="0 0 40 40" aria-hidden="true">
       <defs>
         <linearGradient id={g} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor={C.textDark} />
@@ -237,100 +276,124 @@ export const BellIcon = () => {
   );
 };
 
-export const MonitorIcon = () => (
-  <svg width="42" height="40" viewBox="0 0 42 40" fill="none" aria-hidden="true">
-    <rect x="3" y="7" width="36" height="22" rx="1.5" stroke="#163796" strokeWidth="2.4" />
-    <path d="M15 34h12M21 29v5" stroke="#163796" strokeWidth="2.4" strokeLinecap="round" />
-    <path
-      d="M7 19h6l2-5 3 9 2.5-6 1.5 2h3"
-      stroke={C.rim}
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <circle cx="31" cy="18" r="5" stroke="#163796" strokeWidth="1.8" />
-    <path
-      d="M28.6 18.2l1.7 1.7 3.2-3.4"
-      stroke="#163796"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
+export const MonitorIcon = ({ scale = 1 }) => {
+  const w = px(42, scale, 24);
+  const h = px(40, scale, 22);
+  return (
+    <svg width={w} height={h} viewBox="0 0 42 40" fill="none" aria-hidden="true">
+      <rect x="3" y="7" width="36" height="22" rx="1.5" stroke="#163796" strokeWidth="2.4" />
+      <path d="M15 34h12M21 29v5" stroke="#163796" strokeWidth="2.4" strokeLinecap="round" />
+      <path
+        d="M7 19h6l2-5 3 9 2.5-6 1.5 2h3"
+        stroke={C.rim}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="31" cy="18" r="5" stroke="#163796" strokeWidth="1.8" />
+      <path
+        d="M28.6 18.2l1.7 1.7 3.2-3.4"
+        stroke="#163796"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+};
+
+export const HelpIcon = ({ scale = 1 }) => {
+  const s = px(40, scale, 22);
+  return (
+    <svg width={s} height={s} viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <circle cx="20" cy="20" r="16.5" stroke={C.rim} strokeWidth="2" />
+      <circle cx="20" cy="20" r="14" stroke={C.textDark} strokeWidth="2.6" />
+      <path
+        d="M15.3 16a4.8 4.8 0 019.4 1.3c0 3.3-4.7 3.9-4.7 6.7"
+        stroke={C.textDark}
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="20" cy="29" r="1.9" fill={C.textDark} />
+    </svg>
+  );
+};
+
+export const NavDivider = ({ scale = 1 }) => (
+  <span style={dividerStyle(scale)} aria-hidden="true" className="cnv-nav-divider" />
 );
 
-export const HelpIcon = () => (
-  <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-    <circle cx="20" cy="20" r="16.5" stroke={C.rim} strokeWidth="2" />
-    <circle cx="20" cy="20" r="14" stroke={C.textDark} strokeWidth="2.6" />
-    <path
-      d="M15.3 16a4.8 4.8 0 019.4 1.3c0 3.3-4.7 3.9-4.7 6.7"
-      stroke={C.textDark}
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <circle cx="20" cy="29" r="1.9" fill={C.textDark} />
-  </svg>
-);
-
-export const NavDivider = () => <span style={divider} aria-hidden="true" className="cnv-nav-divider" />;
-
-export const FaceButton = ({ children, onClick, className = "", style = {}, fontSize = 13, ...rest }) => (
+export const FaceButton = ({
+  children,
+  onClick,
+  className = "",
+  style = {},
+  fontSize = 13,
+  scale = 1,
+  ...rest
+}) => (
   <button
     type="button"
     className={`cnv-nav-btn cnv-face-btn ${className}`}
     onClick={onClick}
-    style={{ ...button3D(fontSize), ...style }}
+    style={{ ...button3D(fontSize, scale), ...style }}
     {...rest}
   >
     {children}
   </button>
 );
 
-export const IconNavButton = ({ children, onClick, className = "", style = {}, ...rest }) => (
+export const IconNavButton = ({
+  children,
+  onClick,
+  className = "",
+  style = {},
+  scale = 1,
+  ...rest
+}) => (
   <button
     type="button"
     className={`cnv-nav-btn cnv-icon-btn ${className}`}
     onClick={onClick}
-    style={{ ...iconButton, ...style }}
+    style={{ ...iconButton(scale), ...style }}
     {...rest}
   >
     {children}
   </button>
 );
 
-export const VerifiedConversionsCounter = ({ shown, total, fontSize = 13 }) => (
+export const VerifiedConversionsCounter = ({ shown, total, fontSize = 13, scale = 1 }) => (
   <div
     className="cnv-verified-counter"
     style={{
-      ...button3D(fontSize),
-      padding: "0 14px 0 5px",
+      ...button3D(fontSize, scale),
+      padding: `0 ${px(14, scale, 6)}px 0 ${px(5, scale, 2)}px`,
       display: "inline-flex",
       alignItems: "center",
-      gap: 8,
+      gap: px(8, scale, 4),
       cursor: "default",
     }}
     aria-label={`Last ${shown} of ${total} Verified Conversions`}
   >
     <span
       style={{
-        height: 30,
-        padding: "0 4px 0 10px",
+        height: px(30, scale, 18),
+        padding: `0 ${px(4, scale, 2)}px 0 ${px(10, scale, 4)}px`,
         boxSizing: "border-box",
         border: `1px solid ${C.outline}`,
-        borderRadius: 10,
+        borderRadius: px(10, scale, 6),
         background: "linear-gradient(180deg, #0B2369 0%, #123088 100%)",
         boxShadow: `inset 0 2px 3px rgba(1,10,60,0.6), 0 1px 0 ${C.shine}`,
         display: "inline-flex",
         alignItems: "center",
-        gap: 6,
+        gap: px(6, scale, 3),
       }}
     >
       <span>Last</span>
-      <span style={numberBox(38)}>{shown}</span>
+      <span style={numberBox(38, scale)}>{shown}</span>
       <span>of</span>
-      <span style={numberBox(70)}>{total}</span>
+      <span style={numberBox(70, scale)}>{total}</span>
     </span>
     <span>Verified Conversions</span>
   </div>

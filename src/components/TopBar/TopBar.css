@@ -200,6 +200,12 @@
     overflow: visible;
 }
 
+/* Coded SVG/CSS buttons need room for 44px arrows + 3D lip; never clip calendar */
+.breadcrumb-bar.breadcrumb-bar-coded {
+    height: 64px;
+    overflow: visible;
+}
+
 /* Conversions: same grey chrome; overflow MUST stay visible (x:auto forces y clip) */
 .breadcrumb-bar.breadcrumb-bar-conversions {
     height: 64px;
@@ -679,8 +685,8 @@
     flex-shrink: 0 !important;
 }
 
-/* Coded NavigationBar — 3 zones under LIVE UPDATES; isolated from PNG button CSS */
-.breadcrumb-bar-conversions .cnv-toolbar-wrap {
+/* —— Standard pages: coded NavigationBar (no PNGs) —— */
+.breadcrumb-bar-coded .std-toolbar-wrap {
     display: block !important;
     width: 100%;
     height: 100%;
@@ -688,10 +694,9 @@
     box-sizing: border-box;
     overflow: visible;
     position: static !important;
-    grid-template-columns: none !important;
 }
 
-.breadcrumb-bar-conversions .cnv-toolbar {
+.breadcrumb-bar-coded .std-toolbar {
     font-family: "Saira Semi Condensed", "Segoe UI", sans-serif;
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -704,11 +709,9 @@
     padding: 0 clamp(10px, 1.4vw, 24px);
     box-sizing: border-box;
     overflow: visible;
-    position: static !important;
-    transform: none !important;
 }
 
-.breadcrumb-bar-conversions .cnv-zone {
+.breadcrumb-bar-coded .std-zone {
     display: flex;
     align-items: center;
     gap: 14px;
@@ -716,26 +719,219 @@
     flex-wrap: nowrap;
 }
 
-.breadcrumb-bar-conversions .cnv-zone-left {
+.breadcrumb-bar-coded .std-zone-left {
     justify-self: start;
     justify-content: flex-start;
 }
 
-.breadcrumb-bar-conversions .cnv-zone-center {
+.breadcrumb-bar-coded .std-zone-center {
     justify-self: center;
     justify-content: center;
-    flex: 0 0 auto;
+}
+
+.breadcrumb-bar-coded .std-zone-right {
+    justify-self: end;
+    justify-content: flex-end;
+}
+
+.breadcrumb-bar-coded .std-utility-icons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.breadcrumb-bar-coded .std-page-title {
+    font-size: clamp(16px, 2.5vw, 20px);
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+    background-color: #a0a6ad;
+    padding: 10px 22px;
+    white-space: nowrap;
+}
+
+.breadcrumb-bar-coded .std-page-title-plain {
+    color: #1b4e7e;
+    background-color: transparent;
+    padding: 0;
+    letter-spacing: 0.3px;
+}
+
+.breadcrumb-bar-coded .std-toolbar .breadcrumb-date-wrapper {
+    position: relative !important;
+}
+
+.breadcrumb-bar-coded .std-toolbar .cnv-nav-btn {
+    transition: transform 0.08s;
+    position: relative !important;
+    flex: 0 0 auto !important;
+}
+
+.breadcrumb-bar-coded .std-toolbar .cnv-nav-btn:active {
+    transform: translateY(2px);
+}
+
+.breadcrumb-bar-coded .std-toolbar .cnv-icon-btn {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+.breadcrumb-bar-coded .std-toolbar .cnv-icon-btn > svg {
+    display: block;
+    filter: drop-shadow(0 2px 0 #011258) drop-shadow(0 4px 6px rgba(2, 11, 66, 0.35));
+}
+
+.breadcrumb-bar-coded .std-toolbar .cnv-face-btn,
+.breadcrumb-bar-coded .std-toolbar .cnv-arrow-btn {
+    flex: 0 0 auto !important;
+    white-space: nowrap;
+    overflow: visible !important;
+}
+
+.breadcrumb-bar-coded .std-toolbar .cnv-arrow-btn {
+    width: var(--cnv-arrow-w, 96px) !important;
+    height: 44px !important;
+    min-width: var(--cnv-arrow-w, 96px) !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+}
+
+.breadcrumb-bar-coded .std-toolbar .cnv-face-btn {
+    height: 40px !important;
+    min-height: 40px !important;
+    background-color: #0B2369 !important;
+    background-image: linear-gradient(
+        180deg,
+        #2350B8 0%,
+        #1D40A4 18%,
+        #163796 40%,
+        #123088 62%,
+        #0D2772 85%,
+        #0B2369 100%
+    ) !important;
+    color: #ffffff !important;
+}
+
+.breadcrumb-bar-coded .std-toolbar .cnv-nav-divider {
+    flex-shrink: 0 !important;
+    width: 2px !important;
+    min-width: 2px !important;
+}
+
+@media (max-width: 900px) {
+    .breadcrumb-bar-coded .std-toolbar {
+        column-gap: 8px;
+        padding: 0 8px;
+    }
+
+    .breadcrumb-bar-coded .std-zone {
+        gap: 8px;
+    }
+}
+
+@media (max-width: 720px) {
+    .breadcrumb-bar-coded .std-toolbar {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+        width: max-content;
+        min-width: 100%;
+        gap: 10px;
+        padding: 0 8px;
+    }
+
+    .breadcrumb-bar-coded .std-zone-left,
+    .breadcrumb-bar-coded .std-zone-center,
+    .breadcrumb-bar-coded .std-zone-right {
+        justify-content: flex-start;
+    }
+
+    .breadcrumb-bar.breadcrumb-bar-coded {
+        overflow: visible !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .breadcrumb-bar-coded .std-toolbar .breadcrumb-date-wrapper {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+}
+
+/* Coded NavigationBar — 3 columns; whole bar scales down so buttons/text shrink, no overlap */
+.breadcrumb-bar-conversions .cnv-toolbar-wrap {
+    display: block !important;
+    width: 100%;
+    height: 100%;
+    padding: 0 clamp(8px, 1.2vw, 20px) !important;
+    box-sizing: border-box;
+    overflow: visible;
+    position: static !important;
+    grid-template-columns: none !important;
+}
+
+.breadcrumb-bar-conversions .cnv-toolbar-scale-host {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: stretch;
+    overflow: visible;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.breadcrumb-bar-conversions .cnv-toolbar {
+    font-family: "Saira Semi Condensed", "Segoe UI", sans-serif;
+    display: grid !important;
+    /* 3 columns sized to content, spaced across the bar — no 1fr squeeze/overlap */
+    grid-template-columns: auto auto auto;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: var(--cnv-zone-gap, 14px);
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    overflow: visible !important;
+    position: static !important;
+    transition: none !important;
+    animation: none !important;
+}
+
+.breadcrumb-bar-conversions .cnv-zone {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: var(--cnv-zone-gap, 14px);
+    min-width: max-content;
+    flex-shrink: 0;
+}
+
+.breadcrumb-bar-conversions .cnv-zone-left {
+    justify-content: flex-start;
+}
+
+.breadcrumb-bar-conversions .cnv-zone-center {
+    justify-content: center;
 }
 
 .breadcrumb-bar-conversions .cnv-zone-right {
-    justify-self: end;
     justify-content: flex-end;
 }
 
 .breadcrumb-bar-conversions .cnv-utility-icons {
     display: flex;
     align-items: center;
-    gap: 8px;
     flex-shrink: 0;
 }
 
@@ -743,8 +939,19 @@
     position: relative !important;
 }
 
+.breadcrumb-bar-conversions .cnv-toolbar .cnv-nav-btn,
+.breadcrumb-bar-conversions .cnv-toolbar .cnv-face-btn,
+.breadcrumb-bar-conversions .cnv-toolbar .cnv-verified-counter,
+.breadcrumb-bar-conversions .cnv-toolbar .cnv-arrow-btn,
+.breadcrumb-bar-conversions .cnv-toolbar .cnv-icon-btn,
+.breadcrumb-bar-conversions .cnv-toolbar .cnv-nav-divider,
+.breadcrumb-bar-conversions .cnv-toolbar svg {
+    /* No size transitions — scale must snap with the viewport, not animate */
+    transition: none !important;
+    animation: none !important;
+}
+
 .breadcrumb-bar-conversions .cnv-toolbar .cnv-nav-btn {
-    transition: transform 0.08s;
     position: relative !important;
     flex: 0 0 auto !important;
 }
@@ -753,7 +960,15 @@
     transform: translateY(2px);
 }
 
+.breadcrumb-bar-conversions .cnv-toolbar .cnv-icon-btn {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
 .breadcrumb-bar-conversions .cnv-toolbar .cnv-icon-btn > svg {
+    display: block;
     filter: drop-shadow(0 2px 0 #011258) drop-shadow(0 4px 6px rgba(2, 11, 66, 0.35));
 }
 
@@ -765,11 +980,8 @@
     overflow: visible !important;
 }
 
-/* Arrows are SVG-drawn — keep button chrome clear. Do NOT clear face gradients. */
+/* Arrows/face — sizes come from inline dynamic scale; do not force fixed px */
 .breadcrumb-bar-conversions .cnv-toolbar .cnv-arrow-btn {
-    width: var(--cnv-arrow-w, 96px) !important;
-    height: 44px !important;
-    min-width: var(--cnv-arrow-w, 96px) !important;
     padding: 0 !important;
     border: 0 !important;
     background: transparent !important;
@@ -778,9 +990,6 @@
 
 .breadcrumb-bar-conversions .cnv-toolbar .cnv-face-btn,
 .breadcrumb-bar-conversions .cnv-toolbar .cnv-verified-counter {
-    height: 40px !important;
-    min-height: 40px !important;
-    /* Restore 3D blue face if any legacy rule wiped background-image */
     background-color: #0B2369 !important;
     background-image: linear-gradient(
         180deg,
@@ -796,8 +1005,6 @@
 
 .breadcrumb-bar-conversions .cnv-toolbar .cnv-nav-divider {
     flex-shrink: 0 !important;
-    width: 2px !important;
-    min-width: 2px !important;
 }
 
 .breadcrumb-bar-conversions .breadcrumb-btn {
@@ -882,7 +1089,6 @@
 
     .breadcrumb-bar-conversions .cnv-toolbar {
         column-gap: 10px;
-        padding: 0 12px;
     }
 
     .breadcrumb-bar-conversions .cnv-zone {
@@ -932,7 +1138,6 @@
 
     .breadcrumb-bar-conversions .cnv-toolbar {
         column-gap: 8px;
-        padding: 0 8px;
     }
 
     .breadcrumb-bar-conversions .cnv-zone {
@@ -1342,6 +1547,7 @@
         padding: 0;
     }
 
+    .breadcrumb-bar.breadcrumb-bar-coded,
     .breadcrumb-bar.breadcrumb-bar-conversions {
         height: 64px;
         overflow: visible;
@@ -1387,6 +1593,12 @@
         height: 50px;
         padding: 0 12px;
         left: 0;
+    }
+
+    .breadcrumb-bar.breadcrumb-bar-coded,
+    .breadcrumb-bar.breadcrumb-bar-conversions {
+        height: 64px;
+        overflow: visible;
     }
 
     .breadcrumb-bar > div {
@@ -1525,26 +1737,11 @@
     }
 
     .breadcrumb-bar-conversions .cnv-toolbar {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        justify-content: flex-start !important;
-        align-items: center;
-        width: max-content;
-        min-width: 100%;
-        column-gap: 0;
-        gap: 10px;
-        padding: 0 8px;
+        column-gap: 8px;
     }
 
     .breadcrumb-bar-conversions .cnv-zone {
         gap: 8px;
-        justify-self: auto;
-    }
-
-    .breadcrumb-bar-conversions .cnv-zone-left,
-    .breadcrumb-bar-conversions .cnv-zone-center,
-    .breadcrumb-bar-conversions .cnv-zone-right {
-        justify-content: flex-start;
     }
 }
 
@@ -1570,6 +1767,7 @@
         right: 0;
     }
 
+    .breadcrumb-bar.breadcrumb-bar-coded,
     .breadcrumb-bar.breadcrumb-bar-conversions {
         height: 64px;
         overflow: visible;

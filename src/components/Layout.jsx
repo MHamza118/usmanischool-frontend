@@ -1983,7 +1983,7 @@ const Layout = ({ children }) => {
             inset: 0,
             backgroundColor: isMobile ? "rgba(0, 0, 0, 0.5)" : "transparent",
             zIndex: 999,
-            top: isExecutiveSummary ? "0" : "72px",
+            top: isExecutiveSummary ? "0" : "142px",
             pointerEvents: "auto",
           }}
         />

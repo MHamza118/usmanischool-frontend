@@ -4,6 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import api from "../../services/api";
 import { QueueContext } from "../../context/QueueContext";
 import ConversionsToolbar from "./ConversionsToolbar";
+import StandardToolbar from "./StandardToolbar";
 import "./TopBar.css";
 
 const TopBar = ({
@@ -316,7 +317,7 @@ const TopBar = ({
       </header>
       <div className="yellow-accent-bar"></div>
       <div
-        className={`breadcrumb-bar${activeTab === "conversions" && !breadcrumbOverride ? " breadcrumb-bar-conversions" : ""}`}
+        className={`breadcrumb-bar breadcrumb-bar-coded${activeTab === "conversions" && !breadcrumbOverride ? " breadcrumb-bar-conversions" : ""}`}
         style={{
           left: "0",
           right: "0",
@@ -370,184 +371,38 @@ const TopBar = ({
             />
           </div>
         ) : (
-        <div
-          className="breadcrumb-bar-inner"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: "100%",
-            gap: "12px",
-            position: "relative",
-          }}
-        >
-          <div className="breadcrumb-left-controls">
-            <button
-              type="button"
-              className="breadcrumb-toggle-btn breadcrumb-tip"
-              onClick={onToggleSidebar}
-            >
-              <img src="/menu.png" alt="Menu" className="breadcrumb-toggle-img" />
-              <span className="breadcrumb-tooltip">LEDGER MENU</span>
-            </button>
-            <div className="breadcrumb-date-wrapper" ref={calendarRef}>
-              <button
-                type="button"
-                className="breadcrumb-date-btn"
-                onClick={() => setCalendarOpen(!calendarOpen)}
-              >
-                <span className="breadcrumb-tip breadcrumb-search-tip">
-                  <img
-                    src="/calendar.png"
-                    alt="Calendar"
-                    className="breadcrumb-calendar-img"
-                  />
-                  <span className="breadcrumb-tooltip">SEARCH</span>
-                </span>
-                <span className="breadcrumb-date-text">{currentDate}</span>
-              </button>
-              {calendarOpen && (
-                <div className="calendar-dropdown">
-                  <div className="calendar-header">
-                    <button className="calendar-nav" onClick={prevMonth}>‹</button>
-                    <span className="calendar-month-year">
-                      {monthNames[viewMonth]} {viewYear}
-                    </span>
-                    <button className="calendar-nav" onClick={nextMonth}>›</button>
-                  </div>
-                  <div className="calendar-weekdays">
-                    {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-                      <div key={d} className="calendar-weekday">{d}</div>
-                    ))}
-                  </div>
-                  <div className="calendar-grid">
-                    {calendarDays.map((day, i) => (
-                      <button
-                        key={i}
-                        className={`calendar-day${isSameDay(day) ? " selected" : ""}${isToday(day) ? " today" : ""}`}
-                        disabled={!day}
-                        onClick={() => day && pickDate(day)}
-                      >
-                        {day || ""}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-            <div
-              className="breadcrumb-text"
-              style={{
-                position: "absolute",
-                left: "50%",
-                top: "50%",
-                transform: "translate(-50%, -50%)",
-              }}
-            >
-              {breadcrumbText && (
-                <span
-                  style={{
-                    fontSize: (breadcrumbOverride || activeTab !== "conversions") ? "clamp(16px, 2.5vw, 20px)" : "clamp(11px, 1.8vw, 13px)",
-                    fontWeight: "700",
-                    color: isPlainBlueTitle ? "#1b4e7e" : "#ffffff",
-                    letterSpacing: breadcrumbText === "Ledger Overview" ? "0.3px" : "0.5px",
-                    lineHeight: 1.2,
-                    backgroundColor: isPlainBlueTitle ? "transparent" : "#a0a6ad",
-                    padding: isPlainBlueTitle ? "0" : "10px 22px",
-                    cursor:
-                      breadcrumbText === "Attention Assurance" ? "help" : "default",
-                  }}
-                  onMouseEnter={
-                    breadcrumbText === "Attention Assurance"
-                      ? (e) =>
-                          showDetailTip(
-                            e,
-                            "Attention Assurance",
-                            "Provides three metrics on attention performance in relation to QR code conversions"
-                          )
-                      : undefined
-                  }
-                  onMouseLeave={
-                    breadcrumbText === "Attention Assurance"
-                      ? () => setHoverTip(null)
-                      : undefined
-                  }
-                >
-                  {breadcrumbText}
-                </span>
-              )}
-            </div>
-          <div
-            className="breadcrumb-actions"
-            style={{
-              display: "flex",
-              gap: "12px",
-              alignItems: "center",
-              marginLeft: "auto",
-              marginRight: "24px",
-            }}
-          >
-            {location.pathname !== "/dashboard" && (
-            <div className="breadcrumb-actions-main">
-            <button className="breadcrumb-btn back-btn" onClick={handleBack} aria-label="Back">
-              <img src="/back.png" alt="Back" className="breadcrumb-btn-img" />
-            </button>
-            <button
-              className="breadcrumb-btn queue-btn"
-              onClick={(e) => {
-                setHoverTip(null);
+          <div className="breadcrumb-bar-inner std-toolbar-wrap">
+            <StandardToolbar
+              currentDate={currentDate}
+              calendarOpen={calendarOpen}
+              setCalendarOpen={setCalendarOpen}
+              calendarRef={calendarRef}
+              calendarDays={calendarDays}
+              monthNames={monthNames}
+              viewMonth={viewMonth}
+              viewYear={viewYear}
+              prevMonth={prevMonth}
+              nextMonth={nextMonth}
+              isSameDay={isSameDay}
+              isToday={isToday}
+              pickDate={pickDate}
+              breadcrumbText={breadcrumbText}
+              isPlainBlueTitle={isPlainBlueTitle}
+              showDetailTip={showDetailTip}
+              setHoverTip={setHoverTip}
+              fontSize={13}
+              unreadNotificationCount={unreadNotificationCount}
+              showBackAndReport={location.pathname !== "/dashboard"}
+              showComposeAsterisk={location.pathname === "/dashboard"}
+              onMenu={onToggleSidebar}
+              onBack={handleBack}
+              onAddToReport={(e) => {
                 if (onQueueClick) onQueueClick(e);
               }}
-              aria-label="Add to Report"
-            >
-              <img src="/addtoreport.png" alt="Add to Report" className="breadcrumb-btn-img" />
-            </button>
-            </div>
-            )}
-                <div
-                  className="breadcrumb-bell breadcrumb-tip"
-                  onClick={() => navigate({ pathname: "/messages", search: "" })}
-                >
-                  <img
-                    src="/bell.png"
-                    alt="Messages"
-                    className="breadcrumb-icon"
-                  />
-                  {unreadNotificationCount > 0 && (
-                    <span className="breadcrumb-bell-badge">
-                      {unreadNotificationCount}
-                    </span>
-                  )}
-                  <span className="breadcrumb-tooltip">MESSAGES</span>
-                </div>
-                <div
-                  className="breadcrumb-tip"
-                  onClick={() => navigate("/system-health")}
-                >
-                  <img
-                    src="/syshealth.png"
-                    alt="System Health"
-                    className="breadcrumb-icon"
-                  />
-                  <span className="breadcrumb-tooltip">SYSTEM HEALTH</span>
-                </div>
-                <div
-                  className="breadcrumb-tip"
-                  onClick={() => navigate("/guide")}
-                >
-                  <img
-                    src="/guideinsight.png"
-                    alt="Guide & Insights"
-                    className="breadcrumb-icon"
-                  />
-                  <span className="breadcrumb-tooltip breadcrumb-tooltip-end">GUIDE & INSIGHTS</span>
-                </div>
-            {location.pathname === "/dashboard" && (
-            <button
-              type="button"
-              className="breadcrumb-asterisk"
-              onClick={() => {
+              onNotifications={() => navigate({ pathname: "/messages", search: "" })}
+              onMonitor={() => navigate("/system-health")}
+              onHelp={() => navigate("/guide")}
+              onCompose={() => {
                 try {
                   sessionStorage.removeItem("messageCenterComposeIdle");
                 } catch {
@@ -558,13 +413,8 @@ const TopBar = ({
                   { state: { composeNonce: Date.now() } },
                 );
               }}
-              aria-label="Post a message"
-            >
-              <span className="breadcrumb-dot" />
-            </button>
-            )}
+            />
           </div>
-        </div>
         )}
       </div>
       {hoverTip &&

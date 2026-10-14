@@ -51,8 +51,8 @@
 }
 
 .layout-container.executive-summary-layout .sidebar {
-    top: 0;
-    height: 100vh;
+    top: 0 !important;
+    height: 100vh !important;
 }
 
 .layout-container.executive-summary-layout .sidebar-bottom-divider {

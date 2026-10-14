@@ -49,13 +49,7 @@ function App() {
           {/* QR Landing Page - Public, no auth required */}
           <Route path="/qr/:qrId" element={<QRLanding />} />
 
-          <Route path="/dashboard" element={
-            <ProtectedRoute>
-              <Layout>
-                <Dashboard />
-              </Layout>
-            </ProtectedRoute>
-          } />
+          <Route path="/dashboard" element={<Navigate to="/executive-summary" replace />} />
 
           <Route path="/billing" element={
             <ProtectedRoute>
@@ -177,7 +171,7 @@ function App() {
             </ProtectedRoute>
           } />
 
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/" element={<Navigate to="/executive-summary" replace />} />
         </Routes>
       </QueueProvider>
     </BrowserRouter>

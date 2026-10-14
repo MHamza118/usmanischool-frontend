@@ -8,9 +8,10 @@
     transition: all 0.3s ease;
     position: fixed;
     left: 0;
-    top: 72px;
-    height: calc(100vh - 72px);
-    z-index: 1000;
+    /* Clear header (70) + yellow (8) + coded breadcrumb (64) = 142 — was 72 and ES hid under the bar */
+    top: 142px;
+    height: calc(100vh - 142px);
+    z-index: 1050;
     overflow: visible;
 }
 
