@@ -1,5 +1,5 @@
 /**
- * PAUSE DEVICE — only two inputs, never mixed:
+ * PAUSE DEVICE  only two inputs never mixed:
  * 1) source !== "stream"  → always CTV   (camera / printed QR → /qr/{id})
  * 2) source === "stream"  → Mobile on phone, CTV on laptop  (Tap → /qr/join/{id})
  */
