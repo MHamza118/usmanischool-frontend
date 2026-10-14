@@ -1366,10 +1366,13 @@ function Dashboard() {
           timestamp: scan.timestamp,
           city: buildLocation(scan.deviceInfo?.geo),
           campaign: scan.campaign || "N/A",
-          // For now every QR program is The Z Suite — don't fall back to campaign names (Tubi/Hulu/N/A)
+          // Prefer backend QR program; map Big Mood → episode label used in UI
           program: (() => {
             const raw = (scan.program || "").trim();
-            if (raw && raw !== "(TBD)" && raw.toLowerCase() !== "n/a") return raw;
+            if (raw && raw !== "(TBD)" && raw.toLowerCase() !== "n/a") {
+              if (raw.toLowerCase().startsWith("big mood")) return "Big Mood - Promo";
+              return raw;
+            }
             return "The Z Suite (S)1 (E)1";
           })(),
           device: `${scan.deviceInfo?.os || "Unknown"} / ${scan.deviceInfo?.browser || "Unknown"}`,
@@ -2708,9 +2711,9 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                     const selLower = sel.toLowerCase();
                     const progLower = scanProgram.toLowerCase();
                     if (progLower === selLower) return true;
-                    // Dropdown short name ("The Z Suite") vs full title ("The Z Suite (S)1 (E)1")
+                    // Dropdown short name ("The Z Suite" / "Big Mood") vs full episode titles
                     if (progLower.startsWith(selLower) || progLower.includes(selLower)) return true;
-                    // Current data: all QR programs are The Z Suite (including empty / TBD leftovers)
+                    // Legacy empty/TBD rows defaulted to The Z Suite
                     if (selLower === "the z suite") {
                       return (
                         !progLower ||
@@ -2718,6 +2721,9 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                         progLower === "(tbd)" ||
                         progLower.includes("z suite")
                       );
+                    }
+                    if (selLower === "big mood") {
+                      return progLower.includes("big mood");
                     }
                     return false;
                   });
@@ -3127,7 +3133,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 >
                                   Program
                                 </div>
-                                {renderMultiSelectDropdown("programDropdown", selectedPrograms, setSelectedPrograms, ["All Programs", "The Z Suite"], "All Programs", "")}
+                                {renderMultiSelectDropdown("programDropdown", selectedPrograms, setSelectedPrograms, ["All Programs", "The Z Suite", "Big Mood"], "All Programs", "")}
                               </div>
                             )}
 
@@ -4237,7 +4243,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            The Z Suite (S)1 (E)1
+                            {selectedLogRow.program || "The Z Suite (S)1 (E)1"}
                           </div>
                         </div>
                         {/* Row 1: CPVC */}
@@ -5063,7 +5069,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">PROGRAM - EPISODE</div>
-                                <div class="detail-value" style="color: #1e293b; font-weight: normal;">The Z Suite (S)1 (E)1</div>
+                                <div class="detail-value" style="color: #1e293b; font-weight: normal;">${logRowToPrint?.program || "The Z Suite (S)1 (E)1"}</div>
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">CPVC</div>
@@ -5421,7 +5427,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               marginBottom: "6px",
                             }}
                           >
-                            PAUSE DEVICE
+                            PAUSE AD DISPLAY
                           </div>
                           <div
                             style={{
@@ -5589,7 +5595,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            The Z Suite (s)1 (E)1
+                            {selectedLogRow?.program || "The Z Suite (s)1 (E)1"}
                           </div>
                         </div>
                         <div style={{ marginBottom: "28px" }}>
@@ -6323,7 +6329,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
 
                           <div class="detail-grid">
                             <div class="detail-item">
-                              <div class="detail-label">PAUSE DEVICE</div>
+                              <div class="detail-label">PAUSE AD DISPLAY</div>
                               <div class="detail-value">${getDeviceCategory(selectedLogRow) || "N/A"}</div>
                             </div>
                             <div class="detail-item">
@@ -6347,7 +6353,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Program - Episode</div>
-                              <div class="detail-value">The Z Suite (s)1 (E)1</div>
+                              <div class="detail-value">${selectedLogRow?.program || "The Z Suite (s)1 (E)1"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Invalid Traffic</div>
