@@ -163,12 +163,17 @@ const ConversionsMainTable = ({ scansData, inModal, onPageCountChange, onQrCodeC
     (safePage - 1) * ITEMS_PER_PAGE,
     safePage * ITEMS_PER_PAGE,
   );
+  // Banner "Last N of M": N = rows shown through this page (10, 20, … up to total)
+  const shownThroughCount = Math.min(
+    safePage * ITEMS_PER_PAGE,
+    uniqueScansTable.length,
+  );
 
   useEffect(() => {
     if (onPageCountChange) {
-      onPageCountChange(paginatedScansTable.length);
+      onPageCountChange(shownThroughCount);
     }
-  }, [paginatedScansTable.length, onPageCountChange]);
+  }, [shownThroughCount, onPageCountChange]);
 
   useEffect(() => {
     if (setConversionsTotalPages) {

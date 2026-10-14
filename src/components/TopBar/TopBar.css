@@ -1482,7 +1482,10 @@
         flex: 0 0 auto !important;
         justify-self: auto !important;
         position: static !important;
+        left: auto !important;
+        top: auto !important;
         transform: none !important;
+        gap: clamp(3px, 0.8vw, 6px) !important;
     }
 
     .breadcrumb-bar-conversions .breadcrumb-actions {
@@ -1490,10 +1493,6 @@
         margin-left: 0 !important;
         margin-right: 0 !important;
         justify-self: auto !important;
-    }
-
-    .breadcrumb-bar-conversions .breadcrumb-text.breadcrumb-conversions {
-        gap: clamp(3px, 0.8vw, 6px) !important;
     }
 
     .breadcrumb-bar-conversions .back-btn .breadcrumb-btn-img {
