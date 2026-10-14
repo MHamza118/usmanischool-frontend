@@ -538,8 +538,10 @@
     top: auto;
     transform: none;
     justify-self: center;
+    display: flex;
+    align-items: center;
     justify-content: center;
-    gap: 0;
+    gap: clamp(6px, 0.8vw, 12px);
     pointer-events: auto;
     flex: unset;
     min-width: 0;
@@ -651,22 +653,37 @@
 
 .breadcrumb-bar-conversions .breadcrumb-search1 {
     margin-right: 0;
-    flex-shrink: 1;
+    flex: 0 0 auto;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
 }
 
 .breadcrumb-bar-conversions .breadcrumb-search1 img {
-    height: clamp(20px, 2.8vw, 28px);
+    display: block;
+    height: clamp(28px, 3.4vw, 36px);
     width: auto;
-    max-width: min(220px, 22vw);
+    max-width: min(120px, 14vw);
     object-fit: contain;
 }
 
-.breadcrumb-bar-conversions .breadcrumb-next,
-.breadcrumb-bar-conversions .back-btn {
+.breadcrumb-bar-conversions .breadcrumb-conversions .breadcrumb-next,
+.breadcrumb-bar-conversions .breadcrumb-conversions .back-btn,
+.breadcrumb-bar-conversions .breadcrumb-conversions .queue-btn {
     flex: 0 0 auto !important;
     flex-shrink: 0 !important;
     width: auto !important;
     height: auto !important;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
 }
 
 .breadcrumb-bar-conversions .back-btn .breadcrumb-btn-img {
@@ -677,23 +694,24 @@
     object-fit: contain !important;
 }
 
-/* next.png has extra transparent padding — scale up so the arrow matches back.png visually */
+/* next.png ("Next 10") — match back arrow visual height */
 .breadcrumb-bar-conversions .breadcrumb-next img {
     display: block;
     height: 42px !important;
     width: auto !important;
-    max-width: 116px !important;
+    max-width: 128px !important;
     object-fit: contain !important;
 }
 
 .breadcrumb-bar-conversions .breadcrumb-btn {
-    flex-shrink: 1;
+    flex-shrink: 0;
 }
 
 .breadcrumb-bar-conversions .queue-btn .breadcrumb-btn-img {
-    height: clamp(26px, 3.2vw, 36px);
+    display: block;
+    height: clamp(28px, 3.4vw, 36px);
     width: auto;
-    max-width: min(150px, 16vw);
+    max-width: min(160px, 18vw);
     object-fit: contain;
 }
 
@@ -920,6 +938,7 @@
     .breadcrumb-bar-conversions .breadcrumb-text.breadcrumb-conversions {
         display: flex !important;
         align-items: center;
+        gap: clamp(4px, 0.6vw, 10px);
         position: static !important;
         left: auto !important;
         top: auto !important;

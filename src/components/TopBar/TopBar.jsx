@@ -394,7 +394,49 @@ const TopBar = ({
                 </div>
               )}
             </div>
-            {activeTab === "conversions" && !breadcrumbOverride && (
+          </div>
+          {activeTab === "conversions" && !breadcrumbOverride ? (
+            <div className="breadcrumb-text breadcrumb-conversions">
+              {/* Screenshot order: Back → Last N of M → Next 10 → View All → Add to Report */}
+              <button
+                type="button"
+                className="breadcrumb-btn back-btn"
+                onClick={handleBack}
+                aria-label="Back"
+              >
+                <img src="/back.png" alt="Back" className="breadcrumb-btn-img" />
+              </button>
+              <div
+                className="breadcrumb-verified-banner"
+                aria-label={`Last ${conversionsPageCount} of ${(conversionsTotalCount || todayScansCount).toLocaleString()} Verified Conversions`}
+              >
+                <img
+                  src="/verifiedconversions.png"
+                  alt=""
+                  className="breadcrumb-verified-banner-img"
+                />
+                <span className="breadcrumb-verified-n">
+                  {conversionsPageCount}
+                </span>
+                <span className="breadcrumb-verified-m">
+                  {(conversionsTotalCount || todayScansCount).toLocaleString()}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="breadcrumb-next"
+                onClick={() => {
+                  if (!setConversionsPage) return;
+                  setConversionsPage((prev) => {
+                    const current = prev || 1;
+                    const total = Math.max(1, conversionsTotalPages || 1);
+                    return current >= total ? 1 : current + 1;
+                  });
+                }}
+                aria-label="Next page"
+              >
+                <img src="/next.png" alt="Next 10" />
+              </button>
               <button
                 type="button"
                 className="breadcrumb-search1"
@@ -415,26 +457,26 @@ const TopBar = ({
               >
                 <img src="/search1.png" alt="View All Verified Conversions" />
               </button>
-            )}
-          </div>
-          {activeTab === "conversions" && !breadcrumbOverride ? (
-            <div className="breadcrumb-text breadcrumb-conversions">
-              <div
-                className="breadcrumb-verified-banner"
-                aria-label={`Last ${conversionsPageCount} of ${(conversionsTotalCount || todayScansCount).toLocaleString()} Verified Conversions`}
+              <button
+                type="button"
+                className="breadcrumb-btn queue-btn"
+                onClick={(e) => {
+                  setHoverTip(null);
+                  if (onQueueClick) onQueueClick(e);
+                }}
+                onMouseEnter={(e) =>
+                  showDetailTip(
+                    e,
+                    "ADD TO REPORT",
+                    "Captures this screen as a printable image for your custom report",
+                    "below"
+                  )
+                }
+                onMouseLeave={() => setHoverTip(null)}
+                aria-label="Add to Report"
               >
-                <img
-                  src="/verifiedconversions.png"
-                  alt=""
-                  className="breadcrumb-verified-banner-img"
-                />
-                <span className="breadcrumb-verified-n">
-                  {conversionsPageCount}
-                </span>
-                <span className="breadcrumb-verified-m">
-                  {(conversionsTotalCount || todayScansCount).toLocaleString()}
-                </span>
-              </div>
+                <img src="/addtoreport.png" alt="Add to Report" className="breadcrumb-btn-img" />
+              </button>
             </div>
           ) : (
             <div
@@ -490,25 +532,9 @@ const TopBar = ({
               marginRight: "24px",
             }}
           >
-            {location.pathname !== "/dashboard" && (
+            {location.pathname !== "/dashboard" &&
+              !(activeTab === "conversions" && !breadcrumbOverride) && (
             <div className="breadcrumb-actions-main">
-            {activeTab === "conversions" && !breadcrumbOverride && (
-              <button
-                type="button"
-                className="breadcrumb-next"
-                onClick={() => {
-                  if (!setConversionsPage) return;
-                  setConversionsPage((prev) => {
-                    const current = prev || 1;
-                    const total = Math.max(1, conversionsTotalPages || 1);
-                    return current >= total ? 1 : current + 1;
-                  });
-                }}
-                aria-label="Next page"
-              >
-                <img src="/next.png" alt="Next" />
-              </button>
-            )}
             <button className="breadcrumb-btn back-btn" onClick={handleBack} aria-label="Back">
               <img src="/back.png" alt="Back" className="breadcrumb-btn-img" />
             </button>
@@ -518,20 +544,6 @@ const TopBar = ({
                 setHoverTip(null);
                 if (onQueueClick) onQueueClick(e);
               }}
-              onMouseEnter={
-                activeTab === "conversions"
-                  ? (e) =>
-                      showDetailTip(
-                        e,
-                        "ADD TO REPORT",
-                        "Captures this screen as a printable image for your custom report",
-                        "below"
-                      )
-                  : undefined
-              }
-              onMouseLeave={
-                activeTab === "conversions" ? () => setHoverTip(null) : undefined
-              }
               aria-label="Add to Report"
             >
               <img src="/addtoreport.png" alt="Add to Report" className="breadcrumb-btn-img" />
