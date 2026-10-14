@@ -685,38 +685,54 @@
     flex-shrink: 0 !important;
 }
 
-/* —— Standard pages: coded NavigationBar (no PNGs) —— */
+/* —— Standard pages: same zoom-fit 3-col toolbar as conversions —— */
 .breadcrumb-bar-coded .std-toolbar-wrap {
     display: block !important;
     width: 100%;
     height: 100%;
-    padding: 0 !important;
+    padding: 0 clamp(8px, 1.2vw, 20px) !important;
     box-sizing: border-box;
     overflow: visible;
     position: static !important;
 }
 
+.breadcrumb-bar-coded .std-toolbar-scale-host {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
 .breadcrumb-bar-coded .std-toolbar {
     font-family: "Saira Semi Condensed", "Segoe UI", sans-serif;
     display: grid !important;
+    /* Equal sides keep "Attention Assurance" under LIVE UPDATES */
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    column-gap: clamp(8px, 1vw, 16px);
+    column-gap: var(--std-zone-gap, 14px);
     width: 100%;
     height: 100%;
     min-width: 0;
     margin: 0;
-    padding: 0 clamp(10px, 1.4vw, 24px);
+    padding: 0;
     box-sizing: border-box;
-    overflow: visible;
+    overflow: visible !important;
+    position: static !important;
+    transition: none !important;
+    animation: none !important;
 }
 
 .breadcrumb-bar-coded .std-zone {
     display: flex;
     align-items: center;
-    gap: 14px;
-    min-width: 0;
     flex-wrap: nowrap;
+    gap: var(--std-zone-gap, 14px);
+    min-width: max-content;
+    flex-shrink: 0;
 }
 
 .breadcrumb-bar-coded .std-zone-left {
@@ -727,17 +743,21 @@
 .breadcrumb-bar-coded .std-zone-center {
     justify-self: center;
     justify-content: center;
+    position: static;
+    transform: none;
+    pointer-events: auto;
+    z-index: auto;
 }
 
 .breadcrumb-bar-coded .std-zone-right {
     justify-self: end;
     justify-content: flex-end;
+    margin-left: 0;
 }
 
 .breadcrumb-bar-coded .std-utility-icons {
     display: flex;
     align-items: center;
-    gap: 8px;
     flex-shrink: 0;
 }
 
@@ -763,8 +783,17 @@
     position: relative !important;
 }
 
+.breadcrumb-bar-coded .std-toolbar .cnv-nav-btn,
+.breadcrumb-bar-coded .std-toolbar .cnv-face-btn,
+.breadcrumb-bar-coded .std-toolbar .cnv-arrow-btn,
+.breadcrumb-bar-coded .std-toolbar .cnv-icon-btn,
+.breadcrumb-bar-coded .std-toolbar .cnv-nav-divider,
+.breadcrumb-bar-coded .std-toolbar svg {
+    transition: none !important;
+    animation: none !important;
+}
+
 .breadcrumb-bar-coded .std-toolbar .cnv-nav-btn {
-    transition: transform 0.08s;
     position: relative !important;
     flex: 0 0 auto !important;
 }
@@ -793,9 +822,6 @@
 }
 
 .breadcrumb-bar-coded .std-toolbar .cnv-arrow-btn {
-    width: var(--cnv-arrow-w, 96px) !important;
-    height: 44px !important;
-    min-width: var(--cnv-arrow-w, 96px) !important;
     padding: 0 !important;
     border: 0 !important;
     background: transparent !important;
@@ -827,7 +853,6 @@
 @media (max-width: 900px) {
     .breadcrumb-bar-coded .std-toolbar {
         column-gap: 8px;
-        padding: 0 8px;
     }
 
     .breadcrumb-bar-coded .std-zone {
@@ -837,19 +862,11 @@
 
 @media (max-width: 720px) {
     .breadcrumb-bar-coded .std-toolbar {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        justify-content: flex-start !important;
-        width: max-content;
-        min-width: 100%;
-        gap: 10px;
-        padding: 0 8px;
+        column-gap: 8px;
     }
 
-    .breadcrumb-bar-coded .std-zone-left,
-    .breadcrumb-bar-coded .std-zone-center,
-    .breadcrumb-bar-coded .std-zone-right {
-        justify-content: flex-start;
+    .breadcrumb-bar-coded .std-zone {
+        gap: 8px;
     }
 
     .breadcrumb-bar.breadcrumb-bar-coded {
@@ -882,7 +899,7 @@
     height: 100%;
     display: flex;
     align-items: center;
-    justify-content: stretch;
+    justify-content: center;
     overflow: visible;
     min-width: 0;
     box-sizing: border-box;
@@ -891,9 +908,8 @@
 .breadcrumb-bar-conversions .cnv-toolbar {
     font-family: "Saira Semi Condensed", "Segoe UI", sans-serif;
     display: grid !important;
-    /* 3 columns sized to content, spaced across the bar — no 1fr squeeze/overlap */
-    grid-template-columns: auto auto auto;
-    justify-content: space-between;
+    /* Equal side columns keep center (pagination) under LIVE UPDATES */
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     column-gap: var(--cnv-zone-gap, 14px);
     width: 100%;
@@ -918,14 +934,17 @@
 }
 
 .breadcrumb-bar-conversions .cnv-zone-left {
+    justify-self: start;
     justify-content: flex-start;
 }
 
 .breadcrumb-bar-conversions .cnv-zone-center {
+    justify-self: center;
     justify-content: center;
 }
 
 .breadcrumb-bar-conversions .cnv-zone-right {
+    justify-self: end;
     justify-content: flex-end;
 }
 

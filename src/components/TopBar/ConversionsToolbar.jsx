@@ -3,7 +3,6 @@ import {
   ArrowButton,
   MenuIcon,
   SearchCalendarIcon,
-  ReportIcon,
   BellIcon,
   MonitorIcon,
   HelpIcon,
@@ -11,6 +10,7 @@ import {
   FaceButton,
   IconNavButton,
   VerifiedConversionsCounter,
+  AddToReportButton,
 } from "./ConversionsNavControls";
 
 /**
@@ -246,14 +246,8 @@ export default function ConversionsToolbar({
         </div>
 
         <div className="cnv-zone cnv-zone-right" ref={rightRef}>
-          <FaceButton
+          <AddToReportButton
             fontSize={fontSize}
-            style={{
-              padding: "0 16px 0 12px",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 10,
-            }}
             onClick={(e) => {
               setHoverTip?.(null);
               onAddToReport?.(e);
@@ -267,21 +261,7 @@ export default function ConversionsToolbar({
               )
             }
             onMouseLeave={() => setHoverTip?.(null)}
-            aria-label="Add to Report"
-          >
-            <ReportIcon />
-            <span
-              aria-hidden="true"
-              style={{
-                width: 2,
-                height: 22,
-                borderRadius: 1,
-                background: "#F4F6F3",
-                boxShadow: "0 1px 1px rgba(0,0,0,0.4)",
-              }}
-            />
-            Add to Report
-          </FaceButton>
+          />
 
           <div className="cnv-utility-icons" style={{ gap: 8 }}>
             <IconNavButton

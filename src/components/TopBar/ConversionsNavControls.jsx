@@ -235,8 +235,8 @@ export const SearchCalendarIcon = ({ scale = 1 }) => {
   );
 };
 
-export const ReportIcon = ({ scale = 1 }) => {
-  const s = px(22, scale, 14);
+export const ReportIcon = ({ scale = 1, size = 16 }) => {
+  const s = px(size, scale, 12);
   return (
     <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true">
       <path
@@ -342,6 +342,49 @@ export const FaceButton = ({
   >
     {children}
   </button>
+);
+
+/** Same 40px height/chrome as Date and View All */
+export const AddToReportButton = ({
+  fontSize = 13,
+  scale = 1,
+  onClick,
+  onMouseEnter,
+  onMouseLeave,
+}) => (
+  <FaceButton
+    fontSize={fontSize}
+    scale={scale}
+    className="cnv-add-to-report"
+    style={{
+      padding: `0 ${px(14, scale, 8)}px 0 ${px(10, scale, 6)}px`,
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: px(8, scale, 4),
+      height: px(40, scale, 24),
+      lineHeight: 1,
+      boxSizing: "border-box",
+    }}
+    onClick={onClick}
+    onMouseEnter={onMouseEnter}
+    onMouseLeave={onMouseLeave}
+    aria-label="Add to Report"
+  >
+    <ReportIcon scale={scale} size={16} />
+    <span
+      aria-hidden="true"
+      style={{
+        width: Math.max(1, Math.round(1.5 * scale)),
+        height: px(16, scale, 10),
+        borderRadius: 1,
+        background: "#F4F6F3",
+        boxShadow: "0 1px 1px rgba(0,0,0,0.4)",
+        flexShrink: 0,
+      }}
+    />
+    Add to Report
+  </FaceButton>
 );
 
 export const IconNavButton = ({
