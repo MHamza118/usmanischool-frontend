@@ -5427,7 +5427,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               marginBottom: "6px",
                             }}
                           >
-                            PAUSE AD DISPLAY
+                            AD DISPLAY DEVICE
                           </div>
                           <div
                             style={{
@@ -6329,7 +6329,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
 
                           <div class="detail-grid">
                             <div class="detail-item">
-                              <div class="detail-label">PAUSE AD DISPLAY</div>
+                              <div class="detail-label">AD DISPLAY DEVICE</div>
                               <div class="detail-value">${getDeviceCategory(selectedLogRow) || "N/A"}</div>
                             </div>
                             <div class="detail-item">

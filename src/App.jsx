@@ -49,7 +49,14 @@ function App() {
           {/* QR Landing Page - Public, no auth required */}
           <Route path="/qr/:qrId" element={<QRLanding />} />
 
-          <Route path="/dashboard" element={<Navigate to="/executive-summary" replace />} />
+          {/* Performance Ledger — default landing; kept out of the sidebar on purpose */}
+          <Route path="/dashboard" element={
+            <ProtectedRoute>
+              <Layout>
+                <Dashboard />
+              </Layout>
+            </ProtectedRoute>
+          } />
 
           <Route path="/billing" element={
             <ProtectedRoute>
@@ -171,7 +178,7 @@ function App() {
             </ProtectedRoute>
           } />
 
-          <Route path="/" element={<Navigate to="/executive-summary" replace />} />
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </QueueProvider>
     </BrowserRouter>
