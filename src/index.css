@@ -127,17 +127,31 @@ body {
 
 .auth-card {
     width: 420px;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
-    border-radius: 12px;
     padding: 28px;
-    box-shadow: 0 8px 30px rgba(9, 30, 66, 0.3);
+    border-radius: 16px;
     position: relative;
     z-index: 2;
+    /* Glassmorphic panel — translucent frost over the video */
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.12) 100%
+    );
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 .auth-card h1 {
     margin: 0 0 6px;
     font-size: 22px;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.auth-card .muted {
+    color: rgba(255, 255, 255, 0.78);
 }
 .muted {
     color: var(--muted);
@@ -151,7 +165,7 @@ body {
 .auth-form label {
     font-size: 14px;
     font-weight: 500;
-    color: #374151;
+    color: rgba(255, 255, 255, 0.92);
     margin-bottom: 2px;
 }
 .auth-form label:not(:first-of-type) {
@@ -160,8 +174,38 @@ body {
 .auth-form input {
     padding: 12px;
     border-radius: 10px;
-    border: 1px solid #e6e9ef;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
     font-size: 14px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.auth-form input::placeholder {
+    color: rgba(255, 255, 255, 0.45);
+}
+.auth-form input:focus {
+    border-color: rgba(255, 255, 255, 0.65);
+    background: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
+}
+.auth-form input:-webkit-autofill,
+.auth-form input:-webkit-autofill:hover,
+.auth-form input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #ffffff;
+    caret-color: #ffffff;
+    transition: background-color 9999s ease-in-out 0s;
+    box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.14) inset;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.auth-card .alert {
+    background: rgba(255, 80, 80, 0.18);
+    color: #fecaca;
+    border: 1px solid rgba(255, 120, 120, 0.35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
 }
 .alert {
     background: #fff4f4;
@@ -186,7 +230,7 @@ body {
     background: none;
     border: none;
     cursor: pointer;
-    color: #6b7280;
+    color: rgba(255, 255, 255, 0.65);
     padding: 6px;
     display: flex;
     align-items: center;
@@ -194,7 +238,7 @@ body {
     transition: color 0.2s;
 }
 .password-toggle-btn:hover {
-    color: #111827;
+    color: #ffffff;
 }
 .password-toggle-btn svg {
     width: 20px;
@@ -208,11 +252,11 @@ body {
     gap: 8px;
     margin-top: 20px;
     padding-top: 20px;
-    border-top: 1px solid #e6e9ef;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .auth-footer a {
-    color: #112c4e;
+    color: rgba(255, 255, 255, 0.92);
     text-decoration: none;
     font-size: 14px;
     font-weight: 500;
@@ -220,13 +264,92 @@ body {
 }
 
 .auth-footer a:hover {
-    color: #0d9488;
+    color: #7dd3fc;
     text-decoration: underline;
 }
 
 .auth-footer span {
-    color: #d1d5db;
+    color: rgba(255, 255, 255, 0.4);
     font-weight: 300;
+}
+
+/* Login: Forgot password above flush "By Invitation Only" bar */
+.auth-card-login {
+    padding: 0;
+    overflow: hidden;
+}
+
+.auth-card-login .auth-card-body {
+    padding: 28px 28px 18px;
+}
+
+.auth-forgot-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.auth-forgot-row a {
+    color: rgba(255, 255, 255, 0.92);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.auth-forgot-row a:hover {
+    color: #7dd3fc;
+    text-decoration: underline;
+}
+
+.auth-invite-btn {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 14px 16px;
+    text-align: center;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: #112c4e;
+    background: #b8c9dc;
+    border: none;
+    border-top: 1px solid rgba(17, 44, 78, 0.12);
+    border-radius: 0 0 15px 15px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.auth-invite-btn:hover {
+    background: #a8bbd2;
+    color: #0a1f38;
+}
+
+.auth-success {
+    background: rgba(34, 197, 94, 0.18);
+    color: #bbf7d0;
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-top: 12px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+/* Keep Sign In solid for contrast on the glass card */
+.auth-card .btn.primary {
+    background: rgba(17, 44, 78, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+.auth-card .btn.primary:hover:not(:disabled) {
+    background: rgba(17, 44, 78, 0.96);
 }
 
 .dashboard {

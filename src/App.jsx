@@ -43,7 +43,9 @@ function App() {
         />
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          {/* Public signup removed — invitation-only account creation */}
+          <Route path="/invite" element={<Register />} />
+          <Route path="/register" element={<Navigate to="/login" replace />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
 
           {/* QR Landing Page - Public, no auth required */}
