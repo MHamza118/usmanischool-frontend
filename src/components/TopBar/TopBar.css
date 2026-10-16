@@ -1040,11 +1040,30 @@
     flex-shrink: 0;
 }
 
-/* Large screens only: use full bar width (menu left, icons right); keep banner centered under LIVE UPDATES */
+/* Large screens only: original equal side columns (menu left, icons right) */
 @media (min-width: 1400px) {
     .breadcrumb-bar-inner-conversions {
         gap: clamp(10px, 1vw, 18px) !important;
         padding: 0 clamp(16px, 1.5vw, 28px) !important;
+    }
+
+    .breadcrumb-bar-conversions .cnv-toolbar {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+
+    .breadcrumb-bar-conversions .cnv-zone-left {
+        justify-self: start;
+        justify-content: flex-start;
+    }
+
+    .breadcrumb-bar-conversions .cnv-zone-center {
+        justify-self: center;
+        justify-content: center;
+    }
+
+    .breadcrumb-bar-conversions .cnv-zone-right {
+        justify-self: end;
+        justify-content: flex-end;
     }
 
     .breadcrumb-bar-conversions .breadcrumb-left-controls {
