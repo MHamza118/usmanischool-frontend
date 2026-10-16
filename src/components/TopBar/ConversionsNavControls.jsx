@@ -373,7 +373,7 @@ export const AddToReportButton = ({
     onMouseLeave={onMouseLeave}
     aria-label="Add to Report"
   >
-    <ReportIcon scale={scale} size={16} />
+    <ReportIcon scale={scale} size={22} />
     <span
       aria-hidden="true"
       style={{
