@@ -908,8 +908,8 @@
 .breadcrumb-bar-conversions .cnv-toolbar {
     font-family: "Saira Semi Condensed", "Segoe UI", sans-serif;
     display: grid !important;
-    /* Equal side columns keep center (pagination) under LIVE UPDATES */
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    /* Left is auto (not 1fr) so date sits next to Back — same zoom/3-col layout otherwise */
+    grid-template-columns: auto auto minmax(0, 1fr);
     align-items: center;
     column-gap: var(--cnv-zone-gap, 14px);
     width: 100%;
@@ -939,7 +939,7 @@
 }
 
 .breadcrumb-bar-conversions .cnv-zone-center {
-    justify-self: center;
+    justify-self: start;
     justify-content: center;
 }
 
