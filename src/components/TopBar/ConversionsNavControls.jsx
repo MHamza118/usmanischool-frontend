@@ -238,18 +238,20 @@ export const SearchCalendarIcon = ({ scale = 1 }) => {
 export const ReportIcon = ({ scale = 1, size = 16 }) => {
   const s = px(size, scale, 12);
   return (
-    <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M4 2.5h9.5l4.5 4.5v12.5a1.5 1.5 0 01-1.5 1.5H4a1.5 1.5 0 01-1.5-1.5V4A1.5 1.5 0 014 2.5z"
-        fill="#F4F5FA"
-        stroke="#C2C6D2"
-        strokeWidth="0.8"
-      />
-      <path d="M13.5 2.5V7H18" fill="#DCE0EA" stroke="#C2C6D2" strokeWidth="0.8" strokeLinejoin="round" />
-      <path d="M5.5 9h7M5.5 12h7M5.5 15h4" stroke="#1D40A4" strokeWidth="1.6" strokeLinecap="round" />
-      <circle cx="17" cy="17.5" r="5.5" fill="#163796" stroke="#FFFFFF" strokeWidth="1.6" />
-      <path d="M17 15v5M14.5 17.5h5" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
+    <img
+      src="/reporticon.png"
+      alt=""
+      aria-hidden="true"
+      width={s}
+      height={s}
+      style={{
+        width: s,
+        height: s,
+        objectFit: "contain",
+        display: "block",
+        flexShrink: 0,
+      }}
+    />
   );
 };
 
