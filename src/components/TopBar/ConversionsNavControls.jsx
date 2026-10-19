@@ -346,48 +346,52 @@ export const FaceButton = ({
   </button>
 );
 
-/** Same 40px height/chrome as Date and View All */
+/** Same 40px height slot as Date / View All — full button art from public/addtoreport.png */
 export const AddToReportButton = ({
   fontSize = 13,
   scale = 1,
   onClick,
   onMouseEnter,
   onMouseLeave,
-}) => (
-  <FaceButton
-    fontSize={fontSize}
-    scale={scale}
-    className="cnv-add-to-report"
-    style={{
-      padding: `0 ${px(14, scale, 8)}px 0 ${px(10, scale, 6)}px`,
-      display: "inline-flex",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: px(8, scale, 4),
-      height: px(40, scale, 24),
-      lineHeight: 1,
-      boxSizing: "border-box",
-    }}
-    onClick={onClick}
-    onMouseEnter={onMouseEnter}
-    onMouseLeave={onMouseLeave}
-    aria-label="Add to Report"
-  >
-    <ReportIcon scale={scale} size={22} />
-    <span
-      aria-hidden="true"
+}) => {
+  const h = px(40, scale, 24);
+  return (
+    <button
+      type="button"
+      className="cnv-nav-btn cnv-add-to-report"
+      onClick={onClick}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      aria-label="Add to Report"
       style={{
-        width: Math.max(1, Math.round(1.5 * scale)),
-        height: px(16, scale, 10),
-        borderRadius: 1,
-        background: "#F4F6F3",
-        boxShadow: "0 1px 1px rgba(0,0,0,0.4)",
+        height: h,
+        padding: 0,
+        border: 0,
+        background: "transparent",
+        cursor: "pointer",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
         flexShrink: 0,
+        boxSizing: "border-box",
+        lineHeight: 0,
       }}
-    />
-    Add to Report
-  </FaceButton>
-);
+    >
+      <img
+        src="/addtoreport.png"
+        alt=""
+        draggable={false}
+        style={{
+          height: h,
+          width: "auto",
+          display: "block",
+          objectFit: "contain",
+          flexShrink: 0,
+        }}
+      />
+    </button>
+  );
+};
 
 export const IconNavButton = ({
   children,
