@@ -2751,6 +2751,12 @@ const renderExecutiveSummaryContent = (opts = {}) => {
               });
               const hasData = uniqueScans.length > 0;
               const uniquePublishersCount = new Set(uniqueScans.map(s => (s.publisher || "").toLowerCase().trim()).filter(Boolean)).size;
+              // All QR code scans for the selected day (timestamps rendered)
+              const totalTimestampsRendered = allScans.filter((scan) => {
+                if (!scan.timestamp) return false;
+                const d = new Date(scan.timestamp);
+                return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === filterKey;
+              }).length;
               const verifiedConversionsCount = uniqueScans.filter((s) => !s.isDuplicate).length;
               const totalPages = 50;
               const safePage = Math.max(1, Math.min(page, totalPages));
@@ -2793,7 +2799,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           <div
                             style={{
                               display: "grid",
-                              gridTemplateColumns: "repeat(4, 1fr)",
+                              gridTemplateColumns: "repeat(5, 1fr)",
                               gap: "12px",
                               marginBottom: "8px",
                             }}
@@ -2825,7 +2831,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   whiteSpace: "nowrap",
                                 }}
                               >
-                                INVALID TRAFFIC DETECTED
+                                TOTAL TIMESTAMPS RENDERED
                               </div>
                             </div>
                             <div style={{ textAlign: "center" }}>
@@ -2840,7 +2846,22 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   whiteSpace: "nowrap",
                                 }}
                               >
-                                QR SCAN ID
+                                TOTAL QR SCAN ID
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: inModal ? "10px" : "13px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  color: "#000000",
+                                  fontWeight: "700",
+                                  letterSpacing: "0.6px",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                INVALID TRAFFIC DETECTED
                               </div>
                             </div>
                             <div style={{ textAlign: "center" }}>
@@ -2872,7 +2893,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           <div
                             style={{
                               display: "grid",
-                              gridTemplateColumns: "repeat(4, 1fr)",
+                              gridTemplateColumns: "repeat(5, 1fr)",
                               gap: "12px",
                             }}
                           >
@@ -2897,7 +2918,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   fontWeight: "400",
                                 }}
                               >
-                                {invalidTrafficTotal.toLocaleString() || "0"}
+                                {totalTimestampsRendered.toLocaleString() || "0"}
                               </div>
                             </div>
                             <div style={{ textAlign: "center" }}>
@@ -2910,6 +2931,18 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 }}
                               >
                                 {todayUniqueQrCount.toLocaleString() || "0"}
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "center" }}>
+                              <div
+                                style={{
+                                  fontSize: inModal ? "14px" : "20px",
+                                  fontFamily:
+                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  fontWeight: "400",
+                                }}
+                              >
+                                {invalidTrafficTotal.toLocaleString() || "0"}
                               </div>
                             </div>
                             <div style={{ textAlign: "center" }}>
