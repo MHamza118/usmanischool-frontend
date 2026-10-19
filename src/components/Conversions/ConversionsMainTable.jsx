@@ -14,12 +14,13 @@ import sourpatchVideo from "../../assets/sourpatch001.mp4";
 import bigelowVideo from "../../assets/bigelow001.mp4";
 import dairyqueenVideo from "../../assets/dairyqueen001.mp4";
 import oreoVideo from "../../assets/oreo001.mp4";
+import pauziVideo from "../../assets/pauzi.mp4";
 import "./ConversionsMainTable.css";
 import { getDeviceCategory } from "../../utils/pauseDevice";
 import { clampFixedTooltip } from "../../utils/tooltipPosition";
 
 const resolveVideoSrc = (qrCode) => {
-  const id = (qrCode || "").toString().toLowerCase().trim();
+  const id = (qrCode || "").toString().toLowerCase().replace(/\s+/g, " ").trim();
   if (id.includes("wingstop")) return wingstopVideo;
   if (id.includes("pringles") || id.includes("pingles")) return pringlesVideo;
   if (id.includes("axe")) return axeVideo;
@@ -30,6 +31,8 @@ const resolveVideoSrc = (qrCode) => {
   if (id.includes("bigelow")) return bigelowVideo;
   if (id.includes("dairyqueen")) return dairyqueenVideo;
   if (id.includes("oreo")) return oreoVideo;
+  // Pauzi Sports Promo 001 → src/assets/pauzi.mp4
+  if (id.includes("pauzi") || id.includes("sports promo")) return pauziVideo;
   if (id.includes("stbks") && id.includes("(s)")) return stbks001SVideo;
   if (id.includes("stbks")) return stbks001Video;
   return qrCodeIdVideo;

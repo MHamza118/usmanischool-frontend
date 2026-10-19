@@ -21,6 +21,7 @@ import sourpatchVideo from "../assets/sourpatch001.mp4";
 import { getDeviceCategory } from "../utils/pauseDevice";
 import bigelowVideo from "../assets/bigelow001.mp4";
 import oreoVideo from "../assets/oreo001.mp4";
+import pauziVideo from "../assets/pauzi.mp4";
 import ConversionsMainTable from "../components/Conversions/ConversionsMainTable";
 import GuideAndInsights from "./GuideAndInsights/GuideAndInsights";
 import "./SpotlightDashboard.css";
@@ -4471,7 +4472,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             }}
                             onClick={() => {
                               const val = selectedLogRow.qrCode || selectedLogRow.qrCodeId;
-                              const id = (val || "").toString().toLowerCase().trim();
+                              const id = (val || "").toString().toLowerCase().replace(/\s+/g, " ").trim();
                               let src;
                               if (id.includes("wingstop")) src = wingstopVideo;
                               else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
@@ -4482,6 +4483,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               else if (id.includes("sourpatch")) src = sourpatchVideo;
                               else if (id.includes("bigelow")) src = bigelowVideo;
                               else if (id.includes("oreo")) src = oreoVideo;
+                              else if (id.includes("pauzi") || id.includes("sports promo")) src = pauziVideo;
                               else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
                               else if (id.includes("stbks")) src = stbks001Video;
                               else src = qrCodeIdVideo;
@@ -4679,7 +4681,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 }}
                                 onClick={() => {
                                   const val = item.qrCode || item.qrCodeId;
-                                  const id = (val || "").toString().toLowerCase().trim();
+                                  const id = (val || "").toString().toLowerCase().replace(/\s+/g, " ").trim();
                                   let src;
                                   if (id.includes("wingstop")) src = wingstopVideo;
                                   else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
@@ -4690,6 +4692,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               else if (id.includes("sourpatch")) src = sourpatchVideo;
                               else if (id.includes("bigelow")) src = bigelowVideo;
                               else if (id.includes("oreo")) src = oreoVideo;
+                              else if (id.includes("pauzi") || id.includes("sports promo")) src = pauziVideo;
                               else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
                                   else if (id.includes("stbks")) src = stbks001Video;
                                   else src = qrCodeIdVideo;
@@ -5663,7 +5666,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             }}
                             onClick={() => {
                               const val = selectedLogRow?.qrCode || selectedLogRow?.qrCodeId;
-                              const id = (val || "").toString().toLowerCase().trim();
+                              const id = (val || "").toString().toLowerCase().replace(/\s+/g, " ").trim();
                               let src;
                               if (id.includes("wingstop")) src = wingstopVideo;
                               else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
@@ -5674,6 +5677,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               else if (id.includes("sourpatch")) src = sourpatchVideo;
                               else if (id.includes("bigelow")) src = bigelowVideo;
                               else if (id.includes("oreo")) src = oreoVideo;
+                              else if (id.includes("pauzi") || id.includes("sports promo")) src = pauziVideo;
                               else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
                               else if (id.includes("stbks")) src = stbks001Video;
                               else src = qrCodeIdVideo;
