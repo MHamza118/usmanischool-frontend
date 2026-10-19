@@ -908,8 +908,8 @@
 .breadcrumb-bar-conversions .cnv-toolbar {
     font-family: "Saira Semi Condensed", "Segoe UI", sans-serif;
     display: grid !important;
-    /* Left is auto (not 1fr) so date sits next to Back — same zoom/3-col layout otherwise */
-    grid-template-columns: auto auto minmax(0, 1fr);
+    /* Full-width even sides: menu left · pagination center · actions right */
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     column-gap: var(--cnv-zone-gap, 14px);
     width: 100%;
@@ -939,7 +939,7 @@
 }
 
 .breadcrumb-bar-conversions .cnv-zone-center {
-    justify-self: start;
+    justify-self: center;
     justify-content: center;
 }
 
@@ -1040,30 +1040,11 @@
     flex-shrink: 0;
 }
 
-/* Large screens only: original equal side columns (menu left, icons right) */
+/* Large screens: same compact auto columns — only padding/icon size change */
 @media (min-width: 1400px) {
     .breadcrumb-bar-inner-conversions {
         gap: clamp(10px, 1vw, 18px) !important;
         padding: 0 clamp(16px, 1.5vw, 28px) !important;
-    }
-
-    .breadcrumb-bar-conversions .cnv-toolbar {
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    }
-
-    .breadcrumb-bar-conversions .cnv-zone-left {
-        justify-self: start;
-        justify-content: flex-start;
-    }
-
-    .breadcrumb-bar-conversions .cnv-zone-center {
-        justify-self: center;
-        justify-content: center;
-    }
-
-    .breadcrumb-bar-conversions .cnv-zone-right {
-        justify-self: end;
-        justify-content: flex-end;
     }
 
     .breadcrumb-bar-conversions .breadcrumb-left-controls {
@@ -1126,10 +1107,6 @@
     }
 
     .breadcrumb-bar-conversions .cnv-toolbar {
-        column-gap: 10px;
-    }
-
-    .breadcrumb-bar-conversions .cnv-zone {
         gap: 10px;
     }
 }
@@ -1175,10 +1152,6 @@
     }
 
     .breadcrumb-bar-conversions .cnv-toolbar {
-        column-gap: 8px;
-    }
-
-    .breadcrumb-bar-conversions .cnv-zone {
         gap: 8px;
     }
 
@@ -1775,10 +1748,6 @@
     }
 
     .breadcrumb-bar-conversions .cnv-toolbar {
-        column-gap: 8px;
-    }
-
-    .breadcrumb-bar-conversions .cnv-zone {
         gap: 8px;
     }
 }

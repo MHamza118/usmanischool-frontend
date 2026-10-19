@@ -14,9 +14,8 @@ import {
 } from "./ConversionsNavControls";
 
 /**
- * Verified QR Conversions toolbar — 3 columns.
- * Buttons stay at design size; the row uses CSS zoom to fit the bar.
- * That shrinks widths/text without React re-renders (no jump/tween).
+ * Verified QR Conversions toolbar — 3 equal-side columns across the bar.
+ * Left / center / right stay evenly spaced on every width; zoom shrinks when tight.
  */
 export default function ConversionsToolbar({
   currentDate,
@@ -74,7 +73,6 @@ export default function ConversionsToolbar({
       const have = host.clientWidth;
       if (have <= 0) return;
 
-      // Measure at current zoom (don't reset to 1 — that flashes/jumps)
       const current = zoomRef.current || 1;
       const gap = 14 * current;
       const painted =
@@ -247,20 +245,10 @@ export default function ConversionsToolbar({
 
         <div className="cnv-zone cnv-zone-right" ref={rightRef}>
           <AddToReportButton
-            fontSize={fontSize}
             onClick={(e) => {
               setHoverTip?.(null);
               onAddToReport?.(e);
             }}
-            onMouseEnter={(e) =>
-              showDetailTip?.(
-                e,
-                "ADD TO REPORT",
-                "Captures this screen as a printable image for your custom report",
-                "below",
-              )
-            }
-            onMouseLeave={() => setHoverTip?.(null)}
           />
 
           <div className="cnv-utility-icons" style={{ gap: 8 }}>

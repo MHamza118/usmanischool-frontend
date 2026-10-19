@@ -251,20 +251,10 @@ export default function StandardToolbar({
                 onClick={onBack}
               />
               <AddToReportButton
-                fontSize={fontSize}
                 onClick={(e) => {
                   setHoverTip?.(null);
                   onAddToReport?.(e);
                 }}
-                onMouseEnter={(e) =>
-                  showDetailTip?.(
-                    e,
-                    "ADD TO REPORT",
-                    "Captures this screen as a printable image for your custom report",
-                    "below",
-                  )
-                }
-                onMouseLeave={() => setHoverTip?.(null)}
               />
             </>
           )}

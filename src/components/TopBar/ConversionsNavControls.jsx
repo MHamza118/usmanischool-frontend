@@ -346,50 +346,35 @@ export const FaceButton = ({
   </button>
 );
 
-/** Same 40px height slot as Date / View All — full button art from public/addtoreport.png */
+/** Same size as bell / system-health icon buttons — art from public/addtoreport.png */
 export const AddToReportButton = ({
-  fontSize = 13,
   scale = 1,
   onClick,
-  onMouseEnter,
-  onMouseLeave,
 }) => {
-  const h = px(40, scale, 24);
+  const s = px(40, scale, 22);
   return (
-    <button
-      type="button"
-      className="cnv-nav-btn cnv-add-to-report"
-      onClick={onClick}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
+    <IconNavButton
+      className="breadcrumb-tip cnv-add-to-report"
       aria-label="Add to Report"
-      style={{
-        height: h,
-        padding: 0,
-        border: 0,
-        background: "transparent",
-        cursor: "pointer",
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        flexShrink: 0,
-        boxSizing: "border-box",
-        lineHeight: 0,
-      }}
+      onClick={onClick}
+      scale={scale}
     >
       <img
         src="/addtoreport.png"
         alt=""
         draggable={false}
+        width={s}
+        height={s}
         style={{
-          height: h,
-          width: "auto",
+          width: s,
+          height: s,
           display: "block",
           objectFit: "contain",
           flexShrink: 0,
         }}
       />
-    </button>
+      <span className="breadcrumb-tooltip">ADD TO REPORT</span>
+    </IconNavButton>
   );
 };
 
