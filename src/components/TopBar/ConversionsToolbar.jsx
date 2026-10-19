@@ -237,9 +237,9 @@ export default function ConversionsToolbar({
               )
             }
             onMouseLeave={() => setHoverTip?.(null)}
-            aria-label="View All Verified Conversions"
+            aria-label="View All Conversions"
           >
-            View All
+            View All Conversions
           </FaceButton>
         </div>
 
