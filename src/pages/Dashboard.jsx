@@ -4469,6 +4469,11 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               textDecoration: "underline",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              textAlign: "left",
+                              display: "block",
+                              width: "100%",
+                              whiteSpace: "normal",
+                              wordBreak: "break-word",
                             }}
                             onClick={() => {
                               const val = selectedLogRow.qrCode || selectedLogRow.qrCodeId;
@@ -4678,6 +4683,11 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                       ? "#1b5e20"
                                       : "#2563eb",
                                   textDecoration: "underline",
+                                  textAlign: "left",
+                                  display: "block",
+                                  width: "100%",
+                                  whiteSpace: "normal",
+                                  wordBreak: "break-word",
                                 }}
                                 onClick={() => {
                                   const val = item.qrCode || item.qrCodeId;
@@ -5663,6 +5673,11 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               fontSize: "14px",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              textAlign: "left",
+                              display: "block",
+                              width: "100%",
+                              whiteSpace: "normal",
+                              wordBreak: "break-word",
                             }}
                             onClick={() => {
                               const val = selectedLogRow?.qrCode || selectedLogRow?.qrCodeId;
