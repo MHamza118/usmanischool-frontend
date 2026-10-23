@@ -5366,9 +5366,15 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       }}
                     >
                       <img
-                        src="/tubi.jpg"
-                        alt="Tubi"
-                        style={{ height: "36px", width: "auto", objectFit: "contain", display: "block" }}
+                        src="/fox.png"
+                        alt="FOX"
+                        style={{
+                          height: "28px",
+                          width: "auto",
+                          maxWidth: "72px",
+                          objectFit: "contain",
+                          display: "block",
+                        }}
                       />
                       <div
                         style={{

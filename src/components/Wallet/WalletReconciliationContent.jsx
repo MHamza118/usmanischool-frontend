@@ -26,13 +26,22 @@ export const clampRateString = (raw) => {
 
 export const PUBLISHERS = [
   "Tubi",
-  "Roku Channel",
   "Fox One",
+  "Roku Channel",
   "Samsung TV +",
   "LG Channel",
   "Netflix",
   "Disney +",
 ];
+
+// Demo / placeholder ledger for Fox One (Tubi stays live from tubiStats).
+export const FOX_HARDCODED = {
+  pauseOpportunities: 20,
+  verified: 1,
+  conversionRate: RATE_DEFAULT,
+  cpcv: 5,
+  fraud: 0,
+};
 
 export const getPublisherRowData = (
   pubName,
@@ -44,14 +53,25 @@ export const getPublisherRowData = (
   const isRoku = pubName.toLowerCase().includes("roku");
   const isFox = pubName.toLowerCase().includes("fox");
   // verified is already unique (duplicates are counted separately as fraud)
-  const verified = isTubi ? (tubiStats?.verified || 0) : 0;
+  const verified = isTubi
+    ? tubiStats?.verified || 0
+    : isFox
+      ? FOX_HARDCODED.verified
+      : 0;
+  const fraud = isTubi
+    ? tubiStats?.fraud || 0
+    : isFox
+      ? FOX_HARDCODED.fraud
+      : 0;
   const appliedCpcv = (() => {
+    if (isFox) return FOX_HARDCODED.cpcv;
     const raw = editableCpcv?.[pubName];
     if (raw === undefined || raw === null || String(raw).trim() === "") return 5;
     const n = Number(raw);
     return Number.isNaN(n) ? 5 : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
   })();
   const conversionRate = (() => {
+    if (isFox) return FOX_HARDCODED.conversionRate;
     const raw = editableRates?.[pubName];
     if (raw === undefined || raw === null || String(raw).trim() === "")
       return RATE_DEFAULT;
@@ -62,8 +82,19 @@ export const getPublisherRowData = (
   })();
   const pauseCell = isTubi
     ? Math.round(verified / (conversionRate / 100)).toLocaleString()
-    : "";
-  return { isTubi, isRoku, isFox, verified, appliedCpcv, conversionRate, pauseCell };
+    : isFox
+      ? String(FOX_HARDCODED.pauseOpportunities)
+      : "";
+  return {
+    isTubi,
+    isRoku,
+    isFox,
+    verified,
+    fraud,
+    appliedCpcv,
+    conversionRate,
+    pauseCell,
+  };
 };
 
 const PublisherIcon = ({ name, wide }) => {
@@ -152,8 +183,9 @@ const WalletReconciliationContent = ({
   const totalPauseOpportunities =
     publisherRows.find((r) => r.isTubi)?.pauseCell ?? "";
 
+  // Ribbon totals stay live (Tubi only); Fox hardcoded values are row display only.
   const totalVerified = publisherRows.reduce(
-    (sum, r) => sum + (Number(r.verified) || 0),
+    (sum, r) => sum + (r.isTubi ? Number(r.verified) || 0 : 0),
     0,
   );
 
@@ -365,48 +397,71 @@ const WalletReconciliationContent = ({
             </thead>
             <tbody>
               {PUBLISHERS.map((pubName, idx) => {
-                const { isTubi, isRoku, isFox, verified, appliedCpcv, conversionRate, pauseCell } =
-                  getPublisherRowData(pubName, tubiStats, editableRates, editableCpcv);
-                const isTbdRow = isRoku || isFox;
-                const rateValue =
-                  editableRates?.[pubName] !== undefined &&
-                  editableRates?.[pubName] !== null
+                const {
+                  isTubi,
+                  isRoku,
+                  isFox,
+                  verified,
+                  fraud,
+                  appliedCpcv,
+                  pauseCell,
+                } = getPublisherRowData(
+                  pubName,
+                  tubiStats,
+                  editableRates,
+                  editableCpcv,
+                );
+                const isTbdRow = isRoku;
+                const isFilledRow = isTubi || isFox;
+                const rateValue = isFox
+                  ? FOX_HARDCODED.conversionRate.toFixed(2)
+                  : editableRates?.[pubName] !== undefined &&
+                      editableRates?.[pubName] !== null
                     ? editableRates[pubName]
                     : RATE_DEFAULT.toFixed(2);
-                const cpcvValue =
-                  editableCpcv?.[pubName] !== undefined &&
-                  editableCpcv?.[pubName] !== null
+                const cpcvValue = isFox
+                  ? FOX_HARDCODED.cpcv.toFixed(2)
+                  : editableCpcv?.[pubName] !== undefined &&
+                      editableCpcv?.[pubName] !== null
                     ? editableCpcv[pubName]
                     : appliedCpcv.toFixed(2);
                 return (
                   <tr key={idx}>
                     <td className="publisher-cell">
-                      {(isTubi || isTbdRow) && (
+                      {(isFilledRow || isTbdRow) && (
                         <>
                           <PublisherIcon name={pubName} wide={isFox} />
                           {!isFox && pubName}
                         </>
                       )}
                     </td>
-                    <td>{isTubi ? pauseCell : isTbdRow ? "[TBD]" : ""}</td>
-                    <td>{isTubi ? verified.toLocaleString() : isTbdRow ? "[TBD]" : ""}</td>
                     <td>
-                      {isTubi ? (
-                        onRateChange ? (
-                          <span className="wallet-cpcv-wrap">
-                            <input
-                              className="wallet-rate-input"
-                              type="text"
-                              inputMode="decimal"
-                              value={rateValue}
-                              onChange={(e) => onRateChange(pubName, e.target.value)}
-                              onBlur={() => onRateBlur && onRateBlur(pubName)}
-                            />
-                            <span className="wallet-rate-suffix">%</span>
-                          </span>
-                        ) : (
-                          <span>{rateValue}%</span>
-                        )
+                      {isFilledRow ? pauseCell : isTbdRow ? "[TBD]" : ""}
+                    </td>
+                    <td>
+                      {isFilledRow
+                        ? verified.toLocaleString()
+                        : isTbdRow
+                          ? "[TBD]"
+                          : ""}
+                    </td>
+                    <td>
+                      {isTubi && onRateChange ? (
+                        <span className="wallet-cpcv-wrap">
+                          <input
+                            className="wallet-rate-input"
+                            type="text"
+                            inputMode="decimal"
+                            value={rateValue}
+                            onChange={(e) =>
+                              onRateChange(pubName, e.target.value)
+                            }
+                            onBlur={() => onRateBlur && onRateBlur(pubName)}
+                          />
+                          <span className="wallet-rate-suffix">%</span>
+                        </span>
+                      ) : isFilledRow ? (
+                        <span>{rateValue}%</span>
                       ) : isTbdRow ? (
                         "[TBD]"
                       ) : (
@@ -414,27 +469,28 @@ const WalletReconciliationContent = ({
                       )}
                     </td>
                     <td>
-                      {isTubi ? (
-                        onCpcvChange ? (
-                          <span className="wallet-cpcv-wrap">
-                            <span className="wallet-cpcv-prefix">$</span>
-                            <input
-                              className="wallet-rate-input"
-                              type="text"
-                              inputMode="decimal"
-                              value={cpcvValue}
-                              onChange={(e) =>
-                                onCpcvChange(pubName, e.target.value.replace(/^\$/, ""))
-                              }
-                              onBlur={() => onCpcvBlur && onCpcvBlur(pubName)}
-                            />
-                          </span>
-                        ) : (
-                          <span className="wallet-cpcv-wrap">
-                            <span className="wallet-cpcv-prefix">$</span>
-                            <span>{cpcvValue}</span>
-                          </span>
-                        )
+                      {isTubi && onCpcvChange ? (
+                        <span className="wallet-cpcv-wrap">
+                          <span className="wallet-cpcv-prefix">$</span>
+                          <input
+                            className="wallet-rate-input"
+                            type="text"
+                            inputMode="decimal"
+                            value={cpcvValue}
+                            onChange={(e) =>
+                              onCpcvChange(
+                                pubName,
+                                e.target.value.replace(/^\$/, ""),
+                              )
+                            }
+                            onBlur={() => onCpcvBlur && onCpcvBlur(pubName)}
+                          />
+                        </span>
+                      ) : isFilledRow ? (
+                        <span className="wallet-cpcv-wrap">
+                          <span className="wallet-cpcv-prefix">$</span>
+                          <span>{cpcvValue}</span>
+                        </span>
                       ) : isTbdRow ? (
                         "[TBD]"
                       ) : (
@@ -442,16 +498,14 @@ const WalletReconciliationContent = ({
                       )}
                     </td>
                     <td>
-                      {isTubi ? (
-                        (tubiStats?.fraud || 0).toLocaleString()
-                      ) : isTbdRow ? (
-                        "[TBD]"
-                      ) : (
-                        ""
-                      )}
+                      {isFilledRow
+                        ? fraud.toLocaleString()
+                        : isTbdRow
+                          ? "[TBD]"
+                          : ""}
                     </td>
                     <td className="revenue-distribution-cell">
-                      {onViewDetails && (isTubi || isTbdRow) && (
+                      {onViewDetails && (isFilledRow || isTbdRow) && (
                         <button
                           className="btn-view-details"
                           onClick={() => onViewDetails(pubName)}

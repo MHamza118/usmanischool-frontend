@@ -609,15 +609,15 @@ const Layout = ({ children }) => {
           wd.editableRates,
           wd.editableCpcv,
         );
-        const cells = r.isTubi
+        const cells = r.isTubi || r.isFox
           ? [
               r.pauseCell,
               r.verified.toLocaleString(),
               `${r.conversionRate.toFixed(2)}%`,
               `$${r.appliedCpcv.toFixed(2)}`,
-              (wd.tubiStats?.fraud || 0).toLocaleString(),
+              (r.fraud ?? 0).toLocaleString(),
             ]
-          : r.isRoku || r.isFox
+          : r.isRoku
             ? ["[TBD]", "[TBD]", "[TBD]", "[TBD]", "[TBD]"]
             : ["", "", "", "", ""];
         return `
