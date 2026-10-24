@@ -169,9 +169,13 @@
     align-items: stretch;
     justify-content: center;
     padding: 8px 12px 8px 24px;
-    min-height: 72px;
+    min-height: 48px;
     overflow: visible;
     gap: 8px;
+}
+
+.nav-item-account:has(.nav-account-update) {
+    min-height: 72px;
 }
 
 .sidebar-nav-item:has(.nav-number-chevron) .nav-item-account {

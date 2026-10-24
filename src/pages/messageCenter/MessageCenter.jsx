@@ -3,6 +3,10 @@ import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import "./MessageCenter.css";
 import api from "../../services/api";
 import { QueueContext } from "../../context/QueueContext";
+import {
+  hasUnreadAccountNotification,
+  notificationMentionsAccount,
+} from "../../utils/accountProfileUpdate";
 
 const formatDate = (iso) => {
   if (!iso) return "";
@@ -25,6 +29,7 @@ const MessageCenter = () => {
     setMessageCenterSelectedMessage,
     setHasUnreadNotifications,
     setUnreadNotificationCount,
+    setShowAccountProfileUpdate,
   } = useContext(QueueContext);
 
   useEffect(() => {
@@ -198,6 +203,9 @@ const MessageCenter = () => {
     }).length;
     setHasUnreadNotifications(unreadCount > 0);
     setUnreadNotificationCount(unreadCount);
+    setShowAccountProfileUpdate(
+      hasUnreadAccountNotification(notifications, readIds),
+    );
   }, [
     notifications,
     readIds,
@@ -206,6 +214,7 @@ const MessageCenter = () => {
     isIdle,
     setHasUnreadNotifications,
     setUnreadNotificationCount,
+    setShowAccountProfileUpdate,
   ]);
 
   const handlePost = async () => {
@@ -223,6 +232,9 @@ const MessageCenter = () => {
       setMessageCenterSelectedMessage(null);
       setHasUnreadNotifications(true);
       setUnreadNotificationCount((c) => c + 1);
+      if (notificationMentionsAccount({ title: content.slice(0, 80), content })) {
+        setShowAccountProfileUpdate(true);
+      }
       if (created) {
         const createdId = created._id || created.id;
         setReadIds((prev) => {

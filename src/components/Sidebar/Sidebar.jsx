@@ -14,7 +14,7 @@ import { clampFixedTooltip } from "../../utils/tooltipPosition";
 import "./Sidebar.css";
 
 const Sidebar = ({ isOpen, onNavClick }) => {
-  const { showLedger } = useContext(QueueContext);
+  const { showLedger, showAccountProfileUpdate } = useContext(QueueContext);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [isFirstTime, setIsFirstTime] = useState(true);
   const [activeTip, setActiveTip] = useState(null);
@@ -173,11 +173,13 @@ const Sidebar = ({ isOpen, onNavClick }) => {
                           className="nav-account-btn"
                         />
                       </span>
-                      <img
-                        src="/update.png"
-                        alt="Update"
-                        className="nav-account-btn nav-account-update"
-                      />
+                      {showAccountProfileUpdate && (
+                        <img
+                          src="/update.png"
+                          alt="Update"
+                          className="nav-account-btn nav-account-update"
+                        />
+                      )}
                     </>
                   ) : (
                     <>

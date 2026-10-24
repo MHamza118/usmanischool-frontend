@@ -178,7 +178,7 @@ const WalletReconciliationContent = ({
     getPublisherRowData(pubName, tubiStats, editableRates, editableCpcv),
   );
 
-  const totalPublishers = 1;
+  const totalPublishers = 2;
 
   const totalPauseOpportunities =
     publisherRows.find((r) => r.isTubi)?.pauseCell ?? "";

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useNavigate, useLocation } from "react-router-dom";
 import api from "../../services/api";
 import { QueueContext } from "../../context/QueueContext";
+import { hasUnreadAccountNotification } from "../../utils/accountProfileUpdate";
 import ConversionsToolbar from "./ConversionsToolbar";
 import StandardToolbar from "./StandardToolbar";
 import "./TopBar.css";
@@ -21,7 +22,7 @@ const TopBar = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { setSelectedMetric, setOnBackCallback, setSelectedDate, breadcrumbOverride, unreadNotificationCount, setUnreadNotificationCount, setHasUnreadNotifications, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, todayScansCount, conversionsTotalCount, setCurrentView, currentView } = useContext(QueueContext);
+  const { setSelectedMetric, setOnBackCallback, setSelectedDate, breadcrumbOverride, unreadNotificationCount, setUnreadNotificationCount, setHasUnreadNotifications, setShowAccountProfileUpdate, conversionsPage, setConversionsPage, conversionsTotalPages, conversionsPageCount, totalScansCount, todayScansCount, conversionsTotalCount, setCurrentView, currentView } = useContext(QueueContext);
   const today = new Date();
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
@@ -86,6 +87,7 @@ const TopBar = ({
         }).length;
         setUnreadNotificationCount(count);
         setHasUnreadNotifications(count > 0);
+        setShowAccountProfileUpdate(hasUnreadAccountNotification(items, readIds));
       } catch (err) {
         console.error("Failed to load unread notification count:", err);
       }
@@ -94,7 +96,7 @@ const TopBar = ({
     loadUnreadCount();
     const interval = setInterval(loadUnreadCount, 5000);
     return () => clearInterval(interval);
-  }, [setUnreadNotificationCount, setHasUnreadNotifications]);
+  }, [setUnreadNotificationCount, setHasUnreadNotifications, setShowAccountProfileUpdate]);
 
   const formatDate = (d) => {
     const mm = d.getMonth() + 1;
@@ -210,9 +212,21 @@ const TopBar = ({
   const handleBack = () => {
     if (onBack) {
       onBack();
-    } else if (selectedMetric) {
+      return;
+    }
+    if (selectedMetric) {
       setSelectedMetric(null);
       setOnBackCallback(null);
+      return;
+    }
+    // Explicit fallbacks — avoid brittle history(-1) on wallet/funds flow
+    const path = location.pathname;
+    if (path === "/review-transfer") {
+      navigate("/add-funds");
+    } else if (path === "/add-funds") {
+      navigate("/wallet-activity");
+    } else if (path === "/wallet-activity") {
+      navigate("/dashboard");
     } else {
       navigate(-1);
     }
@@ -240,6 +254,8 @@ const TopBar = ({
       conversions: "Verified QR Conversions",
       spotlight: "Attention Assurance",
       wallet: "Wallet Reconciliation",
+      addfunds: "Ad Funds",
+      reviewtransfer: "Review Transfer",
       guide: "Guide & Insights",
       settings: "Settings",
       systemhealth: "System Health Analysis",

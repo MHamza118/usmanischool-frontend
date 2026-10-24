@@ -67,10 +67,13 @@ export default function AddFundsDashboard() {
 
   useEffect(() => {
     setActiveTab("addfunds");
-    setOnBackCallback(null);
     setSelectedMetric(null);
-    return () => setActiveTab(null);
-  }, [setActiveTab, setOnBackCallback, setSelectedMetric]);
+    setOnBackCallback(() => () => navigate("/wallet-activity"));
+    return () => {
+      setActiveTab(null);
+      setOnBackCallback(null);
+    };
+  }, [setActiveTab, setOnBackCallback, setSelectedMetric, navigate]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {

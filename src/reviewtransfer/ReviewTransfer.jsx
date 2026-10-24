@@ -131,10 +131,13 @@ export default function ReviewTransfer() {
 
   useEffect(() => {
     setActiveTab("reviewtransfer");
-    setOnBackCallback(null);
     setSelectedMetric(null);
-    return () => setActiveTab(null);
-  }, [setActiveTab, setOnBackCallback, setSelectedMetric]);
+    setOnBackCallback(() => () => navigate("/add-funds"));
+    return () => {
+      setActiveTab(null);
+      setOnBackCallback(null);
+    };
+  }, [setActiveTab, setOnBackCallback, setSelectedMetric, navigate]);
 
   const [saved] = useState(() => {
     try {
@@ -447,7 +450,10 @@ export default function ReviewTransfer() {
         <div className="review-card">
           {/* Header Section */}
           <div className="review-header">
-            <button className="review-back-btn" onClick={() => navigate(-1)}>
+            <button
+              className="review-back-btn"
+              onClick={() => navigate("/add-funds")}
+            >
               Back
             </button>
             <div className="review-header-center">

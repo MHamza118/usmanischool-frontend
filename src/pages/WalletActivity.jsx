@@ -131,6 +131,8 @@ export default function WalletActivity() {
     setActiveTab,
     setWalletReportData,
     setBreadcrumbOverride,
+    setOnBackCallback,
+    setSelectedMetric,
     selectedDate,
   } = useContext(QueueContext);
   const navigate = useNavigate();
@@ -194,8 +196,19 @@ export default function WalletActivity() {
   useEffect(() => {
     setActiveTab("wallet");
     setBreadcrumbOverride(null);
-    return () => setActiveTab(null);
-  }, [setActiveTab, setBreadcrumbOverride]);
+    setSelectedMetric(null);
+    setOnBackCallback(() => () => navigate("/dashboard"));
+    return () => {
+      setActiveTab(null);
+      setOnBackCallback(null);
+    };
+  }, [
+    setActiveTab,
+    setBreadcrumbOverride,
+    setOnBackCallback,
+    setSelectedMetric,
+    navigate,
+  ]);
 
   useEffect(() => {
     fetchWalletData();
