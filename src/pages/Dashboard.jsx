@@ -1363,7 +1363,7 @@ function Dashboard() {
           _id: scan._id,
           date: new Date(scan.timestamp).toLocaleDateString(),
           time: new Date(scan.timestamp).toLocaleTimeString(),
-          qrCode: scan.qrId || "Unknown",
+          qrCode: String(scan.qrId || "Unknown").trim(),
           timestamp: scan.timestamp,
           city: buildLocation(scan.deviceInfo?.geo),
           campaign: scan.campaign || "N/A",
@@ -1874,11 +1874,20 @@ function Dashboard() {
     filters.qrId,
   ]);
 
-  // Fetch QR codes list for dropdown
+  // Fetch QR codes list for dropdown (trim — some QR ids were saved with leading spaces)
   useEffect(() => {
     api.get('/qr/list').then(res => {
       const ids = res.data?.qrcodes;
-      if (ids) setQrCodesList(ids);
+      if (ids) {
+        const cleaned = [
+          ...new Set(
+            ids
+              .map((id) => String(id || "").trim())
+              .filter(Boolean),
+          ),
+        ];
+        setQrCodesList(cleaned);
+      }
     }).catch(e => console.error('Error fetching QR codes list:', e));
   }, []);
 
@@ -2702,7 +2711,15 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                 const scanMinTotal = d.getHours() * 60 + d.getMinutes();
                 if (fromMinTotal !== null && scanMinTotal < fromMinTotal) return false;
                 if (toMinTotal !== null && scanMinTotal > toMinTotal) return false;
-                const qrMatches = selectedQrCodes.includes("All QR Scan ID's") || selectedQrCodes.includes(scan.qrCode || scan.qrId || "");
+                const scanQr = String(scan.qrCode || scan.qrId || "").trim();
+                const qrMatches =
+                  selectedQrCodes.includes("All QR Scan ID's") ||
+                  selectedQrCodes.some(
+                    (sel) =>
+                      sel &&
+                      sel !== "All QR Scan ID's" &&
+                      String(sel).trim() === scanQr,
+                  );
                 if (!qrMatches) return false;
                 const scanProgram = (scan.program || "").trim();
                 const progMatches =
@@ -2725,6 +2742,12 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                     }
                     if (selLower === "big mood") {
                       return progLower.includes("big mood");
+                    }
+                    if (selLower === "college football") {
+                      return (
+                        progLower === "college football" ||
+                        progLower.includes("college football")
+                      );
                     }
                     return false;
                   });
@@ -3167,7 +3190,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 >
                                   Program
                                 </div>
-                                {renderMultiSelectDropdown("programDropdown", selectedPrograms, setSelectedPrograms, ["All Programs", "The Z Suite", "Big Mood"], "All Programs", "")}
+                                {renderMultiSelectDropdown("programDropdown", selectedPrograms, setSelectedPrograms, ["All Programs", "The Z Suite", "Big Mood", "College Football"], "All Programs", "")}
                               </div>
                             )}
 
