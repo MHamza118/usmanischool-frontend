@@ -435,6 +435,8 @@ function Dashboard() {
 
   // State for real QR conversions data from API
   const [qrScansData, setQrScansData] = useState([]);
+  // True until the first /analytics/scans response finishes (polls do not re-toggle)
+  const [qrScansLoading, setQrScansLoading] = useState(true);
 
   // DEPRECATED: Demo QR scan data for verified conversions (COMMENTED OUT - using real DB data instead)
   /*
@@ -1323,11 +1325,51 @@ function Dashboard() {
     return () => clearInterval(interval);
   }, []);
 
-  // Fetch real QR conversions data from backend
+  // Fetch QR conversions for the selected calendar day only (same UI filter, far less data)
+  const selectedDateKey = (() => {
+    const d = selectedDate instanceof Date ? selectedDate : new Date();
+    return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  })();
+
   useEffect(() => {
-    const fetchQRConversions = async () => {
+    let cancelled = false;
+    const day =
+      selectedDate instanceof Date && !Number.isNaN(selectedDate.getTime())
+        ? selectedDate
+        : new Date();
+    const from = new Date(
+      day.getFullYear(),
+      day.getMonth(),
+      day.getDate(),
+      0,
+      0,
+      0,
+      0,
+    );
+    const to = new Date(
+      day.getFullYear(),
+      day.getMonth(),
+      day.getDate(),
+      23,
+      59,
+      59,
+      999,
+    );
+
+    const fetchQRConversions = async ({ isPoll = false } = {}) => {
+      if (!isPoll) setQrScansLoading(true);
       try {
-        const response = await api.get('/analytics/scans?limit=1000&sortBy=timestamp&sortOrder=desc');
+        const response = await api.get("/analytics/scans", {
+          params: {
+            limit: 2000,
+            sortBy: "timestamp",
+            sortOrder: "desc",
+            from: from.toISOString(),
+            to: to.toISOString(),
+          },
+          timeout: 20000,
+        });
+        if (cancelled) return;
         const rawScans = response.data?.scans || [];
         const totalSystemScans = response.data?.pagination?.total || rawScans.length;
         setTotalScansCount(totalSystemScans);
@@ -1541,14 +1583,24 @@ function Dashboard() {
           storageLocation: "Archive DB",
         });
       } catch (error) {
-        console.error("Error fetching QR conversions:", error);
+        if (!cancelled) {
+          console.error("Error fetching QR conversions:", error);
+        }
+      } finally {
+        if (!cancelled) setQrScansLoading(false);
       }
     };
 
-    fetchQRConversions();
-    const interval = setInterval(fetchQRConversions, 30000);
-    return () => clearInterval(interval);
-  }, []);
+    fetchQRConversions({ isPoll: false });
+    const interval = setInterval(
+      () => fetchQRConversions({ isPoll: true }),
+      30000,
+    );
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [selectedDateKey, setTotalScansCount]);
 
   // Sync conversions scan data to context so the report modal can access it
   useEffect(() => {
@@ -3390,6 +3442,13 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       <div style={{ overflowY: inModal ? "visible" : "auto", padding: "0 20px", paddingBottom: inModal ? "44px" : "80px", flex: inModal ? "none" : "1" }}>
                         <div className="dashboard-table-container" style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", width: "calc(100% + 40px)", marginLeft: "-20px", marginRight: "-20px", boxSizing: "border-box" }}>
                           {(() => {
+                            if (qrScansLoading) {
+                              return (
+                                <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+                                  Loading verified conversions…
+                                </div>
+                              );
+                            }
                             if (!hasData) {
                               return (
                                 <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
@@ -3753,6 +3812,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
             return (
               <ConversionsMainTable
                 scansData={qrScansData}
+                loading={qrScansLoading}
                 onPageCountChange={(count) => { conversionsPageCountRef.current = count; }}
                 onViewVerified={(scan) => { setSelectedLogRow(scan); setShowVerifiedModal(true); }}
                 onViewSettlement={(scan) => { setSelectedLogRow(scan); setShowQueueModal(true); }}

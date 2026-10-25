@@ -84,7 +84,7 @@ const TABLE_HEADERS = [
   "SETTLEMENT",
 ];
 
-const ConversionsMainTable = ({ scansData, inModal, onPageCountChange, onQrCodeClick, onViewVerified, onViewSettlement }) => {
+const ConversionsMainTable = ({ scansData, loading = false, inModal, onPageCountChange, onQrCodeClick, onViewVerified, onViewSettlement }) => {
   const {
     selectedDate,
     conversionsPage,
@@ -230,7 +230,11 @@ const ConversionsMainTable = ({ scansData, inModal, onPageCountChange, onQrCodeC
     <div style={{ height: inModal ? "auto" : "100%", display: "flex", flexDirection: "column" }}>
       <div style={{ flex: "1", overflowY: "auto", padding: inModal ? "0" : "0 20px", paddingBottom: inModal ? "0" : "80px" }}>
         <div className="dashboard-table-container" style={{ fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", overflowX: "auto", marginTop: inModal ? "0" : "12px" }}>
-          {!hasDataTable ? (
+          {loading ? (
+            <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+              Loading verified conversions…
+            </div>
+          ) : !hasDataTable ? (
             <div style={{ textAlign: "center", padding: "40px", color: "#64748b", fontFamily: "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
               No verified engagements found for this period.
             </div>
