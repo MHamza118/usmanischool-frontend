@@ -5414,17 +5414,31 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                         backgroundColor: "#ffffff",
                       }}
                     >
-                      <img
-                        src="/fox.png"
-                        alt="FOX"
-                        style={{
-                          height: "28px",
-                          width: "auto",
-                          maxWidth: "72px",
-                          objectFit: "contain",
-                          display: "block",
-                        }}
-                      />
+                      {(() => {
+                        const qr = String(
+                          selectedLogRow?.qrCode ||
+                            selectedLogRow?.qrCodeId ||
+                            "",
+                        )
+                          .toLowerCase()
+                          .replace(/[^a-z0-9]/g, "");
+                        // Only Pauzi Sports Promo Starbucks 001 → Fox One; all other QR IDs → Tubi
+                        const isFoxPauziStarbucks =
+                          qr.includes("pauzi") && qr.includes("starbucks");
+                        return (
+                          <img
+                            src={isFoxPauziStarbucks ? "/fox.png" : "/tubi.jpg"}
+                            alt={isFoxPauziStarbucks ? "FOX ONE" : "Tubi"}
+                            style={{
+                              height: "28px",
+                              width: "auto",
+                              maxWidth: "72px",
+                              objectFit: "contain",
+                              display: "block",
+                            }}
+                          />
+                        );
+                      })()}
                       <div
                         style={{
                           flex: 1,
