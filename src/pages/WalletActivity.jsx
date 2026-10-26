@@ -6,6 +6,7 @@ import "./WalletActivity.css";
 import { QueueContext } from "../context/QueueContext";
 import WalletReconciliationContent, {
   PUBLISHERS,
+  FOX_HARDCODED,
   RATE_MIN,
   RATE_MAX,
   clampRateString,
@@ -531,9 +532,13 @@ export default function WalletActivity() {
     const n = Number(raw);
     return Number.isNaN(n) ? 5 : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
   })();
+  // Tubi stays live from QR scans; Fox One hardcoded verified × CPVC is added on top
+  const todayActivityDollars =
+    (Number(tubiStats.verified) || 0) * headerCpcv +
+    FOX_HARDCODED.verified * FOX_HARDCODED.cpcv;
   const todayActivity =
-    tubiStats.verified > 0
-      ? `$${Math.round(tubiStats.verified * headerCpcv).toLocaleString("en-US")}`
+    todayActivityDollars > 0
+      ? `$${Math.round(todayActivityDollars).toLocaleString("en-US")}`
       : "";
   // CLEARED FOR PAYMENT uses the 48h-old day, so it must NOT depend on
   // today's editable Conversion Rate — it uses the fixed base rate.

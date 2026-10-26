@@ -180,28 +180,38 @@ const WalletReconciliationContent = ({
 
   const totalPublishers = 2;
 
-  const totalPauseOpportunities =
-    publisherRows.find((r) => r.isTubi)?.pauseCell ?? "";
+  // Active ledger rows: live Tubi + hardcoded Fox One (Roku/others stay TBD / out of totals)
+  const activeRows = publisherRows.filter((r) => r.isTubi || r.isFox);
 
-  // Ribbon totals stay live (Tubi only); Fox hardcoded values are row display only.
-  const totalVerified = publisherRows.reduce(
-    (sum, r) => sum + (r.isTubi ? Number(r.verified) || 0 : 0),
+  const totalPauseOpportunities = (() => {
+    const sum = activeRows.reduce((acc, r) => {
+      const n = Number(String(r.pauseCell ?? "0").replace(/,/g, ""));
+      return acc + (Number.isFinite(n) ? n : 0);
+    }, 0);
+    return sum.toLocaleString();
+  })();
+
+  const totalVerified = activeRows.reduce(
+    (sum, r) => sum + (Number(r.verified) || 0),
     0,
   );
 
   const avgConversionRate = (() => {
-    const vals = publisherRows.map((r) => Number(r.conversionRate) || 0);
+    const vals = activeRows.map((r) => Number(r.conversionRate) || 0);
     const avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
     return `${avg.toFixed(2)}%`;
   })();
 
   const avgCpvc = (() => {
-    const vals = publisherRows.map((r) => Number(r.appliedCpcv) || 0);
+    const vals = activeRows.map((r) => Number(r.appliedCpcv) || 0);
     const avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
     return `$${avg.toFixed(2)}`;
   })();
 
-  const totalFraud = (tubiStats && tubiStats.fraud) || 0;
+  const totalFraud = activeRows.reduce(
+    (sum, r) => sum + (Number(r.fraud) || 0),
+    0,
+  );
 
   const statCards = [
     { id: "publishers", line1: "TOTAL", line2: "PUBLISHERS", value: totalPublishers.toLocaleString() },
