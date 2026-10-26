@@ -13,6 +13,7 @@ import dairyqueenVideo from "../assets/dairyqueen001.mp4";
 import oreoVideo from "../assets/oreo001.mp4";
 import pauziVideo from "../assets/pauzi.mp4";
 import bodyarmorVideo from "../assets/bodyarmor.mp4";
+import promoqrVideo from "../assets/promoqr.mp4";
 
 /**
  * Map a QR Scan ID label to its micro-com video in src/assets.
@@ -27,6 +28,13 @@ export const resolveQrVideoSrc = (qrCode) => {
   const compact = id.replace(/[^a-z0-9]/g, "");
 
   if (compact.includes("bodyarmor")) return bodyarmorVideo;
+  // iPause Promo 001 → src/assets/promoqr.mp4
+  if (
+    compact.includes("ipausepromo") ||
+    (compact.includes("ipause") && compact.includes("promo"))
+  ) {
+    return promoqrVideo;
+  }
   if (compact.includes("wingstop")) return wingstopVideo;
   if (compact.includes("pringles") || compact.includes("pingles"))
     return pringlesVideo;
