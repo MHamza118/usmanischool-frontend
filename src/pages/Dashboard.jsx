@@ -8,20 +8,8 @@ import { QueueContext } from "../context/QueueContext";
 import api from "../services/api";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
-import qrCodeIdVideo from "../assets/qrcodeid.mp4";
-import stbks001SVideo from "../assets/stbsk-001(S).mp4";
-import stbks001Video from "../assets/stbks-001.mp4";
-import wingstopVideo from "../assets/wingstop.mp4";
-import pringlesVideo from "../assets/pringles.mp4";
-import tieinVideo from "../assets/tiein.mp4";
-import axeVideo from "../assets/axe.mp4";
-import campbellVideo from "../assets/campbell.mp4";
-import tacobellVideo from "../assets/tacobell.mp4";
-import sourpatchVideo from "../assets/sourpatch001.mp4";
 import { getDeviceCategory } from "../utils/pauseDevice";
-import bigelowVideo from "../assets/bigelow001.mp4";
-import oreoVideo from "../assets/oreo001.mp4";
-import pauziVideo from "../assets/pauzi.mp4";
+import { resolveQrVideoSrc } from "../utils/qrVideoSrc";
 import ConversionsMainTable from "../components/Conversions/ConversionsMainTable";
 import GuideAndInsights from "./GuideAndInsights/GuideAndInsights";
 import "./SpotlightDashboard.css";
@@ -4560,22 +4548,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             }}
                             onClick={() => {
                               const val = selectedLogRow.qrCode || selectedLogRow.qrCodeId;
-                              const id = (val || "").toString().toLowerCase().replace(/\s+/g, " ").trim();
-                              let src;
-                              if (id.includes("wingstop")) src = wingstopVideo;
-                              else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
-                              else if (id.includes("axe")) src = axeVideo;
-                              else if (id.includes("campbells") || id.includes("cambells")) src = campbellVideo;
-                              else if (id.includes("taco")) src = tacobellVideo;
-                              else if (id.includes("tie-in") || id.includes("tiein")) src = tieinVideo;
-                              else if (id.includes("sourpatch")) src = sourpatchVideo;
-                              else if (id.includes("bigelow")) src = bigelowVideo;
-                              else if (id.includes("oreo")) src = oreoVideo;
-                              else if (id.includes("pauzi") || id.includes("sports promo")) src = pauziVideo;
-                              else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
-                              else if (id.includes("stbks")) src = stbks001Video;
-                              else src = qrCodeIdVideo;
-                              setModalVideoSrc(src);
+                              setModalVideoSrc(resolveQrVideoSrc(val));
                               setSelectedQRCodeId(val);
                               setShowQRCodeVideoModal(true);
                             }}
@@ -4774,22 +4747,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 }}
                                 onClick={() => {
                                   const val = item.qrCode || item.qrCodeId;
-                                  const id = (val || "").toString().toLowerCase().replace(/\s+/g, " ").trim();
-                                  let src;
-                                  if (id.includes("wingstop")) src = wingstopVideo;
-                                  else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
-                                  else if (id.includes("axe")) src = axeVideo;
-                                  else if (id.includes("campbells") || id.includes("cambells")) src = campbellVideo;
-                                  else if (id.includes("taco")) src = tacobellVideo;
-                              else if (id.includes("tie-in") || id.includes("tiein")) src = tieinVideo;
-                              else if (id.includes("sourpatch")) src = sourpatchVideo;
-                              else if (id.includes("bigelow")) src = bigelowVideo;
-                              else if (id.includes("oreo")) src = oreoVideo;
-                              else if (id.includes("pauzi") || id.includes("sports promo")) src = pauziVideo;
-                              else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
-                                  else if (id.includes("stbks")) src = stbks001Video;
-                                  else src = qrCodeIdVideo;
-                                  setModalVideoSrc(src);
+                                  setModalVideoSrc(resolveQrVideoSrc(val));
                                   setSelectedQRCodeId(val);
                                   setShowQRCodeVideoModal(true);
                                 }}
@@ -5338,8 +5296,16 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                   justifyContent: "center",
                 }}
               >
-                <video controls autoPlay style={{ maxWidth: "100%", maxHeight: "70vh" }} key={modalVideoSrc}>
-                  <source src={modalVideoSrc || qrCodeIdVideo} type="video/mp4" />
+                <video
+                  controls
+                  autoPlay
+                  style={{ maxWidth: "100%", maxHeight: "70vh" }}
+                  key={selectedQRCodeId || modalVideoSrc || "qr-video"}
+                >
+                  <source
+                    src={resolveQrVideoSrc(selectedQRCodeId || "")}
+                    type="video/mp4"
+                  />
                 </video>
               </div>
             </div>
@@ -5770,22 +5736,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             }}
                             onClick={() => {
                               const val = selectedLogRow?.qrCode || selectedLogRow?.qrCodeId;
-                              const id = (val || "").toString().toLowerCase().replace(/\s+/g, " ").trim();
-                              let src;
-                              if (id.includes("wingstop")) src = wingstopVideo;
-                              else if (id.includes("pringles") || id.includes("pingles")) src = pringlesVideo;
-                              else if (id.includes("axe")) src = axeVideo;
-                              else if (id.includes("campbells") || id.includes("cambells")) src = campbellVideo;
-                              else if (id.includes("taco")) src = tacobellVideo;
-                              else if (id.includes("tie-in") || id.includes("tiein")) src = tieinVideo;
-                              else if (id.includes("sourpatch")) src = sourpatchVideo;
-                              else if (id.includes("bigelow")) src = bigelowVideo;
-                              else if (id.includes("oreo")) src = oreoVideo;
-                              else if (id.includes("pauzi") || id.includes("sports promo")) src = pauziVideo;
-                              else if (id.includes("stbks") && id.includes("(s)")) src = stbks001SVideo;
-                              else if (id.includes("stbks")) src = stbks001Video;
-                              else src = qrCodeIdVideo;
-                              setModalVideoSrc(src);
+                              setModalVideoSrc(resolveQrVideoSrc(val));
                               setSelectedQRCodeId(val);
                               setShowQRCodeVideoModal(true);
                             }}

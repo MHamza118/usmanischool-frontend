@@ -1,42 +1,10 @@
 import React, { useContext, useEffect, useState, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { QueueContext } from "../../context/QueueContext";
-import qrCodeIdVideo from "../../assets/qrcodeid.mp4";
-import stbks001SVideo from "../../assets/stbsk-001(S).mp4";
-import stbks001Video from "../../assets/stbks-001.mp4";
-import wingstopVideo from "../../assets/wingstop.mp4";
-import pringlesVideo from "../../assets/pringles.mp4";
-import tieinVideo from "../../assets/tiein.mp4";
-import axeVideo from "../../assets/axe.mp4";
-import campbellVideo from "../../assets/campbell.mp4";
-import tacobellVideo from "../../assets/tacobell.mp4";
-import sourpatchVideo from "../../assets/sourpatch001.mp4";
-import bigelowVideo from "../../assets/bigelow001.mp4";
-import dairyqueenVideo from "../../assets/dairyqueen001.mp4";
-import oreoVideo from "../../assets/oreo001.mp4";
-import pauziVideo from "../../assets/pauzi.mp4";
 import "./ConversionsMainTable.css";
 import { getDeviceCategory } from "../../utils/pauseDevice";
 import { clampFixedTooltip } from "../../utils/tooltipPosition";
-
-const resolveVideoSrc = (qrCode) => {
-  const id = (qrCode || "").toString().toLowerCase().replace(/\s+/g, " ").trim();
-  if (id.includes("wingstop")) return wingstopVideo;
-  if (id.includes("pringles") || id.includes("pingles")) return pringlesVideo;
-  if (id.includes("axe")) return axeVideo;
-  if (id.includes("campbells") || id.includes("cambells")) return campbellVideo;
-  if (id.includes("taco")) return tacobellVideo;
-  if (id.includes("tie-in") || id.includes("tiein")) return tieinVideo;
-  if (id.includes("sourpatch")) return sourpatchVideo;
-  if (id.includes("bigelow")) return bigelowVideo;
-  if (id.includes("dairyqueen")) return dairyqueenVideo;
-  if (id.includes("oreo")) return oreoVideo;
-  // Pauzi Sports Promo 001 → src/assets/pauzi.mp4
-  if (id.includes("pauzi") || id.includes("sports promo")) return pauziVideo;
-  if (id.includes("stbks") && id.includes("(s)")) return stbks001SVideo;
-  if (id.includes("stbks")) return stbks001Video;
-  return qrCodeIdVideo;
-};
+import { resolveQrVideoSrc } from "../../utils/qrVideoSrc";
 
 const normalizeDevice = (d) => {
   if (!d) return "";
@@ -204,7 +172,7 @@ const ConversionsMainTable = ({ scansData, loading = false, inModal, onPageCount
       onQrCodeClick(val, scan);
       return;
     }
-    const src = resolveVideoSrc(val);
+    const src = resolveQrVideoSrc(val);
     if (setModalVideoSrc) setModalVideoSrc(src);
     if (setSelectedQRCodeId) setSelectedQRCodeId(val);
     if (setShowQRCodeVideoModal) setShowQRCodeVideoModal(true);
