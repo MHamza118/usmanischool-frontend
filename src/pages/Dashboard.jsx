@@ -55,9 +55,9 @@ const normalizeStatusLabel = (label) =>
 const getSettlementStatus = (scan) => {
   if (scan?.isDuplicate) return "Repeat Scan Detected";
   const ts = scan?.timestamp ? new Date(scan.timestamp).getTime() : NaN;
-  if (!Number.isFinite(ts)) return "Pending Verification";
+  if (!Number.isFinite(ts)) return "Pending 48 hrs Clearance";
   const MS_48H = 48 * 60 * 60 * 1000;
-  return Date.now() - ts >= MS_48H ? "Settled" : "Pending Verification";
+  return Date.now() - ts >= MS_48H ? "Settled" : "Pending 48 hrs Clearance";
 };
 
 const formatTimestamp = (timestamp) => {
