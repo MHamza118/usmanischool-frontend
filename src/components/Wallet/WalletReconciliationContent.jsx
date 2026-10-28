@@ -233,7 +233,7 @@ const WalletReconciliationContent = ({
     },
     { id: "fraud", line1: "TOTAL", line2: "FRAUD DETECTED", value: totalFraud.toLocaleString() },
     { id: "today", line1: "TODAY'S", line2: "ACTIVITY", value: todayActivity },
-    { id: "pending", line1: "PENDING", line2: "VERIFICATIONS", value: pendingVerification.toLocaleString() },
+    { id: "pending", line1: "PENDING 48 HRS", line2: "CLEARANCE", value: pendingVerification.toLocaleString() },
     {
       id: "convrate",
       line1: "AVERAGE",
