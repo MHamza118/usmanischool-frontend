@@ -55,9 +55,9 @@ const normalizeStatusLabel = (label) =>
 const getSettlementStatus = (scan) => {
   if (scan?.isDuplicate) return "Repeat Scan Detected";
   const ts = scan?.timestamp ? new Date(scan.timestamp).getTime() : NaN;
-  if (!Number.isFinite(ts)) return "Pending 48 hrs Clearance";
+  if (!Number.isFinite(ts)) return "Pending 48 hrs\nClearance";
   const MS_48H = 48 * 60 * 60 * 1000;
-  return Date.now() - ts >= MS_48H ? "Settled" : "Pending 48 hrs Clearance";
+  return Date.now() - ts >= MS_48H ? "Settled" : "Pending 48 hrs\nClearance";
 };
 
 const formatTimestamp = (timestamp) => {
@@ -4473,7 +4473,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 : "#1e293b",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              whiteSpace: "nowrap",
+                              whiteSpace: "pre-line",
                             }}
                           >
                             {getSettlementStatus(selectedLogRow)}
@@ -5177,7 +5177,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               </div>
                               <div class="detail-item">
                                 <div class="detail-label">Status</div>
-                                <div class="detail-value" style="${logRowToPrint?.isDuplicate ? "color: #ff0000; font-weight: 600;" : "color: #1e293b; font-weight: normal;"}">${getSettlementStatus(logRowToPrint)}</div>
+                                <div class="detail-value" style="${logRowToPrint?.isDuplicate ? "color: #ff0000; font-weight: 600;" : "color: #1e293b; font-weight: normal;"}; white-space: pre-line;">${getSettlementStatus(logRowToPrint)}</div>
                               </div>
                             </div>
 
