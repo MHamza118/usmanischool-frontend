@@ -4473,6 +4473,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 : "#1e293b",
                               fontFamily:
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              whiteSpace: "nowrap",
                             }}
                           >
                             {getSettlementStatus(selectedLogRow)}
