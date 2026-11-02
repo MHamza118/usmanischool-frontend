@@ -1,127 +1,105 @@
-import React, { useState, useEffect, useRef, useContext } from "react";
+import React, { useState, useEffect, useContext } from "react";
+import { Link } from "react-router-dom";
 import { QueueContext } from "../../context/QueueContext";
+import { operations, isVerified, SYSTEM_HEALTH_OPERATIONS } from "./systemHealthData";
+import { ShieldIcon, HelpIcon } from "./Icons";
 import "./SystemHealth.css";
 
-export const SYSTEM_HEALTH_OPERATIONS = [
-  { id: 1, name: "Timestamp Operations", apiCount: 120 },
-  { id: 2, name: "QR Code Routing Operations", apiCount: 165 },
-  { id: 3, name: "Verified Conversions Operations", apiCount: 187 },
-  { id: 4, name: "Attention Assurance Operations", apiCount: 152 },
-  { id: 5, name: "Wallet Reconciliation Operations", apiCount: 194 },
-];
+export { SYSTEM_HEALTH_OPERATIONS };
 
-const ShieldIcon = () => (
-  <div className="sha-shield">
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-      <polyline points="9 12 11 14 15 10"></polyline>
-    </svg>
-  </div>
-);
-
-const SystemHealth = () => {
+export default function SystemHealth() {
   const { setActiveTab } = useContext(QueueContext);
-  const [displayCounts, setDisplayCounts] = useState(
-    SYSTEM_HEALTH_OPERATIONS.map(() => 0),
-  );
-  const [revealedRows, setRevealedRows] = useState(
-    SYSTEM_HEALTH_OPERATIONS.map(() => false),
-  );
-  const [visibleRows, setVisibleRows] = useState(
-    SYSTEM_HEALTH_OPERATIONS.map(() => false),
-  );
-  const rafRef = useRef(null);
-  const timeoutRef = useRef(null);
+  const [openId, setOpenId] = useState(null);
 
   useEffect(() => {
     setActiveTab("systemhealth");
     return () => setActiveTab(null);
   }, [setActiveTab]);
 
-  useEffect(() => {
-    let canceled = false;
-    const duration = 1500;
-
-    const runRow = (index) => {
-      if (canceled || index >= SYSTEM_HEALTH_OPERATIONS.length) return;
-      setVisibleRows((prev) => {
-        const next = [...prev];
-        next[index] = true;
-        return next;
-      });
-      const target = SYSTEM_HEALTH_OPERATIONS[index].apiCount;
-      const startTime = performance.now();
-
-      const animate = (time) => {
-        if (canceled) return;
-        const progress = Math.min((time - startTime) / duration, 1);
-        setDisplayCounts((prev) => {
-          const next = [...prev];
-          next[index] = Math.round(progress * target);
-          return next;
-        });
-        if (progress < 1) {
-          rafRef.current = requestAnimationFrame(animate);
-        } else {
-          setRevealedRows((prev) => {
-            const next = [...prev];
-            next[index] = true;
-            return next;
-          });
-          timeoutRef.current = setTimeout(() => runRow(index + 1), 120);
-        }
-      };
-
-      rafRef.current = requestAnimationFrame(animate);
-    };
-
-    runRow(0);
-
-    return () => {
-      canceled = true;
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, []);
+  const toggle = (id) => setOpenId(openId === id ? null : id);
 
   return (
     <div className="system-health-container">
       <video className="sha-bg-video" autoPlay loop muted playsInline>
         <source src="/background.mp4" type="video/mp4" />
       </video>
-      <div className="sha-bg-overlay"></div>
+      <div className="sha-bg-overlay" />
 
       <div className="sha-content">
-        <h1 className="sha-title">SYSTEM HEALTH ANALYSIS</h1>
-
-        <div className="sha-panel">
-          <div className="sha-headers">
-            <span className="sha-col-label sha-col-ops">SYSTEM OPERATIONS</span>
-            <span className="sha-col-badge">CONTROLS CHECKED</span>
-            <span className="sha-col-badge">SYSTEM VERIFIED</span>
+        <section className="sh-panel" aria-label="System operations">
+          <div className="sh-grid sh-head">
+            <div className="sh-title">SYSTEM OPERATIONS</div>
+            <div className="sh-label">ISSUES 24H</div>
+            <div className="sh-label">RESOLVED</div>
+            <div className="sh-label">STATUS</div>
+            <div />
           </div>
 
-          <div className="sha-list">
-            {SYSTEM_HEALTH_OPERATIONS.map((op, idx) => (
-              <div key={op.id} className="sha-row">
-                {visibleRows[idx] && (
-                  <>
-                    <div className="sha-op-name">{op.name}</div>
-                    <div className="sha-op-count">
-                      <span className="sha-brackets">[ &nbsp; {displayCounts[idx]} &nbsp; ]</span>
+          <div className="sh-list">
+            {operations.map((op) => {
+              const ok = isVerified(op);
+              const isOpen = openId === op.id;
+
+              return (
+                <div
+                  key={op.id}
+                  className={`sh-item ${isOpen ? "is-open" : ""}`}
+                >
+                  <div className="sh-grid sh-row">
+                    <div>
+                      <div className="sh-name">{op.name}</div>
+                      <div className="sh-line">{op.line}</div>
                     </div>
-                    <div className="sha-op-verified">
-                      {revealedRows[idx] && <ShieldIcon />}
+
+                    <div className="sh-num">
+                      [{" "}
+                      <span className={op.issues > 0 ? "warn" : ""}>
+                        {op.issues}
+                      </span>{" "}
+                      ]
                     </div>
-                  </>
-                )}
-              </div>
-            ))}
+
+                    <div className="sh-num">
+                      [{" "}
+                      <span className={op.resolved > 0 ? "good" : ""}>
+                        {op.resolved}
+                      </span>{" "}
+                      ]
+                    </div>
+
+                    <div className={`sh-status ${ok ? "" : "warn"}`}>
+                      <ShieldIcon ok={ok} />
+                      <span>{ok ? "Verified" : "Review"}</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      className={`sh-help ${isOpen ? "active" : ""}`}
+                      onClick={() => toggle(op.id)}
+                      aria-expanded={isOpen}
+                      aria-label={`How ${op.name} works`}
+                    >
+                      <HelpIcon />
+                    </button>
+                  </div>
+
+                  {isOpen && (
+                    <div className="sh-summary">
+                      <span>{op.summary}</span>
+                      <Link
+                        to={`/system-health/details#${op.id}`}
+                        className="sh-btn"
+                      >
+                        View full details ›
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );
-};
-
-export default SystemHealth;
+}

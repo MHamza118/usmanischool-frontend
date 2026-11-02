@@ -18,6 +18,7 @@ import QRLanding from "./pages/QRLanding";
 import AccountProfile from "./pages/AccountProfile";
 import Messages from "./pages/messageCenter/MessageCenter";
 import SystemHealth from "./pages/systemHealth/SystemHealth";
+import SystemHealthDetails from "./pages/systemHealth/SystemHealthDetails";
 import PauseOpportunities from "./pages/PauseOpportunities/PauseOpportunities";
 import ExecutiveSummary from "./pages/executiveSummary/ExecutiveSummary";
 import Navbar from "./components/Navbar";
@@ -176,6 +177,14 @@ function App() {
             <ProtectedRoute>
               <Layout>
                 <SystemHealth />
+              </Layout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/system-health/details" element={
+            <ProtectedRoute>
+              <Layout>
+                <SystemHealthDetails />
               </Layout>
             </ProtectedRoute>
           } />

@@ -22,7 +22,7 @@ import WalletReconciliationContent, {
 } from "./Wallet/WalletReconciliationContent";
 import ConversionsMainTable from "./Conversions/ConversionsMainTable";
 import MessageCenterQueueModal from "./MessageCenter/MessageCenterQueueModal";
-import { SYSTEM_HEALTH_OPERATIONS } from "../pages/systemHealth/SystemHealth";
+import { SYSTEM_HEALTH_OPERATIONS } from "../pages/systemHealth/systemHealthData";
 import { getCapturedSnapshot } from "../services/captureStore";
 import api from "../services/api";
 
@@ -4512,16 +4512,18 @@ const Layout = ({ children }) => {
                           <thead>
                             <tr style={{ background: "#e8e8e8" }}>
                               <th style={{ padding: "10px 14px", textAlign: "left", fontWeight: "700", color: "#000000", fontSize: "11px", textTransform: "uppercase" }}>System Operations</th>
-                              <th style={{ padding: "10px 14px", textAlign: "center", fontWeight: "700", color: "#000000", fontSize: "11px", textTransform: "uppercase" }}>Controls Checked</th>
-                              <th style={{ padding: "10px 14px", textAlign: "center", fontWeight: "700", color: "#000000", fontSize: "11px", textTransform: "uppercase" }}>System Verified</th>
+                              <th style={{ padding: "10px 14px", textAlign: "center", fontWeight: "700", color: "#000000", fontSize: "11px", textTransform: "uppercase" }}>Issues 24H</th>
+                              <th style={{ padding: "10px 14px", textAlign: "center", fontWeight: "700", color: "#000000", fontSize: "11px", textTransform: "uppercase" }}>Resolved</th>
+                              <th style={{ padding: "10px 14px", textAlign: "center", fontWeight: "700", color: "#000000", fontSize: "11px", textTransform: "uppercase" }}>Status</th>
                             </tr>
                           </thead>
                           <tbody>
                             {SYSTEM_HEALTH_OPERATIONS.map((op) => (
                               <tr key={op.id}>
                                 <td style={{ padding: "10px 14px", color: "#000000", background: "#f8fafc", fontWeight: "600" }}>{op.name}</td>
-                                <td style={{ padding: "10px 14px", textAlign: "center", color: "#000000", background: "#f8fafc" }}>[ {op.apiCount} ]</td>
-                                <td style={{ padding: "10px 14px", textAlign: "center", color: "#000000", background: "#f8fafc" }}>Verified</td>
+                                <td style={{ padding: "10px 14px", textAlign: "center", color: "#000000", background: "#f8fafc" }}>[ {op.issues} ]</td>
+                                <td style={{ padding: "10px 14px", textAlign: "center", color: "#000000", background: "#f8fafc" }}>[ {op.resolved} ]</td>
+                                <td style={{ padding: "10px 14px", textAlign: "center", color: "#000000", background: "#f8fafc" }}>{op.verified ? "Verified" : "Review"}</td>
                               </tr>
                             ))}
                           </tbody>
