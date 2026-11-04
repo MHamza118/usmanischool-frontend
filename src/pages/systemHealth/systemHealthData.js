@@ -7,7 +7,7 @@ export const operations = [
     name: "Timestamp Operations",
     line: "Records every ad view at the exact right time.",
     summary:
-      "Our server checks its clock against official time every few minutes and fixes any gap automatically.",
+      "Syncs server clock to reference time; auto-corrects drift above ±50 ms.",
     issues: 0,
     resolved: 0,
     now: "±12 ms",

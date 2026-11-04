@@ -86,7 +86,7 @@
 
 .sh-grid {
   display: grid;
-  grid-template-columns: 2.6fr 1fr 1fr 1fr 52px;
+  grid-template-columns: 2.6fr 1fr 1fr 1fr;
   gap: 12px;
   align-items: center;
 }
@@ -136,9 +136,20 @@
 }
 
 .sh-row {
+  width: 100%;
   padding: 10px 12px;
   background: transparent;
   border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.sh-row:focus-visible {
+  outline: 2px solid var(--sh-yellow);
+  outline-offset: -2px;
 }
 
 .sh-name {
@@ -188,39 +199,8 @@
   color: var(--sh-green) !important;
 }
 
-.sh-help {
-  justify-self: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  color: #0f2f6e;
-  transition: transform 0.15s;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.sh-help:hover {
-  transform: scale(1.1);
-}
-.sh-help.active {
-  color: var(--sh-blue);
-}
-.sh-help:focus-visible {
-  outline: 2px solid var(--sh-yellow);
-  border-radius: 50%;
-}
-
-/* Yellow separator + detail row — screenshot 2 */
+/* Yellow separator + detail row */
 .sh-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   margin: 0;
   padding: 12px 18px;
   background: #0a1f40;
@@ -230,32 +210,6 @@
   line-height: 1.45;
   color: var(--sh-text);
   box-sizing: border-box;
-}
-
-.sh-summary span {
-  flex: 1 1 280px;
-  min-width: 0;
-}
-
-.sh-btn {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  min-height: 36px;
-  padding: 0 14px;
-  background: var(--sh-blue);
-  border: 1px solid var(--sh-border-light);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-  white-space: nowrap;
-  box-sizing: border-box;
-}
-
-.sh-btn:hover {
-  background: #1d58cc;
 }
 
 /* ---------- Details page ---------- */
@@ -432,7 +386,7 @@
     padding: 14px;
   }
   .sh-grid {
-    grid-template-columns: 1.8fr 1fr 1fr 1fr 44px;
+    grid-template-columns: 1.8fr 1fr 1fr 1fr;
     gap: 6px;
   }
   .sh-label {

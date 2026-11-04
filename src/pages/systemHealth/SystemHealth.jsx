@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useContext } from "react";
-import { Link } from "react-router-dom";
 import { QueueContext } from "../../context/QueueContext";
 import { operations, isVerified, SYSTEM_HEALTH_OPERATIONS } from "./systemHealthData";
-import { ShieldIcon, HelpIcon } from "./Icons";
+import { ShieldIcon } from "./Icons";
 import "./SystemHealth.css";
 
 export { SYSTEM_HEALTH_OPERATIONS };
@@ -32,7 +31,6 @@ export default function SystemHealth() {
             <div className="sh-label">ISSUES 24H</div>
             <div className="sh-label">RESOLVED</div>
             <div className="sh-label">STATUS</div>
-            <div />
           </div>
 
           <div className="sh-list">
@@ -45,7 +43,13 @@ export default function SystemHealth() {
                   key={op.id}
                   className={`sh-item ${isOpen ? "is-open" : ""}`}
                 >
-                  <div className="sh-grid sh-row">
+                  <button
+                    type="button"
+                    className="sh-grid sh-row"
+                    onClick={() => toggle(op.id)}
+                    aria-expanded={isOpen}
+                    aria-label={`${op.name} details`}
+                  >
                     <div>
                       <div className="sh-name">{op.name}</div>
                       <div className="sh-line">{op.line}</div>
@@ -71,27 +75,11 @@ export default function SystemHealth() {
                       <ShieldIcon ok={ok} />
                       <span>{ok ? "Verified" : "Review"}</span>
                     </div>
-
-                    <button
-                      type="button"
-                      className={`sh-help ${isOpen ? "active" : ""}`}
-                      onClick={() => toggle(op.id)}
-                      aria-expanded={isOpen}
-                      aria-label={`How ${op.name} works`}
-                    >
-                      <HelpIcon />
-                    </button>
-                  </div>
+                  </button>
 
                   {isOpen && (
                     <div className="sh-summary">
                       <span>{op.summary}</span>
-                      <Link
-                        to={`/system-health/details#${op.id}`}
-                        className="sh-btn"
-                      >
-                        View full details ›
-                      </Link>
                     </div>
                   )}
                 </div>
