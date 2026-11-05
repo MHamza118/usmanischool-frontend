@@ -86,7 +86,7 @@
 
 .sh-grid {
   display: grid;
-  grid-template-columns: 2.6fr 1fr 1fr 1fr;
+  grid-template-columns: 2.4fr 1fr 1fr 1fr 1fr;
   gap: 12px;
   align-items: center;
 }
@@ -172,6 +172,12 @@
   font-weight: 700;
   white-space: pre;
   line-height: 1;
+}
+
+.sh-num-empty {
+  padding: 6px 10px;
+  background: #0c2244;
+  border: 1px solid #2a4c7c;
 }
 
 .sh-status {
@@ -386,7 +392,7 @@
     padding: 14px;
   }
   .sh-grid {
-    grid-template-columns: 1.8fr 1fr 1fr 1fr;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr;
     gap: 6px;
   }
   .sh-label {

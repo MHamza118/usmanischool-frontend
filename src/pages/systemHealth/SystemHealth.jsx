@@ -28,7 +28,8 @@ export default function SystemHealth() {
         <section className="sh-panel" aria-label="System operations">
           <div className="sh-grid sh-head">
             <div className="sh-title">SYSTEM OPERATIONS</div>
-            <div className="sh-label">ISSUES 24H</div>
+            <div className="sh-label">SEARCHED</div>
+            <div className="sh-label">DETECTED</div>
             <div className="sh-label">RESOLVED</div>
             <div className="sh-label">STATUS</div>
           </div>
@@ -52,8 +53,9 @@ export default function SystemHealth() {
                   >
                     <div>
                       <div className="sh-name">{op.name}</div>
-                      <div className="sh-line">{op.line}</div>
                     </div>
+
+                    <div className="sh-num sh-num-empty">[       ]</div>
 
                     <div className="sh-num">
                       [{" "}

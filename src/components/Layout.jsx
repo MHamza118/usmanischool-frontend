@@ -5,7 +5,6 @@ import "../styles/Layout.css";
 import { QueueContext } from "../context/QueueContext";
 import { useLocation } from "react-router-dom";
 import {
-  Activity,
   CheckCircle,
   Printer,
   Eye,
@@ -17,7 +16,6 @@ import {
 import VerifiedQRGuideModal from "../pages/GuideAndInsights/VerifiedQRGuideModal";
 import AttentionGuideModal from "../pages/GuideAndInsights/AttentionGuideModal";
 import RevenueGuideModal from "../pages/GuideAndInsights/RevenueGuideModal";
-import SystemHealthGuideModal from "../pages/GuideAndInsights/SystemHealthGuideModal";
 import WalletReconciliationContent, {
   PUBLISHERS,
   getPublisherRowData,
@@ -1264,10 +1262,6 @@ const Layout = ({ children }) => {
       {
         title: "Verified QR conversions",
         desc: "View QR code scan data",
-      },
-      {
-        title: "System Health",
-        desc: "How the system checks itself",
       },
       {
         title: "Attention Assurance",
@@ -4088,7 +4082,10 @@ const Layout = ({ children }) => {
                               position: "relative",
                               textAlign: "center",
                               boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
-                              paddingTop: "24px",
+                              gridColumn: "1 / -1",
+                              maxWidth: "700px",
+                              justifySelf: "center",
+                              width: "100%",
                             }}
                           >
                             <QrCode
@@ -4101,84 +4098,12 @@ const Layout = ({ children }) => {
                             <p style={{ margin: "0", fontSize: "11px", color: "#64748b" }}>
                               View QR code scan data
                             </p>
-                            <button
-                              onClick={() => setGuideModal("qr")}
-                              style={{
-                                position: "absolute",
-                                top: "8px",
-                                right: "8px",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "4px",
-                                padding: "5px 10px",
-                                backgroundColor: "#e8e8e8",
-                                border: "none",
-                                borderRadius: "4px",
-                                fontSize: "11px",
-                                fontWeight: 600,
-                                color: "#1e293b",
-                                cursor: "pointer",
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              <Eye size={12} />
-                              View Details
-                            </button>
-                          </div>
-
-                          {/* System Health Card */}
-                          <div
-                            style={{
-                              padding: "16px 16px 14px 16px",
-                              paddingTop: "24px",
-                              background: "white",
-                              border: "1px solid #e2e8f0",
-                              borderRadius: "8px",
-                              position: "relative",
-                              textAlign: "center",
-                              boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
-                            }}
-                          >
-                            <Activity
-                              size={22}
-                              style={{ marginBottom: "8px", color: "#3b82f6" }}
-                            />
-                            <h3 style={{ margin: "0 0 4px 0", fontSize: "13px" }}>
-                              System Health
-                            </h3>
-                            <p style={{ margin: "0", fontSize: "11px", color: "#64748b" }}>
-                              How the system checks itself
-                            </p>
-                            <button
-                              onClick={() => setGuideModal("systemhealth")}
-                              style={{
-                                position: "absolute",
-                                top: "8px",
-                                right: "8px",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "4px",
-                                padding: "5px 10px",
-                                backgroundColor: "#e8e8e8",
-                                border: "none",
-                                borderRadius: "4px",
-                                fontSize: "11px",
-                                fontWeight: 600,
-                                color: "#1e293b",
-                                cursor: "pointer",
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              <Eye size={12} />
-                              View Details
-                            </button>
                           </div>
 
                           {/* Attention Assurance Card */}
                           <div
                             style={{
                               padding: "16px 16px 14px 16px",
-                              paddingTop: "24px",
                               background: "white",
                               border: "1px solid #e2e8f0",
                               borderRadius: "8px",
@@ -4197,36 +4122,12 @@ const Layout = ({ children }) => {
                             <p style={{ margin: "0", fontSize: "11px", color: "#64748b" }}>
                               Monitor attention metrics
                             </p>
-                            <button
-                              onClick={() => setGuideModal("attention")}
-                              style={{
-                                position: "absolute",
-                                top: "8px",
-                                right: "8px",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "4px",
-                                padding: "5px 10px",
-                                backgroundColor: "#e8e8e8",
-                                border: "none",
-                                borderRadius: "4px",
-                                fontSize: "11px",
-                                fontWeight: 600,
-                                color: "#1e293b",
-                                cursor: "pointer",
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              <Eye size={12} />
-                              View Details
-                            </button>
                           </div>
 
                           {/* Wallet Reconciliation Card */}
                           <div
                             style={{
                               padding: "16px 16px 14px 16px",
-                              paddingTop: "24px",
                               background: "white",
                               border: "1px solid #e2e8f0",
                               borderRadius: "8px",
@@ -4245,29 +4146,6 @@ const Layout = ({ children }) => {
                             <p style={{ margin: "0", fontSize: "11px", color: "#64748b" }}>
                               Check your wallet activity
                             </p>
-                            <button
-                              onClick={() => setGuideModal("revenue")}
-                              style={{
-                                position: "absolute",
-                                top: "8px",
-                                right: "8px",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "4px",
-                                padding: "5px 10px",
-                                backgroundColor: "#e8e8e8",
-                                border: "none",
-                                borderRadius: "4px",
-                                fontSize: "11px",
-                                fontWeight: 600,
-                                color: "#1e293b",
-                                cursor: "pointer",
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              <Eye size={12} />
-                              View Details
-                            </button>
                           </div>
                         </div>
                       </div>
@@ -5277,10 +5155,6 @@ const Layout = ({ children }) => {
         {/* Guide & Insights Modals — opened from the queue modal */}
         <VerifiedQRGuideModal
           show={guideModal === "qr"}
-          onClose={() => setGuideModal(null)}
-        />
-        <SystemHealthGuideModal
-          show={guideModal === "systemhealth"}
           onClose={() => setGuideModal(null)}
         />
         <AttentionGuideModal
