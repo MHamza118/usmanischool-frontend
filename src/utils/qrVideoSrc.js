@@ -14,6 +14,7 @@ import oreoVideo from "../assets/oreo001.mp4";
 import pauziVideo from "../assets/pauzi.mp4";
 import bodyarmorVideo from "../assets/bodyarmor.mp4";
 import promoqrVideo from "../assets/promoqr.mp4";
+import basketballVideo from "../assets/basketball.mp4";
 
 /**
  * Map a QR Scan ID label to its micro-com video in src/assets.
@@ -36,6 +37,16 @@ export const resolveQrVideoSrc = (qrCode) => {
     return promoqrVideo;
   }
   if (compact.includes("wingstop")) return wingstopVideo;
+  // Pauzi Sports Promo Pringles 001 → basketball.mp4 (before generic pringles/pauzi)
+  if (
+    compact.includes("pauzisportspromopringles") ||
+    (compact.includes("pauzi") &&
+      compact.includes("sportspromo") &&
+      compact.includes("pringles")) ||
+    (compact.includes("pauzi") && compact.includes("pringles"))
+  ) {
+    return basketballVideo;
+  }
   if (compact.includes("pringles") || compact.includes("pingles"))
     return pringlesVideo;
   // Match "Campbell 001" / "Campbells 001" before the short "axe" token check
