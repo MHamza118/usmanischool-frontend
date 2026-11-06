@@ -1,5 +1,5 @@
-// Operation copy + live count builder from today's QR scan records.
-// Status: Verified when detected === resolved, otherwise Review.
+// Operation copy + live count builder.
+// Counts come from GET /analytics/system-health and match each row's description.
 
 export const operationTemplates = [
   {
@@ -102,42 +102,28 @@ const withCounts = (tpl, searched, issues, resolved) => ({
   resolved: Number(resolved) || 0,
 });
 
-const securityOf = (scan) => scan?.security || scan?.meta?.security || null;
-
 /**
- * Build SEARCHED / DETECTED / RESOLVED from real scan rows for the selected day.
+ * Merge API system-health rows onto the static operation copy.
+ * API shape: [{ id, searched, issues, resolved }]
  */
-export function buildOperationsFromScans(scans = []) {
-  const list = Array.isArray(scans) ? scans : [];
-  const total = list.length;
-  const duplicates = list.filter((s) => !!s.duplicate).length;
-  const bots = list.filter((s) => !!securityOf(s)?.botDetected).length;
-  // Pending clearance: engagements recorded but not yet converted / settled
-  const pending = list.filter((s) => !s.conversion && !s.duplicate).length;
-  const routingIssues = duplicates;
-  const conversionIssues = bots;
+export function buildOperationsFromHealthApi(apiOperations = []) {
+  const byId = new Map(
+    (Array.isArray(apiOperations) ? apiOperations : []).map((row) => [
+      row.id,
+      row,
+    ]),
+  );
 
   return operationTemplates.map((tpl) => {
-    switch (tpl.id) {
-      case "timestamp":
-        // Every scan is timestamp-checked; no open clock-drift tickets in ledger
-        return withCounts(tpl, total, 0, 0);
-      case "qr-routing":
-        // Duplicate / blocked routing events — already handled when recorded
-        return withCounts(tpl, total, routingIssues, routingIssues);
-      case "conversions":
-        // All scans checked; bot hits detected and rejected (resolved)
-        return withCounts(tpl, total, conversionIssues, conversionIssues);
-      case "attention":
-        // Viewability pass rate not stored per scan yet — searched = volume checked
-        return withCounts(tpl, total, 0, 0);
-      case "wallet":
-        // Ledger entries checked for the day; pending clearance stays open (Review)
-        return withCounts(tpl, total, pending, 0);
-      default:
-        return withCounts(tpl, 0, 0, 0);
-    }
+    const row = byId.get(tpl.id);
+    if (!row) return withCounts(tpl, 0, 0, 0);
+    return withCounts(tpl, row.searched, row.issues, row.resolved);
   });
+}
+
+/** @deprecated use buildOperationsFromHealthApi — kept so old imports don't break */
+export function buildOperationsFromScans() {
+  return operationTemplates.map((tpl) => withCounts(tpl, 0, 0, 0));
 }
 
 export const isVerified = (op) =>

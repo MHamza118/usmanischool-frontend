@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext, useRef } from "react";
 import { QueueContext } from "../../context/QueueContext";
 import api from "../../services/api";
 import {
-  buildOperationsFromScans,
+  buildOperationsFromHealthApi,
   isVerified,
   operations as emptyOperations,
   SYSTEM_HEALTH_OPERATIONS,
@@ -234,22 +234,22 @@ export default function SystemHealth() {
       setLoading(true);
       setError(null);
       try {
-        const response = await api.get("/analytics/scans", {
+        // Per-row metrics match each operation's description (clock drift,
+        // link routing tests, bots/dups, attention ASV, wallet match).
+        const response = await api.get("/analytics/system-health", {
           params: {
-            limit: 2000,
-            sortBy: "timestamp",
-            sortOrder: "desc",
             from: from.toISOString(),
             to: to.toISOString(),
           },
-          timeout: 20000,
+          timeout: 45000,
         });
         if (cancelled) return;
-        const scans = response.data?.scans || [];
-        setTargets(buildOperationsFromScans(scans));
+        setTargets(
+          buildOperationsFromHealthApi(response.data?.operations || []),
+        );
       } catch (e) {
         if (cancelled) return;
-        console.error("[SystemHealth] failed to load scans", e);
+        console.error("[SystemHealth] failed to load metrics", e);
         setError("Could not load system health metrics.");
         setTargets(emptyOperations);
       } finally {
