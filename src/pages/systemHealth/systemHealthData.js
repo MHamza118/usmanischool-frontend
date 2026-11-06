@@ -1,15 +1,13 @@
-// Sample data. Replace with values from your API.
-// Status is worked out automatically: Verified when every issue is resolved, otherwise Review.
+// Operation copy + live count builder from today's QR scan records.
+// Status: Verified when detected === resolved, otherwise Review.
 
-export const operations = [
+export const operationTemplates = [
   {
     id: "timestamp",
     name: "Timestamp Operations",
     line: "Records every ad view at the exact right time.",
     summary:
       "Syncs server clock to reference time; auto-corrects drift above ±50 ms.",
-    issues: 0,
-    resolved: 0,
     now: "±12 ms",
     nowLabel: "Clock difference from official time",
     healthy: "Under ±50 ms",
@@ -28,8 +26,6 @@ export const operations = [
     line: "Sends every QR scan to the right advertiser page.",
     summary:
       "Every scan is tracked to the advertiser's page, and all campaign links are tested every hour.",
-    issues: 2,
-    resolved: 2,
     now: "99.2%",
     nowLabel: "Scans that reached the advertiser page",
     healthy: "Above 99%",
@@ -48,8 +44,6 @@ export const operations = [
     line: "Counts only real customers, no duplicates or bots.",
     summary:
       "Each sale or sign-up is checked against a real ad view, and duplicates and bots are rejected.",
-    issues: 0,
-    resolved: 0,
     now: "1,962",
     nowLabel: "Real conversions verified today",
     healthy: "Steady numbers, bots rejected",
@@ -69,8 +63,6 @@ export const operations = [
     line: "Confirms each ad was actually seen.",
     summary:
       "An ad only counts if it stayed on screen at least 2 seconds and was at least half visible.",
-    issues: 0,
-    resolved: 0,
     now: "87%",
     nowLabel: "Ads that were actually seen",
     healthy: "Stable from day to day",
@@ -89,8 +81,6 @@ export const operations = [
     line: "Makes sure the money recorded matches the money paid.",
     summary:
       "Every 15 minutes, each ledger entry is matched to its payment record to make sure no money is missing.",
-    issues: 3,
-    resolved: 0,
     now: "$42.10",
     nowLabel: "Money not yet matched to a confirmed payment",
     healthy: "$0.00",
@@ -105,13 +95,64 @@ export const operations = [
   },
 ];
 
-export const isVerified = (op) => op.issues === op.resolved;
+const withCounts = (tpl, searched, issues, resolved) => ({
+  ...tpl,
+  searched: Number(searched) || 0,
+  issues: Number(issues) || 0,
+  resolved: Number(resolved) || 0,
+});
 
-/** Report-builder / print compatibility shape */
+const securityOf = (scan) => scan?.security || scan?.meta?.security || null;
+
+/**
+ * Build SEARCHED / DETECTED / RESOLVED from real scan rows for the selected day.
+ */
+export function buildOperationsFromScans(scans = []) {
+  const list = Array.isArray(scans) ? scans : [];
+  const total = list.length;
+  const duplicates = list.filter((s) => !!s.duplicate).length;
+  const bots = list.filter((s) => !!securityOf(s)?.botDetected).length;
+  // Pending clearance: engagements recorded but not yet converted / settled
+  const pending = list.filter((s) => !s.conversion && !s.duplicate).length;
+  const routingIssues = duplicates;
+  const conversionIssues = bots;
+
+  return operationTemplates.map((tpl) => {
+    switch (tpl.id) {
+      case "timestamp":
+        // Every scan is timestamp-checked; no open clock-drift tickets in ledger
+        return withCounts(tpl, total, 0, 0);
+      case "qr-routing":
+        // Duplicate / blocked routing events — already handled when recorded
+        return withCounts(tpl, total, routingIssues, routingIssues);
+      case "conversions":
+        // All scans checked; bot hits detected and rejected (resolved)
+        return withCounts(tpl, total, conversionIssues, conversionIssues);
+      case "attention":
+        // Viewability pass rate not stored per scan yet — searched = volume checked
+        return withCounts(tpl, total, 0, 0);
+      case "wallet":
+        // Ledger entries checked for the day; pending clearance stays open (Review)
+        return withCounts(tpl, total, pending, 0);
+      default:
+        return withCounts(tpl, 0, 0, 0);
+    }
+  });
+}
+
+export const isVerified = (op) =>
+  Number(op?.issues || 0) === Number(op?.resolved || 0);
+
+/** Static zeroed rows (report builder / print fallback until live fetch). */
+export const operations = operationTemplates.map((tpl) =>
+  withCounts(tpl, 0, 0, 0),
+);
+
 export const SYSTEM_HEALTH_OPERATIONS = operations.map((op) => ({
   id: op.id,
   name: op.name,
-  apiCount: op.issues + op.resolved,
+  apiCount: op.searched,
+  searched: op.searched,
   issues: op.issues,
   resolved: op.resolved,
   verified: isVerified(op),

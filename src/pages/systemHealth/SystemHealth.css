@@ -129,6 +129,27 @@
   overflow: visible;
 }
 
+.sh-item-enter {
+  animation: sh-row-appear 0.45s ease-out both;
+}
+
+@keyframes sh-row-appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-item-enter {
+    animation: none;
+  }
+}
+
 .sh-item:hover,
 .sh-item.is-open {
   background: var(--sh-row-hover);
@@ -190,6 +211,32 @@
   font-weight: 700;
   color: var(--sh-text);
   line-height: 1.2;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.sh-status.is-pending {
+  opacity: 0.25;
+  transform: translateY(4px);
+}
+
+.sh-status.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.sh-item.is-counting .sh-num span {
+  transition: color 0.2s ease;
+}
+
+.sh-error {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  background: rgba(127, 29, 29, 0.35);
+  border: 1px solid #b45353;
+  color: #fecaca;
+  font-size: 13px;
 }
 
 .sh-status.row {
