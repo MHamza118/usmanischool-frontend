@@ -772,6 +772,44 @@
     white-space: nowrap;
 }
 
+/* System Health: fill breadcrumb height; "Today" sized closer to the title */
+.breadcrumb-bar-coded .std-page-title-stack {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 100%;
+    min-height: 64px;
+    padding: 6px 28px;
+    line-height: 1;
+    white-space: nowrap;
+    box-sizing: border-box;
+    align-self: stretch;
+}
+
+.breadcrumb-bar-coded .std-zone-center:has(.std-page-title-stack) {
+    align-self: stretch;
+    height: 100%;
+}
+
+.breadcrumb-bar-coded .std-page-title-main {
+    display: block;
+    font-size: inherit;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    line-height: 1.05;
+}
+
+.breadcrumb-bar-coded .std-page-title-sub {
+    display: block;
+    font-size: inherit;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    line-height: 1.05;
+    opacity: 1;
+}
+
 .breadcrumb-bar-coded .std-page-title-plain {
     color: #1b4e7e;
     background-color: transparent;

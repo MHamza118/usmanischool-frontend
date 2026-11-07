@@ -213,7 +213,12 @@ export default function StandardToolbar({
         </div>
 
         <div className="std-zone std-zone-center" ref={centerRef}>
-          {breadcrumbText ? (
+          {breadcrumbText === "System Health Analysis" ? (
+            <span className="std-page-title std-page-title-stack" aria-label="System Health Analysis Today">
+              <span className="std-page-title-main">System Health Analysis</span>
+              <span className="std-page-title-sub">Today</span>
+            </span>
+          ) : breadcrumbText ? (
             <span
               className={`std-page-title${isPlainBlueTitle ? " std-page-title-plain" : ""}`}
               style={{
