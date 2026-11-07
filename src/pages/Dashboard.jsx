@@ -90,6 +90,41 @@ const buildLocation = (geo) => {
   return country;
 };
 
+/** Short Program filter label from backend QR / scan program strings. */
+const toProgramFilterLabel = (raw) => {
+  const s = String(raw || "").trim();
+  if (!s || s === "(TBD)" || /^n\/a$/i.test(s)) return null;
+  const lower = s.toLowerCase();
+  if (lower.includes("z suite")) return "The Z Suite";
+  if (lower.includes("big mood")) return "Big Mood";
+  if (lower.includes("college basketball")) return "College Basketball";
+  if (lower.includes("college football")) return "College Football";
+  return (
+    s
+      .replace(/\s*\(S\)\s*\d+.*$/i, "")
+      .replace(/\s*-\s*Promo$/i, "")
+      .trim() || s
+  );
+};
+
+const mergeProgramFilterOptions = (...lists) => {
+  const preferred = [
+    "The Z Suite",
+    "Big Mood",
+    "College Football",
+    "College Basketball",
+  ];
+  const set = new Set();
+  lists.flat().forEach((p) => {
+    const label = toProgramFilterLabel(p);
+    if (label) set.add(label);
+  });
+  const rest = [...set]
+    .filter((p) => !preferred.includes(p))
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+  return [...preferred.filter((p) => set.has(p)), ...rest];
+};
+
 const PublisherIcon = ({ name }) => {
   const [broken, setBroken] = useState(false);
 
@@ -1652,6 +1687,7 @@ function Dashboard() {
   const [selectedPrograms, setSelectedPrograms] = useState(["All Programs"]);
   const [selectedQrCodes, setSelectedQrCodes] = useState(["All QR Scan ID's"]);
   const [qrCodesList, setQrCodesList] = useState([]);
+  const [programsList, setProgramsList] = useState([]);
   const [filterStatus, setFilterStatus] = useState("All");
   const [openDropdown, setOpenDropdown] = useState(null);
   const [showMoreFilters, setShowMoreFilters] = useState(false);
@@ -1914,7 +1950,7 @@ function Dashboard() {
     filters.qrId,
   ]);
 
-  // Fetch QR codes list for dropdown (trim — some QR ids were saved with leading spaces)
+  // Fetch QR codes + programs for Verification Overview filters
   useEffect(() => {
     api.get('/qr/list').then(res => {
       const ids = res.data?.qrcodes;
@@ -1928,8 +1964,20 @@ function Dashboard() {
         ];
         setQrCodesList(cleaned);
       }
+      // Programs come from QR code records on the backend (includes College Basketball, etc.)
+      const fromApi = Array.isArray(res.data?.programs) ? res.data.programs : [];
+      setProgramsList((prev) => mergeProgramFilterOptions(prev, fromApi));
     }).catch(e => console.error('Error fetching QR codes list:', e));
   }, []);
+
+  // Also merge program names present on loaded scan rows (covers older scans)
+  useEffect(() => {
+    const fromScans = (qrScansData || [])
+      .map((s) => s.program)
+      .filter(Boolean);
+    if (!fromScans.length) return;
+    setProgramsList((prev) => mergeProgramFilterOptions(prev, fromScans));
+  }, [qrScansData]);
 
   // Fetch attention metrics when tab is active and auto-refresh for live scan updates
   useEffect(() => {
@@ -2769,8 +2817,10 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                     const selLower = sel.toLowerCase();
                     const progLower = scanProgram.toLowerCase();
                     if (progLower === selLower) return true;
-                    // Dropdown short name ("The Z Suite" / "Big Mood") vs full episode titles
-                    if (progLower.startsWith(selLower) || progLower.includes(selLower)) return true;
+                    // Short filter label vs full episode / promo titles
+                    if (progLower.startsWith(selLower) || progLower.includes(selLower)) {
+                      return true;
+                    }
                     // Legacy empty/TBD rows defaulted to The Z Suite
                     if (selLower === "the z suite") {
                       return (
@@ -2783,12 +2833,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                     if (selLower === "big mood") {
                       return progLower.includes("big mood");
                     }
-                    if (selLower === "college football") {
-                      return (
-                        progLower === "college football" ||
-                        progLower.includes("college football")
-                      );
-                    }
+                    // College Football / College Basketball / any new backend program
                     return false;
                   });
                 if (!progMatches) return false;
@@ -3230,7 +3275,24 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 >
                                   Program
                                 </div>
-                                {renderMultiSelectDropdown("programDropdown", selectedPrograms, setSelectedPrograms, ["All Programs", "The Z Suite", "Big Mood", "College Football"], "All Programs", "")}
+                                {renderMultiSelectDropdown(
+                                  "programDropdown",
+                                  selectedPrograms,
+                                  setSelectedPrograms,
+                                  [
+                                    "All Programs",
+                                    ...(programsList.length
+                                      ? programsList
+                                      : [
+                                          "The Z Suite",
+                                          "Big Mood",
+                                          "College Football",
+                                          "College Basketball",
+                                        ]),
+                                  ],
+                                  "All Programs",
+                                  "",
+                                )}
                               </div>
                             )}
 
@@ -5423,13 +5485,14 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                         )
                           .toLowerCase()
                           .replace(/[^a-z0-9]/g, "");
-                        // Only Pauzi Sports Promo Starbucks 001 → Fox One; all other QR IDs → Tubi
-                        const isFoxPauziStarbucks =
-                          qr.includes("pauzi") && qr.includes("starbucks");
+                        // Pauzi Sports Promo Starbucks / Pringles 001 → Fox One; others → Tubi
+                        const isFoxPauzi =
+                          qr.includes("pauzi") &&
+                          (qr.includes("starbucks") || qr.includes("pringles"));
                         return (
                           <img
-                            src={isFoxPauziStarbucks ? "/fox.png" : "/tubi.jpg"}
-                            alt={isFoxPauziStarbucks ? "FOX ONE" : "Tubi"}
+                            src={isFoxPauzi ? "/fox.png" : "/tubi.jpg"}
+                            alt={isFoxPauzi ? "FOX ONE" : "Tubi"}
                             style={{
                               height: "28px",
                               width: "auto",
