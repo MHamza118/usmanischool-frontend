@@ -1546,15 +1546,28 @@ function Dashboard() {
           return true;
         });
 
-        // Guard: only update if data actually changed (prevents stale re-renders from creating visual duplicates)
+        // Guard: only update if data actually changed (prevents stale re-renders from creating visual duplicates).
+        // Must include conversion / brandDestination — otherwise coupon saves never refresh the UI.
         setQrScansData(prev => {
           if (dataDeduped.length === 0) return dataDeduped;
           if (prev.length === dataDeduped.length) {
             let same = true;
             for (let i = 0; i < prev.length; i++) {
-              const a = makeDataKey(prev[i]);
-              const b = makeDataKey(dataDeduped[i]);
-              if (a !== b) { same = false; break; }
+              const a = prev[i];
+              const b = dataDeduped[i];
+              if (makeDataKey(a) !== makeDataKey(b)) { same = false; break; }
+              if (!!a.conversion !== !!b.conversion) { same = false; break; }
+              if (!!a.brandDestination?.verified !== !!b.brandDestination?.verified) {
+                same = false;
+                break;
+              }
+              if (
+                String(a.brandDestination?.timestamp || "") !==
+                String(b.brandDestination?.timestamp || "")
+              ) {
+                same = false;
+                break;
+              }
             }
             if (same) return prev; // Keep previous reference — no re-render
           }
@@ -1618,15 +1631,37 @@ function Dashboard() {
     };
 
     fetchQRConversions({ isPoll: false });
+    // 5s so Brand Destination / conversion flips live after coupon save (no manual refresh)
     const interval = setInterval(
       () => fetchQRConversions({ isPoll: true }),
-      30000,
+      5000,
     );
     return () => {
       cancelled = true;
       clearInterval(interval);
     };
   }, [selectedDateKey, setTotalScansCount]);
+
+  // Keep open VIEW modal row in sync when polls pick up conversion / brandDestination
+  useEffect(() => {
+    setSelectedLogRow((prev) => {
+      if (!prev?._id) return prev;
+      const fresh = (qrScansData || []).find(
+        (s) => String(s._id) === String(prev._id),
+      );
+      if (!fresh) return prev;
+      if (
+        !!fresh.conversion === !!prev.conversion &&
+        !!fresh.brandDestination?.verified ===
+          !!prev.brandDestination?.verified &&
+        String(fresh.brandDestination?.timestamp || "") ===
+          String(prev.brandDestination?.timestamp || "")
+      ) {
+        return prev;
+      }
+      return fresh;
+    });
+  }, [qrScansData]);
 
   // Sync conversions scan data to context so the report modal can access it
   useEffect(() => {
