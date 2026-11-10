@@ -6175,30 +6175,10 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       // Brand Destination Engagement — Wingstop 002 only
                       if (qrCompact !== "wingstop002") return null;
 
-                      // Coupon save may land on a different Wingstop 002 scan row —
-                      // use any verified download for this QR so every VIEW stays in sync.
-                      const related = (qrScansData || []).find((s) => {
-                        const c = String(s.qrCode || s.qrCodeId || "")
-                          .toLowerCase()
-                          .replace(/[^a-z0-9]/g, "");
-                        if (c !== "wingstop002") return false;
-                        return !!(
-                          s.brandDestination?.verified || s.conversion
-                        );
-                      });
-                      const dest =
-                        selectedLogRow?.brandDestination ||
-                        related?.brandDestination ||
-                        null;
-                      const engaged = !!(
-                        dest?.verified ||
-                        selectedLogRow?.conversion ||
-                        related?.conversion
-                      );
-                      const engTs =
-                        dest?.timestamp ||
-                        related?.brandDestination?.timestamp ||
-                        (engaged ? selectedLogRow?.timestamp : null);
+                      // Only THIS scan's coupon save — never borrow Verified from another Wingstop 002 row
+                      const dest = selectedLogRow?.brandDestination || null;
+                      const engaged = !!dest?.verified;
+                      const engTs = engaged ? dest?.timestamp || null : null;
                       const destId =
                         dest?.destinationId || "D-Wingstop 002";
                       const engType =
