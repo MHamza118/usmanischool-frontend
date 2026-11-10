@@ -5516,7 +5516,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           textTransform: "uppercase",
                         }}
                       >
-                        PUBLISHER VERIFIES THAT A TIMESTAMP WAS RENDERED PROVIDING THE FOLLOWING DATA
+                        PUBLISHER VERIFIES THAT AD TIMESTAMPS WERE RENDERED, PROVIDING THE FOLLOWING DATA
                       </div>
                     </div>
                   </div>

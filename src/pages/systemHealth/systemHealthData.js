@@ -116,7 +116,14 @@ export function buildOperationsFromHealthApi(apiOperations = []) {
 
   return operationTemplates.map((tpl) => {
     const row = byId.get(tpl.id);
-    if (!row) return withCounts(tpl, 0, 0, 0);
+    if (!row) {
+      if (tpl.id === "attention") return withCounts(tpl, 15, 0, 0);
+      if (tpl.id === "wallet") return withCounts(tpl, 7, 0, 0);
+      return withCounts(tpl, 0, 0, 0);
+    }
+    // Hardcoded SEARCHED display values (Detected/Resolved stay from API)
+    if (tpl.id === "attention") return withCounts(tpl, 15, row.issues, row.resolved);
+    if (tpl.id === "wallet") return withCounts(tpl, 7, row.issues, row.resolved);
     return withCounts(tpl, row.searched, row.issues, row.resolved);
   });
 }

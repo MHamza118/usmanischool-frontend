@@ -803,7 +803,8 @@
 
 .breadcrumb-bar-coded .std-page-title-sub {
     display: block;
-    font-size: inherit;
+    /* Match LIVE UPDATES label (.topbar-last-updated-label) */
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.5px;
     line-height: 1.05;
