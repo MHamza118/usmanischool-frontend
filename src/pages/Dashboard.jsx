@@ -6172,17 +6172,25 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       const qrCompact = qrRaw
                         .toLowerCase()
                         .replace(/[^a-z0-9]/g, "");
-                      // Brand Destination Engagement — Wingstop 002 only
-                      if (qrCompact !== "wingstop002") return null;
+                      // Brand Destination Engagement — Wingstop 002 + Oreo 001
+                      const brandDestDefaults = {
+                        wingstop002: {
+                          destId: "https://wingstop002.netlify.app/",
+                          engType: "Buy 1 Get 1 Free",
+                        },
+                        oreo001: {
+                          destId: "https://oreo001.netlify.app",
+                          engType: "Buy 1 Get 1 Free",
+                        },
+                      };
+                      if (!brandDestDefaults[qrCompact]) return null;
 
-                      // Only THIS scan's coupon save — never borrow Verified from another Wingstop 002 row
+                      // Only THIS scan's coupon save — never borrow Verified from another row
                       const dest = selectedLogRow?.brandDestination || null;
                       const engaged = !!dest?.verified;
                       const engTs = engaged ? dest?.timestamp || null : null;
-                      const destId =
-                        dest?.destinationId || "D-Wingstop 002";
-                      const engType =
-                        dest?.engagementType || "Join & Enjoy";
+                      const destId = brandDestDefaults[qrCompact].destId;
+                      const engType = brandDestDefaults[qrCompact].engType;
                       // No coupon save: Pending for 30 min after scan, then Not Downloaded
                       const scanMs = selectedLogRow?.timestamp
                         ? new Date(selectedLogRow.timestamp).getTime()
