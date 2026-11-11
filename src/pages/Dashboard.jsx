@@ -6175,11 +6175,13 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       // Brand Destination Engagement — Wingstop 002 + Oreo 002
                       const brandDestDefaults = {
                         wingstop002: {
-                          destId: "https://wingstop002.netlify.app/",
+                          destId: "D-Wingstop 002",
+                          destUrl: "https://wingstop002.netlify.app/",
                           engType: "Buy 1 Get 1 Free",
                         },
                         oreo002: {
-                          destId: "https://oreo001.netlify.app",
+                          destId: "D-Oreo 002",
+                          destUrl: "https://oreo001.netlify.app",
                           engType: "Buy 1 Get 1 Free",
                         },
                       };
@@ -6190,6 +6192,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       const engaged = !!dest?.verified;
                       const engTs = engaged ? dest?.timestamp || null : null;
                       const destId = brandDestDefaults[qrCompact].destId;
+                      const destUrl = brandDestDefaults[qrCompact].destUrl;
                       const engType = brandDestDefaults[qrCompact].engType;
                       // No coupon save: Pending for 30 min after scan, then Not Downloaded
                       const scanMs = selectedLogRow?.timestamp
@@ -6300,7 +6303,10 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               >
                                 DESTINATION ID
                               </div>
-                              <div
+                              <a
+                                href={destUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 style={{
                                   fontSize: "14px",
                                   fontWeight: "600",
@@ -6308,11 +6314,11 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   fontFamily:
                                     "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                                   textDecoration: "underline",
-                                  cursor: "default",
+                                  cursor: "pointer",
                                 }}
                               >
                                 {destId}
-                              </div>
+                              </a>
                             </div>
                             <div>
                               <div
