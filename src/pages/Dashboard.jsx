@@ -6172,13 +6172,13 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       const qrCompact = qrRaw
                         .toLowerCase()
                         .replace(/[^a-z0-9]/g, "");
-                      // Brand Destination Engagement — Wingstop 002 + Oreo 001
+                      // Brand Destination Engagement — Wingstop 002 + Oreo 002
                       const brandDestDefaults = {
                         wingstop002: {
                           destId: "https://wingstop002.netlify.app/",
                           engType: "Buy 1 Get 1 Free",
                         },
-                        oreo001: {
+                        oreo002: {
                           destId: "https://oreo001.netlify.app",
                           engType: "Buy 1 Get 1 Free",
                         },
