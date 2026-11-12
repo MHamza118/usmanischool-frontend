@@ -552,7 +552,7 @@ const ExecutiveSummary = () => {
             <img src="/logo.png" alt="iPause Ledger" className="es-logo" />
           </div>
           <div className="es-title-wrap">
-            <div className="es-title">Executive Summary</div>
+            <div className="es-title">Executive Performance Summary</div>
             <div className="es-date">{headerDate}</div>
           </div>
           <div className="es-right">

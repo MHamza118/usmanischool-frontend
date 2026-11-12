@@ -145,16 +145,11 @@
 }
 
 .nav-item-executive {
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
-    padding: 8px 14px 8px 24px;
+    padding: 8px 14px;
     min-height: 88px;
     overflow: visible;
-}
-
-.nav-item-executive .nav-text {
-    flex: 1;
-    white-space: nowrap;
 }
 
 .nav-exec-img {

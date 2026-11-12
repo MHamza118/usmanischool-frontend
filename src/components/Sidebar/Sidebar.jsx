@@ -66,9 +66,9 @@ const Sidebar = ({ isOpen, onNavClick }) => {
       name: "Executive Summary",
       path: "/executive-summary",
       variant: "executive",
-      tipTitle: "EXECUTIVE SUMMARY",
+      tipTitle: "EXECUTIVE PERFORMANCE SUMMARY",
       tipBody:
-        "Shows Verified Conversions, Attention Performance, and Wallet Activity at-a-glance",
+        "Shows Timestamps for QR Conversions, Brand Destinations, Attention Performance and Wallet Activity",
     },
     { name: "divider", type: "divider" },
     {
@@ -154,14 +154,11 @@ const Sidebar = ({ isOpen, onNavClick }) => {
                   }}
                 >
                   {item.variant === "executive" ? (
-                    <>
-                      <span className="nav-text">{item.name}</span>
-                      <img
-                        src="/executivesummary.png"
-                        alt="Executive Summary"
-                        className="nav-exec-img"
-                      />
-                    </>
+                    <img
+                      src="/executivesummary.png"
+                      alt="Executive Performance Summary"
+                      className="nav-exec-img"
+                    />
                   ) : item.variant === "account" ? (
                     <>
                       <span className="nav-account-row">
