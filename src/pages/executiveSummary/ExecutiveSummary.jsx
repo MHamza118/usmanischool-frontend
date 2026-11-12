@@ -53,6 +53,13 @@ const endOfDay = (d) => {
   return x;
 };
 
+const isBrandDestinationQr = (qrId) => {
+  const compact = String(qrId || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+  return compact === "wingstop002" || compact === "oreo002";
+};
+
 const markMinuteDuplicates = (dayRaw) => {
   const minuteGroupMap = new Map();
   dayRaw.forEach((s, idx) => {
@@ -263,12 +270,21 @@ const ExecutiveSummary = () => {
     );
     let verified = 0;
     let invalid = 0;
+    let destinationsRendered = 0;
+    let destinationsConverted = 0;
     let tubiVerified = 0;
     let tubiFraud = 0;
     dayRaw.forEach((s, idx) => {
       const dup = dupIdx.has(idx) || !!s.duplicate || !!s.isDuplicate;
       if (dup) invalid += 1;
       else verified += 1;
+      const qr = s.qrId || s.qrCode || s.qr_id || "";
+      if (isBrandDestinationQr(qr)) {
+        destinationsRendered += 1;
+        if (s.meta?.brandDestination?.verified || s.brandDestination?.verified) {
+          destinationsConverted += 1;
+        }
+      }
       const pub = (s.publisher || "Unknown").split("/")[0].trim().toLowerCase();
       if (pub !== "tubi") return;
       if (dup) tubiFraud += 1;
@@ -285,6 +301,8 @@ const ExecutiveSummary = () => {
       totalTimestamps: dayRaw.length,
       invalid,
       qrIds: uniqueQr.size,
+      destinationsRendered,
+      destinationsConverted,
       verified,
       pending,
       tubiStats: { verified: tubiVerified, fraud: tubiFraud },
@@ -387,16 +405,12 @@ const ExecutiveSummary = () => {
     const origin = window.location.origin;
     const vcCells = [
       ["Publishers", String(dayStats.publishers)],
-      ["QR Scan ID's", String(dayStats.qrIds)],
       ["Total Timestamps Received", String(dayStats.totalTimestamps)],
-      [
-        "Invalid Traffic Detected",
-        String(dayStats.invalid),
-      ],
-      [
-        "Verified Timestamp Conversions",
-        String(dayStats.verified),
-      ],
+      ["QR Scan ID's", String(dayStats.qrIds)],
+      ["Destinations Rendered", String(dayStats.destinationsRendered)],
+      ["Destinations Converted", String(dayStats.destinationsConverted)],
+      ["Invalid Traffic Detected", String(dayStats.invalid)],
+      ["Verified Timestamp Conversions", String(dayStats.verified)],
     ];
     const vcHtml = `<thead><tr>${vcCells
       .map(([label]) => `<th>${label}</th>`)
@@ -650,17 +664,21 @@ const ExecutiveSummary = () => {
           <div className="es-panel es-panel-aa">
             <table className="es-aa-table es-metric-table">
               <colgroup>
+                <col style={{ width: "12%" }} />
                 <col style={{ width: "16%" }} />
-                <col style={{ width: "16%" }} />
-                <col style={{ width: "22%" }} />
-                <col style={{ width: "22%" }} />
-                <col style={{ width: "24%" }} />
+                <col style={{ width: "12%" }} />
+                <col style={{ width: "14%" }} />
+                <col style={{ width: "14%" }} />
+                <col style={{ width: "14%" }} />
+                <col style={{ width: "18%" }} />
               </colgroup>
               <thead>
                 <tr>
                   <th>Publishers</th>
-                  <th>QR Scan ID&apos;s</th>
                   <th>Total Timestamps Received</th>
+                  <th>QR Scan ID&apos;s</th>
+                  <th>Destinations Rendered</th>
+                  <th>Destinations Converted</th>
                   <th>Invalid Traffic Detected</th>
                   <th>Verified Timestamp Conversions</th>
                 </tr>
@@ -668,8 +686,10 @@ const ExecutiveSummary = () => {
               <tbody>
                 <tr>
                   <td>{dayStats.publishers}</td>
-                  <td>{dayStats.qrIds}</td>
                   <td>{dayStats.totalTimestamps}</td>
+                  <td>{dayStats.qrIds}</td>
+                  <td>{dayStats.destinationsRendered}</td>
+                  <td>{dayStats.destinationsConverted}</td>
                   <td>{dayStats.invalid}</td>
                   <td>{dayStats.verified}</td>
                 </tr>
