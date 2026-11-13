@@ -43,7 +43,7 @@ function useRowCountUp(targets) {
   const [display, setDisplay] = useState(() => zeroed(emptyOperations).map(emptied));
   const [rowDone, setRowDone] = useState(() => emptyOperations.map(() => false));
   const [counting, setCounting] = useState(() => emptyOperations.map(() => false));
-  // How many rows are on screen (1 = only Timestamp Operations visible)
+  // How many rows are on screen (1 = only Timestamps visible)
   const [visibleCount, setVisibleCount] = useState(0);
   const rafRef = useRef(0);
   const holdTimers = useRef([]);
@@ -296,22 +296,36 @@ export default function SystemHealth() {
       <div className="sha-content">
         <section className="sh-panel" aria-label="System operations">
           <div className="sh-grid sh-head">
-            <div className="sh-title">SYSTEM OPERATIONS</div>
+            <div className="sh-title">SYSTEMS OPERATION</div>
             <div className="sh-label">SEARCHED</div>
             <div className="sh-label">DETECTED</div>
             <div className="sh-label">RESOLVED</div>
-            <div className="sh-label">STATUS</div>
+            <div className="sh-label sh-label-status">STATUS</div>
           </div>
 
           {error && <div className="sh-error">{error}</div>}
 
           <div className="sh-list">
             {visibleRows.map((op, index) => {
-              const ok = isVerified(targets[index] || op);
+              const target = targets[index] || op;
+              // Attention / Wallet stay Pending Verification (screenshot 1)
+              const isPendingRow =
+                op.id === "attention" || op.id === "wallet";
+              const ok = !isPendingRow && isVerified(target);
               const isOpen = openId === op.id;
               const finished = !!rowDone[index];
               const isCounting = !!counting[index];
-              const target = targets[index] || op;
+              const statusLabel = isPendingRow ? (
+                <>
+                  Pending
+                  <br />
+                  Verification
+                </>
+              ) : ok ? (
+                "Verified"
+              ) : (
+                "Review"
+              );
 
               return (
                 <div
@@ -332,22 +346,16 @@ export default function SystemHealth() {
                     </div>
 
                     {renderNum(op.searched)}
-                    {renderNum(
-                      op.issues,
-                      (target.issues || 0) > 0 ? "warn" : "",
-                    )}
-                    {renderNum(
-                      op.resolved,
-                      (target.resolved || 0) > 0 ? "good" : "",
-                    )}
+                    {renderNum(op.issues)}
+                    {renderNum(op.resolved)}
 
                     <div
-                      className={`sh-status ${ok ? "" : "warn"} ${
-                        finished ? "is-visible" : "is-pending"
+                      className={`sh-status ${isPendingRow ? "pending" : ok ? "" : "warn"} ${
+                        finished ? "is-visible" : "is-anim-pending"
                       }`}
                     >
-                      <ShieldIcon ok={ok} />
-                      <span>{ok ? "Verified" : "Review"}</span>
+                      <ShieldIcon ok={ok} pending={isPendingRow} />
+                      <span>{statusLabel}</span>
                     </div>
                   </button>
 

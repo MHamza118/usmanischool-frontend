@@ -1,4 +1,4 @@
-export function ShieldIcon({ ok }) {
+export function ShieldIcon({ ok, pending = false }) {
   return (
     <svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true">
       <path
@@ -8,14 +8,35 @@ export function ShieldIcon({ ok }) {
         strokeWidth="2"
         strokeLinejoin="round"
       />
-      <path
-        d={ok ? "M8 13l3 3 5-6" : "M12 8v5M12 16.5v.5"}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      {pending ? (
+        <>
+          <circle
+            cx="12"
+            cy="12.5"
+            r="4.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+          />
+          <path
+            d="M12 10v3l2 1.25"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </>
+      ) : (
+        <path
+          d={ok ? "M8 13l3 3 5-6" : "M12 8v5M12 16.5v.5"}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
     </svg>
   );
 }

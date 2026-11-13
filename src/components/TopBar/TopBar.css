@@ -806,8 +806,9 @@
     /* Match LIVE UPDATES label (.topbar-last-updated-label) */
     font-size: 14px;
     font-weight: 700;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.08em;
     line-height: 1.05;
+    text-transform: uppercase;
     opacity: 1;
 }
 

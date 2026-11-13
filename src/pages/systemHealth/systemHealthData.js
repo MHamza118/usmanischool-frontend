@@ -4,7 +4,7 @@
 export const operationTemplates = [
   {
     id: "timestamp",
-    name: "Timestamp Operations",
+    name: "Timestamps",
     line: "Records every ad view at the exact right time.",
     summary:
       "Syncs server clock to reference time; auto-corrects drift above ±50 ms.",
@@ -22,7 +22,7 @@ export const operationTemplates = [
   },
   {
     id: "qr-routing",
-    name: "QR Code Routing Operations",
+    name: "QR Code Routing",
     line: "Sends every QR scan to the right advertiser page.",
     summary:
       "Every scan is tracked to the advertiser's page, and all campaign links are tested every hour.",
@@ -40,7 +40,7 @@ export const operationTemplates = [
   },
   {
     id: "conversions",
-    name: "Verified Conversions Operations",
+    name: "Verified Conversions",
     line: "Counts only real customers, no duplicates or bots.",
     summary:
       "Each sale or sign-up is checked against a real ad view, and duplicates and bots are rejected.",
@@ -59,7 +59,7 @@ export const operationTemplates = [
   },
   {
     id: "attention",
-    name: "Attention Assurance Operations",
+    name: "Attention Assurance",
     line: "Confirms each ad was actually seen.",
     summary:
       "An ad only counts if it stayed on screen at least 2 seconds and was at least half visible.",
@@ -77,7 +77,7 @@ export const operationTemplates = [
   },
   {
     id: "wallet",
-    name: "Wallet Reconciliation Operations",
+    name: "Wallet Reconciliation",
     line: "Makes sure the money recorded matches the money paid.",
     summary:
       "Every 15 minutes, each ledger entry is matched to its payment record to make sure no money is missing.",

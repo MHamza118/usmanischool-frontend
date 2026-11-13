@@ -216,7 +216,7 @@ export default function StandardToolbar({
           {breadcrumbText === "System Health Analysis" ? (
             <span className="std-page-title std-page-title-stack" aria-label="System Health Analysis Today">
               <span className="std-page-title-main">System Health Analysis</span>
-              <span className="std-page-title-sub">Today</span>
+              <span className="std-page-title-sub">TODAY</span>
             </span>
           ) : breadcrumbText ? (
             <span
