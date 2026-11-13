@@ -25,6 +25,15 @@
   padding: 0 !important;
   margin: 0 !important;
   overflow: hidden !important;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.page-container:has(.system-health-container)::-webkit-scrollbar,
+.page-container:has(.shd-page)::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 .system-health-container {
@@ -34,6 +43,14 @@
   overflow: hidden;
   background-color: #030a16;
   color: var(--sh-text);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.system-health-container::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 /* Full-width gold line between breadcrumb and table heading */
@@ -73,12 +90,20 @@
   position: relative;
   z-index: 3;
   display: block;
-  /* clear fixed breadcrumb (142px) + gold line under it */
-  padding: 82px 24px 72px;
+  /* clear fixed breadcrumb (142px) + gold line under it; no side pad so gold rules can be edge-to-edge */
+  padding: 82px 0 72px;
   height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
   box-sizing: border-box;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.sha-content::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 /* ---------- Main screen ---------- */
@@ -97,6 +122,17 @@
   box-sizing: border-box;
 }
 
+.sh-error {
+  margin-left: 24px;
+  margin-right: 24px;
+  box-sizing: border-box;
+}
+
+.sh-head-wrap {
+  width: 100%;
+  margin: 0 0 8px;
+}
+
 .sh-grid {
   display: grid;
   grid-template-columns: minmax(140px, 2.2fr) repeat(3, minmax(72px, 1fr)) minmax(100px, 1fr);
@@ -107,12 +143,22 @@
 
 .sh-head {
   min-height: 64px;
-  padding: 10px 12px;
-  margin: 0 0 8px;
+  padding: 10px 36px;
+  margin: 0;
   background: var(--sh-row);
-  border: 1px solid var(--sh-border);
+  border: none;
+  border-top: 1px solid var(--sh-border);
+  border-bottom: 1px solid var(--sh-border);
   color: var(--sh-text);
   box-sizing: border-box;
+}
+
+.sh-head-rule {
+  width: 100%;
+  height: 5px;
+  margin: 0;
+  background: var(--sh-yellow);
+  border: none;
 }
 
 .sh-title {
@@ -146,15 +192,20 @@
   align-items: stretch;
   gap: 8px;
   height: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+  box-sizing: border-box;
 }
 
 .sh-item {
   flex: 0 0 auto;
   width: 100%;
+  max-width: 100%;
   background: var(--sh-row);
   border: 1px solid var(--sh-border);
   overflow: hidden;
   box-sizing: border-box;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .sh-item-enter {
@@ -301,18 +352,39 @@
   color: var(--sh-green) !important;
 }
 
-/* Yellow separator + detail row */
+/* Smooth expand — grid 0fr→1fr keeps columns stable, no layout jump */
+.sh-summary-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s ease;
+}
+
+.sh-summary-wrap.is-open {
+  grid-template-rows: 1fr;
+}
+
+.sh-summary-wrap > .sh-summary {
+  min-height: 0;
+  overflow: hidden;
+}
+
 .sh-summary {
   width: 100%;
+  max-width: 100%;
   margin: 0;
-  padding: 12px 18px;
+  padding: 0 18px;
   background: #0a1f40;
   border: none;
-  border-top: 3px solid var(--sh-yellow);
+  box-shadow: inset 0 3px 0 var(--sh-yellow);
   font-size: 14px;
   line-height: 1.45;
   color: var(--sh-text);
   box-sizing: border-box;
+}
+
+.sh-summary-wrap.is-open .sh-summary {
+  padding: 12px 18px;
+  transition: padding 0.28s ease;
 }
 
 /* ---------- Details page ---------- */
@@ -486,7 +558,19 @@
 /* ---------- Tablets ---------- */
 @media (max-width: 900px) {
   .sha-content {
-    padding: 82px 16px 64px;
+    padding: 82px 0 64px;
+  }
+  .sh-error {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+  .sh-list {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .sh-head {
+    padding-left: 28px;
+    padding-right: 28px;
   }
   .sh-title,
   .sh-label {
@@ -535,7 +619,19 @@
     font-size: 9px;
   }
   .sha-content {
-    padding: 82px 10px 64px;
+    padding: 82px 0 64px;
+  }
+  .sh-error {
+    margin-left: 10px;
+    margin-right: 10px;
+  }
+  .sh-list {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .sh-head {
+    padding-left: 22px;
+    padding-right: 22px;
   }
   .shd-page {
     padding: 72px 12px 64px;

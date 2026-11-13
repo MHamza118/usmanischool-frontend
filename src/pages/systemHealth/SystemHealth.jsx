@@ -295,12 +295,15 @@ export default function SystemHealth() {
 
       <div className="sha-content">
         <section className="sh-panel" aria-label="System operations">
-          <div className="sh-grid sh-head">
-            <div className="sh-title">SYSTEMS OPERATION</div>
-            <div className="sh-label">SEARCHED</div>
-            <div className="sh-label">DETECTED</div>
-            <div className="sh-label">RESOLVED</div>
-            <div className="sh-label sh-label-status">STATUS</div>
+          <div className="sh-head-wrap">
+            <div className="sh-grid sh-head">
+              <div className="sh-title">SYSTEMS OPERATION</div>
+              <div className="sh-label">SEARCHED</div>
+              <div className="sh-label">DETECTED</div>
+              <div className="sh-label">RESOLVED</div>
+              <div className="sh-label sh-label-status">STATUS</div>
+            </div>
+            <div className="sh-head-rule" aria-hidden="true" />
           </div>
 
           {error && <div className="sh-error">{error}</div>}
@@ -359,11 +362,14 @@ export default function SystemHealth() {
                     </div>
                   </button>
 
-                  {isOpen && (
+                  <div
+                    className={`sh-summary-wrap${isOpen ? " is-open" : ""}`}
+                    aria-hidden={!isOpen}
+                  >
                     <div className="sh-summary">
                       <span>{op.summary}</span>
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}
