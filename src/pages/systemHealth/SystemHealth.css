@@ -24,6 +24,8 @@
 .page-container:has(.shd-page) {
   padding: 0 !important;
   margin: 0 !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
   overflow: hidden !important;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -90,8 +92,9 @@
   position: relative;
   z-index: 3;
   display: block;
-  /* clear fixed breadcrumb (142px) + gold line under it; no side pad so gold rules can be edge-to-edge */
-  padding: 82px 0 72px;
+  /* flush under breadcrumb gold line (breadcrumb ends 142px + 5px rule = 147px; layout starts 72px) */
+  padding: 75px 0 72px;
+  margin: 0;
   height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
@@ -131,6 +134,7 @@
 .sh-head-wrap {
   width: 100%;
   margin: 0 0 8px;
+  padding: 0;
 }
 
 .sh-grid {
@@ -142,12 +146,11 @@
 }
 
 .sh-head {
-  min-height: 64px;
-  padding: 10px 36px;
+  min-height: 52px;
+  padding: 6px 36px;
   margin: 0;
   background: var(--sh-row);
   border: none;
-  border-top: 1px solid var(--sh-border);
   border-bottom: 1px solid var(--sh-border);
   color: var(--sh-text);
   box-sizing: border-box;
@@ -237,8 +240,8 @@
 
 .sh-row {
   width: 100%;
-  min-height: 64px;
-  padding: 10px 12px;
+  min-height: 52px;
+  padding: 4px 12px;
   background: transparent;
   border: none;
   color: inherit;
@@ -256,7 +259,7 @@
 .sh-name {
   display: inline-block;
   max-width: 100%;
-  padding: 10px 14px;
+  padding: 4px 14px;
   background: transparent;
   border: none;
   font-size: 15px;
@@ -292,10 +295,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
   max-width: 100%;
-  padding: 6px 4px;
+  padding: 2px 4px;
   font-size: 11px;
   font-weight: 700;
   color: var(--sh-text);
@@ -558,7 +561,7 @@
 /* ---------- Tablets ---------- */
 @media (max-width: 900px) {
   .sha-content {
-    padding: 82px 0 64px;
+    padding: 75px 0 64px;
   }
   .sh-error {
     margin-left: 16px;
@@ -597,8 +600,8 @@
   }
   .sh-head,
   .sh-row {
-    min-height: 56px;
-    padding: 8px;
+    min-height: 48px;
+    padding: 4px 8px;
   }
   .sh-title,
   .sh-label {
@@ -619,7 +622,7 @@
     font-size: 9px;
   }
   .sha-content {
-    padding: 82px 0 64px;
+    padding: 75px 0 64px;
   }
   .sh-error {
     margin-left: 10px;
