@@ -6176,12 +6176,12 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       const brandDestDefaults = {
                         wingstop002: {
                           destId: "D-Wingstop 002",
-                          destUrl: "https://wingstop002.netlify.app/",
+                          destUrl: "https://ipauseads.com/wingstop",
                           engType: "Buy 1 Get 1 Free",
                         },
                         oreo002: {
                           destId: "D-Oreo 002",
-                          destUrl: "https://oreo001.netlify.app",
+                          destUrl: "https://ipauseads.com/oreo",
                           engType: "Buy 1 Get 1 Free",
                         },
                       };
