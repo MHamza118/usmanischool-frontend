@@ -6194,7 +6194,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       const destId = brandDestDefaults[qrCompact].destId;
                       const destUrl = brandDestDefaults[qrCompact].destUrl;
                       const engType = brandDestDefaults[qrCompact].engType;
-                      // No coupon save: Pending for 30 min after scan, then Not Downloaded
+                      // No engagement: Pending for 30 min after scan, then expired label
                       const scanMs = selectedLogRow?.timestamp
                         ? new Date(selectedLogRow.timestamp).getTime()
                         : NaN;
@@ -6202,10 +6202,14 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                         !engaged &&
                         Number.isFinite(scanMs) &&
                         Date.now() - scanMs >= 30 * 60 * 1000;
+                      const expiredLabel =
+                        qrCompact === "wingstop002"
+                          ? "Not Joined"
+                          : "Not Downloaded";
                       const verifiedLabel = engaged
                         ? null
                         : pendingExpired
-                          ? "Not Downloaded"
+                          ? expiredLabel
                           : "Pending";
 
                       return (
