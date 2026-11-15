@@ -6187,10 +6187,17 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       };
                       if (!brandDestDefaults[qrCompact]) return null;
 
-                      // Only THIS scan's coupon save — never borrow Verified from another row
+                      // Only THIS scan's engagement — join/coupon sets brandDestination (+ conversion)
                       const dest = selectedLogRow?.brandDestination || null;
-                      const engaged = !!dest?.verified;
-                      const engTs = engaged ? dest?.timestamp || null : null;
+                      const engaged = !!(
+                        dest?.verified || selectedLogRow?.conversion
+                      );
+                      const engTs = engaged
+                        ? dest?.timestamp ||
+                          selectedLogRow?.convertedAt ||
+                          selectedLogRow?.timestamp ||
+                          null
+                        : null;
                       const destId = brandDestDefaults[qrCompact].destId;
                       const destUrl = brandDestDefaults[qrCompact].destUrl;
                       const engType = brandDestDefaults[qrCompact].engType;
