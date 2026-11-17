@@ -57,7 +57,11 @@ const isBrandDestinationQr = (qrId) => {
   const compact = String(qrId || "")
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
-  return compact === "wingstop002" || compact === "oreo002";
+  return (
+    compact === "wingstop002" ||
+    compact === "oreo002" ||
+    compact === "axe002"
+  );
 };
 
 const markMinuteDuplicates = (dayRaw) => {

@@ -6172,7 +6172,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       const qrCompact = qrRaw
                         .toLowerCase()
                         .replace(/[^a-z0-9]/g, "");
-                      // Brand Destination Engagement — Wingstop 002 + Oreo 002
+                      // Brand Destination Engagement — Wingstop 002 + Oreo 002 + Axe 002
                       const brandDestDefaults = {
                         wingstop002: {
                           destId: "D-Wingstop 002",
@@ -6183,6 +6183,11 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           destId: "D-Oreo 002",
                           destUrl: "https://ipauseads.com/oreo",
                           engType: "Buy 1 Get 1 Free",
+                        },
+                        axe002: {
+                          destId: "D-Axe 002",
+                          destUrl: "https://ipauseads.com/axe002",
+                          engType: "Join Now for Free Coupons",
                         },
                       };
                       if (!brandDestDefaults[qrCompact]) return null;
