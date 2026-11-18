@@ -5523,14 +5523,18 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                         )
                           .toLowerCase()
                           .replace(/[^a-z0-9]/g, "");
-                        // Pauzi Sports Promo Starbucks / Pringles 001 → Fox One; others → Tubi
-                        const isFoxPauzi =
-                          qr.includes("pauzi") &&
-                          (qr.includes("starbucks") || qr.includes("pringles"));
+                        // Fox One publisher logos: Pauzi Sports Promo + brand destinations
+                        const isFoxPublisher =
+                          (qr.includes("pauzi") &&
+                            (qr.includes("starbucks") ||
+                              qr.includes("pringles"))) ||
+                          qr.includes("axe002") ||
+                          qr.includes("oreo002") ||
+                          qr.includes("wingstop002");
                         return (
                           <img
-                            src={isFoxPauzi ? "/fox.png" : "/tubi.jpg"}
-                            alt={isFoxPauzi ? "FOX ONE" : "Tubi"}
+                            src={isFoxPublisher ? "/fox.png" : "/tubi.jpg"}
+                            alt={isFoxPublisher ? "FOX ONE" : "Tubi"}
                             style={{
                               height: "28px",
                               width: "auto",
