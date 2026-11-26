@@ -355,10 +355,6 @@ const ExecutiveSummary = () => {
         label: "Total Verified Conversions",
         value: totalVerified.toLocaleString(),
       },
-      {
-        label: "Total Fraud Detected",
-        value: String(dayStats.tubiStats.fraud || 0),
-      },
       { label: "Today's Activity", value: todayActivity },
       {
         label: "Pending Verifications",
@@ -787,14 +783,13 @@ const ExecutiveSummary = () => {
           <div className="es-panel es-panel-aa">
             <table className="es-aa-table es-metric-table es-wallet-table">
               <colgroup>
-                <col style={{ width: "12.5%" }} />
-                <col style={{ width: "12.5%" }} />
-                <col style={{ width: "12.5%" }} />
-                <col style={{ width: "12.5%" }} />
-                <col style={{ width: "12.5%" }} />
-                <col style={{ width: "12.5%" }} />
-                <col style={{ width: "12.5%" }} />
-                <col style={{ width: "12.5%" }} />
+                <col style={{ width: "14.2857%" }} />
+                <col style={{ width: "14.2857%" }} />
+                <col style={{ width: "14.2857%" }} />
+                <col style={{ width: "14.2857%" }} />
+                <col style={{ width: "14.2857%" }} />
+                <col style={{ width: "14.2857%" }} />
+                <col style={{ width: "14.2857%" }} />
               </colgroup>
               <thead>
                 <tr>
