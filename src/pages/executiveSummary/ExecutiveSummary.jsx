@@ -323,10 +323,6 @@ const ExecutiveSummary = () => {
       ),
     );
     const tubiRow = publisherRows.find((r) => r.isTubi);
-    const totalVerified = publisherRows.reduce(
-      (sum, r) => sum + (Number(r.verified) || 0),
-      0,
-    );
     const avgConversionRate = (() => {
       const vals = publisherRows.map((r) => Number(r.conversionRate) || RATE_DEFAULT);
       const avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
@@ -353,7 +349,7 @@ const ExecutiveSummary = () => {
       },
       {
         label: "Total Verified Conversions",
-        value: totalVerified.toLocaleString(),
+        value: dayStats.verified.toLocaleString(),
       },
       { label: "Today's Activity", value: todayActivity },
       {
