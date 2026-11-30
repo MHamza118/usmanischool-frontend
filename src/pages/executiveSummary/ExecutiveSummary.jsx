@@ -328,18 +328,14 @@ const ExecutiveSummary = () => {
       const avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
       return `${avg.toFixed(2)}%`;
     })();
-    const avgCpvc = (() => {
+    const avgCpvcNum = (() => {
       const vals = publisherRows.map((r) => Number(r.appliedCpcv) || 5);
       const avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
-      return `$${Math.round(avg)}`;
+      return Math.round(avg);
     })();
-    const headerCpcv = (() => {
-      const raw = editableCpcv?.Tubi;
-      if (raw === undefined || raw === null || String(raw).trim() === "") return 5;
-      const n = Number(raw);
-      return Number.isNaN(n) ? 5 : Math.max(RATE_MIN, Math.min(RATE_MAX, n));
-    })();
-    const todayActivity = `$${Math.round(dayStats.tubiStats.verified * headerCpcv).toLocaleString("en-US")}`;
+    const avgCpvc = `$${avgCpvcNum}`;
+    // Today's Activity = Average CPVC × Total Verified Conversions
+    const todayActivity = `$${(dayStats.verified * avgCpvcNum).toLocaleString("en-US")}`;
 
     return [
       { label: "Total Publishers", value: String(dayStats.publishers) },
