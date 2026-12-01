@@ -5672,7 +5672,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               marginBottom: "6px",
                             }}
                           >
-                            OPERATING SYSTEM
+                            IP Region
                           </div>
                           <div
                             style={{
@@ -5683,7 +5683,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            {getPauseSource(selectedLogRow)}
+                            {selectedLogRow?.city || "N/A"}
                           </div>
                         </div>
                         <div style={{ marginBottom: "28px" }}>
@@ -5696,7 +5696,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               marginBottom: "6px",
                             }}
                           >
-                            Browser
+                            O/S • Browser
                           </div>
                           <div
                             style={{
@@ -5707,7 +5707,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            {getBrowserLabel(selectedLogRow)}
+                            {`${getPauseSource(selectedLogRow)} - ${getBrowserLabel(selectedLogRow)}`}
                           </div>
                         </div>
                       </div>
@@ -5725,7 +5725,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            Timestamp
+                            PAUSE Timestamp
                           </div>
                           <div
                             style={{
@@ -5753,7 +5753,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               marginBottom: "6px",
                             }}
                           >
-                            QR Code Timestamp Appearance
+                            QR Code Appearance
                           </div>
                           <div
                             style={{
@@ -5781,7 +5781,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               marginBottom: "6px",
                             }}
                           >
-                            IP Region
+                            Genre
                           </div>
                           <div
                             style={{
@@ -5792,7 +5792,9 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            {selectedLogRow?.city || "N/A"}
+                            {selectedLogRow?.qrCode ||
+                              selectedLogRow?.qrCodeId ||
+                              "N/A"}
                           </div>
                         </div>
                         <div style={{ marginBottom: "28px" }}>
@@ -6723,7 +6725,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               <div class="detail-value">${selectedLogRow?.date || "N/A"}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">Timestamp</div>
+                              <div class="detail-label">PAUSE Timestamp</div>
                               <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : "N/A"}</div>
                             </div>
                             <div class="detail-item">
@@ -6742,7 +6744,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               <div class="detail-value">${selectedLogRow?.time || "N/A"}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">QR Code Timestamp Appearance</div>
+                              <div class="detail-label">QR Code Appearance</div>
                               <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : "N/A"}</div>
                             </div>
                             <div class="detail-item">
@@ -6761,8 +6763,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               <div class="detail-value">${getDeviceCategory(selectedLogRow) || "N/A"}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">IP Region</div>
-                              <div class="detail-value">${selectedLogRow?.city || "N/A"}</div>
+                              <div class="detail-label">Genre</div>
+                              <div class="detail-value">${selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || "N/A"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Duplicate Scan</div>
@@ -6776,8 +6778,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
 
                           <div class="detail-grid">
                             <div class="detail-item">
-                              <div class="detail-label">OPERATING SYSTEM</div>
-                              <div class="detail-value">${getPauseSource(selectedLogRow) || "N/A"}</div>
+                              <div class="detail-label">IP Region</div>
+                              <div class="detail-value">${selectedLogRow?.city || "N/A"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Program - Episode</div>
@@ -6795,8 +6797,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
 
                           <div class="detail-grid">
                             <div class="detail-item">
-                              <div class="detail-label">Browser</div>
-                              <div class="detail-value">${getBrowserLabel(selectedLogRow) || "N/A"}</div>
+                              <div class="detail-label">O/S • Browser</div>
+                              <div class="detail-value">${getPauseSource(selectedLogRow) || "N/A"} - ${getBrowserLabel(selectedLogRow) || "N/A"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">QR Code ID</div>
