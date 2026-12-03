@@ -1468,6 +1468,7 @@ function Dashboard() {
           conversion: !!scan.conversion,
           conversionAction: scan.conversionAction || null,
           brandDestination: scan.meta?.brandDestination || null,
+          genre: scan.meta?.genre || scan.genre || null,
         });
 
         // Dedup at raw level by _id (MongoDB ObjectId) before formatting
@@ -5792,8 +5793,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                             }}
                           >
-                            {selectedLogRow?.qrCode ||
-                              selectedLogRow?.qrCodeId ||
+                            {selectedLogRow?.genre ||
+                              selectedLogRow?.meta?.genre ||
                               "N/A"}
                           </div>
                         </div>
@@ -6764,7 +6765,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Genre</div>
-                              <div class="detail-value">${selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || "N/A"}</div>
+                              <div class="detail-value">${selectedLogRow?.genre || selectedLogRow?.meta?.genre || "N/A"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Duplicate Scan</div>
