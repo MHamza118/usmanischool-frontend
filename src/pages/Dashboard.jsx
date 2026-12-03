@@ -1469,6 +1469,7 @@ function Dashboard() {
           conversionAction: scan.conversionAction || null,
           brandDestination: scan.meta?.brandDestination || null,
           genre: scan.meta?.genre || scan.genre || null,
+          pauzi: scan.meta?.pauzi || null,
         });
 
         // Dedup at raw level by _id (MongoDB ObjectId) before formatting
@@ -5772,30 +5773,65 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               : "N/A"}
                           </div>
                         </div>
-                        <div style={{ marginBottom: "28px" }}>
-                          <div
-                            style={{
-                              fontSize: "12px",
-                              fontWeight: "bold",
-                              color: "#1e293b",
-                              textTransform: "uppercase",
-                              marginBottom: "6px",
-                            }}
-                          >
-                            Genre
+                        <div
+                          style={{
+                            marginBottom: "28px",
+                            display: "flex",
+                            gap: "24px",
+                            alignItems: "flex-start",
+                          }}
+                        >
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "bold",
+                                color: "#1e293b",
+                                textTransform: "uppercase",
+                                marginBottom: "6px",
+                              }}
+                            >
+                              Genre
+                            </div>
+                            <div
+                              style={{
+                                fontSize: "14px",
+                                fontWeight: "normal",
+                                color: "#1e293b",
+                                fontFamily:
+                                  "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              }}
+                            >
+                              {selectedLogRow?.genre ||
+                                selectedLogRow?.meta?.genre ||
+                                "N/A"}
+                            </div>
                           </div>
-                          <div
-                            style={{
-                              fontSize: "14px",
-                              fontWeight: "normal",
-                              color: "#1e293b",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            }}
-                          >
-                            {selectedLogRow?.genre ||
-                              selectedLogRow?.meta?.genre ||
-                              "N/A"}
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                fontWeight: "bold",
+                                color: "#1e293b",
+                                textTransform: "uppercase",
+                                marginBottom: "6px",
+                              }}
+                            >
+                              Pauzi
+                            </div>
+                            <div
+                              style={{
+                                fontSize: "14px",
+                                fontWeight: "600",
+                                color: "#2563eb",
+                                fontFamily:
+                                  "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              }}
+                            >
+                              {selectedLogRow?.pauzi ||
+                                selectedLogRow?.meta?.pauzi ||
+                                "N/A"}
+                            </div>
                           </div>
                         </div>
                         <div style={{ marginBottom: "28px" }}>
@@ -6766,6 +6802,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             <div class="detail-item">
                               <div class="detail-label">Genre</div>
                               <div class="detail-value">${selectedLogRow?.genre || selectedLogRow?.meta?.genre || "N/A"}</div>
+                              <div class="detail-label" style="margin-top:8px;">Pauzi</div>
+                              <div class="detail-value" style="color:#2563eb;font-weight:600;">${selectedLogRow?.pauzi || selectedLogRow?.meta?.pauzi || "N/A"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Duplicate Scan</div>
