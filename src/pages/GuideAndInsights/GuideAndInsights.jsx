@@ -1,8 +1,12 @@
+import { useState } from "react";
 import {
   QrCode,
   Target,
   Wallet,
 } from "lucide-react";
+import VerifiedQRGuideModal from "./VerifiedQRGuideModal";
+import AttentionGuideModal from "./AttentionGuideModal";
+import RevenueGuideModal from "./RevenueGuideModal";
 
 const cardBase = {
   padding: "30px",
@@ -13,6 +17,7 @@ const cardBase = {
   textAlign: "center",
   transition: "all 0.2s",
   boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
+  cursor: "pointer",
 };
 
 const hoverIn = (e) => {
@@ -26,6 +31,8 @@ const hoverOut = (e) => {
 };
 
 const GuideAndInsights = ({ activeTab }) => {
+  const [guideModal, setGuideModal] = useState(null);
+
   if (activeTab !== "guide") return null;
 
   return (
@@ -40,6 +47,8 @@ const GuideAndInsights = ({ activeTab }) => {
         >
           {/* Verified QR conversions Card */}
           <div
+            role="button"
+            tabIndex={0}
             style={{
               ...cardBase,
               gridColumn: "1 / -1",
@@ -49,6 +58,10 @@ const GuideAndInsights = ({ activeTab }) => {
             }}
             onMouseEnter={hoverIn}
             onMouseLeave={hoverOut}
+            onClick={() => setGuideModal("qr")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") setGuideModal("qr");
+            }}
           >
             <QrCode
               size={32}
@@ -64,9 +77,15 @@ const GuideAndInsights = ({ activeTab }) => {
 
           {/* Attention Assurance Card */}
           <div
+            role="button"
+            tabIndex={0}
             style={cardBase}
             onMouseEnter={hoverIn}
             onMouseLeave={hoverOut}
+            onClick={() => setGuideModal("attention")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") setGuideModal("attention");
+            }}
           >
             <Target
               size={32}
@@ -82,9 +101,15 @@ const GuideAndInsights = ({ activeTab }) => {
 
           {/* Wallet Reconciliation Card */}
           <div
+            role="button"
+            tabIndex={0}
             style={cardBase}
             onMouseEnter={hoverIn}
             onMouseLeave={hoverOut}
+            onClick={() => setGuideModal("revenue")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") setGuideModal("revenue");
+            }}
           >
             <Wallet
               size={32}
@@ -99,6 +124,19 @@ const GuideAndInsights = ({ activeTab }) => {
           </div>
         </div>
       </div>
+
+      <VerifiedQRGuideModal
+        show={guideModal === "qr"}
+        onClose={() => setGuideModal(null)}
+      />
+      <AttentionGuideModal
+        show={guideModal === "attention"}
+        onClose={() => setGuideModal(null)}
+      />
+      <RevenueGuideModal
+        show={guideModal === "revenue"}
+        onClose={() => setGuideModal(null)}
+      />
     </div>
   );
 };

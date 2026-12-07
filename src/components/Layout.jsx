@@ -4074,6 +4074,12 @@ const Layout = ({ children }) => {
                         >
                           {/* Verified QR conversions Card */}
                           <div
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => setGuideModal("qr")}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") setGuideModal("qr");
+                            }}
                             style={{
                               padding: "16px 16px 14px 16px",
                               background: "white",
@@ -4086,6 +4092,7 @@ const Layout = ({ children }) => {
                               maxWidth: "700px",
                               justifySelf: "center",
                               width: "100%",
+                              cursor: "pointer",
                             }}
                           >
                             <QrCode
@@ -4102,6 +4109,12 @@ const Layout = ({ children }) => {
 
                           {/* Attention Assurance Card */}
                           <div
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => setGuideModal("attention")}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") setGuideModal("attention");
+                            }}
                             style={{
                               padding: "16px 16px 14px 16px",
                               background: "white",
@@ -4110,6 +4123,7 @@ const Layout = ({ children }) => {
                               position: "relative",
                               textAlign: "center",
                               boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
+                              cursor: "pointer",
                             }}
                           >
                             <Target
@@ -4126,6 +4140,12 @@ const Layout = ({ children }) => {
 
                           {/* Wallet Reconciliation Card */}
                           <div
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => setGuideModal("revenue")}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") setGuideModal("revenue");
+                            }}
                             style={{
                               padding: "16px 16px 14px 16px",
                               background: "white",
@@ -4134,6 +4154,7 @@ const Layout = ({ children }) => {
                               position: "relative",
                               textAlign: "center",
                               boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
+                              cursor: "pointer",
                             }}
                           >
                             <Wallet
