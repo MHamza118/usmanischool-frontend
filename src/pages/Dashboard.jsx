@@ -5768,7 +5768,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           >
                             {selectedLogRow?.timestamp
                               ? new Date(
-                                selectedLogRow.timestamp,
+                                new Date(selectedLogRow.timestamp).getTime() -
+                                  10 * 1000,
                               ).toLocaleString()
                               : "N/A"}
                           </div>
@@ -6782,7 +6783,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">QR Code Appearance</div>
-                              <div class="detail-value">${selectedLogRow?.timestamp ? new Date(selectedLogRow.timestamp).toLocaleString() : "N/A"}</div>
+                              <div class="detail-value">${selectedLogRow?.timestamp ? new Date(new Date(selectedLogRow.timestamp).getTime() - 10 * 1000).toLocaleString() : "N/A"}</div>
                             </div>
                             <div class="detail-item">
 <div class="detail-label">Bot Detection</div>
