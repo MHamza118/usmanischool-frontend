@@ -1434,7 +1434,8 @@ function Dashboard() {
           campaign: scan.campaign || "N/A",
           // Prefer backend QR program; map Big Mood → episode label used in UI
           program: (() => {
-            const raw = (scan.program || "").trim();
+            const fromPause = (scan.meta?.programTitle || "").trim();
+            const raw = (fromPause || scan.program || "").trim();
             if (raw && raw !== "(TBD)" && raw.toLowerCase() !== "n/a") {
               if (raw.toLowerCase().startsWith("big mood")) return "Big Mood - Promo";
               return raw;
@@ -1470,6 +1471,12 @@ function Dashboard() {
           brandDestination: scan.meta?.brandDestination || null,
           genre: scan.meta?.genre || scan.genre || null,
           pauzi: scan.meta?.pauzi || null,
+          episode:
+            scan.meta?.episodeTitle ||
+            scan.meta?.episode ||
+            scan.episodeTitle ||
+            scan.episode ||
+            null,
         });
 
         // Dedup at raw level by _id (MongoDB ObjectId) before formatting
@@ -1657,7 +1664,9 @@ function Dashboard() {
         !!fresh.brandDestination?.verified ===
           !!prev.brandDestination?.verified &&
         String(fresh.brandDestination?.timestamp || "") ===
-          String(prev.brandDestination?.timestamp || "")
+          String(prev.brandDestination?.timestamp || "") &&
+        String(fresh.brandDestination?.engagementType || "") ===
+          String(prev.brandDestination?.engagementType || "")
       ) {
         return prev;
       }
@@ -5745,44 +5754,31 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               : "N/A"}
                           </div>
                         </div>
-                        <div style={{ marginBottom: "28px" }}>
-                          <div
-                            style={{
-                              fontSize: "12px",
-                              fontWeight: "bold",
-                              color: "#1e293b",
-                              textTransform: "uppercase",
-                              marginBottom: "6px",
-                            }}
-                          >
-                            QR Code Appearance
-                          </div>
-                          <div
-                            style={{
-                              fontSize: "14px",
-                              fontWeight: "normal",
-                              color: "#1e293b",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            }}
-                          >
-                            {selectedLogRow?.timestamp
-                              ? new Date(
-                                new Date(selectedLogRow.timestamp).getTime() -
-                                  10 * 1000,
-                              ).toLocaleString()
-                              : "N/A"}
-                          </div>
-                        </div>
-                        <div
-                          style={{
-                            marginBottom: "28px",
-                            display: "flex",
-                            gap: "24px",
-                            alignItems: "flex-start",
-                          }}
-                        >
-                          <div style={{ flex: 1, minWidth: 0 }}>
+                        {(() => {
+                          const axeQrCompact = String(
+                            selectedLogRow?.qrCode ||
+                              selectedLogRow?.qrCodeId ||
+                              "",
+                          )
+                            .toLowerCase()
+                            .replace(/[^a-z0-9]/g, "");
+                          const isAxeLandingQr = axeQrCompact === "axe001";
+                          const programRaw =
+                            selectedLogRow?.program || "The Z Suite (S)1 (E)1";
+                          const programOnly = String(programRaw)
+                            .replace(/\s*\((S|s)\)\s*\d+\s*\((E|e)\)\s*\d+\s*$/i, "")
+                            .trim() || programRaw;
+                          const episodeLabel =
+                            selectedLogRow?.episode ||
+                            selectedLogRow?.meta?.episodeTitle ||
+                            (() => {
+                              const m = String(programRaw).match(
+                                /\((S|s)\)\s*(\d+)\s*\((E|e)\)\s*(\d+)/i,
+                              );
+                              return m ? `${m[2]} / ${m[4]}` : null;
+                            })() ||
+                            "N/A";
+                          const fieldLabel = (text) => (
                             <div
                               style={{
                                 fontSize: "12px",
@@ -5792,8 +5788,10 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 marginBottom: "6px",
                               }}
                             >
-                              Genre
+                              {text}
                             </div>
+                          );
+                          const fieldValue = (text, extra = {}) => (
                             <div
                               style={{
                                 fontSize: "14px",
@@ -5801,64 +5799,89 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 color: "#1e293b",
                                 fontFamily:
                                   "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                ...extra,
                               }}
                             >
-                              {selectedLogRow?.genre ||
-                                selectedLogRow?.meta?.genre ||
-                                "N/A"}
+                              {text}
                             </div>
-                          </div>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div
-                              style={{
-                                fontSize: "12px",
-                                fontWeight: "bold",
-                                color: "#1e293b",
-                                textTransform: "uppercase",
-                                marginBottom: "6px",
-                              }}
-                            >
-                              Pauzi
-                            </div>
-                            <div
-                              style={{
-                                fontSize: "14px",
-                                fontWeight: "600",
-                                color: "#2563eb",
-                                fontFamily:
-                                  "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              }}
-                            >
-                              {selectedLogRow?.pauzi ||
-                                selectedLogRow?.meta?.pauzi ||
-                                "N/A"}
-                            </div>
-                          </div>
-                        </div>
-                        <div style={{ marginBottom: "28px" }}>
-                          <div
-                            style={{
-                              fontSize: "12px",
-                              fontWeight: "bold",
-                              color: "#1e293b",
-                              textTransform: "uppercase",
-                              marginBottom: "6px",
-                            }}
-                          >
-                            Program - Episode
-                          </div>
-                          <div
-                            style={{
-                              fontSize: "14px",
-                              fontWeight: "normal",
-                              color: "#1e293b",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            }}
-                          >
-                            {selectedLogRow?.program || "The Z Suite (s)1 (E)1"}
-                          </div>
-                        </div>
+                          );
+
+                          if (isAxeLandingQr) {
+                            return (
+                              <>
+                                <div style={{ marginBottom: "28px" }}>
+                                  {fieldLabel("PROGRAM")}
+                                  {fieldValue(programOnly)}
+                                </div>
+                                <div style={{ marginBottom: "28px" }}>
+                                  {fieldLabel("GENRE")}
+                                  {fieldValue(
+                                    selectedLogRow?.genre ||
+                                      selectedLogRow?.meta?.genre ||
+                                      "N/A",
+                                  )}
+                                </div>
+                                <div style={{ marginBottom: "28px" }}>
+                                  {fieldLabel("EPISODE")}
+                                  {fieldValue(episodeLabel)}
+                                </div>
+                              </>
+                            );
+                          }
+
+                          return (
+                            <>
+                              <div style={{ marginBottom: "28px" }}>
+                                {fieldLabel("QR Code Appearance")}
+                                {fieldValue(
+                                  selectedLogRow?.timestamp
+                                    ? new Date(
+                                        new Date(
+                                          selectedLogRow.timestamp,
+                                        ).getTime() - 10 * 1000,
+                                      ).toLocaleString()
+                                    : "N/A",
+                                )}
+                              </div>
+                              <div
+                                style={{
+                                  marginBottom: "28px",
+                                  display: "flex",
+                                  gap: "24px",
+                                  alignItems: "flex-start",
+                                }}
+                              >
+                                <div style={{ flex: 1, minWidth: 0 }}>
+                                  {fieldLabel("Genre")}
+                                  {fieldValue(
+                                    selectedLogRow?.genre ||
+                                      selectedLogRow?.meta?.genre ||
+                                      "N/A",
+                                  )}
+                                </div>
+                                <div style={{ flex: 1, minWidth: 0 }}>
+                                  {fieldLabel("Pauzi")}
+                                  {fieldValue(
+                                    selectedLogRow?.pauzi ||
+                                      selectedLogRow?.meta?.pauzi ||
+                                      "N/A",
+                                    {
+                                      fontWeight: "600",
+                                      color: "#2563eb",
+                                    },
+                                  )}
+                                </div>
+                              </div>
+                              <div style={{ marginBottom: "28px" }}>
+                                {fieldLabel("Program - Episode")}
+                                {fieldValue(
+                                  selectedLogRow?.program ||
+                                    "The Z Suite (s)1 (E)1",
+                                )}
+                              </div>
+                            </>
+                          );
+                        })()}
                         <div style={{ marginBottom: "28px" }}>
                           <div
                             style={{
@@ -6217,13 +6240,18 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                         .toLowerCase()
                         .replace(/[^a-z0-9]/g, "");
 
-                      // AXE 001 (tv.ipauseads.com) — Brand Destination Details; Engagement always "none"
+                      // AXE 001 (axe-landing-page) — Brand Destination Details
                       if (qrCompact === "axe001") {
-                        const meidLabel = `MEID—${qrRaw}`;
-                        const engTs =
-                          selectedLogRow?.brandDestination?.timestamp ||
-                          selectedLogRow?.convertedAt ||
-                          null;
+                        const dest = selectedLogRow?.brandDestination || null;
+                        const engRaw = String(dest?.engagementType || "").trim();
+                        const engLabel =
+                          !engRaw || /^none$/i.test(engRaw)
+                            ? "None"
+                            : engRaw;
+                        const engTs = dest?.timestamp || null;
+                        const engaged = !!(dest?.verified || selectedLogRow?.conversion);
+                        const meid =
+                          dest?.destinationId || "MEID-AXE-001";
                         return (
                           <>
                             <div
@@ -6253,7 +6281,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             <div
                               style={{
                                 display: "grid",
-                                gridTemplateColumns: "1.4fr 1.1fr 1.3fr auto",
+                                gridTemplateColumns: "1.4fr 1.2fr 1.3fr auto",
                                 gap: "24px",
                                 padding: "16px 8px 4px",
                                 alignItems: "start",
@@ -6272,6 +6300,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   MODULAR ENGAGEMENT ID
                                 </div>
                                 <button
+                                  type="button"
                                   style={{
                                     background: "none",
                                     border: "none",
@@ -6292,7 +6321,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                     setShowQRCodeVideoModal(true);
                                   }}
                                 >
-                                  {meidLabel}
+                                  {meid}
                                 </button>
                               </div>
                               <div>
@@ -6315,7 +6344,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                       "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                                   }}
                                 >
-                                  none
+                                  {engLabel}
                                 </div>
                               </div>
                               <div>
@@ -6338,7 +6367,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                       "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                                   }}
                                 >
-                                  {engTs
+                                  {engaged && engTs
                                     ? new Date(engTs).toLocaleString()
                                     : "None"}
                                 </div>
@@ -6362,10 +6391,23 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                     minHeight: "20px",
                                   }}
                                 >
-                                  <CheckCircle
-                                    size={20}
-                                    style={{ color: "#1e293b" }}
-                                  />
+                                  {engaged ? (
+                                    <CheckCircle
+                                      size={20}
+                                      style={{ color: "#1e293b" }}
+                                    />
+                                  ) : (
+                                    <span
+                                      style={{
+                                        fontSize: "14px",
+                                        color: "#1e293b",
+                                        fontFamily:
+                                          "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                      }}
+                                    >
+                                      None
+                                    </span>
+                                  )}
                                 </div>
                               </div>
                             </div>
