@@ -6216,6 +6216,163 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       const qrCompact = qrRaw
                         .toLowerCase()
                         .replace(/[^a-z0-9]/g, "");
+
+                      // AXE 001 (tv.ipauseads.com) — Brand Destination Details; Engagement always "none"
+                      if (qrCompact === "axe001") {
+                        const meidLabel = `MEID—${qrRaw}`;
+                        const engTs =
+                          selectedLogRow?.brandDestination?.timestamp ||
+                          selectedLogRow?.convertedAt ||
+                          null;
+                        return (
+                          <>
+                            <div
+                              style={{
+                                height: "5px",
+                                width: "100%",
+                                backgroundColor: "#f5b323",
+                                flexShrink: 0,
+                                marginTop: "8px",
+                              }}
+                            />
+                            <div
+                              style={{
+                                marginTop: "0",
+                                backgroundColor: "#e8eaed",
+                                padding: "10px 16px",
+                                textAlign: "center",
+                                fontSize: "15px",
+                                fontWeight: "700",
+                                color: "#0f172a",
+                                fontFamily:
+                                  "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                              }}
+                            >
+                              Brand Destination Details
+                            </div>
+                            <div
+                              style={{
+                                display: "grid",
+                                gridTemplateColumns: "1.4fr 1.1fr 1.3fr auto",
+                                gap: "24px",
+                                padding: "16px 8px 4px",
+                                alignItems: "start",
+                              }}
+                            >
+                              <div>
+                                <div
+                                  style={{
+                                    fontSize: "12px",
+                                    fontWeight: "bold",
+                                    color: "#1e293b",
+                                    textTransform: "uppercase",
+                                    marginBottom: "6px",
+                                  }}
+                                >
+                                  MODULAR ENGAGEMENT ID
+                                </div>
+                                <button
+                                  style={{
+                                    background: "none",
+                                    border: "none",
+                                    padding: 0,
+                                    font: "inherit",
+                                    cursor: "pointer",
+                                    color: "#2563eb",
+                                    textDecoration: "underline",
+                                    fontWeight: "600",
+                                    fontSize: "14px",
+                                    fontFamily:
+                                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    textAlign: "left",
+                                  }}
+                                  onClick={() => {
+                                    setModalVideoSrc(resolveQrVideoSrc(qrRaw));
+                                    setSelectedQRCodeId(qrRaw);
+                                    setShowQRCodeVideoModal(true);
+                                  }}
+                                >
+                                  {meidLabel}
+                                </button>
+                              </div>
+                              <div>
+                                <div
+                                  style={{
+                                    fontSize: "12px",
+                                    fontWeight: "bold",
+                                    color: "#1e293b",
+                                    textTransform: "uppercase",
+                                    marginBottom: "6px",
+                                  }}
+                                >
+                                  ENGAGEMENT
+                                </div>
+                                <div
+                                  style={{
+                                    fontSize: "14px",
+                                    color: "#1e293b",
+                                    fontFamily:
+                                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  }}
+                                >
+                                  none
+                                </div>
+                              </div>
+                              <div>
+                                <div
+                                  style={{
+                                    fontSize: "12px",
+                                    fontWeight: "bold",
+                                    color: "#1e293b",
+                                    textTransform: "uppercase",
+                                    marginBottom: "6px",
+                                  }}
+                                >
+                                  ENGAGEMENT TIMESTAMP
+                                </div>
+                                <div
+                                  style={{
+                                    fontSize: "14px",
+                                    color: "#1e293b",
+                                    fontFamily:
+                                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                  }}
+                                >
+                                  {engTs
+                                    ? new Date(engTs).toLocaleString()
+                                    : "None"}
+                                </div>
+                              </div>
+                              <div>
+                                <div
+                                  style={{
+                                    fontSize: "12px",
+                                    fontWeight: "bold",
+                                    color: "#1e293b",
+                                    textTransform: "uppercase",
+                                    marginBottom: "6px",
+                                  }}
+                                >
+                                  VERIFIED
+                                </div>
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    minHeight: "20px",
+                                  }}
+                                >
+                                  <CheckCircle
+                                    size={20}
+                                    style={{ color: "#1e293b" }}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </>
+                        );
+                      }
+
                       // Brand Destination Engagement — Wingstop 002 + Oreo 002 + Axe 002
                       const brandDestDefaults = {
                         wingstop002: {
