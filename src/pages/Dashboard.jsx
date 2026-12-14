@@ -5539,6 +5539,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           (qr.includes("pauzi") &&
                             (qr.includes("starbucks") ||
                               qr.includes("pringles"))) ||
+                          qr.includes("axe001") ||
                           qr.includes("axe002") ||
                           qr.includes("oreo002") ||
                           qr.includes("wingstop002");
@@ -5807,23 +5808,20 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           );
 
                           if (isAxeLandingQr) {
+                            // AXE 001 (axe001.netlify.app) — match Fox College Basketball details
                             return (
                               <>
                                 <div style={{ marginBottom: "28px" }}>
                                   {fieldLabel("PROGRAM")}
-                                  {fieldValue(programOnly)}
+                                  {fieldValue("NCAA Men's Basketball")}
                                 </div>
                                 <div style={{ marginBottom: "28px" }}>
                                   {fieldLabel("GENRE")}
-                                  {fieldValue(
-                                    selectedLogRow?.genre ||
-                                      selectedLogRow?.meta?.genre ||
-                                      "N/A",
-                                  )}
+                                  {fieldValue("Sports College Basketball")}
                                 </div>
                                 <div style={{ marginBottom: "28px" }}>
                                   {fieldLabel("EPISODE")}
-                                  {fieldValue(episodeLabel)}
+                                  {fieldValue("Pitt vs. DePaul")}
                                 </div>
                               </>
                             );
