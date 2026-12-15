@@ -3486,3 +3486,156 @@ body {
 Previously contained: .pause-opportunities-table-new, .publisher-col-header, .number-col, .publisher-col-cell,
 .publisher-icon-box, .publisher-name, .cell-input-new and media queries
 */
+
+/* Verification Performance Details — stay inside overlay (top:78px), scale to screen */
+.modal-overlay.vpd-overlay {
+  top: 78px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 8px !important;
+  box-sizing: border-box;
+}
+.vpd-modal.modal-large {
+  width: min(980px, 92vw) !important;
+  max-width: 980px !important;
+  max-height: 100% !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: row !important;
+  overflow: hidden !important;
+  align-self: center;
+}
+.vpd-modal .vpd-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+}
+.vpd-modal .vpd-sidebar {
+  width: clamp(180px, 20vw, 240px) !important;
+  flex: 0 0 clamp(180px, 20vw, 240px);
+  align-self: stretch;
+  min-height: 0 !important;
+  max-height: 100%;
+  overflow: hidden !important;
+}
+.vpd-modal .vpd-header-stack {
+  height: auto !important;
+  flex-shrink: 0;
+}
+.vpd-modal .vpd-header-bar {
+  height: clamp(26px, 3.2vh, 34px) !important;
+}
+.vpd-modal .vpd-title {
+  font-size: clamp(15px, 1.9vh, 17px) !important;
+}
+.vpd-modal .vpd-publisher-bar {
+  height: clamp(32px, 4.4vh, 42px) !important;
+  padding: 0 clamp(8px, 1vw, 14px) !important;
+  gap: clamp(6px, 0.8vw, 10px) !important;
+}
+.vpd-modal .vpd-publisher-bar img {
+  height: clamp(18px, 2.4vh, 24px) !important;
+}
+.vpd-modal .vpd-publisher-copy {
+  font-size: clamp(9px, 1.15vh, 11px) !important;
+  line-height: 1.2 !important;
+}
+.vpd-modal .vpd-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin;
+}
+.vpd-modal .vpd-body::-webkit-scrollbar {
+  width: 6px;
+  display: block;
+}
+.vpd-modal .vpd-body::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.25);
+  border-radius: 4px;
+}
+.vpd-modal .vpd-pad {
+  padding: clamp(6px, 1vh, 10px) clamp(10px, 1.4vw, 16px) clamp(6px, 1vh, 10px) !important;
+}
+.vpd-modal .vpd-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr 1fr auto !important;
+  gap: clamp(14px, 1.8vw, 24px) !important;
+  align-items: start !important;
+}
+.vpd-modal .vpd-grid > .vpd-col,
+.vpd-modal .vpd-grid > div {
+  display: block !important;
+  min-width: 0;
+}
+/* Field spacing between stacked fields */
+.vpd-modal .vpd-grid > .vpd-col > div,
+.vpd-modal .vpd-grid > div > div {
+  margin-bottom: clamp(10px, 1.4vh, 16px) !important;
+}
+.vpd-modal .vpd-grid > .vpd-col > div:last-child,
+.vpd-modal .vpd-grid > div > div:last-child {
+  margin-bottom: 0 !important;
+}
+/* Slightly larger field headings/labels */
+.vpd-modal .vpd-grid > .vpd-col > div > div:first-child,
+.vpd-modal .vpd-grid > div > div > div:first-child,
+.vpd-modal .vpd-brand-grid > div > div:first-child {
+  font-size: clamp(11px, 1.35vh, 12.5px) !important;
+  margin-bottom: clamp(3px, 0.45vh, 5px) !important;
+  line-height: 1.2 !important;
+}
+.vpd-modal .vpd-pad div[style*="margin-bottom: 6px"] {
+  margin-bottom: clamp(3px, 0.45vh, 5px) !important;
+}
+.vpd-modal .vpd-grid > .vpd-col > div > div:last-child,
+.vpd-modal .vpd-grid > div > div > div:last-child,
+.vpd-modal .vpd-grid > .vpd-col > div > button,
+.vpd-modal .vpd-grid > div > div > button,
+.vpd-modal .vpd-brand-grid > div > div:last-child,
+.vpd-modal .vpd-brand-grid > div > button {
+  font-size: clamp(12px, 1.4vh, 13.5px) !important;
+  line-height: 1.25 !important;
+}
+.vpd-modal .vpd-grid svg,
+.vpd-modal .vpd-brand-grid svg {
+  width: clamp(16px, 1.9vh, 18px) !important;
+  height: clamp(16px, 1.9vh, 18px) !important;
+}
+.vpd-modal .vpd-brand-title {
+  padding: clamp(6px, 0.9vh, 9px) clamp(8px, 1vw, 12px) !important;
+  font-size: clamp(13px, 1.6vh, 15px) !important;
+}
+.vpd-modal .vpd-brand-grid {
+  /* Match top verification columns exactly */
+  gap: clamp(14px, 1.8vw, 24px) !important;
+  grid-template-columns: 1fr 1fr 1fr auto !important;
+  padding: clamp(6px, 0.9vh, 10px) 0 clamp(2px, 0.4vh, 4px) !important;
+  align-items: start !important;
+}
+.vpd-modal .vpd-sidebar-header {
+  height: clamp(72px, 10vh, 100px) !important;
+}
+.vpd-modal .vpd-sidebar-logo {
+  height: clamp(40px, 6vh, 56px) !important;
+}
+.vpd-modal .vpd-sidebar-logo img {
+  height: clamp(36px, 5.5vh, 52px) !important;
+}
+.vpd-modal .vpd-sidebar-title {
+  height: clamp(28px, 3.6vh, 36px) !important;
+  font-size: clamp(12px, 1.5vh, 14px) !important;
+}
+.vpd-modal .vpd-sidebar-controls {
+  padding: clamp(10px, 1.4vh, 16px) clamp(12px, 1.2vw, 18px) !important;
+}

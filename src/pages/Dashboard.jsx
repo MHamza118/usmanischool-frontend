@@ -5428,33 +5428,37 @@ const renderExecutiveSummaryContent = (opts = {}) => {
 
         {showVerifiedModal && (
           <div
-            className="modal-overlay"
+            className="modal-overlay vpd-overlay"
             onClick={() => setShowVerifiedModal(false)}
-            style={{ padding: "10px", zIndex: 3000 }}
+            style={{ padding: "8px", zIndex: 3000 }}
           >
             <div
-              className="modal-large"
+              className="modal-large vpd-modal"
               onClick={(e) => e.stopPropagation()}
               style={{
-                maxWidth: "1200px",
-                width: "95vw",
+                maxWidth: "980px",
+                width: "min(980px, 92vw)",
                 display: "flex",
                 height: "auto",
-                maxHeight: "80vh",
+                maxHeight: "100%",
+                overflow: "hidden",
               }}
             >
               {/* Main Content */}
               <div
-                style={{ flex: 1, display: "flex", flexDirection: "column" }}
+                className="vpd-main"
+                style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0, minWidth: 0 }}
               >
-                <header className="modal-header-simple" style={{ padding: 0, borderBottom: "none", margin: 0, display: "flex", flexDirection: "column", alignItems: "stretch" }}>
-                  <div style={{ width: "100%", height: "124px", display: "flex", flexDirection: "column", boxSizing: "border-box" }}>
+                <header className="modal-header-simple" style={{ padding: 0, borderBottom: "none", margin: 0, display: "flex", flexDirection: "column", alignItems: "stretch", flexShrink: 0 }}>
+                  <div className="vpd-header-stack" style={{ width: "100%", height: "124px", display: "flex", flexDirection: "column", boxSizing: "border-box" }}>
                     <div
+                      className="vpd-header-bar"
                       style={{
                         height: "36px",
                         width: "100%",
                         position: "relative",
                         overflow: "hidden",
+                        flexShrink: 0,
                       }}
                     >
                       <video
@@ -5506,19 +5510,22 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       </button>
                     </div>
                     <div
+                      className="vpd-header-bar"
                       style={{
                         height: "36px",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
                         backgroundColor: "#e8eaed",
+                        flexShrink: 0,
                       }}
                     >
-                      <div style={{ fontSize: "18px", fontWeight: "700", color: "#0f172a" }}>
+                      <div className="vpd-title" style={{ fontSize: "18px", fontWeight: "700", color: "#0f172a" }}>
                         Verification Performance Details
                       </div>
                     </div>
                     <div
+                      className="vpd-publisher-bar"
                       style={{
                         height: "52px",
                         display: "flex",
@@ -5526,6 +5533,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                         gap: "12px",
                         padding: "0 16px",
                         backgroundColor: "#ffffff",
+                        flexShrink: 0,
                       }}
                     >
                       {(() => {
@@ -5560,6 +5568,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                         );
                       })()}
                       <div
+                        className="vpd-publisher-copy"
                         style={{
                           flex: 1,
                           textAlign: "center",
@@ -5578,7 +5587,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                   </div>
                     <div
                       style={{
-                        height: "5px",
+                        height: "4px",
                         width: "100%",
                         backgroundColor: "#f5b323",
                         flexShrink: 0,
@@ -5586,25 +5595,26 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                     />
                 </header>
                 <div
-                  className="modal-body"
+                  className="modal-body vpd-body"
                   style={{
                     flex: 1,
                     overflowY: "auto",
                     padding: "0px",
-                    maxHeight: "calc(80vh - 120px)",
+                    minHeight: 0,
                   }}
                 >
-                  <div style={{ padding: "14px 20px 16px 20px" }}>
+                  <div className="vpd-pad" style={{ padding: "14px 20px 16px 20px" }}>
                     <div
+                      className="vpd-grid"
                       style={{
                         display: "grid",
                         gridTemplateColumns: "1fr 1fr 1fr auto",
-                        gap: "40px",
+                        gap: "24px",
                       }}
                     >
                       {/* Column 1 */}
                       <div>
-                        <div style={{ marginBottom: "28px" }}>
+                        <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                           <div
                             style={{
                               fontSize: "12px",
@@ -5628,7 +5638,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             {selectedLogRow?.date || "N/A"}
                           </div>
                         </div>
-                        <div style={{ marginBottom: "28px" }}>
+                        <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                           <div
                             style={{
                               fontSize: "12px",
@@ -5652,7 +5662,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             {selectedLogRow?.time || "N/A"}
                           </div>
                         </div>
-                        <div style={{ marginBottom: "28px" }}>
+                        <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                           <div
                             style={{
                               fontSize: "12px",
@@ -5676,7 +5686,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             {getDeviceCategory(selectedLogRow)}
                           </div>
                         </div>
-                        <div style={{ marginBottom: "28px" }}>
+                        <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                           <div
                             style={{
                               fontSize: "12px",
@@ -5700,7 +5710,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             {selectedLogRow?.city || "N/A"}
                           </div>
                         </div>
-                        <div style={{ marginBottom: "28px" }}>
+                        <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                           <div
                             style={{
                               fontSize: "12px",
@@ -5727,7 +5737,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       </div>
                       {/* Column 2 */}
                       <div>
-                        <div style={{ marginBottom: "28px" }}>
+                        <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                           <div
                             style={{
                               fontSize: "12px",
@@ -5813,15 +5823,15 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             // AXE 001 (axe001.netlify.app) — match Fox College Basketball details
                             return (
                               <>
-                                <div style={{ marginBottom: "28px" }}>
+                                <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                                   {fieldLabel("PROGRAM")}
                                   {fieldValue("NCAA Men's Basketball")}
                                 </div>
-                                <div style={{ marginBottom: "28px" }}>
+                                <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                                   {fieldLabel("GENRE")}
                                   {fieldValue("Sports College Basketball")}
                                 </div>
-                                <div style={{ marginBottom: "28px" }}>
+                                <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                                   {fieldLabel("EPISODE")}
                                   {fieldValue("Pitt vs. DePaul")}
                                 </div>
@@ -5831,7 +5841,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
 
                           return (
                             <>
-                              <div style={{ marginBottom: "28px" }}>
+                              <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                                 {fieldLabel("QR Code Appearance")}
                                 {fieldValue(
                                   selectedLogRow?.timestamp
@@ -5845,7 +5855,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               </div>
                               <div
                                 style={{
-                                  marginBottom: "28px",
+                                  marginBottom: "clamp(6px, 1vh, 12px)",
                                   display: "flex",
                                   gap: "24px",
                                   alignItems: "flex-start",
@@ -5872,7 +5882,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   )}
                                 </div>
                               </div>
-                              <div style={{ marginBottom: "28px" }}>
+                              <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                                 {fieldLabel("Program - Episode")}
                                 {fieldValue(
                                   selectedLogRow?.program ||
@@ -5882,7 +5892,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </>
                           );
                         })()}
-                        <div style={{ marginBottom: "28px" }}>
+                        <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                           <div
                             style={{
                               fontSize: "12px",
@@ -5932,7 +5942,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       </div>
                       {/* Column 3 */}
                       <div>
-                        <div style={{ marginBottom: "28px" }}>
+                        <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                           <div
                             style={{
                               fontSize: "12px",
@@ -5960,7 +5970,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               : "N/A"}
                           </div>
                         </div>
-                        <div style={{ marginBottom: "28px" }}>
+                        <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                           <div
                             style={{
                               fontSize: "12px",
@@ -5990,7 +6000,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               : "Not Detected"}
                           </div>
                         </div>
-                        <div style={{ marginBottom: "28px" }}>
+                        <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                           <div
                             style={{
                               fontSize: "12px",
@@ -6020,7 +6030,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               : "None"}
                           </div>
                         </div>
-                        <div style={{ marginBottom: "28px" }}>
+                        <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                           <div
                             style={{
                               fontSize: "12px",
@@ -6051,7 +6061,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             }
                           </div>
                         </div>
-                        <div style={{ marginBottom: "28px" }}>
+                        <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                           <div
                             style={{
                               fontSize: "12px",
@@ -6084,7 +6094,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       </div>
                       {/* Column 4 - Verified */}
                       <div>
-                        <div style={{ marginBottom: "28px" }}>
+                        <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                           <div
                             style={{
                               fontSize: "12px",
@@ -6109,7 +6119,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             />
                           </div>
                         </div>
-                        <div style={{ marginBottom: "28px" }}>
+                        <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                           <div
                             style={{
                               fontSize: "12px",
@@ -6134,7 +6144,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             />
                           </div>
                         </div>
-                        <div style={{ marginBottom: "28px" }}>
+                        <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                           <div
                             style={{
                               fontSize: "12px",
@@ -6168,7 +6178,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             )}
                           </div>
                         </div>
-                        <div style={{ marginBottom: "28px" }}>
+                        <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                           <div
                             style={{
                               fontSize: "12px",
@@ -6293,6 +6303,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               }}
                             />
                             <div
+                              className="vpd-brand-title"
                               style={{
                                 marginTop: "0",
                                 backgroundColor: "#e8eaed",
@@ -6308,11 +6319,12 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               Brand Destination Details
                             </div>
                             <div
+                              className="vpd-brand-grid"
                               style={{
                                 display: "grid",
-                                gridTemplateColumns: "1.4fr 1.2fr 1.3fr auto",
+                                gridTemplateColumns: "1fr 1fr 1fr auto",
                                 gap: "24px",
-                                padding: "16px 8px 4px",
+                                padding: "16px 0 4px",
                                 alignItems: "start",
                               }}
                             >
@@ -6514,6 +6526,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             }}
                           />
                           <div
+                            className="vpd-brand-title"
                             style={{
                               marginTop: "0",
                               backgroundColor: "#e8eaed",
@@ -6529,11 +6542,12 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             Brand Destination Engagement
                           </div>
                           <div
+                            className="vpd-brand-grid"
                             style={{
                               display: "grid",
-                              gridTemplateColumns: "1.2fr 1.4fr 1.2fr auto",
+                              gridTemplateColumns: "1fr 1fr 1fr auto",
                               gap: "24px",
-                              padding: "16px 8px 4px",
+                              padding: "16px 0 4px",
                               alignItems: "start",
                             }}
                           >
@@ -6662,6 +6676,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
 
               {/* Right Sidebar - Report Builder */}
               <div
+                className="vpd-sidebar"
                 style={{
                   width: "280px",
                   backgroundColor: "#112c4e",
@@ -6672,8 +6687,9 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                   alignItems: "stretch",
                   justifyContent: "flex-start",
                   position: "relative",
-                  minHeight: "100%",
+                  minHeight: 0,
                   overflow: "hidden",
+                  flexShrink: 0,
                 }}
               >
                 <video
@@ -6708,17 +6724,23 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                     flexDirection: "column",
                     position: "relative",
                     zIndex: 2,
+                    minHeight: 0,
+                    height: "100%",
+                    overflow: "hidden",
                   }}
                 >
                   <div
+                    className="vpd-sidebar-header"
                     style={{
                       height: "124px",
                       display: "flex",
                       flexDirection: "column",
                       boxSizing: "border-box",
+                      flexShrink: 0,
                     }}
                   >
                   <div
+                    className="vpd-sidebar-logo"
                     style={{
                       height: "72px",
                       padding: 0,
@@ -6738,6 +6760,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                   </div>
 
                   <div
+                    className="vpd-sidebar-title"
                     style={{
                       height: "52px",
                       display: "flex",
@@ -6761,7 +6784,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                   </div>
                   <div
                     style={{
-                      height: "5px",
+                      height: "4px",
                       width: "100%",
                       backgroundColor: "#f5b323",
                       flexShrink: 0,
@@ -6770,6 +6793,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
 
                   {/* Counter Section */}
                   <div
+                    className="vpd-sidebar-controls"
                     style={{
                       padding: "24px 20px 20px 20px",
                       backgroundColor: "transparent",
@@ -6777,6 +6801,9 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       flexDirection: "column",
                       position: "relative",
                       zIndex: 3,
+                      flex: 1,
+                      minHeight: 0,
+                      overflow: "auto",
                     }}
                   >
                     <div
