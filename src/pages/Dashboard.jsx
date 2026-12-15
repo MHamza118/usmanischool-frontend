@@ -1666,7 +1666,9 @@ function Dashboard() {
         String(fresh.brandDestination?.timestamp || "") ===
           String(prev.brandDestination?.timestamp || "") &&
         String(fresh.brandDestination?.engagementType || "") ===
-          String(prev.brandDestination?.engagementType || "")
+          String(prev.brandDestination?.engagementType || "") &&
+        JSON.stringify(fresh.brandDestination?.engagements || []) ===
+          JSON.stringify(prev.brandDestination?.engagements || [])
       ) {
         return prev;
       }
@@ -6241,15 +6243,44 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       // AXE 001 (axe-landing-page) — Brand Destination Details
                       if (qrCompact === "axe001") {
                         const dest = selectedLogRow?.brandDestination || null;
-                        const engRaw = String(dest?.engagementType || "").trim();
-                        const engLabel =
-                          !engRaw || /^none$/i.test(engRaw)
-                            ? "None"
-                            : engRaw;
-                        const engTs = dest?.timestamp || null;
-                        const engaged = !!(dest?.verified || selectedLogRow?.conversion);
                         const meid =
                           dest?.destinationId || "MEID-AXE-001";
+                        // Prefer accumulated engagements[]; fall back to legacy single type
+                        let engRows = Array.isArray(dest?.engagements)
+                          ? dest.engagements
+                              .filter(
+                                (e) =>
+                                  e &&
+                                  String(e.type || "").trim() &&
+                                  !/^none$/i.test(String(e.type).trim()),
+                              )
+                              .map((e) => ({
+                                type: String(e.type).trim(),
+                                timestamp: e.timestamp || dest?.timestamp || null,
+                              }))
+                          : [];
+                        if (engRows.length === 0) {
+                          const engRaw = String(
+                            dest?.engagementType || "",
+                          ).trim();
+                          if (engRaw && !/^none$/i.test(engRaw)) {
+                            // Support "A | B" joined string from backend
+                            engRows = engRaw
+                              .split(/\s*\|\s*/)
+                              .map((t) => t.trim())
+                              .filter(Boolean)
+                              .map((type) => ({
+                                type,
+                                timestamp: dest?.timestamp || null,
+                              }));
+                          }
+                        }
+                        const engaged = engRows.length > 0;
+                        const engTs =
+                          dest?.timestamp ||
+                          (engRows[engRows.length - 1] &&
+                            engRows[engRows.length - 1].timestamp) ||
+                          null;
                         return (
                           <>
                             <div
@@ -6340,9 +6371,15 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                     color: "#1e293b",
                                     fontFamily:
                                       "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                                    lineHeight: 1.45,
+                                    background: "transparent",
                                   }}
                                 >
-                                  {engLabel}
+                                  {engaged
+                                    ? engRows.map((row) => (
+                                        <div key={row.type}>{row.type}</div>
+                                      ))
+                                    : "None"}
                                 </div>
                               </div>
                               <div>
