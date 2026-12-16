@@ -6283,97 +6283,142 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       const qrCompact = qrRaw
                         .toLowerCase()
                         .replace(/[^a-z0-9]/g, "");
+                      const isAxe001 = qrCompact === "axe001";
+                      const dest = selectedLogRow?.brandDestination || null;
 
-                      // AXE 001 (axe-landing-page) — Brand Destination Details
-                      if (qrCompact === "axe001") {
-                        const dest = selectedLogRow?.brandDestination || null;
-                        const meid =
-                          dest?.destinationId || "MEID-AXE-001";
-                        // Prefer accumulated engagements[]; fall back to legacy single type
-                        let engRows = Array.isArray(dest?.engagements)
-                          ? dest.engagements
-                              .filter(
-                                (e) =>
-                                  e &&
-                                  String(e.type || "").trim() &&
-                                  !/^none$/i.test(String(e.type).trim()),
-                              )
-                              .map((e) => ({
-                                type: String(e.type).trim(),
-                                timestamp: e.timestamp || dest?.timestamp || null,
-                              }))
-                          : [];
-                        if (engRows.length === 0) {
-                          const engRaw = String(
-                            dest?.engagementType || "",
-                          ).trim();
-                          if (engRaw && !/^none$/i.test(engRaw)) {
-                            // Support "A | B" joined string from backend
-                            engRows = engRaw
-                              .split(/\s*\|\s*/)
-                              .map((t) => t.trim())
-                              .filter(Boolean)
-                              .map((type) => ({
-                                type,
-                                timestamp: dest?.timestamp || null,
-                              }));
-                          }
+                      // Prefer accumulated engagements[]; fall back to legacy single type
+                      let engRows = Array.isArray(dest?.engagements)
+                        ? dest.engagements
+                            .filter(
+                              (e) =>
+                                e &&
+                                String(e.type || "").trim() &&
+                                !/^none$/i.test(String(e.type).trim()),
+                            )
+                            .map((e) => ({
+                              type: String(e.type).trim(),
+                              timestamp: e.timestamp || dest?.timestamp || null,
+                            }))
+                        : [];
+                      if (engRows.length === 0) {
+                        const engRaw = String(
+                          dest?.engagementType || "",
+                        ).trim();
+                        if (engRaw && !/^none$/i.test(engRaw)) {
+                          engRows = engRaw
+                            .split(/\s*\|\s*/)
+                            .map((t) => t.trim())
+                            .filter(Boolean)
+                            .map((type) => ({
+                              type,
+                              timestamp: dest?.timestamp || null,
+                            }));
                         }
-                        const engaged = engRows.length > 0;
-                        const engTs =
-                          dest?.timestamp ||
-                          (engRows[engRows.length - 1] &&
-                            engRows[engRows.length - 1].timestamp) ||
-                          null;
-                        return (
-                          <>
-                            <div
-                              style={{
-                                height: "5px",
-                                width: "100%",
-                                backgroundColor: "#f5b323",
-                                flexShrink: 0,
-                                marginTop: "8px",
-                              }}
-                            />
-                            <div
-                              className="vpd-brand-title"
-                              style={{
-                                marginTop: "0",
-                                backgroundColor: "#e8eaed",
-                                padding: "10px 16px",
-                                textAlign: "center",
-                                fontSize: "15px",
-                                fontWeight: "700",
-                                color: "#0f172a",
-                                fontFamily:
-                                  "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                              }}
-                            >
-                              Brand Destination Details
-                            </div>
-                            <div
-                              className="vpd-brand-grid"
-                              style={{
-                                display: "grid",
-                                gridTemplateColumns: "1fr 1fr 1fr auto",
-                                gap: "24px",
-                                padding: "16px 0 4px",
-                                alignItems: "start",
-                              }}
-                            >
-                              <div>
-                                <div
-                                  style={{
-                                    fontSize: "12px",
-                                    fontWeight: "bold",
-                                    color: "#1e293b",
-                                    textTransform: "uppercase",
-                                    marginBottom: "6px",
-                                  }}
-                                >
-                                  MODULAR ENGAGEMENT ID
-                                </div>
+                      }
+                      // Legacy conversion without engagementType still counts as engaged
+                      if (
+                        engRows.length === 0 &&
+                        (dest?.verified || selectedLogRow?.conversion)
+                      ) {
+                        const fallbackType =
+                          String(dest?.engagementType || "").trim() ||
+                          "Engaged";
+                        if (!/^none$/i.test(fallbackType)) {
+                          engRows = [
+                            {
+                              type: fallbackType,
+                              timestamp:
+                                dest?.timestamp ||
+                                selectedLogRow?.convertedAt ||
+                                selectedLogRow?.timestamp ||
+                                null,
+                            },
+                          ];
+                        }
+                      }
+
+                      const hasEngagementAction = engRows.length > 0;
+                      // Timestamp always shows (engagement time, else scan/pause time)
+                      const engTs =
+                        dest?.timestamp ||
+                        (engRows[engRows.length - 1] &&
+                          engRows[engRows.length - 1].timestamp) ||
+                        selectedLogRow?.convertedAt ||
+                        selectedLogRow?.timestamp ||
+                        null;
+                      // MEID / destination id always shows (not gated on engagement)
+                      const meidDefaults = {
+                        axe001: "MEID-AXE-001",
+                        wingstop002: "D-Wingstop 002",
+                        oreo002: "D-Oreo 002",
+                        axe002: "D-Axe 002",
+                      };
+                      let meid = String(
+                        dest?.destinationId ||
+                          meidDefaults[qrCompact] ||
+                          "",
+                      ).trim();
+                      if (!meid || /^none$/i.test(meid)) {
+                        const label = String(qrRaw || "").trim();
+                        meid = label ? `MEID-${label}` : "";
+                      }
+
+                      const valueStyle = {
+                        fontSize: "14px",
+                        color: "#1e293b",
+                        fontFamily:
+                          "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                      };
+                      const labelStyle = {
+                        fontSize: "12px",
+                        fontWeight: "bold",
+                        color: "#1e293b",
+                        textTransform: "uppercase",
+                        marginBottom: "6px",
+                      };
+
+                      return (
+                        <>
+                          <div
+                            style={{
+                              height: "5px",
+                              width: "100%",
+                              backgroundColor: "#f5b323",
+                              flexShrink: 0,
+                              marginTop: "8px",
+                            }}
+                          />
+                          <div
+                            className="vpd-brand-title"
+                            style={{
+                              marginTop: "0",
+                              backgroundColor: "#e8eaed",
+                              padding: "10px 16px",
+                              textAlign: "center",
+                              fontSize: "15px",
+                              fontWeight: "700",
+                              color: "#0f172a",
+                              fontFamily:
+                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            }}
+                          >
+                            Brand Destination Details
+                          </div>
+                          <div
+                            className="vpd-brand-grid"
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns: "1fr 1fr 1fr auto",
+                              gap: "24px",
+                              padding: "16px 0 4px",
+                              alignItems: "start",
+                            }}
+                          >
+                            <div>
+                              <div style={labelStyle}>
+                                MODULAR ENGAGEMENT ID
+                              </div>
+                              {isAxe001 && meid ? (
                                 <button
                                   type="button"
                                   style={{
@@ -6418,282 +6463,49 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 >
                                   {meid}
                                 </button>
-                              </div>
-                              <div>
+                              ) : (
                                 <div
                                   style={{
-                                    fontSize: "12px",
-                                    fontWeight: "bold",
-                                    color: "#1e293b",
-                                    textTransform: "uppercase",
-                                    marginBottom: "6px",
+                                    ...valueStyle,
+                                    fontWeight: "600",
+                                    color: meid ? "#2563eb" : "#1e293b",
+                                    textDecoration: meid
+                                      ? "underline"
+                                      : "none",
                                   }}
                                 >
-                                  ENGAGEMENT
+                                  {meid || "None"}
                                 </div>
-                                <div
-                                  style={{
-                                    fontSize: "14px",
-                                    color: "#1e293b",
-                                    fontFamily:
-                                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                    lineHeight: 1.45,
-                                    background: "transparent",
-                                  }}
-                                >
-                                  {engaged
-                                    ? engRows.map((row) => (
-                                        <div key={row.type}>{row.type}</div>
-                                      ))
-                                    : "None"}
-                                </div>
-                              </div>
-                              <div>
-                                <div
-                                  style={{
-                                    fontSize: "12px",
-                                    fontWeight: "bold",
-                                    color: "#1e293b",
-                                    textTransform: "uppercase",
-                                    marginBottom: "6px",
-                                  }}
-                                >
-                                  ENGAGEMENT TIMESTAMP
-                                </div>
-                                <div
-                                  style={{
-                                    fontSize: "14px",
-                                    color: "#1e293b",
-                                    fontFamily:
-                                      "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  }}
-                                >
-                                  {engaged && engTs
-                                    ? new Date(engTs).toLocaleString()
-                                    : "None"}
-                                </div>
-                              </div>
-                              <div>
-                                <div
-                                  style={{
-                                    fontSize: "12px",
-                                    fontWeight: "bold",
-                                    color: "#1e293b",
-                                    textTransform: "uppercase",
-                                    marginBottom: "6px",
-                                  }}
-                                >
-                                  VERIFIED
-                                </div>
-                                <div
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    minHeight: "20px",
-                                  }}
-                                >
-                                  {engaged ? (
-                                    <CheckCircle
-                                      size={20}
-                                      style={{ color: "#1e293b" }}
-                                    />
-                                  ) : (
-                                    <span
-                                      style={{
-                                        fontSize: "14px",
-                                        color: "#1e293b",
-                                        fontFamily:
-                                          "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                      }}
-                                    >
-                                      None
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          </>
-                        );
-                      }
-
-                      // Brand Destination Engagement — Wingstop 002 + Oreo 002 + Axe 002
-                      const brandDestDefaults = {
-                        wingstop002: {
-                          destId: "D-Wingstop 002",
-                          destUrl: "https://ipauseads.com/wingstop",
-                          engType: "Buy 1 Get 1 Free",
-                        },
-                        oreo002: {
-                          destId: "D-Oreo 002",
-                          destUrl: "https://ipauseads.com/oreo",
-                          engType: "Buy 1 Get 1 Free",
-                        },
-                        axe002: {
-                          destId: "D-Axe 002",
-                          destUrl: "https://ipauseads.com/axe002",
-                          engType: "Join Now for Free Coupons",
-                        },
-                      };
-                      if (!brandDestDefaults[qrCompact]) return null;
-
-                      // Only THIS scan's engagement — join/coupon sets brandDestination (+ conversion)
-                      const dest = selectedLogRow?.brandDestination || null;
-                      const engaged = !!(
-                        dest?.verified || selectedLogRow?.conversion
-                      );
-                      const engTs = engaged
-                        ? dest?.timestamp ||
-                          selectedLogRow?.convertedAt ||
-                          selectedLogRow?.timestamp ||
-                          null
-                        : null;
-                      const destId = brandDestDefaults[qrCompact].destId;
-                      const destUrl = brandDestDefaults[qrCompact].destUrl;
-                      const engType = brandDestDefaults[qrCompact].engType;
-                      // No engagement: Pending for 30 min after scan, then expired label
-                      const scanMs = selectedLogRow?.timestamp
-                        ? new Date(selectedLogRow.timestamp).getTime()
-                        : NaN;
-                      const pendingExpired =
-                        !engaged &&
-                        Number.isFinite(scanMs) &&
-                        Date.now() - scanMs >= 30 * 60 * 1000;
-                      const expiredLabel =
-                        qrCompact === "wingstop002"
-                          ? "Not Joined"
-                          : "Not Downloaded";
-                      const verifiedLabel = engaged
-                        ? null
-                        : pendingExpired
-                          ? expiredLabel
-                          : "Pending";
-
-                      return (
-                        <>
-                          <div
-                            style={{
-                              height: "5px",
-                              width: "100%",
-                              backgroundColor: "#f5b323",
-                              flexShrink: 0,
-                              marginTop: "8px",
-                            }}
-                          />
-                          <div
-                            className="vpd-brand-title"
-                            style={{
-                              marginTop: "0",
-                              backgroundColor: "#e8eaed",
-                              padding: "10px 16px",
-                              textAlign: "center",
-                              fontSize: "15px",
-                              fontWeight: "700",
-                              color: "#0f172a",
-                              fontFamily:
-                                "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            }}
-                          >
-                            Brand Destination Engagement
-                          </div>
-                          <div
-                            className="vpd-brand-grid"
-                            style={{
-                              display: "grid",
-                              gridTemplateColumns: "1fr 1fr 1fr auto",
-                              gap: "24px",
-                              padding: "16px 0 4px",
-                              alignItems: "start",
-                            }}
-                          >
-                            <div>
-                              <div
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: "bold",
-                                  color: "#1e293b",
-                                  textTransform: "uppercase",
-                                  marginBottom: "6px",
-                                }}
-                              >
-                                ENGAGEMENT TYPE
-                              </div>
-                              <div
-                                style={{
-                                  fontSize: "14px",
-                                  color: "#1e293b",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                }}
-                              >
-                                {engType}
-                              </div>
+                              )}
                             </div>
                             <div>
+                              <div style={labelStyle}>ENGAGEMENT</div>
                               <div
                                 style={{
-                                  fontSize: "12px",
-                                  fontWeight: "bold",
-                                  color: "#1e293b",
-                                  textTransform: "uppercase",
-                                  marginBottom: "6px",
+                                  ...valueStyle,
+                                  lineHeight: 1.45,
+                                  background: "transparent",
                                 }}
                               >
-                                TIMESTAMP
-                              </div>
-                              <div
-                                style={{
-                                  fontSize: "14px",
-                                  color: "#1e293b",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                }}
-                              >
-                                {engaged && engTs
-                                  ? new Date(engTs).toLocaleString()
+                                {hasEngagementAction
+                                  ? engRows.map((row) => (
+                                      <div key={row.type}>{row.type}</div>
+                                    ))
                                   : "None"}
                               </div>
                             </div>
                             <div>
-                              <div
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: "bold",
-                                  color: "#1e293b",
-                                  textTransform: "uppercase",
-                                  marginBottom: "6px",
-                                }}
-                              >
-                                DESTINATION ID
+                              <div style={labelStyle}>
+                                ENGAGEMENT TIMESTAMP
                               </div>
-                              <a
-                                href={destUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={{
-                                  fontSize: "14px",
-                                  fontWeight: "600",
-                                  color: "#2563eb",
-                                  fontFamily:
-                                    "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                  textDecoration: "underline",
-                                  cursor: "pointer",
-                                }}
-                              >
-                                {destId}
-                              </a>
+                              <div style={valueStyle}>
+                                {engTs
+                                  ? new Date(engTs).toLocaleString()
+                                  : "N/A"}
+                              </div>
                             </div>
                             <div>
-                              <div
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: "bold",
-                                  color: "#1e293b",
-                                  textTransform: "uppercase",
-                                  marginBottom: "6px",
-                                }}
-                              >
-                                VERIFIED
-                              </div>
+                              <div style={labelStyle}>VERIFIED</div>
                               <div
                                 style={{
                                   display: "flex",
@@ -6701,23 +6513,10 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   minHeight: "20px",
                                 }}
                               >
-                                {engaged ? (
-                                  <CheckCircle
-                                    size={20}
-                                    style={{ color: "#1e293b" }}
-                                  />
-                                ) : (
-                                  <span
-                                    style={{
-                                      fontSize: "14px",
-                                      color: "#1e293b",
-                                      fontFamily:
-                                        "'Aptos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                                    }}
-                                  >
-                                    {verifiedLabel}
-                                  </span>
-                                )}
+                                <CheckCircle
+                                  size={20}
+                                  style={{ color: "#1e293b" }}
+                                />
                               </div>
                             </div>
                           </div>
