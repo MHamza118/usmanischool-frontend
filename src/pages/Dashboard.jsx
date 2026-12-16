@@ -5392,15 +5392,28 @@ const renderExecutiveSummaryContent = (opts = {}) => {
           <div
             className="modal-overlay"
             onClick={() => setShowQRCodeVideoModal(false)}
-            style={{ zIndex: 3000 }}
+            style={{ padding: "10px", zIndex: 3000 }}
           >
             <div
-              className="modal-medium"
+              className="modal-large"
               onClick={(e) => e.stopPropagation()}
-              style={{ maxWidth: "800px", width: "90%" }}
+              style={{
+                maxWidth: "1200px",
+                width: "95vw",
+                display: "flex",
+                flexDirection: "column",
+                height: "auto",
+                maxHeight: "80vh",
+                backgroundColor: "#ffffff",
+                overflow: "hidden",
+              }}
             >
               <header className="modal-header">
-                <h2>QR Code Engagement Video</h2>
+                <h2>
+                  {selectedLogRow?.pauzi ||
+                    selectedLogRow?.meta?.pauzi ||
+                    "QR Code Engagement Video"}
+                </h2>
                 <button
                   className="close-btn"
                   onClick={() => setShowQRCodeVideoModal(false)}
@@ -5411,20 +5424,33 @@ const renderExecutiveSummaryContent = (opts = {}) => {
               <div
                 className="modal-body"
                 style={{
+                  flex: 1,
                   padding: 0,
-                  backgroundColor: "black",
+                  backgroundColor: "#112c4e",
                   display: "flex",
                   justifyContent: "center",
+                  alignItems: "center",
+                  minHeight: 0,
+                  overflow: "hidden",
                 }}
               >
                 <video
                   controls
                   autoPlay
-                  style={{ maxWidth: "100%", maxHeight: "70vh" }}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    maxHeight: "calc(80vh - 72px)",
+                    objectFit: "contain",
+                    display: "block",
+                  }}
                   key={selectedQRCodeId || modalVideoSrc || "qr-video"}
                 >
                   <source
-                    src={resolveQrVideoSrc(selectedQRCodeId || "")}
+                    src={
+                      modalVideoSrc ||
+                      resolveQrVideoSrc(selectedQRCodeId || "")
+                    }
                     type="video/mp4"
                   />
                 </video>
