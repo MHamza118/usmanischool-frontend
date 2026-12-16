@@ -10,6 +10,10 @@ import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import { getDeviceCategory } from "../utils/pauseDevice";
 import { resolveQrVideoSrc } from "../utils/qrVideoSrc";
+import {
+  resolveAxeGenrePhoneSrc,
+  axeGenrePhoneLabel,
+} from "../utils/axeGenrePhoneSrc";
 import ConversionsMainTable from "../components/Conversions/ConversionsMainTable";
 import GuideAndInsights from "./GuideAndInsights/GuideAndInsights";
 import "./SpotlightDashboard.css";
@@ -1034,6 +1038,9 @@ function Dashboard() {
   const [showInvalidTrafficModal, setShowInvalidTrafficModal] = useState(false);
   const [showLogsModal, setShowLogsModal] = useState(false);
   const [selectedLogRow, setSelectedLogRow] = useState(null);
+  const [showAxeGenrePhoneModal, setShowAxeGenrePhoneModal] = useState(false);
+  const [axeGenrePhoneSrc, setAxeGenrePhoneSrc] = useState(null);
+  const [axeGenrePhoneTitle, setAxeGenrePhoneTitle] = useState("");
 
   // Use context for queuedItems and video modal
   const {
@@ -5426,6 +5433,51 @@ const renderExecutiveSummaryContent = (opts = {}) => {
           </div>
         )}
 
+        {showAxeGenrePhoneModal && axeGenrePhoneSrc && (
+          <div
+            className="modal-overlay"
+            onClick={() => setShowAxeGenrePhoneModal(false)}
+            style={{ zIndex: 3100 }}
+          >
+            <div
+              className="modal-medium"
+              onClick={(e) => e.stopPropagation()}
+              style={{ maxWidth: "420px", width: "92%" }}
+            >
+              <header className="modal-header">
+                <h2>{axeGenrePhoneTitle || "Genre Phone"}</h2>
+                <button
+                  className="close-btn"
+                  onClick={() => setShowAxeGenrePhoneModal(false)}
+                >
+                  ✕
+                </button>
+              </header>
+              <div
+                className="modal-body"
+                style={{
+                  padding: "12px",
+                  backgroundColor: "#0f172a",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              >
+                <img
+                  src={axeGenrePhoneSrc}
+                  alt={axeGenrePhoneTitle || "Axe genre phone"}
+                  style={{
+                    maxWidth: "100%",
+                    maxHeight: "75vh",
+                    objectFit: "contain",
+                    borderRadius: "12px",
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
         {showVerifiedModal && (
           <div
             className="modal-overlay vpd-overlay"
@@ -6357,9 +6409,29 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                     textAlign: "left",
                                   }}
                                   onClick={() => {
-                                    setModalVideoSrc(resolveQrVideoSrc(qrRaw));
-                                    setSelectedQRCodeId(qrRaw);
-                                    setShowQRCodeVideoModal(true);
+                                    const pauzi =
+                                      selectedLogRow?.pauzi ||
+                                      selectedLogRow?.meta?.pauzi ||
+                                      null;
+                                    const genre =
+                                      selectedLogRow?.genre ||
+                                      selectedLogRow?.meta?.genre ||
+                                      null;
+                                    const imgSrc = resolveAxeGenrePhoneSrc({
+                                      pauzi,
+                                      genre,
+                                    });
+                                    if (!imgSrc) {
+                                      toast.error(
+                                        "No genre phone image found for this Pauzi video",
+                                      );
+                                      return;
+                                    }
+                                    setAxeGenrePhoneSrc(imgSrc);
+                                    setAxeGenrePhoneTitle(
+                                      axeGenrePhoneLabel({ pauzi, genre }),
+                                    );
+                                    setShowAxeGenrePhoneModal(true);
                                   }}
                                 >
                                   {meid}
