@@ -5627,7 +5627,6 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           (qr.includes("pauzi") &&
                             (qr.includes("starbucks") ||
                               qr.includes("pringles"))) ||
-                          qr.includes("axe001") ||
                           qr.includes("axe002") ||
                           qr.includes("oreo002") ||
                           qr.includes("wingstop002");
@@ -5846,29 +5845,6 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           </div>
                         </div>
                         {(() => {
-                          const axeQrCompact = String(
-                            selectedLogRow?.qrCode ||
-                              selectedLogRow?.qrCodeId ||
-                              "",
-                          )
-                            .toLowerCase()
-                            .replace(/[^a-z0-9]/g, "");
-                          const isAxeLandingQr = axeQrCompact === "axe001";
-                          const programRaw =
-                            selectedLogRow?.program || "The Z Suite (S)1 (E)1";
-                          const programOnly = String(programRaw)
-                            .replace(/\s*\((S|s)\)\s*\d+\s*\((E|e)\)\s*\d+\s*$/i, "")
-                            .trim() || programRaw;
-                          const episodeLabel =
-                            selectedLogRow?.episode ||
-                            selectedLogRow?.meta?.episodeTitle ||
-                            (() => {
-                              const m = String(programRaw).match(
-                                /\((S|s)\)\s*(\d+)\s*\((E|e)\)\s*(\d+)/i,
-                              );
-                              return m ? `${m[2]} / ${m[4]}` : null;
-                            })() ||
-                            "N/A";
                           const fieldLabel = (text) => (
                             <div
                               style={{
@@ -5896,26 +5872,6 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               {text}
                             </div>
                           );
-
-                          if (isAxeLandingQr) {
-                            // AXE 001 (axe001.netlify.app) — match Fox College Basketball details
-                            return (
-                              <>
-                                <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
-                                  {fieldLabel("PROGRAM")}
-                                  {fieldValue("NCAA Men's Basketball")}
-                                </div>
-                                <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
-                                  {fieldLabel("GENRE")}
-                                  {fieldValue("Sports College Basketball")}
-                                </div>
-                                <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
-                                  {fieldLabel("EPISODE")}
-                                  {fieldValue("Pitt vs. DePaul")}
-                                </div>
-                              </>
-                            );
-                          }
 
                           return (
                             <>
@@ -5964,7 +5920,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 {fieldLabel("Program - Episode")}
                                 {fieldValue(
                                   selectedLogRow?.program ||
-                                    "The Z Suite (s)1 (E)1",
+                                    "The Z Suite (S)1 (E)1",
                                 )}
                               </div>
                             </>
