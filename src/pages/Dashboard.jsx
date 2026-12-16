@@ -5463,14 +5463,27 @@ const renderExecutiveSummaryContent = (opts = {}) => {
           <div
             className="modal-overlay"
             onClick={() => setShowAxeGenrePhoneModal(false)}
-            style={{ zIndex: 3100 }}
+            style={{
+              zIndex: 3100,
+              padding: "12px",
+              backgroundColor: "rgba(15, 23, 42, 0.88)",
+            }}
           >
             <div
-              className="modal-medium"
               onClick={(e) => e.stopPropagation()}
-              style={{ maxWidth: "420px", width: "92%" }}
+              style={{
+                width: "min(900px, calc(100vw - 24px))",
+                maxWidth: "900px",
+                maxHeight: "calc(100vh - 78px - 24px)",
+                display: "flex",
+                flexDirection: "column",
+                backgroundColor: "#ffffff",
+                borderRadius: "16px",
+                overflow: "auto",
+                boxShadow: "0 20px 60px rgba(0, 0, 0, 0.35)",
+              }}
             >
-              <header className="modal-header">
+              <header className="modal-header" style={{ flexShrink: 0 }}>
                 <h2>{axeGenrePhoneTitle || "Genre Phone"}</h2>
                 <button
                   className="close-btn"
@@ -5480,23 +5493,21 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                 </button>
               </header>
               <div
-                className="modal-body"
                 style={{
-                  padding: "12px",
+                  padding: 0,
                   backgroundColor: "#0f172a",
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
+                  lineHeight: 0,
+                  width: "100%",
                 }}
               >
                 <img
                   src={axeGenrePhoneSrc}
                   alt={axeGenrePhoneTitle || "Axe genre phone"}
                   style={{
-                    maxWidth: "100%",
-                    maxHeight: "75vh",
-                    objectFit: "contain",
-                    borderRadius: "12px",
+                    display: "block",
+                    width: "100%",
+                    height: "auto",
+                    verticalAlign: "top",
                   }}
                 />
               </div>
