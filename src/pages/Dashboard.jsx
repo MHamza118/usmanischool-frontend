@@ -5392,21 +5392,15 @@ const renderExecutiveSummaryContent = (opts = {}) => {
           <div
             className="modal-overlay"
             onClick={() => setShowQRCodeVideoModal(false)}
-            style={{ padding: "10px", zIndex: 3000 }}
+            style={{
+              zIndex: 3200,
+              backgroundColor: "rgba(15, 23, 42, 0.88)",
+            }}
           >
             <div
-              className="modal-large"
+              className="modal-medium"
               onClick={(e) => e.stopPropagation()}
-              style={{
-                maxWidth: "1200px",
-                width: "95vw",
-                display: "flex",
-                flexDirection: "column",
-                height: "auto",
-                maxHeight: "80vh",
-                backgroundColor: "#ffffff",
-                overflow: "hidden",
-              }}
+              style={{ maxWidth: "800px", width: "90%" }}
             >
               <header className="modal-header">
                 <h2>
@@ -5424,26 +5418,16 @@ const renderExecutiveSummaryContent = (opts = {}) => {
               <div
                 className="modal-body"
                 style={{
-                  flex: 1,
                   padding: 0,
-                  backgroundColor: "#112c4e",
+                  backgroundColor: "black",
                   display: "flex",
                   justifyContent: "center",
-                  alignItems: "center",
-                  minHeight: 0,
-                  overflow: "hidden",
                 }}
               >
                 <video
                   controls
                   autoPlay
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    maxHeight: "calc(80vh - 72px)",
-                    objectFit: "contain",
-                    display: "block",
-                  }}
+                  style={{ maxWidth: "100%", maxHeight: "70vh" }}
                   key={selectedQRCodeId || modalVideoSrc || "qr-video"}
                 >
                   <source
@@ -5464,7 +5448,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
             className="modal-overlay"
             onClick={() => setShowAxeGenrePhoneModal(false)}
             style={{
-              zIndex: 3100,
+              zIndex: 3300,
               padding: "12px",
               backgroundColor: "rgba(15, 23, 42, 0.88)",
             }}
