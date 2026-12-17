@@ -5871,52 +5871,20 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           return (
                             <>
                               <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
-                                {fieldLabel("QR Code Appearance")}
-                                {fieldValue(
-                                  selectedLogRow?.timestamp
-                                    ? new Date(
-                                        new Date(
-                                          selectedLogRow.timestamp,
-                                        ).getTime() - 10 * 1000,
-                                      ).toLocaleString()
-                                    : "N/A",
-                                )}
-                              </div>
-                              <div
-                                style={{
-                                  marginBottom: "clamp(6px, 1vh, 12px)",
-                                  display: "flex",
-                                  gap: "24px",
-                                  alignItems: "flex-start",
-                                }}
-                              >
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                  {fieldLabel("Genre")}
-                                  {fieldValue(
-                                    selectedLogRow?.genre ||
-                                      selectedLogRow?.meta?.genre ||
-                                      "N/A",
-                                  )}
-                                </div>
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                  {fieldLabel("Pauzi")}
-                                  {fieldValue(
-                                    selectedLogRow?.pauzi ||
-                                      selectedLogRow?.meta?.pauzi ||
-                                      "N/A",
-                                    {
-                                      fontWeight: "600",
-                                      color: "#2563eb",
-                                    },
-                                  )}
-                                </div>
+                                {fieldLabel("Program")}
+                                {fieldValue("The Z Suite")}
                               </div>
                               <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
-                                {fieldLabel("Program - Episode")}
+                                {fieldLabel("Genre")}
                                 {fieldValue(
-                                  selectedLogRow?.program ||
-                                    "The Z Suite (S)1 (E)1",
+                                  selectedLogRow?.genre ||
+                                    selectedLogRow?.meta?.genre ||
+                                    "N/A",
                                 )}
+                              </div>
+                              <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
+                                {fieldLabel("Episode")}
+                                {fieldValue("(S)1 (E)1")}
                               </div>
                             </>
                           );
@@ -6310,52 +6278,36 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             }));
                         }
                       }
-                      // Legacy conversion without engagementType still counts as engaged
-                      if (
-                        engRows.length === 0 &&
-                        (dest?.verified || selectedLogRow?.conversion)
-                      ) {
-                        const fallbackType =
-                          String(dest?.engagementType || "").trim() ||
-                          "Engaged";
-                        if (!/^none$/i.test(fallbackType)) {
-                          engRows = [
-                            {
-                              type: fallbackType,
-                              timestamp:
-                                dest?.timestamp ||
-                                selectedLogRow?.convertedAt ||
-                                selectedLogRow?.timestamp ||
-                                null,
-                            },
-                          ];
-                        }
-                      }
+                      // Only real brand actions count (AXE 001 button clicks, coupon saves, etc.).
+                      // Conversion / verified alone must not invent an engagement — show None.
 
                       const hasEngagementAction = engRows.length > 0;
-                      // Timestamp always shows (engagement time, else scan/pause time)
-                      const engTs =
-                        dest?.timestamp ||
-                        (engRows[engRows.length - 1] &&
-                          engRows[engRows.length - 1].timestamp) ||
-                        selectedLogRow?.convertedAt ||
-                        selectedLogRow?.timestamp ||
-                        null;
-                      // MEID / destination id always shows (not gated on engagement)
-                      const meidDefaults = {
-                        axe001: "MEID-AXE-001",
-                        wingstop002: "D-Wingstop 002",
-                        oreo002: "D-Oreo 002",
-                        axe002: "D-Axe 002",
-                      };
-                      let meid = String(
-                        dest?.destinationId ||
-                          meidDefaults[qrCompact] ||
-                          "",
-                      ).trim();
-                      if (!meid || /^none$/i.test(meid)) {
-                        const label = String(qrRaw || "").trim();
-                        meid = label ? `MEID-${label}` : "";
+                      // Only show MEID / timestamp / verified when there was a real brand action
+                      let meid = "";
+                      let engTs = null;
+                      if (hasEngagementAction) {
+                        engTs =
+                          dest?.timestamp ||
+                          (engRows[engRows.length - 1] &&
+                            engRows[engRows.length - 1].timestamp) ||
+                          selectedLogRow?.convertedAt ||
+                          selectedLogRow?.timestamp ||
+                          null;
+                        const meidDefaults = {
+                          axe001: "MEID-AXE-001",
+                          wingstop002: "D-Wingstop 002",
+                          oreo002: "D-Oreo 002",
+                          axe002: "D-Axe 002",
+                        };
+                        meid = String(
+                          dest?.destinationId ||
+                            meidDefaults[qrCompact] ||
+                            "",
+                        ).trim();
+                        if (!meid || /^none$/i.test(meid)) {
+                          const label = String(qrRaw || "").trim();
+                          meid = label ? `MEID-${label}` : "";
+                        }
                       }
 
                       const valueStyle = {
@@ -6413,7 +6365,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               <div style={labelStyle}>
                                 MODULAR ENGAGEMENT ID
                               </div>
-                              {isAxe001 && meid ? (
+                              {hasEngagementAction && isAxe001 && meid ? (
                                 <button
                                   type="button"
                                   style={{
@@ -6463,13 +6415,19 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                   style={{
                                     ...valueStyle,
                                     fontWeight: "600",
-                                    color: meid ? "#2563eb" : "#1e293b",
-                                    textDecoration: meid
-                                      ? "underline"
-                                      : "none",
+                                    color:
+                                      hasEngagementAction && meid
+                                        ? "#2563eb"
+                                        : "#1e293b",
+                                    textDecoration:
+                                      hasEngagementAction && meid
+                                        ? "underline"
+                                        : "none",
                                   }}
                                 >
-                                  {meid || "None"}
+                                  {hasEngagementAction && meid
+                                    ? meid
+                                    : "None"}
                                 </div>
                               )}
                             </div>
@@ -6494,25 +6452,29 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 ENGAGEMENT TIMESTAMP
                               </div>
                               <div style={valueStyle}>
-                                {engTs
+                                {hasEngagementAction && engTs
                                   ? new Date(engTs).toLocaleString()
-                                  : "N/A"}
+                                  : "None"}
                               </div>
                             </div>
                             <div>
                               <div style={labelStyle}>VERIFIED</div>
-                              <div
-                                style={{
-                                  display: "flex",
-                                  alignItems: "center",
-                                  minHeight: "20px",
-                                }}
-                              >
-                                <CheckCircle
-                                  size={20}
-                                  style={{ color: "#1e293b" }}
-                                />
-                              </div>
+                              {hasEngagementAction ? (
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    minHeight: "20px",
+                                  }}
+                                >
+                                  <CheckCircle
+                                    size={20}
+                                    style={{ color: "#1e293b" }}
+                                  />
+                                </div>
+                              ) : (
+                                <div style={valueStyle}>None</div>
+                              )}
                             </div>
                           </div>
                         </>
@@ -6891,8 +6853,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               <div class="detail-value">${selectedLogRow?.time || "N/A"}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">QR Code Appearance</div>
-                              <div class="detail-value">${selectedLogRow?.timestamp ? new Date(new Date(selectedLogRow.timestamp).getTime() - 10 * 1000).toLocaleString() : "N/A"}</div>
+                              <div class="detail-label">Program</div>
+                              <div class="detail-value">The Z Suite</div>
                             </div>
                             <div class="detail-item">
 <div class="detail-label">Bot Detection</div>
@@ -6912,8 +6874,6 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             <div class="detail-item">
                               <div class="detail-label">Genre</div>
                               <div class="detail-value">${selectedLogRow?.genre || selectedLogRow?.meta?.genre || "N/A"}</div>
-                              <div class="detail-label" style="margin-top:8px;">Pauzi</div>
-                              <div class="detail-value" style="color:#2563eb;font-weight:600;">${selectedLogRow?.pauzi || selectedLogRow?.meta?.pauzi || "N/A"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Duplicate Scan</div>
@@ -6931,8 +6891,8 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               <div class="detail-value">${selectedLogRow?.city || "N/A"}</div>
                             </div>
                             <div class="detail-item">
-                              <div class="detail-label">Program - Episode</div>
-                              <div class="detail-value">${selectedLogRow?.program || "The Z Suite (s)1 (E)1"}</div>
+                              <div class="detail-label">Episode</div>
+                              <div class="detail-value">(S)1 (E)1</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Invalid Traffic</div>
