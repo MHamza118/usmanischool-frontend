@@ -6225,12 +6225,14 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             style={{
                               display: "flex",
                               alignItems: "center",
+                              minHeight: "1.25em",
+                              lineHeight: 1.25,
                               gap: "8px",
                             }}
                           >
                             <CheckCircle
                               size={20}
-                              style={{ color: "#1e293b" }}
+                              style={{ color: "#1e293b", display: "block" }}
                             />
                           </div>
                         </div>

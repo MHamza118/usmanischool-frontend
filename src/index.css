@@ -3570,18 +3570,26 @@ Previously contained: .pause-opportunities-table-new, .publisher-col-header, .nu
 .vpd-modal .vpd-grid {
   display: grid !important;
   grid-template-columns: 1fr 1fr 1fr auto !important;
-  gap: clamp(14px, 1.8vw, 24px) !important;
-  align-items: start !important;
+  /* 5 shared row tracks so Date/Program/VPN/Verified (etc.) stay vertically aligned */
+  grid-template-rows: repeat(5, auto) !important;
+  column-gap: clamp(14px, 1.8vw, 24px) !important;
+  row-gap: clamp(10px, 1.4vh, 16px) !important;
+  align-items: stretch !important;
 }
 .vpd-modal .vpd-grid > .vpd-col,
 .vpd-modal .vpd-grid > div {
-  display: block !important;
+  display: grid !important;
+  grid-template-rows: subgrid !important;
+  grid-row: 1 / span 5 !important;
   min-width: 0;
 }
-/* Field spacing between stacked fields */
+/* Row gap owns vertical spacing — avoid per-field margins that desync columns */
 .vpd-modal .vpd-grid > .vpd-col > div,
 .vpd-modal .vpd-grid > div > div {
-  margin-bottom: clamp(10px, 1.4vh, 16px) !important;
+  margin-bottom: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
 }
 .vpd-modal .vpd-grid > .vpd-col > div:last-child,
 .vpd-modal .vpd-grid > div > div:last-child {
@@ -3611,6 +3619,15 @@ Previously contained: .pause-opportunities-table-new, .publisher-col-header, .nu
 .vpd-modal .vpd-brand-grid svg {
   width: clamp(16px, 1.9vh, 18px) !important;
   height: clamp(16px, 1.9vh, 18px) !important;
+  display: block !important;
+  flex-shrink: 0;
+}
+/* Verified column value row — match sibling field value line box */
+.vpd-modal .vpd-grid > div:last-of-type > div > div:last-child {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 1.25em !important;
+  line-height: 1.25 !important;
 }
 .vpd-modal .vpd-brand-title {
   padding: clamp(6px, 0.9vh, 9px) clamp(8px, 1vw, 12px) !important;
