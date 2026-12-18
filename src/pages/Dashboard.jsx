@@ -14,6 +14,10 @@ import {
   resolveAxeGenrePhoneSrc,
   axeGenrePhoneLabel,
 } from "../utils/axeGenrePhoneSrc";
+import {
+  resolveOreoGenrePhoneSrc,
+  oreoGenrePhoneLabel,
+} from "../utils/oreoGenrePhoneSrc";
 import ConversionsMainTable from "../components/Conversions/ConversionsMainTable";
 import GuideAndInsights from "./GuideAndInsights/GuideAndInsights";
 import "./SpotlightDashboard.css";
@@ -5868,11 +5872,28 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                           );
 
+                          const qrForProgram = String(
+                            selectedLogRow?.qrCode ||
+                              selectedLogRow?.qrCodeId ||
+                              "",
+                          )
+                            .toLowerCase()
+                            .replace(/[^a-z0-9]/g, "");
+                          const isOreoProgram = qrForProgram === "oreo002";
+                          const programLabel = isOreoProgram
+                            ? selectedLogRow?.program ||
+                              selectedLogRow?.meta?.programTitle ||
+                              "College Basketball"
+                            : "The Z Suite";
+                          const episodeLabel = isOreoProgram
+                            ? "Team vs Team"
+                            : "(S)1 (E)1";
+
                           return (
                             <>
                               <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                                 {fieldLabel("Program")}
-                                {fieldValue("The Z Suite")}
+                                {fieldValue(programLabel)}
                               </div>
                               <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                                 {fieldLabel("Genre")}
@@ -5884,7 +5905,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               </div>
                               <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                                 {fieldLabel("Episode")}
-                                {fieldValue("(S)1 (E)1")}
+                                {fieldValue(episodeLabel)}
                               </div>
                             </>
                           );
@@ -6249,6 +6270,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                         .toLowerCase()
                         .replace(/[^a-z0-9]/g, "");
                       const isAxe001 = qrCompact === "axe001";
+                      const isOreo002 = qrCompact === "oreo002";
                       const dest = selectedLogRow?.brandDestination || null;
 
                       // Prefer accumulated engagements[]; fall back to legacy single type
@@ -6298,7 +6320,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                         const meidDefaults = {
                           axe001: "MEID-AXE-001",
                           wingstop002: "D-Wingstop 002",
-                          oreo002: "D-Oreo 002",
+                          oreo002: "MEID-OREO-002",
                           axe002: "D-Axe 002",
                         };
                         meid = String(
@@ -6367,7 +6389,9 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               <div style={labelStyle}>
                                 MODULAR ENGAGEMENT ID
                               </div>
-                              {hasEngagementAction && isAxe001 && meid ? (
+                              {hasEngagementAction &&
+                              (isAxe001 || isOreo002) &&
+                              meid ? (
                                 <button
                                   type="button"
                                   style={{
@@ -6393,6 +6417,25 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                       selectedLogRow?.genre ||
                                       selectedLogRow?.meta?.genre ||
                                       null;
+                                    if (isOreo002) {
+                                      const imgSrc = resolveOreoGenrePhoneSrc({
+                                        pauzi,
+                                        genre,
+                                      });
+                                      if (!imgSrc) {
+                                        toast.error(
+                                          "No Oreo MEID image found for this engagement",
+                                        );
+                                        return;
+                                      }
+                                      setAxeGenrePhoneSrc(imgSrc);
+                                      setAxeGenrePhoneTitle(
+                                        oreoGenrePhoneLabel({ pauzi, genre }) ||
+                                          "MEID-OREO-002",
+                                      );
+                                      setShowAxeGenrePhoneModal(true);
+                                      return;
+                                    }
                                     const imgSrc = resolveAxeGenrePhoneSrc({
                                       pauzi,
                                       genre,
