@@ -2,6 +2,7 @@ import qrCodeIdVideo from "../assets/qrcodeid.mp4";
 import stbks001SVideo from "../assets/stbsk-001(S).mp4";
 import stbks001Video from "../assets/stbks-001.mp4";
 import wingstopVideo from "../assets/wingstop.mp4";
+import wingstop001Video from "../assets/wingstop001.mp4";
 import pringlesVideo from "../assets/pringles.mp4";
 import tieinVideo from "../assets/tiein.mp4";
 import axeVideo from "../assets/axe.mp4";
@@ -38,6 +39,7 @@ export const resolveQrVideoSrc = (qrCode) => {
   ) {
     return promoqrVideo;
   }
+  if (compact.includes("wingstop001")) return wingstop001Video;
   if (compact.includes("wingstop")) return wingstopVideo;
   // Pauzi Sports Promo Pringles 001 → basketball.mp4 (before generic pringles/pauzi)
   if (

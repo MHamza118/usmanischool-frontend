@@ -18,6 +18,10 @@ import {
   resolveOreoGenrePhoneSrc,
   oreoGenrePhoneLabel,
 } from "../utils/oreoGenrePhoneSrc";
+import {
+  resolveWingstopGenrePhoneSrc,
+  wingstopGenrePhoneLabel,
+} from "../utils/wingstopGenrePhoneSrc";
 import ConversionsMainTable from "../components/Conversions/ConversionsMainTable";
 import GuideAndInsights from "./GuideAndInsights/GuideAndInsights";
 import "./SpotlightDashboard.css";
@@ -5628,6 +5632,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               qr.includes("pringles"))) ||
                           qr.includes("axe002") ||
                           qr.includes("oreo002") ||
+                          qr.includes("wingstop001") ||
                           qr.includes("wingstop002");
                         return (
                           <img
@@ -5880,11 +5885,17 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             .toLowerCase()
                             .replace(/[^a-z0-9]/g, "");
                           const isOreoProgram = qrForProgram === "oreo002";
+                          const isWingstopProgram =
+                            qrForProgram === "wingstop001";
                           const programLabel = isOreoProgram
                             ? selectedLogRow?.program ||
                               selectedLogRow?.meta?.programTitle ||
                               "College Basketball"
-                            : "The Z Suite";
+                            : isWingstopProgram
+                              ? selectedLogRow?.program ||
+                                selectedLogRow?.meta?.programTitle ||
+                                "Documentary Feature"
+                              : "The Z Suite";
                           const episodeLabel = isOreoProgram
                             ? "Team vs Team"
                             : "(S)1 (E)1";
@@ -6271,6 +6282,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                         .replace(/[^a-z0-9]/g, "");
                       const isAxe001 = qrCompact === "axe001";
                       const isOreo002 = qrCompact === "oreo002";
+                      const isWingstop001 = qrCompact === "wingstop001";
                       const dest = selectedLogRow?.brandDestination || null;
 
                       // Prefer accumulated engagements[]; fall back to legacy single type
@@ -6319,6 +6331,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           null;
                         const meidDefaults = {
                           axe001: "MEID-AXE-001",
+                          wingstop001: "MEID-WINGSTOP-001",
                           wingstop002: "D-Wingstop 002",
                           oreo002: "MEID-OREO-002",
                           axe002: "D-Axe 002",
@@ -6390,7 +6403,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 MODULAR ENGAGEMENT ID
                               </div>
                               {hasEngagementAction &&
-                              (isAxe001 || isOreo002) &&
+                              (isAxe001 || isOreo002 || isWingstop001) &&
                               meid ? (
                                 <button
                                   type="button"
@@ -6432,6 +6445,28 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                       setAxeGenrePhoneTitle(
                                         oreoGenrePhoneLabel({ pauzi, genre }) ||
                                           "MEID-OREO-002",
+                                      );
+                                      setShowAxeGenrePhoneModal(true);
+                                      return;
+                                    }
+                                    if (isWingstop001) {
+                                      const imgSrc =
+                                        resolveWingstopGenrePhoneSrc({
+                                          pauzi,
+                                          genre,
+                                        });
+                                      if (!imgSrc) {
+                                        toast.error(
+                                          "No Wingstop MEID image found for this engagement",
+                                        );
+                                        return;
+                                      }
+                                      setAxeGenrePhoneSrc(imgSrc);
+                                      setAxeGenrePhoneTitle(
+                                        wingstopGenrePhoneLabel({
+                                          pauzi,
+                                          genre,
+                                        }) || "MEID-WINGSTOP-001",
                                       );
                                       setShowAxeGenrePhoneModal(true);
                                       return;

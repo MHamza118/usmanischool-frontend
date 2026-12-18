@@ -58,6 +58,7 @@ const isBrandDestinationQr = (qrId) => {
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
   return (
+    compact === "wingstop001" ||
     compact === "wingstop002" ||
     compact === "oreo002" ||
     compact === "axe002"
