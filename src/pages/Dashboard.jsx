@@ -1592,6 +1592,20 @@ function Dashboard() {
                 same = false;
                 break;
               }
+              if (
+                String(a.brandDestination?.engagementType || "") !==
+                String(b.brandDestination?.engagementType || "")
+              ) {
+                same = false;
+                break;
+              }
+              if (
+                JSON.stringify(a.brandDestination?.engagements || []) !==
+                JSON.stringify(b.brandDestination?.engagements || [])
+              ) {
+                same = false;
+                break;
+              }
             }
             if (same) return prev; // Keep previous reference — no re-render
           }
@@ -1655,10 +1669,10 @@ function Dashboard() {
     };
 
     fetchQRConversions({ isPoll: false });
-    // 5s so Brand Destination / conversion flips live after coupon save (no manual refresh)
+    // 2s so Brand Destination / conversion flips live after coupon save (no manual refresh)
     const interval = setInterval(
       () => fetchQRConversions({ isPoll: true }),
-      5000,
+      2000,
     );
     return () => {
       cancelled = true;
@@ -5911,7 +5925,11 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 {fieldValue(
                                   selectedLogRow?.genre ||
                                     selectedLogRow?.meta?.genre ||
-                                    "N/A",
+                                    (isWingstopProgram
+                                      ? "Documentary"
+                                      : isOreoProgram
+                                        ? "Sports"
+                                        : "N/A"),
                                 )}
                               </div>
                               <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
@@ -6953,7 +6971,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Genre</div>
-                              <div class="detail-value">${selectedLogRow?.genre || selectedLogRow?.meta?.genre || "N/A"}</div>
+                              <div class="detail-value">${selectedLogRow?.genre || selectedLogRow?.meta?.genre || (/wingstop\s*001/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? "Documentary" : /oreo\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? "Sports" : "N/A")}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Duplicate Scan</div>
