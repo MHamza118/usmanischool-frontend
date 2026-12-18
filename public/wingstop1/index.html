@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#023219">
+<title>Wingstop Club | 30 for 30 Wings</title>
+<style>
+@font-face{font-family:Campaign Condensed;src:url("assets/campaign-condensed.woff") format("woff");font-weight:700;font-style:italic;font-display:swap}
+@font-face{font-family:Campaign Regular;src:url("assets/campaign-regular.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Campaign Bold;src:url("assets/campaign-bold.woff") format("woff");font-weight:700;font-style:italic;font-display:swap}
+:root{font-family:Arial,Helvetica,sans-serif;color:#fff;background:#022a16}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:flex;justify-content:center;align-items:center;background:#001d0f}
+button,a{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:4px}
+.campaign{position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;width:min(100%,530px);aspect-ratio:941/1672;background:radial-gradient(ellipse at 49% 34%,#064d2c 0%,#023219 53%,#022d17 100%);box-shadow:0 10px 45px #0005}
+.brand{position:absolute;top:0;left:0;width:100%;height:16.45%;display:block;object-fit:fill;mask-image:linear-gradient(#000 95%,transparent)}
+.headline{position:absolute;left:4%;right:4%;top:16.15%;height:8.05%;display:flex;align-items:center;justify-content:center;white-space:nowrap;margin:0;color:#fff;font-family:"Campaign Condensed",Arial,sans-serif;font-weight:700;font-style:italic;letter-spacing:-.16cqw;font-size:11.7cqw;line-height:1;transform:rotate(-3.2deg);-webkit-text-stroke:.18cqw #fff;text-shadow:0 .5cqw .45cqw #001e10;z-index:3}
+.underline{position:absolute;z-index:3;top:23.2%;left:23.4%;width:54%;height:2%;transform:rotate(-2deg);background:#b4ff00;clip-path:polygon(0 75%,15% 40%,43% 14%,75% 5%,98% 9%,100% 23%,96% 44%,99% 59%,93% 76%,56% 64%,19% 81%);}
+.product{position:absolute;inset:35.287% 0 auto;width:100%;height:42.883%;display:block;object-fit:fill;clip-path:polygon(0 10%,100% 0,100% 100%,0 100%);z-index:1;mask-image:linear-gradient(#000 98.5%,transparent)}
+.hero-fade{position:absolute;z-index:0;inset:70% 0 0;background:linear-gradient(#135a30 20%,#07502a 28%,#023219 67%,#023018 100%)}
+.offer{position:absolute;left:4.5%;width:92.3%;height:11.5%;top:25.95%;z-index:4;background:linear-gradient(104deg,#bffa04 0%,#bdff00 42%,#b4ff00 100%);transform:rotate(-4.4deg) skewX(-15deg);box-shadow:0 1.2cqw 1.5cqw #001b0ec4;display:flex;align-items:center;justify-content:center}
+.offer h1{display:flex;align-items:baseline;justify-content:center;gap:1.2cqw;color:#03140a;margin:0;line-height:1;font-family:"Campaign Condensed",Arial,sans-serif;font-style:italic;font-weight:700;white-space:nowrap;transform:skewX(15deg);letter-spacing:-.23cqw}
+.offer .number{font-size:20cqw;-webkit-text-stroke:.42cqw #03140a}
+.offer .word{font-size:13.6cqw;-webkit-text-stroke:.29cqw #03140a}
+.offer .wings{font-size:14.0cqw;-webkit-text-stroke:.29cqw #03140a}
+.offer sup{font-family:Arial,sans-serif;font-size:1.75cqw;align-self:flex-start;line-height:1;letter-spacing:0;margin:2.5cqw 0 0 -1.6cqw}
+.join{position:absolute;z-index:5;left:9.65%;right:9.65%;top:78.32%;height:9.85%;border-radius:999px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#d1ff31 0%,#b9fc00 57%,#9af000 100%);border:.65cqw solid #d4ff9f;border-top-color:#fff;box-shadow:0 1.2cqw 2.1cqw #001e0c9c,inset 0 -.45cqw .65cqw #ddff1880;color:#001609;font-family:"Campaign Bold",Arial,sans-serif;font-style:italic;font-weight:700;font-size:12.5cqw;letter-spacing:-.32cqw;-webkit-text-stroke:.32cqw #001609;white-space:nowrap;line-height:1;transition:filter .15s,transform .15s}
+.join:hover{filter:brightness(1.06)}.join:active{transform:scale(.985)}
+.save{position:absolute;z-index:5;left:14.1%;right:14.1%;top:88.7%;height:4%;display:flex;align-items:center;justify-content:center;gap:2.7cqw;color:#fff;background:none;border:none;padding:0;white-space:nowrap;font-family:"Campaign Condensed",Arial,sans-serif;font-size:5.7cqw;font-style:italic;font-weight:700;line-height:1;text-shadow:0 .25cqw .45cqw #001b0f}
+.save:before,.save:after{content:"";height:.8cqw;flex:1;max-width:13cqw;border-radius:999px;background:linear-gradient(90deg,transparent,#a6ff0b 55%,#b5ff12);box-shadow:0 0 .6cqw #b5ff1240}
+.save:after{transform:rotate(180deg)}
+.save svg{width:5.5cqw;height:6.35cqw;flex:none;fill:none;stroke:currentColor;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.save[aria-pressed="true"] svg{fill:#b7ff13;stroke:#b7ff13}
+.terms{position:absolute;left:5%;right:5%;top:93.65%;margin:0;text-align:center;color:#fff;font-family:"Campaign Regular",Arial,sans-serif;font-size:2.61cqw;font-weight:400;line-height:1.19;text-shadow:0 .15cqw .35cqw #001c0c;z-index:4}
+dialog{max-width:min(88vw,390px);border:1px solid #b9ff00;border-radius:18px;color:#fff;background:#06351e;box-shadow:0 16px 50px #0006;padding:24px}
+dialog::backdrop{background:#001209ba;backdrop-filter:blur(4px)}
+dialog h2{font-family:"Campaign Condensed",Arial,sans-serif;font-size:37px;font-style:italic;color:#b9ff00;margin:0 0 14px}dialog p{font-size:15px;line-height:1.5}
+.dialog-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.dialog-actions a,.dialog-actions button{border:1px solid #b9ff00;border-radius:999px;background:#b9ff00;color:#042615;padding:11px 16px;font-weight:700;font-size:14px}
+.dialog-actions button{background:transparent;color:#fff;border-color:#ffffff7a}
+.notice{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:10;border:1px solid #b9ff00;border-radius:999px;padding:11px 16px;color:white;background:#06351e;font-size:14px;white-space:nowrap;box-shadow:0 8px 20px #0005}
+.notice[hidden]{display:none}
+@media(max-width:530px){body{align-items:flex-start}.campaign{box-shadow:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="campaign" aria-label="Wingstop Club promotional offer">
+<img class="brand" src="assets/wingstop-brand.webp" alt="Wingstop — The Wing Experts. Wingstop Club.">
+<p class="headline">JOIN TODAY AND GET</p>
+<div class="underline" aria-hidden="true"></div>
+<div class="hero-fade" aria-hidden="true"></div>
+<img class="product" src="assets/wingstop-wings.webp" alt="A green Wingstop takeout box filled with saucy chicken wings.">
+<section class="offer" aria-label="30 for 30 wings"><h1><span class="number">30</span><span class="word">FOR</span><span class="number">30</span><span class="wings">WINGS</span><sup>®</sup></h1></section>
+<button class="join" id="join" type="button">JOIN NOW</button>
+<button class="save" id="save" type="button" aria-pressed="false"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 2h18v24l-9-7-9 7z"/></svg><span>Save for Later</span></button>
+<p class="terms">Offer expires 01/31/2027. Valid for Wingstop Club members only. 30 boneless or classic wings<br> for $30 (tax and applicable fees extra). Pricing and participation may vary by location.</p>
+</main>
+<dialog id="join-dialog" aria-labelledby="dialog-title"><h2 id="dialog-title">JOIN WINGSTOP CLUB</h2><p>This is a campaign design preview. Visit the official Wingstop website for actual membership registration and current offers.</p><div class="dialog-actions"><a id="continue" href="https://www.wingstop.com/" target="_blank" rel="noopener noreferrer">Continue to Wingstop</a><button id="close" type="button">Close</button></div></dialog>
+<div id="notice" class="notice" role="status" hidden></div>
+<script>
+// Same ledger pattern as axe-landing-page (AXE 001) — inline so Hostinger can't miss script.js
+const $=id=>document.getElementById(id), joinDialog=$('join-dialog'), save=$('save'), continueBtn=$('continue'), notice=$('notice');
+let saved=false, timer;
+try{saved=localStorage.getItem('wingstop-club-offer-saved')==='true'}catch{}
+function renderSaved(){save.setAttribute('aria-pressed',String(saved));save.querySelector('span').textContent=saved?'Saved for Later':'Save for Later'}
+function notify(message){notice.textContent=message;notice.hidden=false;clearTimeout(timer);timer=setTimeout(()=>notice.hidden=true,2400)}
+
+var DEFAULT_LEDGER_API='https://test1945.ipauseads.com';
+function resolveApiBase(params){
+  var fromQuery=(params.get('ipause_api')||'').replace(/\/$/,'');
+  if(fromQuery) return fromQuery;
+  if(typeof window.IPAUSE_API_BASE==='string'&&window.IPAUSE_API_BASE) return String(window.IPAUSE_API_BASE).replace(/\/$/,'');
+  if(/netlify\.app$/i.test(location.hostname)) return location.origin+'/api';
+  return DEFAULT_LEDGER_API;
+}
+function postEngagement(engagementType){
+  var params=new URLSearchParams(window.location.search);
+  var scanId=params.get('ipause_scan');
+  var qrId=params.get('ipause_qr')||'Wingstop 001';
+  var apiBase=resolveApiBase(params);
+  var url=apiBase.replace(/\/$/,'')+'/qr/conversion';
+  var payload={
+    scanId:scanId||undefined,
+    qrId:qrId,
+    conversionAction:'Button Click',
+    destinationId:'MEID-WINGSTOP-001',
+    engagementType:engagementType
+  };
+  var body=JSON.stringify(payload);
+  return fetch(url,{
+    method:'POST',
+    headers:{'Content-Type':'application/json',Accept:'application/json'},
+    body:body,
+    keepalive:true,
+    mode:'cors',
+    credentials:'omit'
+  }).then(function(res){
+    return res.json().catch(function(){return null}).then(function(data){
+      if(!res.ok){
+        console.warn('Ledger engagement HTTP',res.status,data);
+        notify('Could not sync engagement to ledger');
+      } else {
+        console.log('Ledger engagement',engagementType,data);
+      }
+      return data;
+    });
+  }).catch(function(err){
+    console.warn('Ledger engagement failed',err);
+    try{if(navigator.sendBeacon) navigator.sendBeacon(url,new Blob([body],{type:'application/json'}))}catch(e){}
+    notify('Could not sync engagement to ledger');
+    return null;
+  });
+}
+
+renderSaved();
+$('join').addEventListener('click',function(){
+  postEngagement('Claimed Offer');
+  joinDialog.showModal();
+});
+$('close').addEventListener('click',()=>joinDialog.close());
+if(continueBtn){
+  continueBtn.addEventListener('click',function(){
+    postEngagement('Claimed Offer');
+  });
+}
+save.addEventListener('click',function(){
+  saved=!saved;
+  try{localStorage.setItem('wingstop-club-offer-saved',String(saved))}catch{}
+  renderSaved();
+  if(saved) postEngagement('Saved For Later');
+  notify(saved?'Offer saved on this device':'Offer removed from saved items');
+});
+</script>
+</body>
+</html>

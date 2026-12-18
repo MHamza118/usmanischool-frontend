@@ -1,2 +1,5 @@
 /api/*  https://test1945.ipauseads.com/api/:splat  200
+# Prefer real brand destination folders over SPA fallback
+/wingstop1/*  /wingstop1/:splat  200
+/oreo2/*      /oreo2/:splat  200
 /*      /index.html   200

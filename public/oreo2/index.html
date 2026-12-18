@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0643a3">
+<title>OREO | Buy 1 Get 1 Free</title>
+<style>
+:root {font-family:Arial,Helvetica,sans-serif;color:#071d67;background:#e9e9e9}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:12px;background:radial-gradient(ellipse at 50% 35%,#fff,#e1e1e1 85%)}
+button,a{font:inherit;-webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid #2b85fc;outline-offset:3px}
+.phone{width:min(100%,420px);aspect-ratio:161/294;position:relative;container-type:inline-size;border-radius:12%/6.9%;background:linear-gradient(128deg,#dcd6c8 0%,#292929 3%,#d4cec6 4%,#807e79 6%,#0a0a0b 13%,#a5a5a5 49%,#171717 65%,#aba7a2 95%,#252525 100%);box-shadow:0 12px 35px #0002,inset 0 0 0 1px #aaa;overflow:hidden}
+.phone:before{content:"";position:absolute;inset:1%;border:1px solid #878787;background:#111;border-radius:11.7%/6.7%;pointer-events:none}
+.screen{position:absolute;inset:1.65% 3.9% 1.2%;border-radius:10%/5.7%;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+header{position:relative;height:21.65%;flex:none;isolation:isolate;background:radial-gradient(ellipse at center,#0740a6 0%,#06388d 48%,#05266f 100%)}
+.status{position:absolute;inset:10% 8% auto;display:flex;justify-content:space-between;align-items:center;z-index:2;color:#fff;font-size:4.3cqw;font-weight:700;line-height:1}
+.status-icons{display:flex;align-items:center;gap:1.1cqw}
+.status-icons svg{width:5.3cqw;height:3.8cqw;fill:currentColor;stroke:currentColor}
+.status-icons .battery{width:6.2cqw}
+.notch{position:absolute;left:35.3%;top:6%;width:29%;height:21%;border-radius:999px;background:#050608;z-index:3;box-shadow:0 0 1.25cqw #000}
+.logo{position:absolute;left:0;bottom:0;width:100%;height:68%;object-fit:fill;display:block}
+.content{display:flex;flex-direction:column;align-items:center;flex:1;min-height:0;background:white}
+.offer{width:100%;padding-top:.8cqw;position:relative;text-align:center;flex:none}
+.offer-main,.offer-second,.free-word{margin:0;color:#06216f;font-size:17.8cqw;font-weight:1000;font-style:italic;letter-spacing:-.8cqw;line-height:.83;font-family:Arial Black,Arial,Helvetica,sans-serif;-webkit-text-stroke:.33cqw #06216f;text-shadow:.15cqw .16cqw #06216f}
+.offer-main{transform:scaleX(1.055)}
+.offer-second{position:relative;display:flex;align-items:center;justify-content:center;gap:2.7cqw;margin-top:.9cqw;font-size:17.5cqw}
+.offer-second:before,.offer-second:after{content:"";display:block;height:3.1cqw;width:13.9cqw;background:#ffe100;transform:skew(-16deg);box-shadow:0 0 .4cqw #ffe44f}
+.free-banner{width:95%;position:relative;margin:.9cqw auto .6cqw;height:28.4cqw;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.free-banner:before{content:"";position:absolute;z-index:-1;inset:1cqw .15cqw;border-radius:5cqw 6.5cqw 6.5cqw 6.5cqw;transform:rotate(-3.5deg) skewX(-11deg);background:linear-gradient(#ffe228,#ffde00);box-shadow:0 0 .8cqw #ffde00aa}
+.free-word{font-size:30.5cqw;letter-spacing:-1.4cqw;line-height:.88;transform:rotate(-3.5deg) skewX(-2deg) scaleX(.98);color:#05165c;-webkit-text-stroke:.25cqw #081965;text-shadow:0 0 .7cqw white,0 .35cqw white}
+.swoosh{position:absolute;left:22%;bottom:-.8cqw;width:56%;height:8cqw;pointer-events:none}
+.swoosh path{fill:none;stroke:#061e68;stroke-width:5;stroke-linecap:round}
+.products{width:98.9%;display:block;object-fit:fill;flex:none;aspect-ratio:148/65;margin-top:-.3cqw}
+.actions{width:100%;padding:1.3cqw 3.2cqw 1.8cqw;display:flex;flex-direction:column;gap:2.2cqw;margin-top:auto}
+.primary{width:100%;height:15.3cqw;border:1px solid #0078dc;background:linear-gradient(#0d89e3 0%,#0766c6 37%,#0644a2 65%,#031963 100%);box-shadow:0 .5cqw .3cqw #001c5e38,inset 0 .2cqw .5cqw #4aa5eb;color:#fff;display:flex;align-items:center;justify-content:center;border-radius:999px;font:900 italic 7.8cqw/1 Arial,Helvetica,sans-serif;letter-spacing:-.2cqw;gap:3.3cqw;white-space:nowrap;text-shadow:0 0 .35cqw #fff6}
+.ticket{width:13.7cqw;height:9.5cqw;filter:drop-shadow(0 0 .4cqw #fff8)}
+.separator{width:.85cqw;height:11.1cqw;background:#ffe21c;transform:skew(-15deg);box-shadow:0 0 .4cqw #fff3}
+.secondary{display:grid;grid-template-columns:1.08fr 1fr;gap:2.3cqw}
+.secondary>*{border:.42cqw solid #263d82;border-radius:999px;min-width:0;height:10.5cqw;background:#fff;color:#0b226a;font-size:3.91cqw;font-weight:800;display:flex;align-items:center;justify-content:center;gap:1.9cqw;text-decoration:underline;text-underline-offset:.4cqw;white-space:nowrap;padding:0 .7cqw}
+.secondary svg{width:6.5cqw;height:6.5cqw;flex:none}
+.secondary button[aria-pressed="true"]{background:#e9f2ff}
+.primary:active,.secondary>*:active{filter:brightness(.9)}
+footer{height:4.1%;flex:none;display:flex;align-items:center;justify-content:center;white-space:nowrap;background:#052976;color:#fff;font-size:4.0cqw;font-weight:600;padding:0 2cqw}
+.icon{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+dialog{max-width:min(88vw,345px);padding:25px;color:#082269;border:2px solid #06469f;border-radius:22px;box-shadow:0 18px 50px #001a5c45;background:white}dialog::backdrop{background:#00144699;backdrop-filter:blur(3px)}dialog h2{margin:0;font-size:32px;font-weight:900;font-style:italic}dialog p{line-height:1.45}dialog div{display:flex;gap:8px;flex-wrap:wrap}dialog button{border:1px solid #06469f;background:#fff;color:#06469f;padding:11px 14px;border-radius:10px;font-weight:700}dialog button:first-child{background:#06469f;color:white}
+#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600;color:#fff;background:#072563;white-space:nowrap;box-shadow:0 3px 14px #0003}
+#notice[hidden]{display:none}
+@media(max-width:450px){body{padding:0;background:#111;align-items:flex-start}.phone{width:100%;border-radius:0;box-shadow:none;max-width:420px}}
+@media(max-width:360px){.phone{max-width:100%}}
+</style>
+</head>
+<body>
+<main class="phone" aria-label="OREO coupon promotion">
+<div class="screen">
+<header aria-label="OREO">
+  <div class="status" aria-hidden="true">
+    <span>10:24</span>
+    <div class="status-icons">
+      <svg viewBox="0 0 24 16"><rect x="1" y="11" width="4" height="4" rx=".6"/><rect x="7" y="8" width="4" height="7" rx=".6"/><rect x="13" y="4" width="4" height="11" rx=".6"/><rect x="19" y="1" width="4" height="14" rx=".6"/></svg>
+      <svg viewBox="0 0 24 18" style="fill:none;stroke-width:2.6;stroke-linecap:round"><path d="M2 5a16 16 0 0 1 20 0M6 9a10 10 0 0 1 12 0m-8 4a4 4 0 0 1 4 0"/><circle cx="12" cy="16" r=".75" fill="white"/></svg>
+      <svg class="battery" viewBox="0 0 30 16"><rect x="1" y="2" width="26" height="12" rx="3" fill="none" stroke-width="1.4"/><rect x="3.5" y="4.5" width="20" height="7" rx="1" stroke="none"/><rect x="27.8" y="6" width="1.6" height="4" rx=".6" stroke="none"/></svg>
+    </div>
+  </div>
+  <span class="notch" aria-hidden="true"></span>
+  <img class="logo" src="assets/oreo-logo.webp" alt="OREO">
+</header>
+<div class="content">
+  <section class="offer" aria-label="Buy one, get one free">
+    <div class="offer-main">BUY 1</div>
+    <div class="offer-second">GET 1</div>
+    <div class="free-banner"><h1 class="free-word">FREE</h1></div>
+    <svg class="swoosh" viewBox="0 0 200 32" preserveAspectRatio="none" aria-hidden="true"><path d="M4 27Q99 -3 193 9"/></svg>
+  </section>
+  <img class="products" src="assets/oreo-products.webp" alt="Two blue Oreo cookie packages with a milk splash">
+  <section class="actions" aria-label="Coupon actions">
+    <button class="primary" type="button" id="getCoupon">
+      <svg class="ticket icon" viewBox="0 0 40 28" aria-hidden="true"><path d="M4 3h32v7a4 4 0 0 0 0 8v7H4v-7a4 4 0 0 0 0-8z"/><path d="m15 21 10-14"/><circle cx="15" cy="10" r="3"/><circle cx="25" cy="18" r="3"/></svg>
+      <span class="separator" aria-hidden="true"></span><span>GET COUPON</span>
+    </button>
+    <div class="secondary">
+      <button type="button" id="save" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg><span>Save for Later</span></button>
+      <a id="visit" href="https://www.oreo.com/" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3.5 8h17M3.5 16h17"/></svg>Visit Oreo</a>
+    </div>
+  </section>
+</div>
+<footer>Valid at participating retailers.</footer>
+</div>
+</main>
+<dialog id="coupon"><h2>BUY 1 GET 1 FREE</h2><p>OREO cookie promotion</p><p>This is a demo coupon, not a valid or redeemable retail offer.</p><div><button type="button" id="download">Download demo</button><button type="button" id="close">Close</button></div></dialog>
+<div id="notice" role="status" hidden></div>
+<script>
+// Same ledger pattern as axe-landing-page (AXE 001) — inline so Hostinger can't miss script.js
+const $=id=>document.getElementById(id), coupon=$('coupon'), save=$('save'), visit=$('visit'), notice=$('notice');
+let saved=false, timer;
+try{saved=localStorage.getItem('oreo-saved-coupon')==='true'}catch{}
+function renderSaved(){save.setAttribute('aria-pressed',String(saved));save.querySelector('span').textContent=saved?'Saved':'Save for Later'}
+function notify(message){notice.textContent=message;notice.hidden=false;clearTimeout(timer);timer=setTimeout(()=>notice.hidden=true,2400)}
+
+var DEFAULT_LEDGER_API='https://test1945.ipauseads.com';
+function resolveApiBase(params){
+  var fromQuery=(params.get('ipause_api')||'').replace(/\/$/,'');
+  if(fromQuery) return fromQuery;
+  if(typeof window.IPAUSE_API_BASE==='string'&&window.IPAUSE_API_BASE) return String(window.IPAUSE_API_BASE).replace(/\/$/,'');
+  if(/netlify\.app$/i.test(location.hostname)) return location.origin+'/api';
+  return DEFAULT_LEDGER_API;
+}
+function postEngagement(engagementType){
+  var params=new URLSearchParams(window.location.search);
+  var scanId=params.get('ipause_scan');
+  var qrId=params.get('ipause_qr')||'Oreo 002';
+  var apiBase=resolveApiBase(params);
+  var url=apiBase.replace(/\/$/,'')+'/qr/conversion';
+  var payload={
+    scanId:scanId||undefined,
+    qrId:qrId,
+    conversionAction:'Button Click',
+    destinationId:'MEID-OREO-002',
+    engagementType:engagementType
+  };
+  var body=JSON.stringify(payload);
+  return fetch(url,{
+    method:'POST',
+    headers:{'Content-Type':'application/json',Accept:'application/json'},
+    body:body,
+    keepalive:true,
+    mode:'cors',
+    credentials:'omit'
+  }).then(function(res){
+    return res.json().catch(function(){return null}).then(function(data){
+      if(!res.ok){
+        console.warn('Ledger engagement HTTP',res.status,data);
+        notify('Could not sync engagement to ledger');
+      } else {
+        console.log('Ledger engagement',engagementType,data);
+      }
+      return data;
+    });
+  }).catch(function(err){
+    console.warn('Ledger engagement failed',err);
+    try{if(navigator.sendBeacon) navigator.sendBeacon(url,new Blob([body],{type:'application/json'}))}catch(e){}
+    notify('Could not sync engagement to ledger');
+    return null;
+  });
+}
+
+renderSaved();
+$('getCoupon').addEventListener('click',function(){
+  postEngagement('Buy 1 Get 1 Free');
+  coupon.showModal();
+});
+$('close').addEventListener('click',()=>coupon.close());
+save.addEventListener('click',function(){
+  saved=!saved;
+  try{localStorage.setItem('oreo-saved-coupon',String(saved))}catch{}
+  renderSaved();
+  if(saved) postEngagement('Saved For Later');
+  notify(saved?'Coupon saved on this device':'Coupon removed');
+});
+if(visit){
+  visit.addEventListener('click',function(){
+    postEngagement('Visited Brand Website');
+  });
+}
+$('download').addEventListener('click',function(){
+  postEngagement('Buy 1 Get 1 Free');
+  var blob=new Blob(['OREO — BUY 1 GET 1 FREE\nDemo only — not redeemable.'],{type:'text/plain'});
+  var url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='oreo-demo-coupon.txt';a.click();
+  setTimeout(function(){URL.revokeObjectURL(url)},1000);
+  coupon.close();
+  notify('Demo coupon downloaded');
+});
+</script>
+</body>
+</html>
