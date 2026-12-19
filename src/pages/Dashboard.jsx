@@ -5646,7 +5646,6 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               qr.includes("pringles"))) ||
                           qr.includes("axe002") ||
                           qr.includes("oreo002") ||
-                          qr.includes("wingstop001") ||
                           qr.includes("wingstop002");
                         return (
                           <img
@@ -5912,7 +5911,11 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               : "The Z Suite";
                           const episodeLabel = isOreoProgram
                             ? "Team vs Team"
-                            : "(S)1 (E)1";
+                            : isWingstopProgram
+                              ? selectedLogRow?.episode ||
+                                selectedLogRow?.meta?.episodeTitle ||
+                                "Flying High"
+                              : "(S)1 (E)1";
 
                           return (
                             <>
@@ -6990,7 +6993,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Episode</div>
-                              <div class="detail-value">(S)1 (E)1</div>
+                              <div class="detail-value">${/wingstop\s*001/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? (selectedLogRow?.episode || selectedLogRow?.meta?.episodeTitle || "Flying High") : "(S)1 (E)1"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Invalid Traffic</div>
