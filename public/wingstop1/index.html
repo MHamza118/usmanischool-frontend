@@ -118,13 +118,13 @@ function postEngagement(engagementType){
 
 renderSaved();
 $('join').addEventListener('click',function(){
-  postEngagement('Claimed Offer');
+  postEngagement('Buy 1 Get 1 Free');
   joinDialog.showModal();
 });
 $('close').addEventListener('click',()=>joinDialog.close());
 if(continueBtn){
   continueBtn.addEventListener('click',function(){
-    postEngagement('Claimed Offer');
+    postEngagement('Visited Brand Website');
   });
 }
 save.addEventListener('click',function(){

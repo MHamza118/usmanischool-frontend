@@ -93,7 +93,7 @@
 
   if (join) {
     join.addEventListener('click', function () {
-      postEngagement('Claimed Offer');
+      postEngagement('Buy 1 Get 1 Free');
       if (joinDialog && joinDialog.showModal) joinDialog.showModal();
     });
   }
@@ -104,7 +104,7 @@
   }
   if (continueBtn) {
     continueBtn.addEventListener('click', function () {
-      postEngagement('Claimed Offer');
+      postEngagement('Visited Brand Website');
     });
   }
   if (save) {
