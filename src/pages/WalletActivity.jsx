@@ -164,6 +164,7 @@ export default function WalletActivity() {
   });
   const [transactions, setTransactions] = useState([]);
   const [tubiStats, setTubiStats] = useState({ verified: 0, fraud: 0, prevDayVerified: 0 });
+  const [foxStats, setFoxStats] = useState({ verified: 0, fraud: 0 });
   const [pendingVerification, setPendingVerification] = useState(0);
   const [loading, setLoading] = useState(true);
   const [showRevenueModal, setShowRevenueModal] = useState(false);
@@ -308,19 +309,25 @@ export default function WalletActivity() {
           }
         });
 
-        let verified = 0;
-        let fraud = 0;
-        dayRaw.forEach((s, idx) => {
-          const pub = (s.publisher || "Unknown").split("/")[0].trim().toLowerCase();
-          if (pub !== "tubi") return;
-          const dup = minuteDupIdx.has(idx) || !!s.duplicate;
-          if (dup) {
-            fraud += 1;
-            return;
-          }
-          verified += 1;
-        });
-        return { verified, fraud };
+        const countPublisher = (publisherKey) => {
+          let verified = 0;
+          let fraud = 0;
+          dayRaw.forEach((s, idx) => {
+            const pub = (s.publisher || "Unknown").split("/")[0].trim().toLowerCase();
+            if (pub !== publisherKey) return;
+            const dup = minuteDupIdx.has(idx) || !!s.duplicate;
+            if (dup) {
+              fraud += 1;
+              return;
+            }
+            verified += 1;
+          });
+          return { verified, fraud };
+        };
+        return {
+          tubi: countPublisher("tubi"),
+          fox: countPublisher("fox one"),
+        };
       };
 
       const todayStats = countVerifiedForDate(filterDate);
@@ -328,9 +335,13 @@ export default function WalletActivity() {
       prevDate.setDate(prevDate.getDate() - 2);
       const prevDayStats = countVerifiedForDate(prevDate);
       setTubiStats({
-        verified: todayStats.verified,
-        fraud: todayStats.fraud,
-        prevDayVerified: prevDayStats.verified,
+        verified: todayStats.tubi.verified,
+        fraud: todayStats.tubi.fraud,
+        prevDayVerified: prevDayStats.tubi.verified,
+      });
+      setFoxStats({
+        verified: todayStats.fox.verified,
+        fraud: todayStats.fox.fraud,
       });
 
       // Pending verifications = non-duplicate scans from the two previous
@@ -567,6 +578,7 @@ export default function WalletActivity() {
       todayActivity,
       endBalance,
       tubiStats,
+      foxStats,
       editableRates,
       editableCpcv,
     });
@@ -579,6 +591,7 @@ export default function WalletActivity() {
     todayActivity,
     endBalance,
     tubiStats,
+    foxStats,
     editableRates,
     editableCpcv,
     setWalletReportData,
@@ -640,6 +653,7 @@ export default function WalletActivity() {
         transferLocked={transferLocked}
         todayActivity={todayActivity}
         tubiStats={tubiStats}
+        foxStats={foxStats}
         pendingVerification={pendingVerification}
         editableRates={editableRates}
         editableCpcv={editableCpcv}

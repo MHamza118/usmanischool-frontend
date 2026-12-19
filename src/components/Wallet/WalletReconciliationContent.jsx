@@ -48,6 +48,7 @@ export const getPublisherRowData = (
   tubiStats,
   editableRates,
   editableCpcv,
+  foxStats,
 ) => {
   const isTubi = pubName.trim().toLowerCase() === "tubi";
   const isRoku = pubName.toLowerCase().includes("roku");
@@ -56,12 +57,16 @@ export const getPublisherRowData = (
   const verified = isTubi
     ? tubiStats?.verified || 0
     : isFox
-      ? FOX_HARDCODED.verified
+      ? foxStats
+        ? foxStats.verified || 0
+        : FOX_HARDCODED.verified
       : 0;
   const fraud = isTubi
     ? tubiStats?.fraud || 0
     : isFox
-      ? FOX_HARDCODED.fraud
+      ? foxStats
+        ? foxStats.fraud || 0
+        : FOX_HARDCODED.fraud
       : 0;
   const appliedCpcv = (() => {
     if (isFox) return FOX_HARDCODED.cpcv;
@@ -149,6 +154,7 @@ const WalletReconciliationContent = ({
   transferLocked = false,
   todayActivity,
   tubiStats,
+  foxStats,
   pendingVerification = 0,
   editableRates,
   editableCpcv,
@@ -175,7 +181,7 @@ const WalletReconciliationContent = ({
 
   // Real transparency metrics derived from the publisher ledger
   const publisherRows = PUBLISHERS.map((pubName) =>
-    getPublisherRowData(pubName, tubiStats, editableRates, editableCpcv),
+    getPublisherRowData(pubName, tubiStats, editableRates, editableCpcv, foxStats),
   );
 
   const totalPublishers = 2;
@@ -420,6 +426,7 @@ const WalletReconciliationContent = ({
                   tubiStats,
                   editableRates,
                   editableCpcv,
+                  foxStats,
                 );
                 const isTbdRow = isRoku;
                 const isFilledRow = isTubi || isFox;

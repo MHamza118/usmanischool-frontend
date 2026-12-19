@@ -608,6 +608,7 @@ const Layout = ({ children }) => {
           wd.tubiStats,
           wd.editableRates,
           wd.editableCpcv,
+          wd.foxStats,
         );
         const cells = r.isTubi || r.isFox
           ? [
@@ -3272,6 +3273,7 @@ const Layout = ({ children }) => {
                           todayActivity={walletReportData.todayActivity}
                           endBalance={walletReportData.endBalance}
                           tubiStats={walletReportData.tubiStats}
+                          foxStats={walletReportData.foxStats}
                           editableRates={walletReportData.editableRates}
                           editableCpcv={walletReportData.editableCpcv}
                         />
