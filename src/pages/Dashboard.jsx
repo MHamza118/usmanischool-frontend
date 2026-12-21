@@ -5904,7 +5904,21 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           const isOreoProgram = qrForProgram === "oreo002";
                           const isWingstopProgram =
                             qrForProgram === "wingstop001";
-                          const programLabel = isOreoProgram
+                          const isPringlesProgram =
+                            qrForProgram === "pringles002";
+                          const pringlesProgramRaw = String(
+                            selectedLogRow?.program ||
+                              selectedLogRow?.meta?.programTitle ||
+                              "",
+                          ).trim();
+                          const pringlesProgramMatch = pringlesProgramRaw.match(
+                            /^(.*?)\s+(S\d+\s*:\s*E\d+)\s*$/i,
+                          );
+                          const programLabel = isPringlesProgram
+                            ? (pringlesProgramMatch
+                                ? pringlesProgramMatch[1].trim()
+                                : pringlesProgramRaw) || "Naruto"
+                            : isOreoProgram
                             ? selectedLogRow?.program ||
                               selectedLogRow?.meta?.programTitle ||
                               "College Basketball"
@@ -5913,7 +5927,11 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 selectedLogRow?.meta?.programTitle ||
                                 "Documentary Feature"
                               : "The Z Suite";
-                          const episodeLabel = isOreoProgram
+                          const episodeLabel = isPringlesProgram
+                            ? (pringlesProgramMatch
+                                ? pringlesProgramMatch[2].replace(/\s+/g, "")
+                                : "S1:E4")
+                            : isOreoProgram
                             ? "Team vs Team"
                             : isWingstopProgram
                               ? selectedLogRow?.episode ||
@@ -5930,13 +5948,15 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                                 {fieldLabel("Genre")}
                                 {fieldValue(
-                                  selectedLogRow?.genre ||
-                                    selectedLogRow?.meta?.genre ||
-                                    (isWingstopProgram
-                                      ? "Documentary"
-                                      : isOreoProgram
-                                        ? "Sports"
-                                        : "N/A"),
+                                  isPringlesProgram
+                                    ? "Anime"
+                                    : selectedLogRow?.genre ||
+                                      selectedLogRow?.meta?.genre ||
+                                      (isWingstopProgram
+                                        ? "Documentary"
+                                        : isOreoProgram
+                                          ? "Sports"
+                                          : "N/A"),
                                 )}
                               </div>
                               <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
@@ -6982,7 +7002,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Program</div>
-                              <div class="detail-value">The Z Suite</div>
+                              <div class="detail-value">${/pringles\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? String(selectedLogRow?.program || selectedLogRow?.meta?.programTitle || "Naruto S1:E4").replace(/\s+S\d+\s*:\s*E\d+\s*$/i, "").trim() || "Naruto" : "The Z Suite"}</div>
                             </div>
                             <div class="detail-item">
 <div class="detail-label">Bot Detection</div>
@@ -7001,7 +7021,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Genre</div>
-                              <div class="detail-value">${selectedLogRow?.genre || selectedLogRow?.meta?.genre || (/wingstop\s*001/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? "Documentary" : /oreo\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? "Sports" : "N/A")}</div>
+                              <div class="detail-value">${/pringles\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? "Anime" : (selectedLogRow?.genre || selectedLogRow?.meta?.genre || (/wingstop\s*001/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? "Documentary" : /oreo\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? "Sports" : "N/A"))}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Duplicate Scan</div>
@@ -7020,7 +7040,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Episode</div>
-                              <div class="detail-value">${/wingstop\s*001/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? (selectedLogRow?.episode || selectedLogRow?.meta?.episodeTitle || "Flying High") : "(S)1 (E)1"}</div>
+                              <div class="detail-value">${/pringles\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? ((String(selectedLogRow?.program || selectedLogRow?.meta?.programTitle || "Naruto S1:E4").match(/S\d+\s*:\s*E\d+/i) || ["S1:E4"])[0].replace(/\s+/g, "")) : /wingstop\s*001/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? (selectedLogRow?.episode || selectedLogRow?.meta?.episodeTitle || "Flying High") : "(S)1 (E)1"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Invalid Traffic</div>
