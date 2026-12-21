@@ -22,6 +22,10 @@ import {
   resolveWingstopGenrePhoneSrc,
   wingstopGenrePhoneLabel,
 } from "../utils/wingstopGenrePhoneSrc";
+import {
+  resolvePringlesGenrePhoneSrc,
+  pringlesGenrePhoneLabel,
+} from "../utils/pringlesGenrePhoneSrc";
 import ConversionsMainTable from "../components/Conversions/ConversionsMainTable";
 import GuideAndInsights from "./GuideAndInsights/GuideAndInsights";
 import "./SpotlightDashboard.css";
@@ -6304,6 +6308,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       const isAxe001 = qrCompact === "axe001";
                       const isOreo002 = qrCompact === "oreo002";
                       const isWingstop001 = qrCompact === "wingstop001";
+                      const isPringles002 = qrCompact === "pringles002";
                       const dest = selectedLogRow?.brandDestination || null;
 
                       // Prefer accumulated engagements[]; fall back to legacy single type
@@ -6424,7 +6429,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 MODULAR ENGAGEMENT ID
                               </div>
                               {hasEngagementAction &&
-                              (isAxe001 || isOreo002 || isWingstop001) &&
+                              (isAxe001 || isOreo002 || isWingstop001 || isPringles002) &&
                               meid ? (
                                 <button
                                   type="button"
@@ -6488,6 +6493,28 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                           pauzi,
                                           genre,
                                         }) || "MEID-WINGSTOP-001",
+                                      );
+                                      setShowAxeGenrePhoneModal(true);
+                                      return;
+                                    }
+                                    if (isPringles002) {
+                                      const imgSrc =
+                                        resolvePringlesGenrePhoneSrc({
+                                          pauzi,
+                                          genre,
+                                        });
+                                      if (!imgSrc) {
+                                        toast.error(
+                                          "No Pringles MEID image found for this engagement",
+                                        );
+                                        return;
+                                      }
+                                      setAxeGenrePhoneSrc(imgSrc);
+                                      setAxeGenrePhoneTitle(
+                                        pringlesGenrePhoneLabel({
+                                          pauzi,
+                                          genre,
+                                        }) || "MEID-PRINGLES-002",
                                       );
                                       setShowAxeGenrePhoneModal(true);
                                       return;
