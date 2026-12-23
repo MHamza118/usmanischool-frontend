@@ -93,7 +93,7 @@
 
   if (getCoupon) {
     getCoupon.addEventListener('click', function () {
-      postEngagement('Buy 1 Get 1 Free');
+      postEngagement('Claimed Offer');
       if (coupon && coupon.showModal) coupon.showModal();
     });
   }
@@ -120,7 +120,7 @@
   }
   if (download) {
     download.addEventListener('click', function () {
-      postEngagement('Buy 1 Get 1 Free');
+      postEngagement('Claimed Offer');
       var blob = new Blob(
         ['OREO — BUY 1 GET 1 FREE\nDemo only — not redeemable.'],
         { type: 'text/plain' }

@@ -93,7 +93,7 @@
 
   if (join) {
     join.addEventListener('click', function () {
-      postEngagement('Buy 1 Get 1 Free');
+      postEngagement('Claimed Offer');
       if (joinDialog && joinDialog.showModal) joinDialog.showModal();
     });
   }
