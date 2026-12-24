@@ -5919,6 +5919,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             qrForProgram === "wingstop001";
                           const isPringlesProgram =
                             qrForProgram === "pringles002";
+                          const isAxeC002Program = qrForProgram === "axec002";
                           const pringlesProgramRaw = String(
                             selectedLogRow?.program ||
                               selectedLogRow?.meta?.programTitle ||
@@ -5927,7 +5928,19 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           const pringlesProgramMatch = pringlesProgramRaw.match(
                             /^(.*?)\s+(S\d+\s*:\s*E\d+)\s*$/i,
                           );
-                          const programLabel = isPringlesProgram
+                          const axeCProgramRaw = String(
+                            selectedLogRow?.program ||
+                              selectedLogRow?.meta?.programTitle ||
+                              "",
+                          ).trim();
+                          const axeCProgramMatch = axeCProgramRaw.match(
+                            /^(.*?)\s+(S\d+\s*:\s*E\d+)\s*$/i,
+                          );
+                          const programLabel = isAxeC002Program
+                            ? (axeCProgramMatch
+                                ? axeCProgramMatch[1].trim()
+                                : axeCProgramRaw) || "Everybody Hates Chris"
+                            : isPringlesProgram
                             ? (pringlesProgramMatch
                                 ? pringlesProgramMatch[1].trim()
                                 : pringlesProgramRaw) || "Naruto"
@@ -5940,7 +5953,13 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 selectedLogRow?.meta?.programTitle ||
                                 "Documentary Feature"
                               : "The Z Suite";
-                          const episodeLabel = isPringlesProgram
+                          const episodeLabel = isAxeC002Program
+                            ? (axeCProgramMatch
+                                ? axeCProgramMatch[2]
+                                    .replace(/\s*:\s*/, " : ")
+                                    .replace(/\s+/g, " ")
+                                : "S1 : E1")
+                            : isPringlesProgram
                             ? (pringlesProgramMatch
                                 ? pringlesProgramMatch[2].replace(/\s+/g, "")
                                 : "S1:E4")
@@ -5961,7 +5980,11 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                               <div style={{ marginBottom: "clamp(6px, 1vh, 12px)" }}>
                                 {fieldLabel("Genre")}
                                 {fieldValue(
-                                  isPringlesProgram
+                                  isAxeC002Program
+                                    ? selectedLogRow?.genre ||
+                                      selectedLogRow?.meta?.genre ||
+                                      "Comedy Sitcom"
+                                    : isPringlesProgram
                                     ? "Anime"
                                     : selectedLogRow?.genre ||
                                       selectedLogRow?.meta?.genre ||
@@ -6342,6 +6365,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                       const isOreo002 = qrCompact === "oreo002";
                       const isWingstop001 = qrCompact === "wingstop001";
                       const isPringles002 = qrCompact === "pringles002";
+                      const isAxeC002 = qrCompact === "axec002";
                       const dest = selectedLogRow?.brandDestination || null;
 
                       // Prefer accumulated engagements[]; fall back to legacy single type
@@ -6390,16 +6414,19 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                           null;
                         const meidDefaults = {
                           axe001: "MEID-AXE-001",
+                          axec002: "MEID-AXE (C) - 002",
                           wingstop001: "MEID-WINGSTOP-001",
                           wingstop002: "D-Wingstop 002",
                           oreo002: "MEID-OREO-002",
                           axe002: "D-Axe 002",
                         };
-                        meid = String(
-                          dest?.destinationId ||
-                            meidDefaults[qrCompact] ||
-                            "",
-                        ).trim();
+                        meid = isAxeC002
+                          ? "MEID-AXE (C) - 002"
+                          : String(
+                              dest?.destinationId ||
+                                meidDefaults[qrCompact] ||
+                                "",
+                            ).trim();
                         if (!meid || /^none$/i.test(meid)) {
                           const label = String(qrRaw || "").trim();
                           meid = label ? `MEID-${label}` : "";
@@ -6462,7 +6489,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                 MODULAR ENGAGEMENT ID
                               </div>
                               {hasEngagementAction &&
-                              (isAxe001 || isOreo002 || isWingstop001 || isPringles002) &&
+                              (isAxe001 || isAxeC002 || isOreo002 || isWingstop001 || isPringles002) &&
                               meid ? (
                                 <button
                                   type="button"
@@ -6526,6 +6553,16 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                                           pauzi,
                                           genre,
                                         }) || "MEID-WINGSTOP-001",
+                                      );
+                                      setShowAxeGenrePhoneModal(true);
+                                      return;
+                                    }
+                                    if (isAxeC002) {
+                                      setAxeGenrePhoneSrc(
+                                        "/genre-phones/AXE-C-PZ-1C-Comedy-Sitcom.jpg",
+                                      );
+                                      setAxeGenrePhoneTitle(
+                                        "PZ-1C- Comedy Sitcom",
                                       );
                                       setShowAxeGenrePhoneModal(true);
                                       return;
@@ -7015,7 +7052,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Program</div>
-                              <div class="detail-value">${/pringles\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? String(selectedLogRow?.program || selectedLogRow?.meta?.programTitle || "Naruto S1:E4").replace(/\s+S\d+\s*:\s*E\d+\s*$/i, "").trim() || "Naruto" : "The Z Suite"}</div>
+                              <div class="detail-value">${/axe\s*\(?\s*c\s*\)?\s*-?\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? String(selectedLogRow?.program || selectedLogRow?.meta?.programTitle || "Everybody Hates Chris S1:E1").replace(/\s+S\d+\s*:\s*E\d+\s*$/i, "").trim() || "Everybody Hates Chris" : /pringles\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? String(selectedLogRow?.program || selectedLogRow?.meta?.programTitle || "Naruto S1:E4").replace(/\s+S\d+\s*:\s*E\d+\s*$/i, "").trim() || "Naruto" : "The Z Suite"}</div>
                             </div>
                             <div class="detail-item">
 <div class="detail-label">Bot Detection</div>
@@ -7034,7 +7071,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Genre</div>
-                              <div class="detail-value">${/pringles\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? "Anime" : (selectedLogRow?.genre || selectedLogRow?.meta?.genre || (/wingstop\s*001/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? "Documentary" : /oreo\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? "Sports" : "N/A"))}</div>
+                              <div class="detail-value">${/axe\s*\(?\s*c\s*\)?\s*-?\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? (selectedLogRow?.genre || selectedLogRow?.meta?.genre || "Comedy Sitcom") : /pringles\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? "Anime" : (selectedLogRow?.genre || selectedLogRow?.meta?.genre || (/wingstop\s*001/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? "Documentary" : /oreo\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? "Sports" : "N/A"))}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Duplicate Scan</div>
@@ -7053,7 +7090,7 @@ const renderExecutiveSummaryContent = (opts = {}) => {
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Episode</div>
-                              <div class="detail-value">${/pringles\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? ((String(selectedLogRow?.program || selectedLogRow?.meta?.programTitle || "Naruto S1:E4").match(/S\d+\s*:\s*E\d+/i) || ["S1:E4"])[0].replace(/\s+/g, "")) : /wingstop\s*001/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? (selectedLogRow?.episode || selectedLogRow?.meta?.episodeTitle || "Flying High") : "(S)1 (E)1"}</div>
+                              <div class="detail-value">${/axe\s*\(?\s*c\s*\)?\s*-?\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? ((String(selectedLogRow?.program || selectedLogRow?.meta?.programTitle || "Everybody Hates Chris S1:E1").match(/S\d+\s*:\s*E\d+/i) || ["S1:E1"])[0].replace(/\s*:\s*/, " : ")) : /pringles\s*002/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? ((String(selectedLogRow?.program || selectedLogRow?.meta?.programTitle || "Naruto S1:E4").match(/S\d+\s*:\s*E\d+/i) || ["S1:E4"])[0].replace(/\s+/g, "")) : /wingstop\s*001/i.test(String(selectedLogRow?.qrCode || selectedLogRow?.qrCodeId || selectedLogRow?.qrId || "")) ? (selectedLogRow?.episode || selectedLogRow?.meta?.episodeTitle || "Flying High") : "(S)1 (E)1"}</div>
                             </div>
                             <div class="detail-item">
                               <div class="detail-label">Invalid Traffic</div>
